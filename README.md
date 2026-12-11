@@ -2,6 +2,28 @@
 
 [Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
 
+### Install in OpenStudio Application
+
+With [uv](https://docs.astral.sh/uv/), run one command from your terminal.
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/install.py
+```
+
+Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python install.py` with Python 3.10+. The script contains the seven measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **3/3** message. Search **My Measures** for **Greenhouse Lab**.
+
+For a persistent command, run these in a Python environment with pip. The source comes from GitHub.
+
+```sh
+python -m pip install --upgrade https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/archive/refs/heads/main.zip
+greenhouse-lab install
+greenhouse-lab check
+```
+
+The desktop app is required. Set `--app` or `OPENSTUDIO_APP` to an executable for nonstandard installations. The installer reads the Coalition BCLMeasure preference and otherwise uses `~/OpenStudio/Measures`. Override with `--measures-dir` or `OPENSTUDIO_MEASURES_DIR` (absolute directory). Check **Preferences → Change My Measures Directory** if your application uses a different path. Run as the current user. Avoid administrator or root sessions.
+
+Use `--dry-run` to preview. The check command exits 0 for current, 3 for missing or recognized older measures, and 1 for detection, integrity or file errors. Reruns skip identical files. Upgrades of the three original releases are backed up in a new directory under `Greenhouse-Lab-Backups` beside My Measures. Use `--backup-dir` for another location on the same drive. Review local edits before using `--update` for changed copies with matching UIDs. Unknown IDs, unexpected files and linked destinations are rejected. To restore, close the app, move the corresponding new folders out of My Measures and put the saved folders back. Keep the teaching model and EPW outside the library.
+
 ### Why this kit exists
 
 A hot zone does not tell you whether ventilation was available or the window was already open. Performance Report aligns hourly temperature, airflow, schedules and loads. It points to the relevant control and a test to run, without claiming that correlation proves the cause.
