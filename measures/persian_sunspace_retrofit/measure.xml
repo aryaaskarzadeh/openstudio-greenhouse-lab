@@ -3,12 +3,12 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>12f30be8-dbfc-4379-b959-0541292dd9af</version_id>
-  <version_modified>2026-12-11T00:00:00Z</version_modified>
+  <version_id>d2fe8949-2f2b-40bb-a82f-a4e076b61d10</version_id>
+  <version_modified>2026-12-11T12:19:19Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
-  <display_name>Persian Sunspace Thermal Mass and Seasonal Shade</display_name>
-  <description>Add equivalent water-barrel thermal mass and optional retractable summer shading to a selected sunspace zone.</description>
+  <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
+  <description>Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.</description>
   <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. Fixed exterior glazing only; operable windows remain uncovered.</modeler_description>
   <arguments>
     <argument>
@@ -179,7 +179,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>0CF8C144</checksum>
+      <checksum>CB924049</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>

@@ -1,7 +1,7 @@
 require_relative 'resources/retrofit'
 class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
-  def name; 'Persian Sunspace Thermal Mass and Seasonal Shade'; end
-  def description; 'Add equivalent water-barrel thermal mass and optional retractable summer shading to a selected sunspace zone.'; end
+  def name; 'Greenhouse Lab - Thermal Mass and Shade'; end
+  def description; 'Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.'; end
   def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. Fixed exterior glazing only; operable windows remain uncovered.'; end
   def arguments(model)
     a=OpenStudio::Measure::OSArgumentVector.new
@@ -19,6 +19,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
     super(model,runner,args);return false unless runner.validateUserArguments(arguments(model),args)
     cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args)}}
     begin
+      PersianRetrofit.apply(model.clone.to_Model,cfg)
       result=PersianRetrofit.apply(model,cfg);PersianRetrofit.outputs(model)
       runner.registerFinalCondition(JSON.generate(result));true
     rescue StandardError=>e
