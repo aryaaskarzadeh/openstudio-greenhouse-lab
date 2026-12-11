@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openstudio-toolkit"
-version = "0.2.0"
-description = "Local EnergyPlus charts and constrained sunspace retrofit comparison"
+name = "openstudio-greenhouse-lab"
+version = "0.3.0"
+description = "Analyze EnergyPlus results and compare standalone greenhouse and attached sunspace designs"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -13,7 +13,7 @@ authors = [{name = "aryaaskarzadeh"}]
 dependencies = []
 
 [project.scripts]
-openstudio-toolkit = "persian_sunspace.server:main"
+openstudio-greenhouse-lab = "persian_sunspace.server:main"
 
 [tool.setuptools.packages.find]
 include = ["persian_sunspace*"]
