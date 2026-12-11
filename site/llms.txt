@@ -1,0 +1,19 @@
+# Greenhouse Lab for OpenStudio
+
+> MIT-licensed native OpenStudio measures for attached sunspaces and standalone greenhouses. Use the reporting measure alone for diagnostics. The two optional model measures change the thermal model. This site does not simulate or upload user files.
+
+## Start here
+- [Quick start](https://openstudio-greenhouse-lab.vercel.app/START.txt)
+- [Complete agent reference](https://openstudio-greenhouse-lab.vercel.app/llms-full.txt)
+- [Argument types, defaults and teaching values](https://openstudio-greenhouse-lab.vercel.app/measures.json)
+- [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/guide.html)
+- [Single kit with Studio-01.osm](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+- [72-hour simulated report](https://openstudio-greenhouse-lab.vercel.app/review.html)
+- [Source and license](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab)
+
+## Workflow
+1. Inspect the user's OSM locally. Work on a copy. Ask for the EPW if absent. Never infer design temperatures, weather, zone names or a window from a teaching example.
+2. Baseline OSW uses greenhouse_performance_report only, after any existing model measures. Request a weather run with SQL. Preserve each report before re-running.
+3. On the copy, test persian_sunspace_retrofit and greenhouse_window_control independently, then together. Put greenhouse_performance_report last. Resolve model-dependent choices against the real model. Clear area overrides fraction when positive. Hours are local, end-exclusive. A later start means overnight. Do not duplicate AirflowNetwork or an existing ventilation path.
+4. Check eplusout.err and the report completeness. Compare sensible heating and cooling kWh, peak, hot/cold hours and degree-hours at the same weather, operating schedules and per-zone limits. A low combined load does not imply both zones meet limits. Do not claim causation from one point, read individual window flows from an aggregate, or claim a universal optimum.
+5. No structural, actuator, rain or crop safety assessment is included. No winter cross-mixing or geometry is created. EnergyPlus hourly timestamps in exported CSV are interval ends. The report displays interval starts.

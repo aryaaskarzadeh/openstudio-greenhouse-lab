@@ -49,40 +49,20 @@
   document.addEventListener('toolkit-language', refresh);
   refresh();
 
-  const dialog = document.querySelector('dialog');
-  for (const button of document.querySelectorAll('button.shot')) {
-    button.addEventListener('click', () => {
-      const shot = document.createElement('div');
-      shot.className = 'shot';
-      shot.dir = 'ltr';
-      for (const el of button.querySelectorAll('img,.pointer')) shot.append(el.cloneNode(true));
-      shot.querySelector('img').loading = 'eager';
-      $('zoomShot').replaceChildren(shot, button.nextElementSibling.cloneNode(true));
-      dialog.showModal();
-    });
-  }
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => $('zoomShot').replaceChildren());
-
   const items = [...document.querySelectorAll('.outline a')];
   const sections = items.map(a => $(a.hash.slice(1)));
-  let frame = 0;
-  function track() {
-    frame = 0;
-    let active = 0;
-    for (let i = 0; i < sections.length; i++) {
-      if (sections[i].getBoundingClientRect().top <= innerHeight * 0.32) active = i;
-    }
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3) active = items.length - 1;
-    items.forEach((item, i) => {
-      if (active === i) item.setAttribute('aria-current', 'location');
-      else item.removeAttribute('aria-current');
+  function selectLesson() {
+    const current = sections.find(s => '#' + s.id === location.hash) || sections[0];
+    sections.forEach((s,i) => {
+      s.hidden = s !== current;
+      if (s === current) items[i].setAttribute('aria-current','location');
+      else items[i].removeAttribute('aria-current');
     });
+    if (location.hash && location.hash !== '#top') {
+      const target = location.hash === '#inputs' ? $('inputs') : current;
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    }
   }
-  function queue() { if (!frame) frame = requestAnimationFrame(track); }
-  window.addEventListener('scroll', queue, {passive:true});
-  window.addEventListener('resize', queue);
-  window.addEventListener('load', queue);
-  document.addEventListener('toolkit-language', queue);
-  queue();
+  window.addEventListener('hashchange',selectLesson);
+  selectLesson();
 })();

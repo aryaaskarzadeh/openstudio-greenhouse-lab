@@ -31,15 +31,17 @@ if(!process.argv[2]){
  n.events.value=4;n.events.onchange();assert.match(n.diagnosis.textContent,/below limit/);
  assert.match(n.advice.textContent,/Glazing .*Infiltration/);
 }
+if(document.documentElement.dir==='rtl') n.lang.onclick();
 n.lang.onclick();assert.equal(document.documentElement.dir,'rtl');
 n.zoom.onclick();assert.equal(n.zoom.textContent,'کل بازه');
 n.chart.onclick({offsetX:56});n.chart.onmousemove({offsetX:56});assert.match(n.hover.textContent,/زون/);
 if(n.zone.options.length>1){
+ const initial=Number(n.zone.value),other=initial===0?1:0;
  n.high.value=32;n.high.oninput();
  assert.equal(n.ranking.children.length,n.zone.options.length);
- n.zone.value=1;n.zone.oninput();assert.equal(n.high.value,35);
+ n.zone.value=other;n.zone.oninput();assert.equal(n.high.value,vm.runInNewContext(`period().zones[${other}].band?.[1]??data.high`,ctx));
  n.high.value=28;n.high.oninput();
- n.zone.value=0;n.zone.oninput();assert.equal(n.high.value,32);
+ n.zone.value=initial;n.zone.oninput();assert.equal(n.high.value,32);
  n.ranking.children[0].onclick();assert.ok(n.diagnosis.textContent.includes('°C'));
 }
 n.month.selectedIndex=1;n.month.oninput();assert.ok(n.diagnosis.textContent.includes(n.month.options[1].text+'-'));

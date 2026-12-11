@@ -38,6 +38,12 @@ rules=v.openingAreaFractionSchedule.to_ScheduleRuleset.get
   d=OpenStudio::Date.new(OpenStudio::MonthOfYear.new(month),12,m.getYearDescription.assumedYear)
   raise 'Season reversed' unless rules.getDaySchedules(d,d).first.values.first==expected
 end
+raise 'Oversized opening accepted' if apply_measure(vent,m,initial.merge('clear_area_m2'=>w.grossArea+1))
+raise 'Invalid hours accepted' if apply_measure(vent,m,initial.merge('vent_start_hour'=>7,'vent_end_hour'=>7))
+raise 'Overnight failed' unless apply_measure(vent,m,initial.merge('vent_start_hour'=>20,'vent_end_hour'=>6,'clear_area_m2'=>0.72))
+raise 'Measured area ignored' unless (v.openingArea-0.72).abs<1e-6
+profile=v.openingAreaFractionSchedule.to_ScheduleRuleset.get.scheduleRules.first.daySchedule
+raise 'Night hours incorrect' unless profile.values.to_a==[1,0,1] && profile.times.map(&:totalHours)==[6,20,24]
 v.setName('Existing ventilation')
 raise 'Existing flow overwritten' if apply_measure(vent,m,initial)
 retrofit=PersianSunspaceRetrofit.new
@@ -46,5 +52,12 @@ raise 'Partial mass left after invalid input' unless m.getInternalMasss.empty?
 raise 'Valid design rejected' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'seasonal_shade'=>true})
 raise 'Operable glazing shaded' unless w.shadingControls.empty?
 report=GreenhousePerformanceReport.new
-raise 'Missing limits' unless report.arguments.size==2
+raise 'Missing report controls' unless report.arguments.map(&:name).sort==%w[focus_zone maximum_c minimum_c report_language room_maximum_c room_minimum_c room_zone]
+[report.arguments,vent.arguments(m),retrofit.arguments(m)].each{|v| raise 'Input lacks help' if v.any?{|arg|arg.description.to_s.empty?}}
+opts={'sunspace_zone'=>z.nameString,'seasonal_shade'=>true,'shade_start_hour'=>9,'shade_end_hour'=>17}
+raise 'Invalid shading hours accepted' if apply_measure(retrofit,m,opts.merge('shade_start_hour'=>17))
+raise 'Invalid shading date accepted' if apply_measure(retrofit,m,opts.merge('summer_start'=>'02-30'))
+raise 'Day shade failed' unless apply_measure(retrofit,m,opts)
+profile=m.getShadingControls.first.schedule.get.to_ScheduleRuleset.get.scheduleRules.first.daySchedule
+raise 'Day shade profile incorrect' unless profile.values.to_a==[0,1,0] && profile.times.map(&:totalHours)==[9,17,24]
 puts 'PASS: dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'

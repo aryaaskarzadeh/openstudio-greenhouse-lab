@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>29deeef8-d7f8-46ed-a7be-72be121d986c</version_id>
-  <version_modified>2026-12-11T12:19:19Z</version_modified>
+  <version_id>54c80a6f-32e0-46a9-8196-4359b9c65887</version_id>
+  <version_modified>2026-12-11T14:49:32Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
@@ -14,6 +14,7 @@
     <argument>
       <name>window</name>
       <display_name>Exterior operable window</display_name>
+      <description>Select a window on an exterior wall in a thermal zone. Assign its glazing construction first.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>true</model_dependent>
@@ -27,6 +28,7 @@
     <argument>
       <name>fraction</name>
       <display_name>Free area fraction (0 to 1)</display_name>
+      <description>Clear area divided by gross window area, greater than 0 and at most 1. Ignored for a measured area.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -35,6 +37,7 @@
     <argument>
       <name>threshold</name>
       <display_name>Open above greenhouse temperature (C)</display_name>
+      <description>Minimum indoor temperature in C, from -30 to 60. Other constraints also apply.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -43,6 +46,7 @@
     <argument>
       <name>delta</name>
       <display_name>Minimum indoor minus outdoor temperature (C)</display_name>
+      <description>Required indoor minus outdoor temperature in C, greater than 0 and at most 30.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -51,6 +55,7 @@
     <argument>
       <name>height</name>
       <display_name>Effective stack height (m)</display_name>
+      <description>Effective opening height difference in metres, above 0 and up to 100. Use the actual geometry.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -59,6 +64,7 @@
     <argument>
       <name>wind_limit</name>
       <display_name>Maximum wind speed (m/s)</display_name>
+      <description>Ventilation stops above this outdoor wind speed in m/s, greater than 0 and at most 40.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -67,6 +73,7 @@
     <argument>
       <name>start_date</name>
       <display_name>Start (MM-DD)</display_name>
+      <description>First permitted day, MM-DD. A season may span New Year.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -75,10 +82,38 @@
     <argument>
       <name>end_date</name>
       <display_name>End (MM-DD)</display_name>
+      <description>Last permitted day, MM-DD. Use non-leap dates.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>09-30</default_value>
+    </argument>
+    <argument>
+      <name>clear_area_m2</name>
+      <display_name>Measured clear area (m2, 0 uses fraction)</display_name>
+      <description>Set 0 to use the fraction, or enter measured unobstructed area up to the gross window area.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
+      <name>vent_start_hour</name>
+      <display_name>Ventilate from hour (0-23)</display_name>
+      <description>Local simulation hour, inclusive. For night ventilation try 20 to 6.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
+      <name>vent_end_hour</name>
+      <display_name>Ventilate until hour (1-24)</display_name>
+      <description>Exclusive hour. Use 0 to 24 for all day. Start and end must differ.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>24</default_value>
     </argument>
   </arguments>
   <outputs />
@@ -108,7 +143,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>70771B00</checksum>
+      <checksum>708B9D44</checksum>
     </file>
   </files>
 </measure>

@@ -50,7 +50,33 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       x.setDefaultValue(value)
       args << x
     end
-    args
+    [['focus_zone','Open on zone (Auto or exact name)','Auto'],['room_zone','Room with separate limits (None or exact name)','None']].each do |id,label,value|
+      x=OpenStudio::Measure::OSArgument.makeStringArgument(id,true)
+      x.setDisplayName(label); x.setDefaultValue(value); args << x
+    end
+    [['room_minimum_c','Room lower limit (C)',20.0],['room_maximum_c','Room upper limit (C)',28.0]].each do |id,label,value|
+      x=OpenStudio::Measure::OSArgument.makeDoubleArgument(id,true)
+      x.setDisplayName(label); x.setDefaultValue(value); args << x
+    end
+    choices=OpenStudio::StringVector.new
+    %w[English Persian].each{|v|choices << v}
+    lang=OpenStudio::Measure::OSArgument.makeChoiceArgument('report_language',choices,true)
+    lang.setDisplayName('Report language'); lang.setDefaultValue('English'); args << lang
+    help = {
+      'minimum_c' => 'Report threshold in C. Does not change thermostat settings.',
+      'maximum_c' => 'Upper report threshold in C, greater than the lower limit.',
+      'focus_zone' => 'Exact thermal zone name, ignoring case. Auto starts on a toolkit zone if one exists.',
+      'room_zone' => 'Optional zone name, for example Studio. None uses the general limits throughout.',
+      'room_minimum_c' => 'Lower threshold in C for the named room only. Ignored when no room is named.',
+      'room_maximum_c' => 'Upper threshold in C for the room, greater than its lower limit.',
+      'report_language' => 'Initial report language. Switch at any time using the report header.'
+    }
+    described=OpenStudio::Measure::OSArgumentVector.new
+    args.each do |arg|
+      arg.setDescription(help.fetch(arg.name))
+      described << arg
+    end
+    described
   end
 
   def energyPlusOutputRequests(runner, args)
@@ -77,6 +103,11 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     raise 'Check temperature limits.' unless low.finite? && high.finite? && low < high
     raise 'EnergyPlus SQL output is required.' if runner.lastEnergyPlusSqlFile.empty?
     sql = runner.lastEnergyPlusSqlFile.get
+    focus,room,language=%w[focus_zone room_zone report_language].map{|id|runner.getStringArgumentValue(id,args).strip}
+    room_low,room_high=%w[room_minimum_c room_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
+    room=nil if room.empty? || room.casecmp('None').zero?
+    focus=nil if focus.empty? || focus.casecmp('Auto').zero?
+    raise 'Room limits must be finite and in ascending order.' if room && !(room_low.finite? && room_high.finite? && room_low<room_high)
     controls = inventory(runner)
     periods = []
     sql.availableEnvPeriods.each do |env|
@@ -114,10 +145,17 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
                   allowed: values.call(10,ctrl[:season]), screen: values.call(10,ctrl[:shade]), local: values.call(11,key)}
       end
       next if zones.empty?
-      periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones}
+      find_zone=lambda do |name|
+        index=zones.index{|z|z[:name].strip.casecmp(name).zero?}
+        raise "Zone '#{name}' not found in hourly results. Available zones: #{zones.map{|z|z[:name]}.join(', ')}" unless index
+        index
+      end
+      zones[find_zone.call(room)][:band]=[room_low,room_high] if room
+      index=focus ? find_zone.call(focus) : zones.index{|z|z[:control][:labWindow] || z[:control][:labShade]}
+      periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones, focus: index || 0}
     end
     raise 'No hourly weather-period data. Add the reporting measure before running the simulation.' if periods.empty?
-    data = JSON.generate({periods: periods, low: low, high: high}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
+    data = JSON.generate({periods: periods, low: low, high: high, persian: language=='Persian'}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
     html = TEMPLATE.sub('__GREENHOUSE_DATA__') { data }
     File.write('report.html', html)
     runner.registerFinalCondition("Created a local report for #{periods.length} weather period(s) and #{periods.first[:zones].length} zones.")
@@ -144,6 +182,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   #advice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px}#advice article{background:#f9fbfa}
   #advice bdi{direction:ltr;display:block;font-weight:600;color:#095f51;margin:6px 0;overflow-wrap:anywhere}#events{direction:ltr;max-width:100%}
   #overview{padding:10px 0}summary{cursor:pointer;color:#115e47;font-weight:600}#ranking{justify-content:flex-start;padding:12px 0;max-height:240px;overflow:auto}#ranking button{overflow-wrap:anywhere;text-align:start}#ranking button[aria-current=true]{border:2px solid #08795c;background:#eef9f4}#ranking button[data-alert=true]{color:#a03920}
+  @media(max-width:600px){body{padding:10px}section{padding:12px}.row>*{min-width:0;max-width:100%}select{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}article{overflow-wrap:anywhere;min-width:0}strong{font-size:17px}#advice{grid-template-columns:1fr}#readings span{max-width:100%}h1{font-size:23px}}
   @media print{button{display:none}section{break-inside:avoid}body{padding:0}}
   </style></head><body>
   <header><b>OPENSTUDIO &nbsp; / &nbsp; GREENHOUSE LAB</b><div class="row"><button id="lang">فارسی</button><button id="csv" data-fa="دانلود CSV ساعتی دوره">Export hourly CSV</button><button id="print" data-fa="چاپ / PDF">Print / PDF</button></div></header>
@@ -204,7 +243,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   };
   const limits=new Map();
   function limitKey(index){return $('env').value+'/'+index}
-  function band(index){return limits.get(limitKey(index))||[data.low,data.high]}
+  function band(index){return limits.get(limitKey(index))||period().zones[index].band||[data.low,data.high]}
   function chooseZone(index){
     $('zone').value=String(index);
     [$('low').value,$('high').value]=band(index);
@@ -232,7 +271,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   function populate(){
     const p=period();select('zone',p.zones.map(z=>z.name));
     select('month',[tr('All months','همهٔ ماه‌ها'),...new Set(p.dates.map(x=>x.slice(0,2)))]);
-    chooseZone(0);
+    chooseZone(p.focus||0);
   }
   function diagnose(z,i,t,lo,hi,out){
     const c=z.control||{},v=k=>Array.isArray(z[k])?z[k][i]:null;
@@ -283,8 +322,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       let path='Summer Window → ',why,test;
       if(v('allowed')===0){
         why=tr('The window schedule is off for this hour.','در این ساعت برنامهٔ پنجره خاموش است.');
-        path+='Start / End (MM-DD)';
-        test=tr('If outside is cooler, test including this date. Check for overlap with winter mixing.','اگر بیرون خنک‌تر است، این تاریخ را در بازهٔ تهویه امتحان کن و هم‌پوشانی با اختلاط زمستانی را بررسی کن.');
+        path+='Start / End (MM-DD) + vent_start_hour / vent_end_hour';
+        test=tr('If outside is cooler, check the date and daily hours. Check for overlap with winter mixing.','اگر بیرون خنک‌تر است، این تاریخ را در بازهٔ تهویه امتحان کن و هم‌پوشانی با اختلاط زمستانی را بررسی کن.');
       }else if(v('vent')>0){
         why=tr('Air is already moving through the zone.','تهویهٔ زون در این ساعت فعال است.');
         path+='Free area fraction';
@@ -312,7 +351,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     if(!cold && v('gain')>0){
       const off=v('screen')===0,on=v('screen')>0;
       note(tr('Glazing contributes heat. ','پنجره‌ها در این ساعت گرما وارد می‌کنند. ')+(off?tr('Shade schedule is off.','برنامهٔ سایه‌بان خاموش است.'):on?tr('Shade is scheduled.','برنامهٔ سایه‌بان فعال است.'):''),
-        c.labShade?'Measures → Thermal Mass and Shade → '+(off?'summer_start / summer_end':'Summer shade solar transmittance'):
+        c.labShade?'Measures → Thermal Mass and Shade → '+(off?'summer_start / summer_end + shade_start_hour / shade_end_hour':'Summer shade solar transmittance'):
           'Sub Surfaces → Shading Controls'+(c.blinds?.length?' → '+c.blinds.join(' · '):''),
         tr('Test the dates or a verified fabric. Compare winter heat and daylight as well.',
         'تاریخ‌ها یا پارچه‌ای با مشخصات معتبر را مقایسه کن. گرمایش زمستانی و نور روز را هم بسنج.'));
@@ -405,7 +444,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   $('lang').onclick=()=>{fa=!fa;document.documentElement.dir=fa?'rtl':'ltr';document.documentElement.lang=fa?'fa':'en';
     document.querySelectorAll('[data-fa]').forEach(e=>{if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=fa?e.dataset.fa:e.dataset.en});
     $('lang').textContent=fa?'English':'فارسی';$('month').options[0].text=tr('All months','همهٔ ماه‌ها');render();};
-  $('print').onclick=()=>window.print();populate();
+  $('print').onclick=()=>window.print();populate();if(data.persian)$('lang').onclick();
   </script></body></html>
   HTML
 end

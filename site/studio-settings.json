@@ -1,0 +1,28 @@
+[
+  {
+    "sunspace_zone": "Sunspace",
+    "mass_type": "water",
+    "count": 2,
+    "seasonal_shade": true,
+    "shade_start_hour": 9,
+    "shade_end_hour": 17
+  },
+  {
+    "window": "East Vent",
+    "fraction": 0.25,
+    "threshold": 26,
+    "delta": 1,
+    "clear_area_m2": 1.125,
+    "vent_start_hour": 8,
+    "vent_end_hour": 20
+  },
+  {
+    "minimum_c": 5,
+    "maximum_c": 35,
+    "focus_zone": "Sunspace",
+    "room_zone": "Studio",
+    "room_minimum_c": 20,
+    "room_maximum_c": 28,
+    "report_language": "English"
+  }
+]
