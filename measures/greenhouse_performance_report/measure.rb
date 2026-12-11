@@ -110,6 +110,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     raise 'Room limits must be finite and in ascending order.' if room && !(room_low.finite? && room_high.finite? && room_low<room_high)
     controls = inventory(runner)
     periods = []
+    missing = {}
     sql.availableEnvPeriods.each do |env|
       type = sql.environmentType(env)
       next unless type.is_initialized && type.get.valueName == 'WeatherRunPeriod'
@@ -145,24 +146,56 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
                   allowed: values.call(10,ctrl[:season]), screen: values.call(10,ctrl[:shade]), local: values.call(11,key)}
       end
       next if zones.empty?
-      find_zone=lambda do |name|
+      # A misspelled zone name should not cost the whole report: warn once and
+      # fall back (Auto for the focus zone, general limits for the room).
+      find_zone=lambda do |name, role|
         index=zones.index{|z|z[:name].strip.casecmp(name).zero?}
-        raise "Zone '#{name}' not found in hourly results. Available zones: #{zones.map{|z|z[:name]}.join(', ')}" unless index
+        if index.nil? && !missing[role]
+          missing[role]=true
+          runner.registerWarning("#{role} '#{name}' not found in hourly results, using the default instead. Available zones: #{zones.map{|z|z[:name]}.join(', ')}")
+        end
         index
       end
-      zones[find_zone.call(room)][:band]=[room_low,room_high] if room
-      index=focus ? find_zone.call(focus) : zones.index{|z|z[:control][:labWindow] || z[:control][:labShade]}
-      periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones, focus: index || 0, room: room ? find_zone.call(room) : nil}
+      room_index=room ? find_zone.call(room,'Room zone') : nil
+      zones[room_index][:band]=[room_low,room_high] if room_index
+      index=focus ? find_zone.call(focus,'Focus zone') : nil
+      index ||= zones.index{|z|z[:control][:labWindow] || z[:control][:labShade]}
+      periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones, focus: index || 0, room: room_index}
     end
     raise 'No hourly weather-period data. Add the reporting measure before running the simulation.' if periods.empty?
     data = JSON.generate({periods: periods, low: low, high: high, persian: language=='Persian'}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
     html = TEMPLATE.sub('__GREENHOUSE_DATA__') { data }
     File.write('report.html', html)
+    register_results(runner, periods.first, low, high)
     runner.registerFinalCondition("Created a local report for #{periods.length} weather period(s) and #{periods.first[:zones].length} zones.")
     true
   rescue StandardError => e
     runner.registerError(e.message)
     false
+  end
+
+  # Key results of the first weather period as measure outputs, so a
+  # workflow (PAT, an OSW, an agent) can compare runs without parsing HTML.
+  def register_results(runner, period, low, high)
+    zone = period[:zones][period[:focus]]
+    temps = (zone[:temp] || []).compact
+    unless temps.empty?
+      runner.registerValue('focus_zone_peak_c', temps.max.round(2), 'C')
+      runner.registerValue('focus_zone_minimum_c', temps.min.round(2), 'C')
+      runner.registerValue('focus_zone_hours_above_limit', temps.count { |t| t > high })
+      runner.registerValue('focus_zone_hours_below_limit', temps.count { |t| t < low })
+    end
+    { heat: 'sensible_heating_kwh', cool: 'sensible_cooling_kwh' }.each do |key, name|
+      total = period[:zones].sum { |z| (z[key] || []).compact.sum }
+      runner.registerValue(name, total.round(2), 'kWh')
+    end
+    return unless period[:room]
+    room = period[:zones][period[:room]]
+    band = room[:band]
+    rtemps = (room[:temp] || []).compact
+    runner.registerValue('room_hours_outside_limits', rtemps.count { |t| t < band[0] || t > band[1] }) if band
+    runner.registerValue('room_heating_kwh', (room[:heat] || []).compact.sum.round(2), 'kWh')
+    runner.registerValue('room_cooling_kwh', (room[:cool] || []).compact.sum.round(2), 'kWh')
   end
 
   TEMPLATE = <<~'HTML'

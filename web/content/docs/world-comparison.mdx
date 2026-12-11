@@ -1,0 +1,48 @@
+---
+title: Around the world
+description: Studio 01 simulated for a full year in 21 cities, without and with Greenhouse Lab. How the runs were made and what they show.
+icon: Globe
+---
+
+The climate explorer on the [home page](/) shows the same small greenhouse in 21 climates, from Moscow to Dubai and from Toronto to Sydney. Each city has two annual EnergyPlus runs on the same building and the same weather: **without** the measures, and **with** Thermal Mass and Shade and Summer Window. The only difference between the two runs is what Greenhouse Lab adds.
+
+## Results
+
+<WorldTable lang="en" />
+
+Hours at 10–30 °C is a simple band for plants; set your crop's own limits in Performance Report.
+
+## The building
+
+Studio 01: an unconditioned 20 m² **Sunspace** with an operable 4.5 m² **East Vent**, against a 40 m² **Studio** heated and cooled with ideal loads at 21/27 °C. The teaching model is deliberately simple, so the world runs make three changes to it, the same in both runs:
+
+- **Air leakage:** 0.5 air changes per hour in the studio and 1.5 in the sunspace. The teaching model is airtight, which overstates heat build-up.
+- **Floor:** a 100 mm concrete topping on the slab. The teaching slab is a massless resistance.
+- **Ground:** the monthly ground temperatures from each city's EPW instead of the 18 °C fallback.
+
+## What Greenhouse Lab adds
+
+The settings follow each city's own climate, from its monthly mean outdoor temperatures:
+
+- **Summer Window** on East Vent, 1.125 m² clear area, opening above 26 °C when outdoors is at least 1 °C cooler and the wind is under 12 m/s, any hour of the day, in the longest run of months with a mean of **12 °C** or more.
+- **Shade** on the fixed glass from 09:00 to 17:00, in the longest run of months with a mean of **16 °C** or more. No shade where no month is that warm.
+- **Water:** four 200 L barrels of equivalent internal mass, all year.
+
+In the southern hemisphere these seasons wrap the new year automatically. The explorer's **Measure inputs** tab shows the exact arguments for each city.
+
+## Reading the results
+
+- Cooling of the room falls almost everywhere, because the sunspace next to it stays cooler. Heating can rise slightly: shade and ventilation also remove some useful winter and spring gain. Both are shown.
+- The same settings are not optimal for every city. They are a sensible start; test your own dates, hours and areas in your model.
+- The runs use typical-year weather (TMYx 2011–2025). A real year, a different building or other limits will give different numbers.
+
+## Reproduce it
+
+The pipeline is in the repository under [`tools/world`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/tree/main/tools/world). It downloads the weather files, prepares each city's model, runs both workflows with the OpenStudio CLI and writes the JSON the site reads.
+
+```bash
+python -I tools/world/fetch_epw.py epw
+python tools/world/run_world.py --openstudio /path/to/openstudio --epw-dir epw
+```
+
+Weather: TMYx files by Linda K. Lawrie and Drury B. Crawley, [climate.onebuilding.org](https://climate.onebuilding.org), derived from NOAA ISD with ERA5 solar data. The files are not redistributed here.

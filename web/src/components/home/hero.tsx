@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { GitHubButton } from "@/components/home/github-button";
-import { HeroWindow } from "@/components/home/hero-window";
+import { ExplorerSection } from "@/components/explorer/explorer-section";
 import { Spotlight } from "@/components/spotlight";
 import type { Dictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
@@ -145,7 +145,7 @@ export function Hero({ lang, t }: { lang: Locale; t: Dictionary }) {
             )}
             style={enterDelay(headlineEnd + 1000)}
           />
-          <HeroWindow lang={lang} t={t.window} />
+          <ExplorerSection lang={lang} t={t.explorer} />
         </div>
       </div>
     </section>

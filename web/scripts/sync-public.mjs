@@ -35,4 +35,7 @@ for (const name of readdirSync(dist)) {
   copied += 1;
 }
 
-console.log(`Copied ${copied} generated files from site-dist into public/`);
+// The world comparison (tools/world/run_world.py): one JSON file per city.
+cpSync(join(web, "data", "world"), join(target, "world"), { recursive: true });
+
+console.log(`Copied ${copied} generated files from site-dist, and the world data, into public/`);

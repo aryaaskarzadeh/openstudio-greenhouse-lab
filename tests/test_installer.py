@@ -117,6 +117,17 @@ class InstallerTest(unittest.TestCase):
         self.invoke("--update", expected=1)
         self.assertEqual(tmp.read_bytes(), b"private")
 
+    def test_desktop_junk_files_are_not_local_changes(self):
+        self.invoke()
+        folder = self.root / "greenhouse_performance_report"
+        for junk in (".DS_Store", "Thumbs.db", "desktop.ini"):
+            (folder / junk).write_bytes(b"added by the file manager")
+        self.invoke("check")
+        self.invoke()
+        self.assertEqual((folder / "Thumbs.db").read_bytes(), b"added by the file manager")
+        (folder / "notes.txt").write_bytes(b"mine")
+        self.invoke(expected=1)
+
     def test_link_refused(self):
         self.root.mkdir(parents=True)
         outside = self.base / "unrelated"

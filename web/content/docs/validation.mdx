@@ -32,6 +32,22 @@ Six runs on three newly drawn plans, 3 m tall. The free-running greenhouse has a
 
 These are integration checks of the measures on new geometry, not predictions for a building in Rasht. No case eliminated all hot hours.
 
+## A third-party model: BESTEST Case 960
+
+To check the measures on a building we did not draw, they were run on the geometry of ASHRAE 140 **Case 960**, the standard attached-sunspace test case, from [BESTEST-GSR](https://github.com/NatLabRockies/BESTEST-GSR) (BSD-style licence). A script gives it Case 960-like constructions (a lightweight back zone, a concrete sunspace and common wall), ideal loads in the back zone at 20/27 °C, light air leakage, and makes one sunspace window operable. Weather: Denver, the case's own climate (TMYx 2011–2025).
+
+| Denver, full year | Without | With Greenhouse Lab |
+| --- | ---: | ---: |
+| Sunspace hours above 35 °C | 345 | 3 |
+| Sunspace hours below 5 °C | 106 | 76 |
+| Sunspace peak | 44.2 °C | 35.3 °C |
+| Back zone cooling | 202 kWh | 104 kWh |
+| Back zone heating | 4058 kWh | 4139 kWh |
+
+With: four 200 L water units, shade on the fixed window May–September 09:00–17:00, and the summer vent April–October at 50% of the window area. Every step finished without errors or warnings. The reproduction scripts are in [`tools/thirdparty`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/tree/main/tools/thirdparty).
+
+See also [Around the world](/docs/world-comparison) for the same comparison on Studio 01 in 21 cities.
+
 ## Simplifications to keep in mind
 
 - **Teaching models.** Studio 01 and the layout plans are simplified. Their envelopes, internal loads and air leakage are not those of a real project: compare **relative** changes between runs, and do not quote absolute loads or temperatures as building performance.

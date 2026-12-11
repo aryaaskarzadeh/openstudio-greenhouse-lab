@@ -15,7 +15,7 @@ import re
 import stat
 import sys
 import tempfile
-import zlib
+
 
 VERSION = "0.4.0"
 # Replaced at site build time. The pip package carries the same files as resources.
@@ -50,7 +50,8 @@ def has_uid(name, contents):
 
 def payload():
     if BUNDLE:
-        raw = zlib.decompress(base64.b85decode(BUNDLE))
+        # Stored without compression so every build of install.py is byte-identical.
+        raw = base64.b85decode(BUNDLE)
         if hashlib.sha256(raw).hexdigest() != DIGEST:
             raise InstallError("Bundle integrity check failed. Download the installer again.")
         data = {k: base64.b64decode(v, validate=True) for k, v in json.loads(raw).items()}
@@ -162,6 +163,9 @@ def reject_link(path):
         raise InstallError(f"Refusing a symbolic link or junction: {path}")
 
 
+OS_JUNK = {".DS_Store", "Thumbs.db", "desktop.ini", "Icon\r"}
+
+
 def inspect_folder(folder, data, update):
     reject_link(folder)
     if not folder.exists():
@@ -174,6 +178,9 @@ def inspect_folder(folder, data, update):
         for entry in location.iterdir():
             reject_link(entry)
             if entry == folder / "resources" and name == "persian_sunspace_retrofit" and entry.is_dir():
+                continue
+            # Files the desktop adds by itself (Finder, Explorer) are not local edits.
+            if entry.name in OS_JUNK and entry.is_file() and entry.stat().st_size < 1_000_000:
                 continue
             key = entry.relative_to(folder).as_posix()
             if key not in filenames(name) or not entry.is_file() or entry.stat().st_size > 1_000_000:
@@ -278,7 +285,7 @@ def main(argv=None):
         print("Greenhouse Lab", VERSION, "ready. 3/3 measures verified.")
         print("Reopen OpenStudio Application and search My Measures for Greenhouse Lab.")
         return 0
-    except (OSError, InstallError, ValueError, zlib.error, configparser.Error, plistlib.InvalidFileException) as exc:
+    except (OSError, InstallError, ValueError, configparser.Error, plistlib.InvalidFileException) as exc:
         print(f"Greenhouse Lab: {exc}", file=sys.stderr)
         return 1
 

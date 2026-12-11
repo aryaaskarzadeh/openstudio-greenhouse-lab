@@ -189,7 +189,8 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(archive.read(member), (self.out/member).read_bytes())
             for name in names:
                 src = ROOT if name == 'LICENSE' else ROOT / 'measures'
-                self.assertEqual(archive.read(name), (src / name).read_bytes())
+                # The ZIP stores LF line endings whatever the checkout uses.
+                self.assertEqual(archive.read(name), (src / name).read_bytes().replace(b'\r\n', b'\n'))
 
     def test_agent_reference_and_sample(self):
         meta = json.loads((self.out/'measures.json').read_text(encoding='utf-8'))
