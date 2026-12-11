@@ -13,3 +13,5 @@ input[type=file]{min-width:0;width:100%;max-width:330px}
 input[type=number]{display:block}.row h2{overflow-wrap:anywhere}
 @media(max-width:620px){header{flex-wrap:wrap;padding:16px}.language{order:-1}.cards,.two,.three{grid-template-columns:1fr}.drop{padding:14px}.toolbar{padding:6px}button{font-size:14px}}
 @media print{.language{display:none}}
+
+[hidden] {display:none!important}
