@@ -20,7 +20,36 @@ const ctx={document,Option:function(text,value){this.text=text;this.value=value}
 vm.runInNewContext(code.replace('__GREENHOUSE_DATA__',JSON.stringify(mock)),ctx,{timeout:5000});
 const n=nodes;
 assert.ok(n.diagnosis.textContent.includes('°C'));
+if(/(?:annual|review)\.html$/.test(input)){
+ const annual=input.endsWith('annual.html');
+ assert.equal(n.loadZone.options[+n.loadZone.value].text,'STUDIO');
+ assert.equal(n.zone.options[+n.zone.value].text,'SUNSPACE');
+ assert.equal(n.loadRows.children.length,annual?12:3);
+ assert.equal(n.loadHeat.textContent,annual?'2282.55 kWh':'18.07 kWh');
+ assert.equal(n.loadCool.textContent,annual?'1472.35 kWh':'15.94 kWh');
+ assert.match(n.diagnosis.textContent,/55\.13 °C/);
+ n.loadZone.value=0;n.loadZone.oninput();
+ assert.equal(n.loadHeat.textContent,'0.00 kWh');
+ assert.equal(n.loadRows.children.length,0);
+ assert.match(n.loadMessage.textContent,/zero/);
+ n.loadZone.value=1;n.loadZone.oninput();
+ if(annual){
+   n.month.selectedIndex=3;n.month.oninput();assert.equal(n.loadRows.children.length,31);
+   n.month.selectedIndex=0;n.month.oninput();
+ }
+}
 if(!process.argv[2]){
+ assert.equal(n.loadHeat.textContent,'—');
+ assert.equal(n.loadRows.children.length,0);
+ assert.match(n.loadMessage.textContent,/No load readings/);
+ vm.runInNewContext("Object.assign(period().zones[1],{heat:[1,null,3,4,0],cool:[1,0,2,0,3]});populate()",ctx);
+ assert.equal(+n.loadZone.value,1);
+ assert.equal(n.loadHeat.textContent,'—');assert.equal(n.loadCool.textContent,'6.00 kWh');
+ assert.match(n.loadMessage.textContent,/Incomplete/);
+ assert.equal(n.loadRows.children.length,2);
+ n.chart.onkeydown({key:'ArrowRight',preventDefault(){}});
+ assert.match(n.diagnosis.textContent,/01-01 04:00/);
+ n.chart.onkeydown({key:'ArrowLeft',preventDefault(){}});
  assert.match(n.diagnosis.textContent,/01-01 03:00/);
  assert.equal(n.events.options.length,2);
  assert.match(n.episode.textContent,/2 h · 6(\.0+)? °C·h/);
