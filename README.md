@@ -1,6 +1,14 @@
-# OpenStudio Greenhouse Lab
+# Greenhouse Lab for OpenStudio
 
 [Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
+
+### Why this kit exists
+
+A hot zone does not tell you whether ventilation was available or the window was already open. Performance Report aligns hourly temperature, airflow, schedules and loads. It points to the relevant control and a test to run, without claiming that correlation proves the cause.
+
+[Agent quick guide](https://openstudio-greenhouse-lab.vercel.app/llms.txt) · [Full guide](https://openstudio-greenhouse-lab.vercel.app/llms-full.txt) · [Input reference](https://openstudio-greenhouse-lab.vercel.app/measures.json)
+
+The measures ZIP includes a purpose-built, weather-free Studio-01.osm for SDK 3.11, START.txt and the input reference. Copy only the three measure folders into My Measures. Use your own EPW. The new daily windows accept overnight ranges. Positive clear area overrides the fraction. Set a separate room band and report language in Performance Report. The sample is a simplified two-zone study. The opening, barrel and shade illustration is conceptual.
 
 ### Start with the OpenStudio measures
 
@@ -87,3 +95,18 @@ Six EnergyPlus 25.2 weather runs used Rasht TMY2, 8,760 hours each. The 3 m tall
 | Corner 5 × 3 with rooms north and east | 3205 | 291 | 39.6 °C |
 
 These are integration checks on newly drawn plans. Ground temperatures used the 18 °C fallback. The annual runs had warnings about absent design days, unused objects, meters and missing optional series, with zero severe errors. No winter mixing was installed in these cases. No case eliminated all hot hours. Change one input per run to isolate individual effects.
+
+
+## Studio 01 lesson validation
+
+EnergyPlus 25.2, Rasht TMY2, 8,760 hours per run. See site/studio-settings.json. Unconditioned Sunspace, ideal loads in Studio. The site uses the March 5–7 excerpt from the fourth run. The fifth run changes only the ventilation start date from June 1 to March 1.
+
+| Case | Sunspace >35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
+|---|---:|---:|---:|---:|
+| Report only | 3446 | 66.17 | 2493.66 | 2655.99 |
+| Two 200 L equivalent water units | 3400 | 60.94 | 2213.78 | 2374.02 |
+| Add scheduled shade | 2827 | 55.13 | 2266.76 | 1739.56 |
+| Add summer vent | 1647 | 55.13 | 2282.55 | 1472.35 |
+| Start ventilation in March | 1225 | 54.30 | 2310.32 | 1331.76 |
+
+The peak hour of the fourth case dropped to 36.30 °C in the fifth case. The annual maximum was still 54.30 °C. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.

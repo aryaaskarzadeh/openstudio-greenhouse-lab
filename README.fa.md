@@ -1,6 +1,12 @@
 <div dir="rtl">
 
-# OpenStudio Greenhouse Lab
+# Greenhouse Lab for OpenStudio
+
+وقتی نمودار دما بالا می‌رود، برای بررسی علت باید ساعت اوج را با دبی، وضعیت برنامه و بارهای همان زون تطبیق دهید. مژر گزارش عملکرد این داده‌ها را کنار هم نشان می‌دهد و یک تغییر قابل آزمون پیشنهاد می‌کند.
+
+در بستهٔ جدید فقط سه پوشهٔ مژر را در My Measures بگذارید. فایل آموزشی Studio-01.osm برای SDK 3.11 است و به فایل اقلیمی شهر شما نیاز دارد. نام گلخانه Sunspace، اتاق Studio و پنجره East Vent است. در گزارش، زبان و حدود مستقل اتاق را تنظیم کنید. در مژر پنجره، مساحت مفید مثبت بر نسبت سطح آزاد اولویت دارد.
+
+[راهنمای ایجنت](https://openstudio-greenhouse-lab.vercel.app/llms.txt) · [ورودی‌های مژرها](https://openstudio-greenhouse-lab.vercel.app/measures.json)
 
 [سایت پروژه](https://openstudio-greenhouse-lab.vercel.app/) · [نمونهٔ راهنمای معمار](https://openstudio-greenhouse-lab.vercel.app/review.html)
 
