@@ -1,0 +1,39 @@
+---
+title: Thermal Mass and Shade
+description: Add water barrels, concrete, brick or stone to a glazed zone, and an optional seasonal shade on its fixed exterior glass.
+icon: Container
+---
+
+`OpenStudio Measures → Greenhouse Lab - Thermal Mass and Shade` · folder `persian_sunspace_retrofit`
+
+A model measure for the zone behind the glass, a sunspace or a greenhouse. Run it on a **copy** of your model, after a baseline with [Performance Report](/docs/measures/performance-report).
+
+## What it changes
+
+- **Thermal mass.** Adds equivalent internal mass to the selected zone: `water`, `concrete`, `brick` or `stone`, as a number of units with a volume and an equivalent diameter. For water, the side and top of each barrel are exposed and the bottom is excluded. No cylinder geometry is drawn in the 3D model.
+- **Seasonal shade (optional).** Adds an exterior shade to the zone's fixed exterior windows, glass doors and skylights, active between the start and end dates and hours. It is withdrawn outside the season, and it never covers an operable window, so a vent stays clear.
+- **Outputs.** Requests zone temperature and energy variables, so Performance Report has what it needs.
+
+Existing shading controls on fixed windows are left alone unless you set `replace_existing` to true.
+
+## How to test it
+
+Change one thing per run, at the same weather and limits:
+
+1. Mass only, shade off.
+2. Shade only, at the season and hours you would really operate.
+3. Both together.
+
+Check winter heating as well as summer peaks: a shade that stays too long, or mass that is too small, can raise the heating load.
+
+## Limits
+
+- Mass is **equivalent internal mass**. A stratified tank, water circulation, evaporation, freezing and barrels shading each other are not modelled.
+- The concrete, brick and stone properties are reviewable defaults, not product data. Check structural loading separately.
+- Water is treated as a solid layer, so short daily swings may reach the mass more slowly than in a real barrel that mixes by convection.
+
+## Inputs
+
+<MeasureArguments measure="persian_sunspace_retrofit" lang="en" />
+
+The **Studio 01** column is the value used in the [tutorial](/docs/quickstart#step2).

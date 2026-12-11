@@ -1,0 +1,16 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Get started---",
+    "index",
+    "installation",
+    "quickstart",
+    "---Measures---",
+    "...measures",
+    "---Tools---",
+    "...tools",
+    "---Reference---",
+    "validation",
+    "agents"
+  ]
+}

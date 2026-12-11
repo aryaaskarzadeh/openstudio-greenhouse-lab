@@ -1,0 +1,40 @@
+---
+title: Performance Report
+description: A reporting measure that lines up each zone's hourly temperature, airflow, schedules and loads, and points to the next setting to test.
+icon: ChartLine
+---
+
+`Reporting Measures → Greenhouse Lab - Performance Report` · folder `greenhouse_performance_report`
+
+A reporting measure. It requests hourly output variables and leaves geometry and HVAC alone, so it is safe to add to any model with named thermal zones. Add it **before** running a weather simulation; it reads the EnergyPlus SQL results.
+
+## What the report shows
+
+- **Hourly charts** of zone air temperature against outdoor air, with the temperature limits you set.
+- **Heating and cooling** sensible loads per zone, in red and blue, grouped by hour, day or month depending on the period.
+- **Compare zones:** hours above and below the limits, peak temperature and degree-hours, ranked across zones.
+- **An event view:** pick a peak or click a point to see the readings and settings of that hour: window schedule, ventilation and mixing flow, window heat gain, wind speed and setpoints. The guidance then suggests a check or a controlled rerun.
+
+Each zone can have its own band. `minimum_c` and `maximum_c` apply to the greenhouse; give a separate room its own `room_minimum_c` and `room_maximum_c` with `room_zone`. Limits only flag hours: they do not change the thermostat.
+
+The report opens in English or Persian (`report_language`) and switches language, period, zone and month without rerunning. Use **Print / PDF** for a review, or **Export hourly CSV** for every zone of the selected weather period.
+
+## Reading it carefully
+
+- The charts show hourly means. Use timestep output for strict limits: short peaks can hide inside an hour.
+- Exported CSV timestamps are EnergyPlus interval ends. The report displays interval starts.
+- Ventilation totals cannot tell several openings apart.
+- A missing reading stays a dash, never a zero.
+- A free-running greenhouse can have zero HVAC load; compare its temperatures too.
+
+The report suggests checks; it never edits the model or proves a cause.
+
+## Where to find it
+
+In OpenStudio Application: **Results Summary → Reports**, sometimes listed as **Custom Report 1**. On disk: `reports/greenhouse_performance_report_report.html` in the project's run folder.
+
+Try the [72-hour sample](/review.html) and the [annual sample](/annual.html) first.
+
+## Inputs
+
+<MeasureArguments measure="greenhouse_performance_report" lang="en" />

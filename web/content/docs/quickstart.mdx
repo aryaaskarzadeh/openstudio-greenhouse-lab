@@ -1,0 +1,129 @@
+---
+title: Studio 01 tutorial
+description: Six steps on a small included model, from a baseline run to comparing two ventilation designs.
+icon: GraduationCap
+---
+
+**Studio 01** is a purpose-built, weather-free model for OpenStudio SDK 3.11: an unconditioned 20 m² **Sunspace** with an operable **East Vent** (4.5 m²), and a 40 m² **Studio** with ideal heating and cooling at 21/27 °C. Its envelope, loads and ground conditions are simplified. It ships in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip) with `START.txt`; bring your own EPW.
+
+The numbers below come from Rasht runs of this model. Your EPW and constructions will give different results.
+
+## Install the kit and run the baseline [#step1]
+
+`Measures → Reporting Measures`
+
+[Install the measures](/docs/installation) first. Then start with the unmodified model and keep this run as your reference.
+
+1. Put `Studio-01.osm` from the kit in its own project folder. If the installer succeeded, skip copying the measures by hand.
+2. Open a copy of `Studio-01.osm`. Assign your EPW in **Site**. Sunspace is unconditioned; Studio has ideal loads with 21/27 °C setpoints.
+3. Drag only **Performance Report** into **Reporting Measures**. Set `focus_zone` to `Sunspace` and `room_zone` to `Studio`. Run a weather simulation and save the HTML report before the next run.
+
+Look for both zones in the report. Keep this baseline in a separate folder.
+
+![Performance Report under Reporting Measures in OpenStudio](/lesson-1.png)
+
+<Accordions>
+  <Accordion title="Why is the measure missing?">
+    Check for an extra ZIP wrapper folder. The path from My Measures should end in `greenhouse_performance_report/measure.rb`. Check the directory configured in this installation, especially if you use several versions.
+  </Accordion>
+</Accordions>
+
+## Test water and shade separately [#step2]
+
+`OpenStudio Measures → Thermal Mass and Shade`
+
+Water stores heat; a screen reduces solar gains. Use separate runs to tell the effects apart.
+
+1. In a design copy choose `Sunspace`. Select `water`, two units, 200 L each and 0.58 m diameter. Leave seasonal shade off for the first run.
+2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers.
+3. Enable seasonal shade. Use March 23 to October 31, from 09:00 until 17:00. Check the effect on winter heating as well as summer peaks.
+
+In this model only the fixed panes receive shade. East Vent stays uncovered.
+
+![Thermal Mass and Shade inputs in OpenStudio](/lesson-2.png)
+
+<Accordions>
+  <Accordion title="Why is some glass unshaded?">
+    The measure shades fixed exterior windows. Confirm the parent surface faces outdoors and check for existing shading controls before allowing their replacement. The operable vent is kept clear.
+  </Accordion>
+</Accordions>
+
+## Set a useful opening area [#step3]
+
+`OpenStudio Measures → Summer Window`
+
+A permitted opening still needs cooler outdoor air and suitable wind.
+
+1. Select `East Vent`. Its gross area is 4.5 m². Enter 1.125 m² directly, or leave `clear_area_m2` at zero and set the fraction to 0.25. A positive area takes precedence.
+2. Try a 26 °C indoor threshold and a 1 °C minimum indoor-minus-outdoor difference. The example uses 1 m effective height and a 12 m/s maximum wind speed.
+3. Start with June 1 to September 30 and 08:00–20:00. Hours follow simulation time; for a night-only test use 20 to 6. The end hour is excluded.
+
+Check both the opening schedule and the ventilation flow. A value of 1 permits ventilation; it does not guarantee a flow rate.
+
+![Summer Window inputs in OpenStudio](/lesson-3.png)
+
+<Accordions>
+  <Accordion title="Why is my window unavailable?">
+    Check that it is an `OperableWindow` on an `Outdoors` surface, and the space's thermal zone. If the project uses AirflowNetwork or another zone ventilation object, review that control instead of adding a duplicate flow path.
+  </Accordion>
+</Accordions>
+
+## Give the room its own limits [#step4]
+
+`Reporting Measures → Performance Report → Edit`
+
+Report limits flag hours for review. They leave the thermostat unchanged.
+
+1. Keep one Performance Report. Enter `Sunspace` as the starting zone and use 5–35 °C for this exercise. `Auto` also recognizes zones with toolkit controls.
+2. Enter `Studio` for the room and use 20–28 °C. For a standalone greenhouse, leave `room_zone` as `None`. Replace the example limits with your project's requirements.
+3. Choose English or Persian. Run with the same EPW, run period and occupancy as the baseline. Read `eplusout.err` if the run fails.
+
+Switch between Sunspace and Studio: each keeps its own temperature band.
+
+![Performance Report limits in OpenStudio](/lesson-4.png)
+
+<Accordions>
+  <Accordion title="Why is the report missing?">
+    Add the reporting measure before running. A weather run and EnergyPlus SQL results are required. If the run failed, read the first `Severe` entry in `eplusout.err`.
+  </Accordion>
+</Accordions>
+
+## Inspect the hour, then the year [#step5]
+
+`Results Summary → Reports → Performance Report`
+
+1. Choose the report, sometimes listed as **Custom Report 1**. You can also open `reports/greenhouse_performance_report_report.html` in the project's run folder.
+2. Choose `SUNSPACE` and select March 6 at 13:00. Compare the green zone trace with the grey outdoor line. The window schedule was zero even though outdoors was cooler.
+3. Heating is red and cooling blue; a dash means missing data. Compare annual totals in the full run: the [72-hour sample](/review.html) is an excerpt.
+
+Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 18.07 kWh of heating and 15.94 kWh of cooling. The selected hour shows 55.1 °C indoors, 31.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
+
+![The Performance Report chart at March 6, 13:00](/results.png)
+
+<Accordions>
+  <Accordion title="Why is the room temperature flat?">
+    Check whether the temperature follows a heating or cooling setpoint while the corresponding load is active. If it does, the system is holding the target. Otherwise check the selected series, zone and frequency.
+  </Accordion>
+</Accordions>
+
+## Test the opening date [#step6]
+
+`Summer Window → Start (MM-DD) → 03-01`
+
+Change only the start date from June 1 to March 1. Keep the end date, flow controls and weather fixed.
+
+1. Run the model again. At the same hour in our test the sunspace fell from 55.1 to 36.3 °C. This is a point comparison, not the annual maximum.
+2. Over 8,760 hours the number above 35 °C fell from 1,647 to 1,225. The annual peak still reached 54.3 °C. Check the remaining episodes.
+3. Room cooling fell by 140.6 thermal kWh, while heating rose by 27.8 kWh. Compare both loads and room comfort before keeping the change.
+
+![Comparing the two runs](/lesson-6.png)
+
+<Accordions>
+  <Accordion title="Does this prove what caused the peak?">
+    No. Hourly averages can hide short events, and several controls can act together. Inspect shorter intervals and compare controlled runs before changing the design.
+  </Accordion>
+</Accordions>
+
+## Save the results [#export]
+
+Open the HTML report in a browser. Use **Print / PDF** for a review, or **Export hourly CSV** for all zones of the selected weather period. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).

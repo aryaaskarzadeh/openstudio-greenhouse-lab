@@ -1,0 +1,30 @@
+---
+title: Companion app
+description: An optional local app for Windows or Python that charts SQL and CSV results and runs batches of up to six designs.
+icon: AppWindow
+---
+
+The measures work on their own inside OpenStudio. The companion app is optional: it reads results, and with OpenStudio installed it compares up to six designs in one go. Everything runs on your computer and the original files are not changed.
+
+## Start it
+
+- **Windows x64:** download the [Windows bundle](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip), extract it and open `OpenStudioGreenhouseLab.exe`. A portable Python runtime is included.
+- **From source:** with Python 3.10 or later, run `python app.py` in the repository, or `pip install .` then `openstudio-greenhouse-lab`.
+
+English is the default; choose فارسی for right-to-left navigation. Offline reports include both languages.
+
+## Use it
+
+1. Open an EnergyPlus SQL, a DView CSV or a CSV with units. Try the [synthetic sample](/example.csv) first.
+2. Select air temperature, operative temperature and the available thermostat setpoints. Filter by date and hour, then export an HTML report.
+3. To simulate, install OpenStudio Application with EnergyPlus, or set `OPENSTUDIO_CLI`. Provide an OSM and an EPW, confirm the project type and zones, and pick mass, shade and temperature limits. Results go to `OpenStudio-Greenhouse-Lab-Results` in your home folder.
+
+## Choosing a project type
+
+| Project | Choose | How designs are ranked |
+| --- | --- | --- |
+| Standalone greenhouse | A greenhouse zone, no room | Greenhouse heating plus cooling, then degree-hours outside the band for ties |
+| Attached sunspace | A greenhouse zone and a separate room | Room heating plus cooling, subject to both zones' limits |
+| Existing results | SQL or CSV | Charts and summaries only |
+
+"Best" means the lowest sensible load **among the tested designs that meet the stated limits**: not a global or economic optimum. Fan power, cost and full humidity or radiant comfort are not assessed.

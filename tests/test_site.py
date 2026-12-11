@@ -148,7 +148,13 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(period['zones']), 2)
         self.assertGreater(max(period['zones'][0]['temp']), data['high'])
         self.assertNotIn('C:\\Users\\', demo)
-        self.assertEqual(json.loads((ROOT / 'vercel.json').read_text())['outputDirectory'], 'site-dist')
+        # The Next.js site in web/ is deployed; it copies site-dist beside its pages
+        # and replaces the old landing and guide, whose URLs redirect to the docs.
+        vercel = json.loads((ROOT / 'vercel.json').read_text())
+        self.assertEqual(vercel['outputDirectory'], 'web/out')
+        self.assertTrue(vercel['buildCommand'].startswith('python3 build_site.py && '))
+        moved = {r['source']: r['destination'] for r in vercel['redirects'] if 'has' not in r}
+        self.assertEqual(moved['/guide.html'], '/docs/quickstart')
 
     def test_annual_and_short_report_are_same_simulation(self):
         def period(page):
