@@ -9,14 +9,25 @@ its installer.
 Examples:
   uv run openstudio.py                      choose interactively
   uv run openstudio.py list app             versions and whether they download directly
-  uv run openstudio.py app                  newest OpenStudio Application with a public installer
+  uv run openstudio.py app                  newest OpenStudio Application with a public installer (a newer -rc when the latest stable is members-only)
   uv run openstudio.py app --version 1.8.0
   uv run openstudio.py sdk --version 3.11.0
   uv run openstudio.py sketchup --sketchup 2024
 
 Installers come only from the official GitHub releases of the OpenStudio
 Coalition and NREL/NLR. Nothing is installed silently: the operating system's
-own installer opens, and administrator approval stays with you. Stable
+own installer opens, and administrator approval stays with you.
+
+Without --version the newest stable release is used if it has a file for your
+computer. If it has none (the Application's 1.9+ stable releases are members-only),
+a newer release candidate (-rc) is used, else the newest stable release that has a
+file. Alpha and beta tags are never chosen automatically; ask for them with --version.
+
+Integrity: a file is launched (or a SketchUp plug-in extracted) only after its
+SHA-256 matched the digest GitHub publishes for it. A cached copy is reused only
+when it matches that digest too. If GitHub publishes no digest the file is only
+downloaded, its SHA-256 is printed, and you check it yourself; --allow-unverified
+lets you launch it anyway. Stable
 OpenStudio Application releases since 1.9 are published in the members area of
 openstudiocoalition.org (a free account); for those the page opens instead.
 """
@@ -26,15 +37,16 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
+import shlex
 import shutil
-import subprocess
+import subprocess  # nosec B404 - only runs macOS 'open' on the installer
 import sys
 import time
 import urllib.request
 import webbrowser
 import zipfile
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 
 REPOS = {
     "app": "openstudiocoalition/OpenStudioApplication",
@@ -146,7 +158,10 @@ def describe(kind, release, plat):
 # ---------------------------------------------------------------- download
 
 def download(asset, folder, quiet=False):
-    """Download one release file and check GitHub's SHA-256. Reuses a verified copy."""
+    """Download one release file and check GitHub's SHA-256.
+
+    Returns (path, sha256, verified). `verified` is True only when the file matches a
+    digest GitHub published. A cached copy is reused only when it matches that digest."""
     folder.mkdir(parents=True, exist_ok=True)
     name = PurePosixPath(asset["name"]).name
     if name != asset["name"] or name.startswith("."):
@@ -161,9 +176,11 @@ def download(asset, folder, quiet=False):
                 h.update(block)
         return h.hexdigest()
 
-    if target.exists() and target.stat().st_size == asset["size"] and (not expected or sha256(target) == expected):
-        print(f"Using the verified copy in {target}")
-        return target
+    if expected and target.exists() and target.stat().st_size == asset["size"]:
+        cached = sha256(target)
+        if cached == expected:
+            print(f"Using the copy in {target}; its SHA-256 matches GitHub's digest.")
+            return target, cached, True
     url = asset["browser_download_url"]
     if not url.startswith("https://github.com/"):
         raise SetupError(f"Refusing a download outside github.com: {url}")
@@ -183,20 +200,26 @@ def download(asset, folder, quiet=False):
     if part.stat().st_size != asset["size"]:
         part.unlink()
         raise SetupError("The download was incomplete. Run the command again.")
+    actual = sha256(part)
     if expected:
-        if sha256(part) != expected:
+        if actual != expected:
             part.unlink()
             raise SetupError("The file does not match GitHub's SHA-256. It was deleted. Run the command again.")
         print("SHA-256 matches GitHub's published digest.")
-    else:
-        print("GitHub publishes no digest for this file; it was not checked.")
     part.replace(target)
-    return target
+    return target, actual, bool(expected)
 
 
 def default_folder():
     downloads = Path.home() / "Downloads"
     return (downloads if downloads.is_dir() else Path.home()) / "OpenStudio installers"
+
+
+def report_unverified(path, digest):
+    print("WARNING: GitHub publishes no SHA-256 digest for this file, so it could NOT be verified.")
+    print(f"  File:    {path}")
+    print(f"  SHA-256: {digest}")
+    print("Check it against a source you trust before running it. It was not opened.")
 
 
 def launch_installer(path, plat):
@@ -208,7 +231,7 @@ def launch_installer(path, plat):
         subprocess.run(["open", str(path)], check=False)  # nosec B603 B607
     else:
         print("Install it with:")
-        print(f"  sudo apt install '{path}'")
+        print(f"  sudo apt install {shlex.quote(str(Path(path).resolve()))}")
 
 
 # ---------------------------------------------------------------- SketchUp
@@ -279,15 +302,30 @@ def choose_release(kind, version, plat):
             if version_of(r["tag_name"]) == wanted:
                 return r
         raise SetupError(f"{LABELS[kind]} {wanted} not found. Run: list {kind}")
-    # Newest release that has a file for this computer: stable first, then candidates.
-    usable = [r for r in rels if pick_asset(kind, r, plat)]
-    stable = [r for r in usable if not r.get("prerelease")]
-    newest_stable = max(stable, key=lambda r: numeric(version_of(r["tag_name"])), default=None)
-    newest_any = max(usable, key=lambda r: numeric(version_of(r["tag_name"])), default=None)
-    if newest_any and (not newest_stable or numeric(version_of(newest_any["tag_name"])) > numeric(version_of(newest_stable["tag_name"]))):
-        return newest_any
-    if newest_stable:
+    # The newest stable release wins if it has a file for this computer. If it has none
+    # (members-only), take a newer -rc with a file, else the newest stable with a file.
+    # Alpha and beta tags are never picked automatically.
+    def key(r):
+        return numeric(version_of(r["tag_name"]))
+
+    def tag(r):
+        return r["tag_name"].lower()
+
+    def is_stable(r):
+        return not r.get("prerelease") and "-" not in version_of(tag(r))
+
+    stable_all = [r for r in rels if is_stable(r)]
+    newest_stable = max(stable_all, key=key, default=None)
+    if newest_stable and pick_asset(kind, newest_stable, plat):
         return newest_stable
+    usable = [r for r in rels if pick_asset(kind, r, plat)]
+    floor = key(newest_stable) if newest_stable else ()
+    candidates = [r for r in usable if "-rc" in tag(r) and "alpha" not in tag(r) and "beta" not in tag(r) and key(r) > floor]
+    if candidates:
+        return max(candidates, key=key)
+    usable_stable = [r for r in usable if is_stable(r)]
+    if usable_stable:
+        return max(usable_stable, key=key)
     raise SetupError(f"No {LABELS[kind]} download for this computer. Run: list {kind}")
 
 
@@ -314,11 +352,19 @@ def cmd_install(kind, args, plat):
     if args.dry_run:
         print(f"Would download {asset['name']} ({asset['size'] / 1e6:.0f} MB) to {args.dir or default_folder()}")
         return 0
-    path = download(asset, Path(args.dir) if args.dir else default_folder())
+    path, digest, verified = download(asset, Path(args.dir) if args.dir else default_folder())
     if args.download_only:
         print(f"Saved {path}")
-    else:
+        if not verified:
+            report_unverified(path, digest)
+    elif verified or args.allow_unverified:
+        if not verified:
+            print(f"Launching an UNVERIFIED file (SHA-256 {digest}) because --allow-unverified was given.")
         launch_installer(path, plat)
+    else:
+        print(f"Saved {path}")
+        report_unverified(path, digest)
+        print("To open it anyway, run the command again with --allow-unverified.")
     return 0
 
 
@@ -351,7 +397,12 @@ def cmd_sketchup(args, plat):
     if args.dry_run:
         print(f"Would download {asset['name']} and install it into {plugins}")
         return 0
-    rbz = download(asset, Path(args.dir) if args.dir else default_folder() / f"sketchup-plugin-{v}", quiet=True)
+    rbz, digest, verified = download(asset, Path(args.dir) if args.dir else default_folder() / f"sketchup-plugin-{v}", quiet=True)
+    if not verified:
+        report_unverified(rbz, digest)
+        if not args.allow_unverified:
+            raise SetupError("Not extracting an unverified plug-in. Check the file, then add --allow-unverified.")
+        print("Installing an UNVERIFIED plug-in because --allow-unverified was given.")
     install_plugin(rbz, plugins, update=args.update, dry_run=False)
     return 0
 
@@ -370,10 +421,10 @@ def interactive(plat):
     if not kind:
         raise SetupError("Choose 1, 2, 3 or 4.")
     if kind == "sketchup":
-        return cmd_sketchup(argparse.Namespace(sketchup=None, version=None, plugins_dir=None, dir=None, update=False, dry_run=False), plat)
+        return cmd_sketchup(argparse.Namespace(sketchup=None, version=None, plugins_dir=None, dir=None, update=False, dry_run=False, allow_unverified=False), plat)
     cmd_list(kind, plat)
-    version = input("Version (Enter for the newest direct download): ").strip() or None
-    return cmd_install(kind, argparse.Namespace(version=version, dir=None, download_only=False, dry_run=False), plat)
+    version = input("Version (Enter for the newest recommended direct download): ").strip() or None
+    return cmd_install(kind, argparse.Namespace(version=version, dir=None, download_only=False, dry_run=False, allow_unverified=False), plat)
 
 
 def main(argv=None):
@@ -385,9 +436,10 @@ def main(argv=None):
     listing.add_argument("kind", choices=("app", "sdk", "sketchup"), nargs="?", default="app")
     for kind in ("app", "sdk"):
         p = sub.add_parser(kind, help=f"download and open the {LABELS[kind]} installer")
-        p.add_argument("--version", help="for example 1.12.0-rc2 or 3.11.0 (default: newest direct download)")
+        p.add_argument("--version", help="for example 1.12.0-rc2 or 3.11.0 (default: newest stable, or a newer -rc when that stable has no direct download)")
         p.add_argument("--dir", help="where to save the installer")
         p.add_argument("--download-only", action="store_true", help="save the installer without opening it")
+        p.add_argument("--allow-unverified", action="store_true", help="open the installer even if GitHub published no SHA-256 for it")
         p.add_argument("--dry-run", action="store_true", help="show what would happen")
     s = sub.add_parser("sketchup", help="install the OpenStudio SketchUp Plug-in")
     s.add_argument("--sketchup", type=int, help="SketchUp year, for example 2024 (default: newest found)")
@@ -395,6 +447,7 @@ def main(argv=None):
     s.add_argument("--plugins-dir", help="SketchUp Plugins folder, if not the standard one")
     s.add_argument("--dir", help="where to keep the downloaded .rbz")
     s.add_argument("--update", action="store_true", help="back up and replace an installed OpenStudio plug-in")
+    s.add_argument("--allow-unverified", action="store_true", help="install the plug-in even if GitHub published no SHA-256 for it")
     s.add_argument("--dry-run", action="store_true", help="show what would happen")
     args = parser.parse_args(argv)
     plat = current_platform()

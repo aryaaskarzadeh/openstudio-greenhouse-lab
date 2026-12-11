@@ -101,8 +101,8 @@ def build_review(root, output, footer):
     @font-face{font-family:Geist;src:url(geist-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
     @font-face{font-family:Vazir;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}""")
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
-        '<a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
-        '<a href="guide.html#step5" data-fa="آموزش">Docs</a>')
+        '<a class="brand" dir="ltr" href="/"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
+        '<a href="/docs/quickstart#step5" data-fa="آموزش">Docs</a>')
     for warm, green in (
         ('#975615', '#176849'), ('#efb574', '#79d7aa'),
         ('#fff7e9', '#ecf7f0'), ('#33271c', '#183326'),
@@ -179,7 +179,7 @@ def build_manual(output, origin):
                 end = block.index('<div class="walk">', start)
                 setup, block = block[start:end], block[:start] + block[end:]
             title, *items=localized(block,fa)
-            lines += [f'## {title}', '', f'[OpenStudio](/guide.html?lang={"fa" if fa else "en"}#{key})', '']
+            lines += [f'## {title}', '', f'[OpenStudio]({"/fa" if fa else ""}/docs/quickstart#{key})', '']
             route = re.search(r'<bdi dir="ltr">([^<]+)</bdi>',block)
             if route:
                 lines += ['\x60'+unescape(route[1])+'\x60', '']

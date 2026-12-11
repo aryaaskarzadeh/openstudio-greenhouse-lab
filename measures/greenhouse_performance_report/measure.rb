@@ -191,17 +191,17 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     zone = period[:zones][period[:focus]]
     temps = (zone[:temp] || []).compact
     unless temps.empty?
-      values << ['focus_zone_peak_c', temps.max.round(2), 'C']
-      values << ['focus_zone_minimum_c', temps.min.round(2), 'C']
+      values << ['focus_zone_peak_c', temps.max.to_f.round(2), 'C']
+      values << ['focus_zone_minimum_c', temps.min.to_f.round(2), 'C']
       values << ['focus_zone_hours_above_limit', temps.count { |t| t > high }, nil]
       values << ['focus_zone_hours_below_limit', temps.count { |t| t < low }, nil]
-      values << ['focus_zone_degree_hours_above_limit', temps.sum { |t| [t - high, 0].max }.round(2), 'C-h']
-      values << ['focus_zone_degree_hours_below_limit', temps.sum { |t| [low - t, 0].max }.round(2), 'C-h']
+      values << ['focus_zone_degree_hours_above_limit', temps.sum(0.0) { |t| [t - high, 0.0].max }.round(2), 'C-h']
+      values << ['focus_zone_degree_hours_below_limit', temps.sum(0.0) { |t| [low - t, 0.0].max }.round(2), 'C-h']
       values << ['focus_zone_plant_band_hours', temps.count { |t| t >= plant_low && t <= plant_high }, nil]
     end
     { heat: 'sensible_heating_kwh', cool: 'sensible_cooling_kwh' }.each do |key, name|
-      total = period[:zones].sum { |z| (z[key] || []).compact.sum }
-      values << [name, total.round(2), 'kWh']
+      total = period[:zones].sum(0.0) { |z| (z[key] || []).compact.sum(0.0) }
+      values << [name, total.to_f.round(2), 'kWh']
     end
     if period[:room]
       room = period[:zones][period[:room]]
@@ -209,10 +209,10 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       rtemps = (room[:temp] || []).compact
       if band
         values << ['room_hours_outside_limits', rtemps.count { |t| t < band[0] || t > band[1] }, nil]
-        values << ['room_degree_hours_outside_limits', rtemps.sum { |t| [band[0] - t, t - band[1], 0].max }.round(2), 'C-h']
+        values << ['room_degree_hours_outside_limits', rtemps.sum(0.0) { |t| [band[0] - t, t - band[1], 0.0].max }.round(2), 'C-h']
       end
-      values << ['room_heating_kwh', (room[:heat] || []).compact.sum.round(2), 'kWh']
-      values << ['room_cooling_kwh', (room[:cool] || []).compact.sum.round(2), 'kWh']
+      values << ['room_heating_kwh', (room[:heat] || []).compact.sum(0.0).round(2), 'kWh']
+      values << ['room_cooling_kwh', (room[:cool] || []).compact.sum(0.0).round(2), 'kWh']
     end
     values
   end
@@ -378,8 +378,12 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     a.download='Greenhouse-summary.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   };
+  // summarize() walks every zone x 8760 h and depends only on the period (limits and
+  // plant band are fixed in `data`), so compute it once per weather period.
+  const summaries=new Map();
+  function cachedSummary(p){let s=summaries.get(p);if(!s){s=summarize(p);summaries.set(p,s)}return s}
   function renderGlance(){
-    const p=period(),s=summarize(p),body=$('glanceBody'),dash=v=>num(v)?String(v):'—';
+    const p=period(),s=cachedSummary(p),body=$('glanceBody'),dash=v=>num(v)?String(v):'—';
     body.textContent='';
     $('glanceScope').textContent=tr('Weather period · ','دورهٔ شبیه‌سازی · ')+p.name+' · '+s.hours+' h';
     function group(title,name,cells){

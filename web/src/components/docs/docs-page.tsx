@@ -20,6 +20,13 @@ import { docsJsonLd } from "@/lib/structured-data";
 
 const editLabel = { en: "Edit this page on GitHub", fa: "ویرایش این صفحه در گیت‌هاب" } as const;
 
+const FILE_LINK = /\.(?:py|sha256|zip|html|json|txt|csv|osm|epw|png|pdf)(?:[?#].*)?$/i;
+
+/** Links to downloads and static files (and `/api/`), which `next/link` must not prefetch. */
+function isFileHref(href: string | undefined) {
+  return !!href && (href.startsWith("/api/") || FILE_LINK.test(href));
+}
+
 /**
  * A docs page in one language, after dimah-s3's docs page: the title, the
  * description, then the body, each entering in turn.
@@ -43,16 +50,20 @@ export async function DocsPageView({ lang, slug }: { lang: Locale; slug?: string
         <MDX
           components={getMDXComponents({
             // Absolute docs links in a Persian page stay in Persian.
-            a: (props) => (
-              <RelativeLink
-                {...props}
-                href={
-                  lang !== "en" && props.href?.startsWith("/docs")
-                    ? localePath(lang, props.href)
-                    : props.href
-                }
-              />
-            ),
+            a: (props) =>
+              isFileHref(props.href) ? (
+                // A file, not an app route: a plain link, so Next does not prefetch it.
+                <a {...props} />
+              ) : (
+                <RelativeLink
+                  {...props}
+                  href={
+                    lang !== "en" && props.href?.startsWith("/docs")
+                      ? localePath(lang, props.href)
+                      : props.href
+                  }
+                />
+              ),
           })}
         />
       </DocsBody>

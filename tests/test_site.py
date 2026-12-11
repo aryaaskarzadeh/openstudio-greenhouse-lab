@@ -75,7 +75,8 @@ class SiteTest(unittest.TestCase):
     def test_links_and_demo(self):
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('filePick', page)
-        self.assertIn('guide.html', page)
+        self.assertIn('href="/docs/quickstart', page)
+        self.assertNotIn('href="guide.html', page)
         guide = (self.out / 'guide.html').read_text(encoding='utf-8')
         self.assertEqual(guide.count('class="panel"'), 6)
         self.assertIn('Export hourly CSV', guide)
@@ -118,7 +119,7 @@ class SiteTest(unittest.TestCase):
         ids = re.findall(r' id="([^"]+)"', guide)
         self.assertEqual(len(ids), len(set(ids)))
         for number in range(1, 7):
-            self.assertIn(f'href="guide.html#step{number}"', home)
+            self.assertIn(f'href="/docs/quickstart#step{number}"', home)
             self.assertIn(f'href="#step{number}"', guide)
             chapter = guide.split(f'id="step{number}"', 1)[1].split('</section>', 1)[0]
             self.assertEqual(chapter.count('<li data-fa='), 3)
@@ -132,6 +133,8 @@ class SiteTest(unittest.TestCase):
         for link in re.findall(r'(?:src|href)="([^"]+)"', page):
             if link.startswith('#'):
                 self.assertIn('id="' + link[1:] + '"', page)
+            elif re.match(r'/(?:fa)?(?:$|[#/]|docs(?:[/#]|$))', link):
+                continue  # a route of the Next.js site, not a file in site-dist
             elif not link.startswith('https://github.com/'):
                 path, _, anchor = link.partition('#')
                 self.assertTrue((self.out / path).is_file(), link)
@@ -155,6 +158,13 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(vercel['buildCommand'].startswith('python3 build_site.py && '))
         moved = {r['source']: r['destination'] for r in vercel['redirects'] if 'has' not in r}
         self.assertEqual(moved['/guide.html'], '/docs/quickstart')
+        headers = {h['key']: h['value'] for rule in vercel['headers'] if rule['source'] == '/(.*)' for h in rule['headers']}
+        csp = headers['Content-Security-Policy']
+        for directive in ("object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"):
+            self.assertIn(directive, csp)
+        # Next export needs inline scripts, and the offline reports carry their own meta CSP.
+        self.assertNotIn('script-src', csp)
+        self.assertNotIn('preload', headers['Strict-Transport-Security'])
 
     def test_annual_and_short_report_are_same_simulation(self):
         def period(page):

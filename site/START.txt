@@ -1,5 +1,5 @@
 GREENHOUSE LAB / STUDIO 01
-OpenStudio SDK 3.11.0 · EnergyPlus 25.2 · https://openstudio-greenhouse-lab.vercel.app/guide.html
+OpenStudio SDK 3.11.0 · EnergyPlus 25.2 · https://openstudio-greenhouse-lab.vercel.app/docs/quickstart
 
 Optional one-command installation with uv: uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 After 3/3 verified, reopen the application and skip the manual measure copy below. No uv? Save https://openstudio-greenhouse-lab.vercel.app/install.py and run python install.py (Python 3.10+).
@@ -15,4 +15,4 @@ After 3/3 verified, reopen the application and skip the manual measure copy belo
 راهنمای سریع
 بعد از نصب خودکار، برنامه را دوباره باز کنید و از کپی دستی مژرها صرف‌نظر کنید. برای نصب دستی مراحل زیر را انجام دهید.
 فقط سه پوشهٔ مژر را در My Measures بگذارید. فایل Studio-01.osm را جداگانه در پوشهٔ پروژه باز کنید و فایل آب‌وهوای EPW شهر خودتان را بدهید. ابتدا فقط گزارش عملکرد را اجرا و ذخیره کنید. برای زبان فارسی در Report language گزینهٔ Persian را بزنید. سپس در یک کپی از پروژه جرم، سایه و بازشو را مرحله‌به‌مرحله آزمایش کنید. نام گلخانه Sunspace، نام اتاق Studio و نام پنجره East Vent است. مثال‌ها آموزشی‌اند و اختلاط زمستانی جزو این سه مژر نیست.
-https://openstudio-greenhouse-lab.vercel.app/guide.html?lang=fa
+https://openstudio-greenhouse-lab.vercel.app/fa/docs/quickstart
