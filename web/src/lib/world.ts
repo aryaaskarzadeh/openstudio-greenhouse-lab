@@ -1,10 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { geoEqualEarth, geoMercator, geoPath } from "d3-geo";
-import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import { feature } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
-import land110 from "world-atlas/land-110m.json";
 import type { Locale } from "./i18n";
 
 /*
@@ -140,67 +135,4 @@ export function placeName(key: string, lang: Locale) {
 
 export function countryName(code: string, lang: Locale) {
   return countryNames[code]?.[lang] ?? code;
-}
-
-export const MAP_WIDTH = 640;
-export const MAP_HEIGHT = 312;
-export const INSET_WIDTH = 210;
-export const INSET_HEIGHT = 150;
-
-/** Land outlines (Natural Earth 110 m, public domain) and the cities, projected. */
-export function worldMap(cities: CitySummary[]) {
-  const topology = land110 as unknown as Topology<{ land: GeometryCollection }>;
-  const land = feature(topology, topology.objects.land) as FeatureCollection<Polygon | MultiPolygon>;
-  const projection = geoEqualEarth().fitExtent(
-    [
-      [4, 4],
-      [MAP_WIDTH - 4, MAP_HEIGHT - 4],
-    ],
-    { type: "Sphere" },
-  );
-  const path = geoPath(projection);
-  // Iran in detail: its cities sit too close together at world scale.
-  const iranBox = {
-    type: "Feature" as const,
-    properties: {},
-    geometry: {
-      type: "Polygon" as const,
-      coordinates: [[[43.5, 24.5], [64, 24.5], [64, 40], [43.5, 40], [43.5, 24.5]]],
-    },
-  };
-  const inset = geoMercator()
-    .fitExtent(
-      [
-        [6, 6],
-        [INSET_WIDTH - 6, INSET_HEIGHT - 6],
-      ],
-      iranBox,
-    )
-    .clipExtent([
-      [0, 0],
-      [INSET_WIDTH, INSET_HEIGHT],
-    ]);
-  const insetPath = geoPath(inset);
-  const iran = cities.filter((c) => c.country === "IRN");
-  return {
-    inset: {
-      land: insetPath(land) ?? "",
-      points: Object.fromEntries(
-        iran.map((c) => {
-          const [x, y] = inset([c.lon, c.lat]) ?? [0, 0];
-          return [c.key, [Math.round(x * 10) / 10, Math.round(y * 10) / 10]];
-        }),
-      ) as Record<string, [number, number]>,
-      width: INSET_WIDTH,
-      height: INSET_HEIGHT,
-    },
-    sphere: path({ type: "Sphere" }) ?? "",
-    land: path(land) ?? "",
-    points: Object.fromEntries(
-      cities.map((c) => {
-        const [x, y] = projection([c.lon, c.lat]) ?? [0, 0];
-        return [c.key, [Math.round(x * 10) / 10, Math.round(y * 10) / 10]];
-      }),
-    ) as Record<string, [number, number]>,
-  };
 }
