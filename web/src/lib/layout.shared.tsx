@@ -31,6 +31,12 @@ export function baseOptions(lang: Locale): BaseLayoutProps {
         on: "nav",
       },
       {
+        text: t.downloads,
+        url: localePath(lang, "/docs/downloads"),
+        active: "url",
+        on: "nav",
+      },
+      {
         text: t.report,
         url: `/review.html?lang=${lang}`,
         on: "nav",

@@ -15,6 +15,8 @@ import { alternates } from "@/lib/metadata";
 import { enterPart } from "@/lib/motion";
 import { githubContentUrl } from "@/lib/shared";
 import { source } from "@/lib/source";
+import { JsonLd } from "@/components/json-ld";
+import { docsJsonLd } from "@/lib/structured-data";
 
 const editLabel = { en: "Edit this page on GitHub", fa: "ویرایش این صفحه در گیت‌هاب" } as const;
 
@@ -32,6 +34,7 @@ export async function DocsPageView({ lang, slug }: { lang: Locale; slug?: string
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
+      <JsonLd data={docsJsonLd(lang, { title: page.data.title, description: page.data.description, url: page.url })} />
       <DocsTitle className={enterPart}>{page.data.title}</DocsTitle>
       <DocsDescription className={cn(enterPart, "mb-0 border-b pb-6 motion-safe:delay-75")}>
         {page.data.description}
@@ -76,6 +79,6 @@ export function docsMetadata(lang: Locale, slug?: string[]): Metadata {
     title: page.data.title,
     description: page.data.description,
     alternates: alternates(lang, path),
-    openGraph: { title: page.data.title, description: page.data.description, type: "article" },
+    openGraph: { title: page.data.title, description: page.data.description, type: "article", images: [{ url: "/og.png", width: 1200, height: 630 }] },
   };
 }

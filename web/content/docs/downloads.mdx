@@ -1,0 +1,66 @@
+---
+title: Downloads
+description: OpenStudio Application, the SketchUp Plug-in, the OpenStudio SDK and EnergyPlus in every recent version, with one-command setup, plus the tools that make Greenhouse Lab easier to use.
+icon: Download
+---
+
+Everything here comes from the official releases of the OpenStudio Coalition and NREL/NLR on GitHub. Greenhouse Lab itself is on the [Installation](/docs/installation) page.
+
+## One command
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/), this asks what you want to install, lists the versions, downloads the right file for your system, checks it against GitHub's SHA-256 and opens its installer:
+
+<SetupCommand />
+
+Or say exactly what you want:
+
+<SetupCommand args="app --version 1.12.0-rc2" />
+
+<SetupCommand args="sketchup --sketchup 2024" />
+
+<SetupCommand args="list app" />
+
+Nothing is installed silently: your system's installer opens, and administrator approval stays with you. `--download-only` saves the file without opening it, and `--dry-run` only shows what would happen. The SketchUp command copies the plug-in into the Plugins folder of the SketchUp version you name, after backing up an older copy when you add `--update`.
+
+## OpenStudio Application
+
+The desktop application, with the SDK and EnergyPlus inside. Greenhouse Lab is tested with **1.12** (SDK 3.11) and **1.10** (SDK 3.10).
+
+<ReleaseTable product="app" lang="en" />
+
+<Callout title="Why some versions need an account">
+Since 1.9, stable OpenStudio Application installers are published in the members area of [openstudiocoalition.org](https://openstudiocoalition.org/). An account is free. Release candidates and versions up to 1.8 are on GitHub. For a version with an account, the setup command opens the site instead of downloading.
+</Callout>
+
+## OpenStudio SketchUp Plug-in
+
+Draw zones, surfaces and windows in SketchUp and open them in OpenStudio Application. The plug-in needs OpenStudio Application installed first.
+
+| SketchUp | OpenStudio Application | Plug-in |
+| --- | --- | --- |
+| 2026 from build 26.2.243 | 1.12 or newer | 1.12 or newer |
+| 2024 – 2026 (26.1.256) | 1.8 or newer | 1.8 or newer |
+| 2021 – 2023 | 1.2 to 1.7 | 1.2 or newer |
+| 2019 – 2020 | 1.1 | 1.1 or newer |
+
+From the official [compatibility matrix](https://github.com/openstudiocoalition/openstudio-sketchup-plugin/wiki/OpenStudio-SketchUp-Plug-in-Wiki). SketchUp 2023 for Mac is not supported.
+
+<ReleaseTable product="sketchup" lang="en" />
+
+To install by hand, open SketchUp, choose **Extensions → Extension Manager → Install Extension** and pick the `.rbz`. Then set the OpenStudio Application folder in **Extensions → OpenStudio → Preferences**.
+
+## OpenStudio SDK
+
+The command line (`openstudio run -w workflow.osw`) and the Ruby and Python bindings, without the interface. Useful for batch runs and agents; [`tools/world`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/tree/main/tools/world) uses it.
+
+<ReleaseTable product="sdk" lang="en" />
+
+## EnergyPlus
+
+OpenStudio already includes the matching EnergyPlus. Install it separately only to run IDF files directly.
+
+<ReleaseTable product="energyplus" lang="en" />
+
+## Useful tools
+
+<ToolCards lang="en" />

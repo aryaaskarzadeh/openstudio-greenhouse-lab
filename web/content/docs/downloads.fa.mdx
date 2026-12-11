@@ -1,0 +1,66 @@
+---
+title: دانلودها
+description: OpenStudio Application، پلاگین اسکچاپ، OpenStudio SDK و EnergyPlus در همهٔ نسخه‌های اخیر، با نصب یک‌خطی، به همراه ابزارهایی که کار با Greenhouse Lab را آسان‌تر می‌کنند.
+icon: Download
+---
+
+همهٔ این فایل‌ها از انتشارهای رسمی OpenStudio Coalition و NREL/NLR در گیت‌هاب هستند. خود Greenhouse Lab در صفحهٔ [نصب](/docs/installation) است.
+
+## یک دستور
+
+با [uv](https://docs.astral.sh/uv/getting-started/installation/) این دستور می‌پرسد چه چیزی نصب شود، نسخه‌ها را نشان می‌دهد، فایل مناسب سیستم شما را دانلود می‌کند، آن را با SHA-256 منتشرشده در گیت‌هاب بررسی می‌کند و نصب‌کننده را باز می‌کند:
+
+<SetupCommand />
+
+یا دقیقاً بگویید چه می‌خواهید:
+
+<SetupCommand args="app --version 1.12.0-rc2" />
+
+<SetupCommand args="sketchup --sketchup 2024" />
+
+<SetupCommand args="list app" />
+
+هیچ چیزی بی‌صدا نصب نمی‌شود: نصب‌کنندهٔ خود سیستم باز می‌شود و تأیید دسترسی مدیر با شماست. گزینهٔ `--download-only` فایل را بدون باز کردن ذخیره می‌کند و `--dry-run` فقط کار را نشان می‌دهد. دستور اسکچاپ پلاگین را در پوشهٔ Plugins همان نسخه از SketchUp می‌گذارد و اگر `--update` بدهید، نسخهٔ قبلی را پیش از جایگزینی پشتیبان می‌گیرد.
+
+## OpenStudio Application
+
+برنامهٔ دسکتاپ که SDK و EnergyPlus را در خود دارد. Greenhouse Lab با نسخهٔ **۱٫۱۲** (SDK 3.11) و **۱٫۱۰** (SDK 3.10) آزموده شده است.
+
+<ReleaseTable product="app" lang="fa" />
+
+<Callout title="چرا بعضی نسخه‌ها حساب کاربری می‌خواهند">
+از نسخهٔ ۱٫۹، نصب‌کننده‌های پایدار OpenStudio Application در بخش اعضای [openstudiocoalition.org](https://openstudiocoalition.org/) منتشر می‌شوند و ساختن حساب رایگان است. نسخه‌های آزمایشی و نسخه‌های تا ۱٫۸ در گیت‌هاب هستند. برای نسخه‌هایی که حساب می‌خواهند، دستور نصب به جای دانلود، همان سایت را باز می‌کند.
+</Callout>
+
+## پلاگین OpenStudio برای SketchUp
+
+زون‌ها، سطوح و پنجره‌ها را در اسکچاپ بکشید و در OpenStudio Application باز کنید. پیش از این پلاگین باید OpenStudio Application نصب باشد.
+
+| SketchUp | OpenStudio Application | پلاگین |
+| --- | --- | --- |
+| ۲۰۲۶ از بیلد 26.2.243 | ۱٫۱۲ یا جدیدتر | ۱٫۱۲ یا جدیدتر |
+| ۲۰۲۴ تا ۲۰۲۶ (26.1.256) | ۱٫۸ یا جدیدتر | ۱٫۸ یا جدیدتر |
+| ۲۰۲۱ تا ۲۰۲۳ | ۱٫۲ تا ۱٫۷ | ۱٫۲ یا جدیدتر |
+| ۲۰۱۹ تا ۲۰۲۰ | ۱٫۱ | ۱٫۱ یا جدیدتر |
+
+بر اساس [جدول سازگاری رسمی](https://github.com/openstudiocoalition/openstudio-sketchup-plugin/wiki/OpenStudio-SketchUp-Plug-in-Wiki). اسکچاپ ۲۰۲۳ برای مک پشتیبانی نمی‌شود.
+
+<ReleaseTable product="sketchup" lang="fa" />
+
+برای نصب دستی، در SketchUp از **Extensions → Extension Manager → Install Extension** فایل `.rbz` را انتخاب کنید. سپس در **Extensions → OpenStudio → Preferences** پوشهٔ OpenStudio Application را تعیین کنید.
+
+## OpenStudio SDK
+
+خط فرمان (`openstudio run -w workflow.osw`) و کتابخانه‌های Ruby و Python، بدون رابط گرافیکی. برای اجراهای دسته‌ای و ایجنت‌ها مفید است؛ [`tools/world`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/tree/main/tools/world) از آن استفاده می‌کند.
+
+<ReleaseTable product="sdk" lang="fa" />
+
+## EnergyPlus
+
+OpenStudio نسخهٔ متناسب EnergyPlus را در خود دارد. فقط برای اجرای مستقیم فایل‌های IDF آن را جداگانه نصب کنید.
+
+<ReleaseTable product="energyplus" lang="fa" />
+
+## ابزارهای مفید
+
+<ToolCards lang="fa" />

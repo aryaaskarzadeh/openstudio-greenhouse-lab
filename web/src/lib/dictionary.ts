@@ -6,7 +6,7 @@ import type { Locale } from "./i18n";
  * Every language has every key: a missing one is a type error.
  */
 const en = {
-  nav: { docs: "Docs", report: "Report", annual: "Annual report" },
+  nav: { docs: "Docs", downloads: "Downloads", report: "Report", annual: "Annual report" },
   hero: {
     hook: "Studio 01 · Sample model included",
     tagline: "Greenhouse measures for OpenStudio",
@@ -67,8 +67,6 @@ const en = {
     downloadInstaller: "install.py",
     checksum: "SHA-256",
     downloadZip: "Download ZIP",
-    counted: "Recorded GitHub downloads",
-    countedNote: "Measures kit and Windows bundle. Repeat downloads are counted.",
   },
   story: {
     eyebrow: "Why Greenhouse Lab",
@@ -76,6 +74,7 @@ const en = {
     quote: "Performance Report lines up hourly temperature, airflow, schedules and loads, and points to the next test to run.",
     role: "Creator of Greenhouse Lab",
     more: "Read the introduction",
+    contact: "Send an idea or a problem",
   },
   diagnosis: {
     eyebrow: "Performance Report",
@@ -184,7 +183,7 @@ const en = {
 export type Dictionary = typeof en;
 
 const fa: Dictionary = {
-  nav: { docs: "مستندات", report: "گزارش", annual: "گزارش سالانه" },
+  nav: { docs: "مستندات", downloads: "دانلودها", report: "گزارش", annual: "گزارش سالانه" },
   hero: {
     hook: "استودیو ۰۱ · همراه با مدل تمرینی",
     tagline: "شبیه‌سازی گلخانه در OpenStudio",
@@ -245,8 +244,6 @@ const fa: Dictionary = {
     downloadInstaller: "install.py",
     checksum: "SHA-256",
     downloadZip: "دانلود بستهٔ ZIP",
-    counted: "دانلودهای ثبت‌شدهٔ گیت‌هاب",
-    countedNote: "بستهٔ مژرها و نسخهٔ ویندوز. دانلودهای تکراری هم شمرده می‌شوند.",
   },
   story: {
     eyebrow: "چرا Greenhouse Lab",
@@ -254,6 +251,7 @@ const fa: Dictionary = {
     quote: "مژر گزارش عملکرد، دما، دبی هوا، برنامه‌ها و بارهای هر ساعت را کنار هم می‌گذارد و آزمون بعدی را پیشنهاد می‌کند.",
     role: "سازندهٔ Greenhouse Lab",
     more: "خواندن معرفی",
+    contact: "ارسال ایده یا گزارش مشکل",
   },
   diagnosis: {
     eyebrow: "گزارش عملکرد",

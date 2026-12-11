@@ -12,6 +12,12 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 
 Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python install.py` with Python 3.10+. The script contains the seven measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **3/3** message. Search **My Measures** for **Greenhouse Lab**.
 
+No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py
+```
+
 For a persistent command, run these in a Python environment with pip. The source comes from GitHub.
 
 ```sh

@@ -32,6 +32,9 @@ export function SiteFooter({ lang }: { lang: Locale }) {
           <Link href={localePath(lang, "/docs")} className={linkClass}>
             {t.links.docs}
           </Link>
+          <Link href={localePath(lang, "/docs/downloads")} className={linkClass}>
+            {getDictionary(lang).nav.downloads}
+          </Link>
           <a href={`/review.html?lang=${lang}`} className={linkClass}>
             {t.links.report}
           </a>

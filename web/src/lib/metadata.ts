@@ -35,6 +35,12 @@ export function rootMetadata(lang: Locale): Metadata {
       "OpenStudio measure",
       "گلخانه",
       "شبیه‌سازی انرژی",
+      "سان‌اسپیس",
+      "اپن‌استودیو",
+      "انرژی‌پلاس",
+      "OpenStudio SketchUp plugin",
+      "OpenStudio download",
+      "EnergyPlus greenhouse",
     ],
     openGraph: {
       type: "website",
@@ -42,9 +48,10 @@ export function rootMetadata(lang: Locale): Metadata {
       locale: localeConfig[lang].ogLocale,
       title,
       description,
-      images: [{ url: "/studio.jpg", width: 1536, height: 1024 }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Greenhouse Lab: greenhouse measures for OpenStudio" }],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, creator: "@arya_askarzadeh", images: ["/og.png"] },
+    category: "technology",
     robots: process.env.VERCEL_ENV === "preview" ? { index: false } : { index: true, follow: true },
   };
 }

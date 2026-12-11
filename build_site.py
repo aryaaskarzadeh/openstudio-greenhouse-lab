@@ -285,6 +285,11 @@ def build(source, windows, output):
     build_reference(root,output,origin)
     build_review(root,output,footer)
     build_installer(root,output)
+    # The OpenStudio setup helper, served beside install.py on the same origin.
+    helper = (root/'persian_sunspace/openstudio_setup.py').read_text(encoding='utf-8').replace(DEFAULT_SITE_ORIGIN, origin)
+    (output/'openstudio.py').write_text(helper, encoding='utf-8', newline=chr(10))
+    digest = hashlib.sha256((output/'openstudio.py').read_bytes()).hexdigest()
+    (output/'openstudio.py.sha256').write_text(digest + '  openstudio.py' + chr(10), encoding='utf-8', newline=chr(10))
     if source is None and windows is None:
         index=output/'index.html'
         page=index.read_text(encoding='utf-8')

@@ -1,0 +1,648 @@
+{
+ "updated": "2026-12-11",
+ "products": {
+  "app": {
+   "repo": "openstudiocoalition/OpenStudioApplication",
+   "releases": [
+    {
+     "version": "1.12.0-rc2",
+     "prerelease": true,
+     "date": "2026-07-27",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.12.0-rc2",
+     "files": [
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-macOS13-arm64.dmg",
+       "size": 420297395,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-macOS13-arm64.dmg",
+       "sha256": "908c11e63e66cebb978ae987023f8dc985454fc862863169d273d5d2467b5c8c"
+      },
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-macOS13-x86_64.dmg",
+       "size": 442759672,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-macOS13-x86_64.dmg",
+       "sha256": "172890dd27f6aa5a73bb8860611eaffdfe84201590eb569fe9856711c750071d"
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-Ubuntu22.04.deb",
+       "size": 575109270,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-Ubuntu22.04.deb",
+       "sha256": "a4304fe424d27e305e097766af84aa2953d205e5566cb4285175163944ef8fdc"
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-Ubuntu24.04.deb",
+       "size": 578838788,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-Ubuntu24.04.deb",
+       "sha256": "71d653e5905937124ebbed36c567ac35da73e305235d7a00a98a056114032f62"
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-Windows.exe",
+       "size": 357767288,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-Windows.exe",
+       "sha256": "a7cb64f0bc2a2fb8b408e14fdf239b39cf9fc05732917b99395bb7762cc11933"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "OpenStudioApplication-1.12.0-rc2+2c9f7455ef-Windows.zip",
+       "size": 499955746,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.12.0-rc2/OpenStudioApplication-1.12.0-rc2%2B2c9f7455ef-Windows.zip",
+       "sha256": "606c2e2473b4bddf9df2bbc11c2446305e32d40de33e5f54488d56a77d9fa11b"
+      }
+     ]
+    },
+    {
+     "version": "1.12.0-rc1",
+     "prerelease": true,
+     "date": "2026-06-21",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.12.0-rc1",
+     "files": []
+    },
+    {
+     "version": "1.11.1",
+     "prerelease": false,
+     "date": "2026-06-17",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.11.1",
+     "files": []
+    },
+    {
+     "version": "1.11.0",
+     "prerelease": false,
+     "date": "2026-02-18",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.11.0",
+     "files": []
+    },
+    {
+     "version": "1.10.0",
+     "prerelease": false,
+     "date": "2025-07-26",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.10.0",
+     "files": []
+    },
+    {
+     "version": "1.9.0",
+     "prerelease": false,
+     "date": "2025-02-09",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.9.0",
+     "files": []
+    },
+    {
+     "version": "1.8.0",
+     "prerelease": false,
+     "date": "2024-09-20",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.8.0",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-macOS11-x86_64.dmg",
+       "size": 404138837,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-macOS11-x86_64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-macOS12.1-arm64.dmg",
+       "size": 377389864,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-macOS12.1-arm64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-20.04",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-Ubuntu20.04.deb",
+       "size": 481678902,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-Ubuntu20.04.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-Ubuntu22.04.deb",
+       "size": 480989272,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-Ubuntu22.04.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-Ubuntu24.04.deb",
+       "size": 481106116,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-Ubuntu24.04.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-Windows.exe",
+       "size": 303301592,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-Windows.exe",
+       "sha256": ""
+      },
+      {
+       "platform": "windows-zip",
+       "name": "OpenStudioApplication-1.8.0+2722e3e751-Windows.zip",
+       "size": 414534661,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.8.0/OpenStudioApplication-1.8.0%2B2722e3e751-Windows.zip",
+       "sha256": ""
+      }
+     ]
+    },
+    {
+     "version": "1.7.2",
+     "prerelease": false,
+     "date": "2024-07-18",
+     "page": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/tag/v1.7.2",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-macOS11-x86_64.dmg",
+       "size": 412605533,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-macOS11-x86_64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-macOS12.1-arm64.dmg",
+       "size": 392444601,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-macOS12.1-arm64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-20.04",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-Ubuntu20.04.deb",
+       "size": 497623446,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-Ubuntu20.04.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-Ubuntu22.04.deb",
+       "size": 497115610,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-Ubuntu22.04.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-Windows.exe",
+       "size": 308511768,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-Windows.exe",
+       "sha256": ""
+      },
+      {
+       "platform": "windows-zip",
+       "name": "OpenStudioApplication-1.7.2+10eb8f76d6-Windows.zip",
+       "size": 415774862,
+       "url": "https://github.com/openstudiocoalition/OpenStudioApplication/releases/download/v1.7.2/OpenStudioApplication-1.7.2%2B10eb8f76d6-Windows.zip",
+       "sha256": ""
+      }
+     ]
+    }
+   ]
+  },
+  "sdk": {
+   "repo": "NatLabRockies/OpenStudio",
+   "releases": [
+    {
+     "version": "4.0.0-alpha",
+     "prerelease": true,
+     "date": "2026-09-01",
+     "page": "https://github.com/NatLabRockies/OpenStudio/releases/tag/v4.0.0-alpha",
+     "files": [
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudio-4.0.0-alpha+df819fb918-Darwin-arm64.dmg",
+       "size": 265349314,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v4.0.0-alpha/OpenStudio-4.0.0-alpha%2Bdf819fb918-Darwin-arm64.dmg",
+       "sha256": "7b70e465bf9d5f8b1562fc7d21d686d42fe85c542d055ded1ced2fdb8b5ff93d"
+      },
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudio-4.0.0-alpha+df819fb918-Darwin-x86_64.dmg",
+       "size": 283115934,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v4.0.0-alpha/OpenStudio-4.0.0-alpha%2Bdf819fb918-Darwin-x86_64.dmg",
+       "sha256": "8c7a6c713c92e4691e01fce3a4ec9faf52ed2721f6fbe43512c90adfb2667324"
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudio-4.0.0-alpha+df819fb918-Ubuntu-24.04-x86_64.deb",
+       "size": 482199708,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v4.0.0-alpha/OpenStudio-4.0.0-alpha%2Bdf819fb918-Ubuntu-24.04-x86_64.deb",
+       "sha256": "3b95687b7aa51de0ab7beb822ccc9aa26fbf09768a0e12f50a680f08dd0a5cb5"
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudio-4.0.0-alpha+df819fb918-Windows.exe",
+       "size": 271885680,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v4.0.0-alpha/OpenStudio-4.0.0-alpha%2Bdf819fb918-Windows.exe",
+       "sha256": "13b50272652e682bc5d56019a6a9465e7bf1b932690161b6bb4d6b5cadf92695"
+      }
+     ]
+    },
+    {
+     "version": "3.11.0",
+     "prerelease": false,
+     "date": "2026-01-15",
+     "page": "https://github.com/NatLabRockies/OpenStudio/releases/tag/v3.11.0",
+     "files": [
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudio-3.11.0+241b8abb4d-Darwin-arm64.dmg",
+       "size": 232423325,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.11.0/OpenStudio-3.11.0%2B241b8abb4d-Darwin-arm64.dmg",
+       "sha256": "3e8fa3831a1d31fbe47832cb96a168e2495e219a9628224e59be625322729588"
+      },
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudio-3.11.0+241b8abb4d-Darwin-x86_64.dmg",
+       "size": 248648494,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.11.0/OpenStudio-3.11.0%2B241b8abb4d-Darwin-x86_64.dmg",
+       "sha256": "b1e8a0c8b5b0b54f610b831b02ed330cda024ac5bbd902fdb3c9bfe5381330b0"
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudio-3.11.0+241b8abb4d-Ubuntu-22.04-x86_64.deb",
+       "size": 395668370,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.11.0/OpenStudio-3.11.0%2B241b8abb4d-Ubuntu-22.04-x86_64.deb",
+       "sha256": "1fec0233b6d9333f084ce4981b1fe7a0f145b6de4f37d53ecaa470189ecce236"
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudio-3.11.0+241b8abb4d-Ubuntu-24.04-x86_64.deb",
+       "size": 399308116,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.11.0/OpenStudio-3.11.0%2B241b8abb4d-Ubuntu-24.04-x86_64.deb",
+       "sha256": "0206b02bf610556e54857cb32d1c5104be5588366cb2a4e08dc717bc7295b1d1"
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudio-3.11.0+241b8abb4d-Windows.exe",
+       "size": 239385592,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.11.0/OpenStudio-3.11.0%2B241b8abb4d-Windows.exe",
+       "sha256": "247e28cffeb18a5d488fcc5f1e56b76b586b1bd70533c79a2bb4cbaaa5343721"
+      }
+     ]
+    },
+    {
+     "version": "3.10.0",
+     "prerelease": false,
+     "date": "2025-06-18",
+     "page": "https://github.com/NatLabRockies/OpenStudio/releases/tag/v3.10.0",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudio-3.10.0+86d7e215a1-Darwin-x86_64.dmg",
+       "size": 216361930,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.10.0/OpenStudio-3.10.0%2B86d7e215a1-Darwin-x86_64.dmg",
+       "sha256": "a2d176d6efe848fc46f1b8306e6f80340d0464fed4ddbce245a0e6dcc0898a89"
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudio-3.10.0+86d7e215a1-Ubuntu-22.04-x86_64.deb",
+       "size": 343726888,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.10.0/OpenStudio-3.10.0%2B86d7e215a1-Ubuntu-22.04-x86_64.deb",
+       "sha256": "25f9e53ea07c1df4aa570f922c35dd4376f7b7a7bfc757dbe6e7dcf653ec197a"
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudio-3.10.0+86d7e215a1-Ubuntu-24.04-x86_64.deb",
+       "size": 342478928,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.10.0/OpenStudio-3.10.0%2B86d7e215a1-Ubuntu-24.04-x86_64.deb",
+       "sha256": "f679e9d37669dcdd5d21c762db35c5b0a35aeacf0452d3d8ccc569b0bc2dd007"
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudio-3.10.0+86d7e215a1-Windows.exe",
+       "size": 213028216,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.10.0/OpenStudio-3.10.0%2B86d7e215a1-Windows.exe",
+       "sha256": "31487a5e0f22e52f0fc7b39db2acfe5575cf8f7503e642d00e5d62688a74437d"
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudio-3.10.0+ce46db07de-Darwin-arm64.dmg",
+       "size": 209188674,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.10.0/OpenStudio-3.10.0%2Bce46db07de-Darwin-arm64.dmg",
+       "sha256": "2faee186b2271414dc23991c1165557ecd033334b06f8aea205f51c15b80979c"
+      }
+     ]
+    },
+    {
+     "version": "3.9.0",
+     "prerelease": false,
+     "date": "2024-11-14",
+     "page": "https://github.com/NatLabRockies/OpenStudio/releases/tag/v3.9.0",
+     "files": [
+      {
+       "platform": "macos-arm64",
+       "name": "OpenStudio-3.9.0+c77fbb9569-Darwin-arm64.dmg",
+       "size": 207034905,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.9.0/OpenStudio-3.9.0%2Bc77fbb9569-Darwin-arm64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "macos-x86_64",
+       "name": "OpenStudio-3.9.0+c77fbb9569-Darwin-x86_64.dmg",
+       "size": 221868992,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.9.0/OpenStudio-3.9.0%2Bc77fbb9569-Darwin-x86_64.dmg",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-22.04",
+       "name": "OpenStudio-3.9.0+c77fbb9569-Ubuntu-22.04-x86_64.deb",
+       "size": 340800848,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.9.0/OpenStudio-3.9.0%2Bc77fbb9569-Ubuntu-22.04-x86_64.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "ubuntu-24.04",
+       "name": "OpenStudio-3.9.0+c77fbb9569-Ubuntu-24.04-x86_64.deb",
+       "size": 339536122,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.9.0/OpenStudio-3.9.0%2Bc77fbb9569-Ubuntu-24.04-x86_64.deb",
+       "sha256": ""
+      },
+      {
+       "platform": "windows",
+       "name": "OpenStudio-3.9.0+c77fbb9569-Windows.exe",
+       "size": 198667488,
+       "url": "https://github.com/NatLabRockies/OpenStudio/releases/download/v3.9.0/OpenStudio-3.9.0%2Bc77fbb9569-Windows.exe",
+       "sha256": ""
+      }
+     ]
+    }
+   ]
+  },
+  "sketchup": {
+   "repo": "openstudiocoalition/openstudio-sketchup-plugin",
+   "releases": [
+    {
+     "version": "1.12.0-rc1",
+     "prerelease": true,
+     "date": "2026-03-23",
+     "page": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/tag/v1.12.0-rc1",
+     "files": [
+      {
+       "platform": "sketchup",
+       "name": "openstudio-sketchup-plugin.rbz",
+       "size": 11136422,
+       "url": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/download/v1.12.0-rc1/openstudio-sketchup-plugin.rbz",
+       "sha256": "d215fe600ad7062e89ed269110a6c00d3edce9a5daabee32e2a6150a2264b64c"
+      }
+     ]
+    },
+    {
+     "version": "1.11.0",
+     "prerelease": false,
+     "date": "2026-02-22",
+     "page": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/tag/v1.11.0",
+     "files": [
+      {
+       "platform": "sketchup",
+       "name": "openstudio-sketchup-plugin.rbz",
+       "size": 10830340,
+       "url": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/download/v1.11.0/openstudio-sketchup-plugin.rbz",
+       "sha256": "f9f18f2926c7f0e3eea2b35e3c3e5c26d9c5f0fadeb1e5252b6f532d6ac717b3"
+      }
+     ]
+    },
+    {
+     "version": "1.10.0",
+     "prerelease": false,
+     "date": "2025-07-27",
+     "page": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/tag/v1.10.0",
+     "files": [
+      {
+       "platform": "sketchup",
+       "name": "openstudio-sketchup-plugin.rbz",
+       "size": 10827765,
+       "url": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/download/v1.10.0/openstudio-sketchup-plugin.rbz",
+       "sha256": "b6da4be865c470a3afee3b6ebc6daa8b541b10c7e148a7e358b9d2ef18d9c6e1"
+      }
+     ]
+    },
+    {
+     "version": "1.9.0",
+     "prerelease": false,
+     "date": "2025-01-13",
+     "page": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/tag/v1.9.0",
+     "files": [
+      {
+       "platform": "sketchup",
+       "name": "openstudio-sketchup-plugin.rbz",
+       "size": 10822970,
+       "url": "https://github.com/openstudiocoalition/openstudio-sketchup-plugin/releases/download/v1.9.0/openstudio-sketchup-plugin.rbz",
+       "sha256": ""
+      }
+     ]
+    }
+   ]
+  },
+  "energyplus": {
+   "repo": "NatLabRockies/EnergyPlus",
+   "releases": [
+    {
+     "version": "26.2.0",
+     "prerelease": false,
+     "date": "2026-09-30",
+     "page": "https://github.com/NatLabRockies/EnergyPlus/releases/tag/v26.2.0",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Darwin-macOS13.3-x86_64.dmg",
+       "size": 172687824,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Darwin-macOS13.3-x86_64.dmg",
+       "sha256": "af508ca52a5aa9f409fa6b3875c03ba0404363b244dc0352bd805e4cd5e0d725"
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Darwin-macOS14.0-arm64.dmg",
+       "size": 164097185,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Darwin-macOS14.0-arm64.dmg",
+       "sha256": "864a3209c9cb77b23a499e056ed7ff98d2b8d7589fd2c1b396a6493d690fce82"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-arm64.exe",
+       "size": 180171650,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-arm64.exe",
+       "sha256": "d02f645e58365aefa623cda0204ae4adf5ff2c9e03bf35dc0fdd1662d58a4a6f"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-arm64.zip",
+       "size": 238463399,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-arm64.zip",
+       "sha256": "327abdb00facaad5659b6184503de2292ec5b87ed827c402b208a9ccda901040"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-i386.zip",
+       "size": 130237620,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-i386.zip",
+       "sha256": "a355cb81683f9414100204bf354d506ea39ecf9b110e1dda351ec429aaf94fd6"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64-HardenedRuntime.exe",
+       "size": 198580877,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64-HardenedRuntime.exe",
+       "sha256": "ea213a76f2ebf8610bf376cdbd37c7621177614470966844a76467f3d0db1129"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64-HardenedRuntime.zip",
+       "size": 255221380,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64-HardenedRuntime.zip",
+       "sha256": "6288fbb84f0bd2b957cfb9a2dde39fb5a8cdf6cf02ac9c240a6d0b8ab0d5fac9"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64.exe",
+       "size": 198528126,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64.exe",
+       "sha256": "02daaf0e7a87d2a46f12e88ec615c141198ddb165c0464260298d4539755c9ae"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64.zip",
+       "size": 254821638,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.2.0/EnergyPlus-26.2.0-4bd7a1f26f-Windows-x86_64.zip",
+       "sha256": "15ab698803f459444ec3e97ee52ab9f99db93a583819c7821b17dfcd7b4461e7"
+      }
+     ]
+    },
+    {
+     "version": "26.1.0",
+     "prerelease": false,
+     "date": "2026-03-31",
+     "page": "https://github.com/NatLabRockies/EnergyPlus/releases/tag/v26.1.0",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Darwin-macOS12.1-x86_64.dmg",
+       "size": 168271667,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Darwin-macOS12.1-x86_64.dmg",
+       "sha256": "208ada525783f7be703e48e8478cc01ef13b4e569e805d657c81fb4c76935ca6"
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Darwin-macOS13-arm64.dmg",
+       "size": 159817137,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Darwin-macOS13-arm64.dmg",
+       "sha256": "7f4a9a9bcb057fd097ded84c6b783573198009409bdaa7dd8577a825e0335dd2"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-arm64.exe",
+       "size": 173260377,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-arm64.exe",
+       "sha256": "9fc5f436a6a816915fc9d678fc6993711a36a8fefb15a74ce49a6923c7c8d6ce"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-arm64.zip",
+       "size": 227079770,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-arm64.zip",
+       "sha256": "636f0eca2748aae85c47e031eed542885b0ad71337ab6730c4f37ced82a9a6b5"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64-HardenedRuntime.exe",
+       "size": 190037232,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64-HardenedRuntime.exe",
+       "sha256": "3df2bde094b6ec4333d1c4b4d2238dc170bc5e5762720eda8db0ba964873091c"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64-HardenedRuntime.zip",
+       "size": 242739715,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64-HardenedRuntime.zip",
+       "sha256": "3bd04e9c077fcefd60205d6936dff3791bc3fd882676bc457939ce66bbbd2934"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64.exe",
+       "size": 189989141,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64.exe",
+       "sha256": "3930cf5ce74161306da4bb3df7ba611003fb504faf94e7f8bfceb1dbe6310844"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64.zip",
+       "size": 242356526,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v26.1.0/EnergyPlus-26.1.0-6f2e40d102-Windows-x86_64.zip",
+       "sha256": "0bb6932d277eed62f996b625f37c533b8c35f9af0c53710d961d8442fc4e70b3"
+      }
+     ]
+    },
+    {
+     "version": "25.2.0",
+     "prerelease": false,
+     "date": "2025-11-14",
+     "page": "https://github.com/NatLabRockies/EnergyPlus/releases/tag/v25.2.0",
+     "files": [
+      {
+       "platform": "macos-x86_64",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Darwin-macOS12.1-x86_64.dmg",
+       "size": 167678204,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Darwin-macOS12.1-x86_64.dmg",
+       "sha256": "8bf4a18b94b6edc68d6efcc61bdd06b5194c7871c86231b73531f56484703a31"
+      },
+      {
+       "platform": "macos-arm64",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Darwin-macOS13-arm64.dmg",
+       "size": 159324732,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Darwin-macOS13-arm64.dmg",
+       "sha256": "be10aabc1eac8e7f8a999d80b394f920f56c28163ecbc912283cf103698f47af"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-arm64.exe",
+       "size": 173079297,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-arm64.exe",
+       "sha256": "48384f63f1934bd4cd1ad94827c8812495f206d35cfee5caeb0d9f2d3e77d867"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-arm64.zip",
+       "size": 225917692,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-arm64.zip",
+       "sha256": "e33ec43ca165a316113a89a896da5e815823628d292b0f408bc6abd90b8ee428"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-i386.zip",
+       "size": 125689335,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-i386.zip",
+       "sha256": "80712f6e2929bcb7f6a7b35d344c204fa9e76e7b1cc3dedcdf63a98a2d290410"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-x86_64-HardenedRuntime.exe",
+       "size": 190270101,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-x86_64-HardenedRuntime.exe",
+       "sha256": "da2cba6e3d8f58e074efea18b148af0a3a4bc6076735077d5756534f9d999428"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-x86_64-HardenedRuntime.zip",
+       "size": 243810204,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-x86_64-HardenedRuntime.zip",
+       "sha256": "63547698622aad593073c8ee41733defc56b250237290467e56b176a068deb6a"
+      },
+      {
+       "platform": "windows",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-x86_64.exe",
+       "size": 190191538,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-x86_64.exe",
+       "sha256": "3036650ea7085e62a213d3d733a3bbf7a79a654518e0c32839b206657a788640"
+      },
+      {
+       "platform": "windows-zip",
+       "name": "EnergyPlus-25.2.0-cf7368216c-Windows-x86_64.zip",
+       "size": 243429348,
+       "url": "https://github.com/NatLabRockies/EnergyPlus/releases/download/v25.2.0/EnergyPlus-25.2.0-cf7368216c-Windows-x86_64.zip",
+       "sha256": "4136901f7e1708f6536d84278e26ad88b414c7efc905febf6d49c2539a36f3cd"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

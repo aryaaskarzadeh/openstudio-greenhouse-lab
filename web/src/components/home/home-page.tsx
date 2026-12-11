@@ -17,13 +17,16 @@ import {
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AuthorQuote } from "@/components/author-quote";
-import { DownloadCount } from "@/components/home/download-count";
 import { Hero } from "@/components/home/hero";
 import { InstallTabs } from "@/components/home/install-tabs";
+import { ModelView } from "@/components/model/model-view";
+import { JsonLd } from "@/components/json-ld";
+import { siteJsonLd } from "@/lib/structured-data";
 import { Reveal, RevealGroup, RevealItem } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
+import { issuesUrl } from "@/lib/shared";
 
 const measureIcons: LucideIcon[] = [Container, Wind, ChartLine];
 const principleIcons: LucideIcon[] = [Package, FolderOpen, Clock, Scale, Languages, Bot];
@@ -105,6 +108,7 @@ export function HomePage({ lang }: { lang: Locale }) {
 
   return (
     <div className="flex flex-1 flex-col">
+      <JsonLd data={siteJsonLd(lang)} />
       <Hero lang={lang} t={t} />
 
       <Section labelledBy="install-heading" id="install">
@@ -140,9 +144,6 @@ export function HomePage({ lang }: { lang: Locale }) {
               {t.install.downloadZip}
             </a>
           </RevealItem>
-          <RevealItem>
-            <DownloadCount lang={lang} label={t.install.counted} note={t.install.countedNote} />
-          </RevealItem>
         </RevealGroup>
       </Section>
 
@@ -165,8 +166,17 @@ export function HomePage({ lang }: { lang: Locale }) {
                 </p>
               </AuthorQuote>
             </RevealItem>
-            <RevealItem className="mt-8 flex justify-center">
+            <RevealItem className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
               <MoreLink href={path("/docs")}>{t.story.more}</MoreLink>
+              <a
+                href={issuesUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-1 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+              >
+                {t.story.contact}
+                <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 rtl:-scale-x-100" />
+              </a>
             </RevealItem>
           </RevealGroup>
         </div>
@@ -301,7 +311,10 @@ export function HomePage({ lang }: { lang: Locale }) {
         <SectionHeading id="lessons-heading" eyebrow={t.lessons.eyebrow} title={t.lessons.title}>
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.lessons.body}</p>
         </SectionHeading>
-        <ol className="mt-12 grid gap-3 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal distance={32} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+          <ModelView model="studio-01" lang={lang} />
+        </Reveal>
+        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {t.lessons.items.map((lesson, index) => (
             <li key={lesson}>
               <Reveal delay={(index % 3) * 0.08} distance={16}>

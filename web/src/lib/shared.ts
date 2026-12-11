@@ -28,7 +28,16 @@ export function githubContentUrl(path: string, mode: "view" | "edit") {
 
 export const author = {
   name: { en: "Arya Askarzadeh", fa: "آریا عسکرزاده" },
-  url: "https://github.com/aryaaskarzadeh",
+  /** From the GitHub profile. */
+  bio: {
+    en: "Co-founder & CEO, Nothing · Askarzadeh Architecture Studio. I build software for architects.",
+    fa: "هم‌بنیان‌گذار و مدیرعامل Nothing · استودیو معماری عسکرزاده. برای معماران نرم‌افزار می‌سازم.",
+  },
+  location: { en: "Shiraz, Iran", fa: "شیراز، ایران" },
+  image: "/author.png",
+  url: "https://aryaaskarzadeh.com",
+  github: "https://github.com/aryaaskarzadeh",
+  x: "https://x.com/arya_askarzadeh",
 } as const;
 
 export const DEFAULT_SITE_ORIGIN = "https://openstudio-greenhouse-lab.vercel.app";
