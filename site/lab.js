@@ -123,7 +123,9 @@
     const zone=zones[zoneIndex];
     const threshold=zone.temp.filter(Number.isFinite);
     const max=Math.max(...threshold), min=Math.min(...threshold);
-    $('dataName').textContent=info?info.name:local('Example · January','نمونهٔ آموزشی · ژانویه');
+    // FSI/PDI from @dimah-s3/ui isolate-text.ts, for mixed-direction file names.
+    const isolateText = value => '\u2068' + value + '\u2069';
+    $('dataName').textContent=info?isolateText(info.name):local('Example · January','نمونهٔ آموزشی · ژانویه');
     $('dataName').title=info?info.hash:'';
     $('dataInfo').textContent=[info?formatSize(info.size,ToolkitLocale.lang):'CSV',zones.length+local(' zones',' زون'),dates.length+local(' hours',' ساعت')].join(' · ');
     $('previewZone').replaceChildren(...zones.map((z,i)=>new Option(z.name,i)));

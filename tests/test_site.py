@@ -29,6 +29,47 @@ class SiteTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 local_metadata(path)
 
+    def test_illustrated_docs_and_search(self):
+        guide = (self.out/'guide.html').read_text(encoding='utf-8')
+        self.assertEqual(guide.count('class="enlarge"'), 6)
+        for file in ('guide.md', 'guide-fa.md'):
+            content = (self.out/file).read_text(encoding='utf-8')
+            self.assertEqual(content.count('!['), 6)
+            self.assertEqual(content.count('## '), 7)
+            self.assertIn(content, (self.out/'llms-full.txt').read_text(encoding='utf-8'))
+        for family in ('geist-latin', 'geist-mono-latin'):
+            self.assertEqual((self.out/(family+'.woff2')).read_bytes()[:4], b'wOF2')
+        self.assertIn('SIL OPEN FONT LICENSE', (self.out/'geist-OFL.txt').read_text(encoding='utf-8'))
+        from html import unescape
+        for file in ('guide.html','index.html','csv.html'):
+            page = (self.out/file).read_text(encoding='utf-8')
+            self.assertIn('href="dimah.css"', page)
+            entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
+            self.assertEqual(len(entries),31)
+            for key, label, fa, help_text in entries:
+                self.assertIn('id="arg-'+key+'"',guide)
+                self.assertTrue(label and fa and help_text)
+        self.assertNotIn('C:/Users/', guide)
+
+    def test_hardened_static_reports(self):
+        for name in ('review.html','demo.html'):
+            text=(self.out/name).read_text(encoding='utf-8')
+            policy=text.split('Content-Security-Policy" content="')[1].split('"')[0]
+            self.assertNotIn('unsafe-inline',policy)
+            self.assertIn("connect-src 'none'",policy)
+            for block in re.findall(r'<(?:script|style)(?: [^>]*)?>(.*?)</(?:script|style)>',text,re.S):
+                self.assertIn(base64.b64encode(hashlib.sha256(block.encode()).digest()).decode(),policy)
+
+    def test_demo_pair(self):
+        home=(self.out/'index.html').read_text(encoding='utf-8')
+        self.assertIn('55.1 °C',home)
+        self.assertIn('36.3 °C',home)
+        self.assertIn('1,647 h',home)
+        self.assertIn('1,225 h',home)
+        configs=[json.loads(re.sub('<[^>]+>','',s)) for s in re.findall('<pre[^>]*>(.*?)</pre>',home,re.S)]
+        self.assertEqual([x.pop('start_date') for x in configs],['06-01','03-01'])
+        self.assertEqual(configs[0],configs[1])
+
     def test_links_and_demo(self):
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('filePick', page)

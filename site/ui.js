@@ -42,3 +42,85 @@
   }
   show();
 })();
+// Local search and preview. No CDN, external search index or project upload.
+(() => {
+  const $ = id => document.getElementById(id);
+  const local = (en,fa) => document.documentElement.lang === 'fa' ? fa : en;
+  // @dimah-s3/ui/src/lib/is-field-target.ts, MIT © 2026 dimah.
+  function isFieldTarget(target) {
+    return target instanceof HTMLElement &&
+      (target.isContentEditable || target.tagName === 'INPUT' ||
+       target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+  }
+  const pages = [
+    ['step1','Install · weather file · EPW','نصب و فایل آب‌وهوا'],
+    ['step2','Water barrels · thermal mass · shade','بشکه آب، جرم حرارتی و سایه‌بان'],
+    ['step3','Summer window · free area','پنجره تابستانی و سطح آزاد'],
+    ['step4','Report · room and sunspace limits','گزارش و حدود دمای اتاق و گلخانه'],
+    ['step5','Read the chart · heating and cooling','نمودار گرمایش و سرمایش'],
+    ['step6','Test the ventilation start date','تغییر تاریخ شروع تهویه'],
+    ['export','Export CSV and PDF','خروجی CSV و PDF'],
+    ['inputs','Measure inputs','ورودی‌های مژر']
+  ];
+  const box = $('searchDocs'), q = $('query'), hits = $('hits');
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌_·-]+/g,' ').trim();
+  let index;
+  function showResults() {
+    if (!index) {
+      const fields = JSON.parse($('catalog').content.textContent);
+      index = pages.concat(fields.map(([key,title,fa,desc]) => ['arg-'+key,title,fa,desc,key]));
+    }
+    const value = normalize(q.value);
+    const matches = index.filter(entry => normalize(entry.join(' ')).includes(value));
+    hits.replaceChildren();
+    for (const [id,en,fa,,key] of matches.slice(0, value ? 39 : 8)) {
+      const a = document.createElement('a');
+      a.href = (document.body.classList.contains('manual') ? '' : 'guide.html') + '#' + id;
+      a.textContent = local(en,fa);
+      if (key) {
+        const c = document.createElement('bdi');
+        c.dir = 'ltr'; c.textContent = key; a.append(' · ',c);
+      }
+      a.onclick = () => box.close();
+      hits.append(a);
+    }
+    if (!matches.length) hits.textContent = local('No matches. Try a field name.','چیزی پیدا نشد. نام یک ورودی را امتحان کنید.');
+  }
+  function search() { q.value = '';showResults();box.showModal();q.focus(); }
+  document.querySelector('.find').onclick = search;
+  $('closeDocs').onclick = () => box.close();
+  box.onclick = e => { if(e.target === box) box.close(); };
+  q.oninput = showResults;
+  q.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) hits.querySelector('a')?.click(); };
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || isFieldTarget(e.target) || document.querySelector('dialog[open]')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault();search(); }
+  });
+  const tabs = [...document.querySelectorAll('[data-test]')];
+  if (!tabs.length) return;
+  let active=0, reset;
+  function switchRun(n) {
+    active=n;
+    tabs.forEach((b,i) => {
+      b.setAttribute('aria-pressed',String(i===n));
+      $('config'+i).hidden = $('run'+i).hidden = i!==n;
+    });
+    $('copyArgs').textContent=local('Copy','کپی');
+  }
+  tabs.forEach((b,i) => b.onclick = () => switchRun(i));
+  $('copyArgs').onclick = async () => {
+    const code = $('config'+active);
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      $('copyArgs').textContent=local('Copied','کپی شد');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+      $('copyArgs').textContent=local('Ctrl+C','Ctrl+C');
+    }
+    clearTimeout(reset);
+    reset=setTimeout(()=>switchRun(active),2200);
+  };
+})();

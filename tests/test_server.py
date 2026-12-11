@@ -45,8 +45,8 @@ class ServerTests(unittest.TestCase):
   with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(req)
   self.assertEqual(e.exception.code,403)
  def test_oversize_body_rejected_before_read(self):
-  req=urllib.request.Request(self.url+'/api/outputs',data=b'x',headers={'X-Filename':'test.csv','Content-Length':str(251*1024*1024)})
-  with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(req)
+  req=urllib.request.Request(self.url+'/api/outputs',data=None,method='POST',headers={'X-Filename':'test.csv','Content-Length':str(251*1024*1024)})
+  with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(req,timeout=4)
   self.assertEqual(e.exception.code,400)
  def test_run_requires_owned_inputs(self):
   req=urllib.request.Request(self.url+'/api/run',data=b'{"model_id":"../../secret","weather_id":"fake"}')
