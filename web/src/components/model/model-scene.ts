@@ -128,7 +128,7 @@ function makePalette(host: HTMLElement, dark: boolean) {
     glassAlpha: dark ? 0.34 : 0.3,
     frame: c(dark ? "#14161a" : "#3a3e43"),
     door: c(dark ? "#8b9097" : "#b9a98f"),
-    slat: c(dark ? "#b8ab94" : "#867964"),
+    slat: c(dark ? "#e4dac4" : "#cbbd9a"),
     barrel: cool.clone().lerp(c("#ffffff"), 0.35),
     water: cool.clone(),
     sun: c("#ffb938"),
@@ -214,6 +214,8 @@ type Lbl = {
   lab?: boolean;
   occlude: boolean;
   alpha: number;
+  /** Keep the label this many pixels inside the top edge of the canvas. */
+  keepTop?: number;
 };
 
 type Opts = {
@@ -224,6 +226,8 @@ type Opts = {
   lab: boolean;
   roof: boolean;
   onHover: (h: HoverInfo | null) => void;
+  /** The GPU dropped the WebGL context; the caller should fall back to the drawing. */
+  onContextLost?: () => void;
 };
 
 const LABEL_BASE =
@@ -281,7 +285,7 @@ export function createScene(o: Opts): SceneHandle {
   const frameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
   const ventFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
   const doorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide, ...poly });
-  const slatMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+  const slatMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, transparent: true, opacity: 0.62, depthWrite: false });
   const shellMat = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
   const ribMat = new THREE.MeshStandardMaterial({ roughness: 0.35 });
   const waterMat = new THREE.MeshPhysicalMaterial({ roughness: 0.12, transparent: true, opacity: 0.92, envMapIntensity: 1 });
@@ -474,12 +478,12 @@ export function createScene(o: Opts): SceneHandle {
     const W = Math.max(...ws) - Math.min(...ws);
     const hs = w.pts.map((p) => p.y);
     const H = Math.max(...hs) - Math.min(...hs);
-    const count = Math.max(4, Math.floor(H / 0.075));
+    const count = Math.max(4, Math.floor(H / 0.15));
     const group = new THREE.Group();
     group.position.copy(c).addScaledVector(w.n, 0.2);
     group.quaternion.setFromRotationMatrix(b);
     group.visible = false;
-    const slatGeo = new THREE.BoxGeometry(W + 0.06, 0.012, 0.075);
+    const slatGeo = new THREE.BoxGeometry(W + 0.06, 0.008, 0.06);
     slatGeos.push(slatGeo);
     const slats: THREE.Mesh[] = [];
     const ys: number[] = [];
@@ -500,8 +504,8 @@ export function createScene(o: Opts): SceneHandle {
       group.add(r);
       rails.push(r);
     }
-    const head = new THREE.Mesh(new THREE.BoxGeometry(W + 0.14, 0.1, 0.13), frameMat);
-    head.position.set(0, H / 2 + 0.05, 0);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(W + 0.12, 0.06, 0.09), frameMat);
+    head.position.set(0, H / 2 + 0.03, 0);
     head.castShadow = true;
     tag(head, "shade");
     group.add(head);
@@ -734,7 +738,7 @@ export function createScene(o: Opts): SceneHandle {
   if (shade0 && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(shade0.n, 0.35), { normal: shade0.n, lab: true });
   const barrelAnchor = anchors.get("barrels");
   if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
-  addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, 0.95, 0)), { occlude: false });
+  addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, -1.15, 0)), { occlude: false, keepTop: 40 });
   addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false });
   addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false });
   addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false });
@@ -925,7 +929,17 @@ export function createScene(o: Opts): SceneHandle {
   canvas.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("wheel", onWheel, { passive: false });
   host.addEventListener("keydown", onKey);
-  host.addEventListener("blur", () => (wheelActive = false));
+  const onBlur = () => {
+    wheelActive = false;
+  };
+  host.addEventListener("blur", onBlur);
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    raf = 0;
+    o.onContextLost?.();
+  };
+  canvas.addEventListener("webglcontextlost", onContextLost);
 
   function reset() {
     tgt.yaw = home.yaw + Math.round((cur.yaw - home.yaw) / (2 * Math.PI)) * 2 * Math.PI;
@@ -986,7 +1000,7 @@ export function createScene(o: Opts): SceneHandle {
       let want = l.lab ? (labTarget > 0.5 ? 1 : 0) : 1;
       tmp.copy(a).project(camera);
       const sx = (tmp.x * 0.5 + 0.5) * width;
-      const sy = (-tmp.y * 0.5 + 0.5) * height;
+      let sy = (-tmp.y * 0.5 + 0.5) * height;
       if (tmp.z > 1 || tmp.z < -1 || sx < -20 || sx > width + 20 || sy < -10 || sy > height + 10) want = 0;
       if (want && l.normal && l.normal.dot(camPos.clone().sub(a)) < 0.06 * camPos.distanceTo(a)) want = 0;
       if (want && l.occlude) {
@@ -1004,6 +1018,7 @@ export function createScene(o: Opts): SceneHandle {
       else moving = true;
       l.el.style.opacity = l.alpha.toFixed(2);
       l.el.style.visibility = l.alpha > 0.01 ? "visible" : "hidden";
+      if (l.keepTop !== undefined) sy = Math.max(sy, l.keepTop);
       l.el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-50%)`;
     }
     return moving;
@@ -1109,6 +1124,8 @@ export function createScene(o: Opts): SceneHandle {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("wheel", onWheel);
       host.removeEventListener("keydown", onKey);
+      host.removeEventListener("blur", onBlur);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       for (const l of lbls) l.el.remove();
       const mats = new Set<THREE.Material>();
       scene.traverse((ob) => {

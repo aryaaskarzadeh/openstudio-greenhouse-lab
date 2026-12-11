@@ -444,6 +444,10 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
                 <LegendDot color="var(--heat-color)">{t.without}</LegendDot>
                 <LegendDot color="var(--color-fd-primary)">{t.with}</LegendDot>
                 <LegendDot color="var(--outdoor-color)">{t.outdoor}</LegendDot>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden className="inline-block size-3 rounded-sm border border-fd-primary/30 bg-fd-primary/10" />
+                  {t.plantLabel}
+                </span>
               </div>
               <div className="px-2 pb-1 pt-1 sm:px-3">
                 <WorldChart city={city} view={view} lang={lang} t={t} />

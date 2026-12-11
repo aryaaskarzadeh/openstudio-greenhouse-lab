@@ -85,6 +85,7 @@ export function WorldChart({
   const ticks: number[] = [];
   for (let v = lo; v <= hi; v += 10) ticks.push(v);
   const isYear = view === "year";
+  const limitW = Math.round(t.limitLabel.length * 5.4 + 16);
   const hover = rawHover !== null && rawHover < data.n ? rawHover : null;
 
   const at = (clientX: number) => {
@@ -140,13 +141,7 @@ export function WorldChart({
             </text>
           </g>
         ))}
-        <text x={pad.left + 6} y={y(30) + 11} className="fill-fd-primary text-[9.5px] font-medium" fillOpacity={0.85}>
-          {t.plantLabel}
-        </text>
         <line x1={pad.left} x2={W - pad.right} y1={y(35)} y2={y(35)} stroke="var(--heat-color)" strokeDasharray="5 4" strokeOpacity={0.75} />
-        <text x={W - pad.right - 4} y={y(35) - 5} textAnchor="end" fill="var(--heat-color)" className="text-[9.5px] font-medium">
-          {t.limitLabel}
-        </text>
         {isYear
           ? monthStarts.map((d, i) => (narrow && lang === "fa" && i % 2 ? null : (
               <text key={d} x={x(d) + 3} y={H - 8} className="fill-fd-muted-foreground text-[10px]">
@@ -174,6 +169,23 @@ export function WorldChart({
           <m.path initial={false} animate={{ d: line(data.without[0]) }} transition={transition} fill="none" stroke="var(--heat-color)" strokeWidth={1.5} strokeLinejoin="round" />
           <m.path initial={false} animate={{ d: line(data.with[0]) }} transition={transition} fill="none" className="stroke-fd-primary" strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" />
         </m.g>
+
+        {/* The limit's name sits in a small pill above the dashed line, over the data. */}
+        <g pointerEvents="none">
+          <rect
+            x={W - pad.right - limitW - 2}
+            y={y(35) - 19}
+            width={limitW}
+            height={15}
+            rx={7.5}
+            className="fill-fd-card"
+            stroke="var(--heat-color)"
+            strokeOpacity={0.55}
+          />
+          <text x={W - pad.right - 2 - limitW / 2} y={y(35) - 8.5} textAnchor="middle" fill="var(--heat-color)" className="text-[9.5px] font-medium">
+            {t.limitLabel}
+          </text>
+        </g>
 
         {hover !== null ? (
           <g pointerEvents="none">
