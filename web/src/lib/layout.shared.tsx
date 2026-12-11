@@ -44,7 +44,7 @@ export function baseOptions(lang: Locale): BaseLayoutProps {
         children: (
           <a
             href={`/review.html?lang=${lang}`}
-            className="inline-flex items-center gap-1 p-2 text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground"
+            className="[&_svg]:size-4 inline-flex items-center gap-1 p-2 text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground"
           >
             {t.report}
           </a>
