@@ -14,7 +14,7 @@ Run uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py to downloa
 - [Quick start](https://openstudio-greenhouse-lab.vercel.app/START.txt)
 - [Complete agent reference](https://openstudio-greenhouse-lab.vercel.app/llms-full.txt)
 - [Argument types, defaults and teaching values](https://openstudio-greenhouse-lab.vercel.app/measures.json)
-- [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/guide.html)
+- [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart)
 - [Single kit with Studio-01.osm](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 - [Annual simulated report](https://openstudio-greenhouse-lab.vercel.app/annual.html) — 8760 hourly values, Studio 01. Choose SUNSPACE for temperature and STUDIO for loads.
 - [72-hour simulated report](https://openstudio-greenhouse-lab.vercel.app/review.html)
