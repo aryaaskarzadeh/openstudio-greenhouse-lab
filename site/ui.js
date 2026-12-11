@@ -17,6 +17,27 @@
   };
   media.addEventListener('change',update);
   update();
+  for (const button of document.querySelectorAll('.copyCmd')) {
+    const code = button.previousElementSibling;
+    let timer;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = root.lang === 'fa' ? 'کپی شد' : 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = 'Ctrl+C';
+      }
+      timer = setTimeout(() => {
+        button.textContent = root.lang === 'fa' ? 'کپی دستور' : 'Copy command';
+      }, 2000);
+    };
+  }
   const copy = document.getElementById('copyGuide');
   if (copy && navigator.clipboard) {
     copy.hidden = false;

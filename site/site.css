@@ -132,3 +132,17 @@ dialog::backdrop{background:#0007;backdrop-filter:blur(3px)}.dhead button{font-s
 .series.legend span:nth-child(2):before{border-color:var(--trace);border-bottom-style:solid}
 #hits bdi{font:12px var(--mono);color:var(--muted)}
 @media(forced-colors:active){.introcopy h1 span span,.introcopy h1 em{background:none;color:CanvasText}.button{border:1px solid ButtonText}}
+
+/* Native measure installer */
+.quickcmd{max-width:640px;margin:24px auto 0}
+.cmdbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 8px 8px 15px;border-radius:12px;border:1px solid var(--line);background:var(--pane);text-align:left;min-width:0}
+.cmdbar code{display:block;color:var(--ink);font:13px/1.65 var(--mono);letter-spacing:-.02em;overflow-wrap:anywhere;user-select:all;min-width:0;white-space:normal}
+.copyCmd{flex:none;padding:9px 12px;border-radius:7px;background:var(--soft);color:var(--accent);border:1px solid var(--line);font-size:13px;font-weight:550;min-height:38px}
+.copyCmd:hover{background:var(--elev);border-color:var(--accent)}
+.quickcmd>a{display:inline-block;font-size:13px;color:var(--muted);margin:10px auto 0}
+.quickcmd>a:hover,.setupLinks a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.setupBox{margin:24px 0;padding:20px;border:1px solid var(--line);background:var(--soft);border-radius:16px;scroll-margin-top:95px}
+.setupBox h3{margin:0;font-size:19px}.setupBox p{font-size:14px;line-height:1.75;margin-block:12px}
+.setupBox .cmdbar{margin-block:12px}.setupBox details{border-top:1px solid var(--line);padding-top:12px;margin:12px 0 0}
+.setupBox summary{cursor:pointer;font-size:14px;font-weight:550}.setupLinks{display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+@media(max-width:610px){.setupBox{padding:14px}.cmdbar{align-items:stretch;flex-direction:column;gap:8px;padding:10px}.cmdbar code{font-size:12px}.copyCmd{align-self:flex-end}.quickcmd{margin-top:20px}}
