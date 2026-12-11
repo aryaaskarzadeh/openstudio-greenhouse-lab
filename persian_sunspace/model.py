@@ -1,0 +1,163 @@
+"""Bounded scenario evaluation; source model and thermostat settings stay untouched."""
+import copy
+import hashlib
+import itertools
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+from pathlib import Path
+from .data import InputError, load
+
+HERE = Path(__file__).parent
+
+
+def find_cli():
+    configured = os.environ.get('OPENSTUDIO_CLI')
+    candidates = ([Path(configured)] if configured else [])
+    for root in [Path('C:/'), Path('C:/Program Files')]:
+        if root.exists():
+            candidates += list(root.glob('[Oo]pen[Ss]tudio*/bin/openstudio.exe'))
+    candidates += [Path('/usr/local/openstudio/bin/openstudio')]
+    return next((str(p.resolve()) for p in candidates if p.is_file()), shutil.which('openstudio'))
+
+
+def execute(args, cwd, log, timeout=600):
+    flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+    with open(log, 'w', encoding='utf-8') as out:
+        try:
+            done = subprocess.run([str(x) for x in args], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
+                                  timeout=timeout, creationflags=flags, check=False)
+        except subprocess.TimeoutExpired as e:
+            raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کن.') from e
+    if done.returncode:
+        raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کن.')
+
+
+def bridge(cli, config, folder):
+    p = folder/'bridge_config.json'
+    p.write_text(json.dumps(config), encoding='utf-8')
+    execute([cli, HERE/'bridge.rb', p], folder, folder/'openstudio.log')
+
+
+def inspect_model(model, folder, cli=None):
+    cli = cli or find_cli()
+    if not cli:
+        raise InputError('OpenStudio نصب نیست یا پیدا نشد. متغیر OPENSTUDIO_CLI را به فایل اجرایی آن تنظیم کن.')
+    folder = Path(folder).resolve(); folder.mkdir(parents=True, exist_ok=True)
+    result = folder/'inspection.json'
+    bridge(cli, {'action':'inspect','model':str(Path(model).resolve()),'result':str(result)}, folder)
+    return json.loads(result.read_text(encoding='utf-8'))
+
+
+def evaluate(sql, room, sun, limits):
+    """Use native timestep temperatures for constraints, never hourly averaged peaks."""
+    c = sqlite3.connect(Path(sql).resolve().as_uri()+'?mode=ro', uri=True)
+    try:
+        catalog=c.execute('SELECT ReportDataDictionaryIndex,Name,KeyValue,ReportingFrequency FROM ReportDataDictionary').fetchall()
+        envs=c.execute('SELECT EnvironmentPeriodIndex FROM EnvironmentPeriods WHERE EnvironmentType=3').fetchall()
+        if len(envs)!=1:raise InputError('برای مقایسهٔ سناریوها، یک دورهٔ آب‌وهوایی مشخص لازم است.')
+        def raw(name, zone):
+            choices=[r for r in catalog if r[1]==name and (r[2] or '').casefold()==zone.casefold() and r[3] in ('Zone Timestep','Timestep')]
+            if not choices:raise InputError('متغیر ضروری برای ارزیابی قیود موجود نیست: '+name+' / '+zone)
+            rows=c.execute('''SELECT r.Value,t.Interval,t.Year,t.Month,t.Day,t.Hour,t.Minute FROM ReportData r JOIN Time t USING(TimeIndex)
+                  WHERE r.ReportDataDictionaryIndex=? AND COALESCE(t.WarmupFlag,0)=0 AND t.EnvironmentPeriodIndex=? ORDER BY t.TimeIndex''',(choices[0][0],envs[0][0])).fetchall()
+            if not rows:raise InputError('خروجی زمانی خالی است.')
+            return rows
+        rt=raw('Zone Mean Air Temperature',room);st=raw('Zone Mean Air Temperature',sun)
+        heat=raw('Zone Air System Sensible Heating Energy',room);cool=raw('Zone Air System Sensible Cooling Energy',room)
+        if not (len(rt)==len(st)==len(heat)==len(cool)):
+            raise InputError('پوشش زمانی خروجی‌ها برای مقایسه برابر نیست.')
+        if any([r[2:] for r in other]!=[r[2:] for r in rt] for other in [st,heat,cool]):
+            raise InputError('زمان رکوردها برای ارزیابی برابر نیست.')
+        signature=hashlib.sha256(json.dumps([r[2:] for r in rt]).encode()).hexdigest()
+        total_h=sum(r[1]/60 for r in rt)
+        room_bad=sum(r[1]/60 for r in rt if r[0]<limits['room_min'] or r[0]>limits['room_max'])
+        sun_bad=sum(r[1]/60 for r in st if r[0]<limits['sun_min'] or r[0]>limits['sun_max'])
+        return {'heating_kWh':sum(r[0] for r in heat)/3600000,'cooling_kWh':sum(r[0] for r in cool)/3600000,
+                'room_min_C':min(r[0] for r in rt),'room_max_C':max(r[0] for r in rt),
+                'sun_min_C':min(r[0] for r in st),'sun_max_C':max(r[0] for r in st),
+                'room_violation_hours':room_bad,'sun_violation_hours':sun_bad,'coverage_hours':total_h,
+                'timeline_sha256':signature,'feasible':room_bad<=limits['allowed_room_hours']+1e-8 and sun_bad<=limits['allowed_sun_hours']+1e-8}
+    finally:c.close()
+
+
+def validate_request(config):
+    if not config.get('room_zone') or not config.get('sunspace_zone') or config['room_zone']==config['sunspace_zone']:
+        raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کن.')
+    limits=config.get('limits',{})
+    for low,high in [('room_min','room_max'),('sun_min','sun_max')]:
+        if not (-50<=float(limits.get(low,0))<float(limits.get(high,0))<=100):
+            raise InputError('حد پایین و بالای دما معتبر نیست.')
+    for k in ['allowed_room_hours','allowed_sun_hours']:
+        if not 0<=float(limits.get(k,0))<=8784:raise InputError('ساعت مجاز نقض قید معتبر نیست.')
+    if config.get('shade',{}).get('mode','keep') not in ('keep','off','seasonal'):
+        raise InputError('حالت سایه‌بان معتبر نیست.')
+    mass=config.get('mass',{'type':'none'})
+    if mass.get('type','none') not in ('none','water','concrete','brick','stone'):raise InputError('جرم حرارتی ناشناخته است.')
+    if mass.get('type')!='none':
+        if float(mass.get('count',0))!=int(mass.get('count',0)):raise InputError('تعداد واحدها باید عدد صحیح باشد.')
+        if not 1<=int(mass.get('count',0))<=100 or not 1<=float(mass.get('liters_each',0))<=2000:
+            raise InputError('تعداد یا حجم جرم حرارتی معتبر نیست.')
+    return config
+
+
+def scenario_configs(config):
+    validate_request(config)
+    selected={'sunspace_zone':config['sunspace_zone'],'mass':config.get('mass',{'type':'none'}),'shade':config.get('shade',{'mode':'keep'})}
+    scenarios=[('baseline',None)]
+    if config.get('compare',True):
+        counts=[0]
+        if selected['mass'].get('type')!='none':counts+=sorted(set([max(1,int(selected['mass']['count'])//2),int(selected['mass']['count'])]))
+        mode=selected['shade'].get('mode','keep')
+        modes=['keep'] if mode=='keep' else ['keep',mode]
+        for count,mode in itertools.product(counts,modes):
+            if not count and mode=='keep':continue
+            c=copy.deepcopy(selected);c['mass']['type']=selected['mass'].get('type','water') if count else 'none'
+            c['mass']['count']=count;c['shade']['mode']=mode
+            scenarios.append((f'mass_{count}_shade_{mode}',c))
+    else:scenarios.append(('selected',selected))
+    if len(scenarios)>12:raise InputError('حداکثر ۱۲ سناریو در هر مقایسه مجاز است.')
+    return scenarios
+
+
+def choose_best(results):
+    valid=[r for r in results if r.get('status')=='success' and r['metrics']['feasible']]
+    return min(valid,key=lambda r:r['metrics']['heating_kWh']+r['metrics']['cooling_kWh']) if valid else None
+
+
+def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None):
+    cli=cli or find_cli()
+    if not cli:raise InputError('OpenStudio CLI پیدا نشد.')
+    cli=Path(cli).resolve();energy=cli.parent.parent/'EnergyPlus'/('energyplus.exe' if os.name=='nt' else 'energyplus')
+    if not energy.is_file():raise InputError('EnergyPlus همراه OpenStudio پیدا نشد؛ نصب کامل OpenStudio Application لازم است.')
+    folder=Path(folder).resolve();folder.mkdir(parents=True,exist_ok=True)
+    model=Path(model).resolve();epw=Path(epw).resolve()
+    if not epw.read_bytes().startswith(b'LOCATION,'):raise InputError('فایل آب‌وهوا EPW معتبر نیست.')
+    model_hash=hashlib.sha256(model.read_bytes()).hexdigest();weather_hash=hashlib.sha256(epw.read_bytes()).hexdigest()
+    results=[];baseline_signature=None
+    for label,retrofit in scenario_configs(config):
+        progress('اجرای سناریو: '+label)
+        d=folder/label;d.mkdir(exist_ok=True)
+        setup={'action':'prepare','model':str(model),'epw':str(epw),'retrofit':retrofit,'output_model':str(d/'model.osm'),'idf':str(d/'model.idf'),'result':str(d/'assumptions.json')}
+        if config.get('airflow'):setup['airflow']=config['airflow']
+        try:
+            bridge(cli,setup,d)
+            execute([energy,'-x','-w',epw,'-d',d/'run',d/'model.idf'],d,d/'energyplus.log')
+            end=(d/'run/eplusout.end').read_text()
+            if 'Completed Successfully' not in end or ' 0 Severe Errors' not in end:raise InputError('EnergyPlus بدون خطای شدید تمام نشده است.')
+            metrics=evaluate(d/'run/eplusout.sql',config['room_zone'],config['sunspace_zone'],config['limits'])
+            if baseline_signature is None:baseline_signature=metrics['timeline_sha256']
+            if metrics['timeline_sha256']!=baseline_signature:raise InputError('بازهٔ زمانی سناریو با خط پایه متفاوت است.')
+            results.append({'id':label,'status':'success','retrofit':retrofit,'metrics':metrics,'energyplus_end':end.strip(),'assumptions':json.loads((d/'assumptions.json').read_text())})
+        except (InputError,FileNotFoundError) as e:
+            results.append({'id':label,'status':'failed','error':str(e)})
+        (folder/'comparison.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+    if hashlib.sha256(model.read_bytes()).hexdigest()!=model_hash:raise RuntimeError('Source model unexpectedly changed.')
+    best=choose_best(results)
+    report={'source_sha256':model_hash,'weather_sha256':weather_hash,'criteria':config['limits'],'results':results,'best':best['id'] if best else None,
+            'conclusion':'کمترین بار حرارتی در سناریوهای آزموده‌شده با رعایت قیود.' if best else 'هیچ سناریوی موفقی همهٔ قیود را رعایت نکرد؛ برندهٔ مجاز وجود ندارد.'}
+    (folder/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    progress(report['conclusion'])
+    return report
