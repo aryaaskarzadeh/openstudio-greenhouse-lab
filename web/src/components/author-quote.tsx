@@ -21,7 +21,7 @@ function XMark({ className }: { className?: string }) {
 }
 
 const linkClass =
-  "inline-flex size-9 items-center justify-center rounded-full border border-fd-border bg-fd-background text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground";
+  "inline-flex h-9 items-center gap-2 rounded-full border border-fd-border bg-fd-background px-3.5 text-sm font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary";
 
 /**
  * A quote from the creator, after dimah-s3's `AuthorQuote`: an opening
@@ -74,45 +74,58 @@ export function AuthorQuote({
       </blockquote>
       <figcaption
         className={cn(
-          "flex w-full flex-col gap-4 rounded-2xl border border-fd-border bg-fd-card p-4 sm:flex-row sm:items-center sm:p-5",
+          "relative w-full overflow-hidden rounded-3xl border border-fd-border bg-fd-card p-5 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.35)] sm:p-7",
           lg ? "mt-10 max-w-2xl" : "mt-6",
         )}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-        <img
-          src={author.image}
-          alt={name}
-          width={160}
-          height={160}
-          loading="lazy"
-          className="size-20 shrink-0 rounded-full object-cover ring-2 ring-fd-primary/30 ring-offset-2 ring-offset-fd-card"
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(70%_100%_at_50%_0%,color-mix(in_oklab,var(--color-fd-primary)_14%,transparent),transparent)]"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 text-start">
-          <a
-            href={author.url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-lg font-semibold text-fd-foreground hover:underline"
-          >
-            {name}
-          </a>
-          <p className="text-sm font-medium text-fd-primary">{role}</p>
-          <p className="text-sm leading-6 text-pretty text-fd-muted-foreground">{author.bio[lang]}</p>
-          <p className="inline-flex items-center gap-1 text-xs text-fd-muted-foreground">
-            <MapPin aria-hidden className="size-3.5" strokeWidth={1.75} />
-            {author.location[lang]}
-          </p>
-        </div>
-        <div className="flex gap-2 sm:flex-col">
-          <a href={author.url} target="_blank" rel="noreferrer" className={linkClass} aria-label={labels.site} title={labels.site}>
-            <Globe aria-hidden className="size-4" strokeWidth={1.75} />
-          </a>
-          <a href={author.github} target="_blank" rel="noreferrer" className={linkClass} aria-label={labels.github} title={labels.github}>
-            <GitHubMark className="size-4" />
-          </a>
-          <a href={author.x} target="_blank" rel="noreferrer" className={linkClass} aria-label={labels.x} title={labels.x}>
-            <XMark className="size-3.5" />
-          </a>
+        <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:gap-6 sm:text-start">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+          <img
+            src={author.image}
+            alt={name}
+            width={160}
+            height={160}
+            loading="lazy"
+            className="size-24 shrink-0 rounded-full object-cover ring-2 ring-fd-primary/40 ring-offset-4 ring-offset-fd-card"
+          />
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 sm:items-start">
+            <a
+              href={author.url}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-sm text-xl font-semibold tracking-tight text-fd-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary rtl:tracking-normal"
+            >
+              {name}
+            </a>
+            <p className="inline-flex w-fit rounded-full bg-[var(--brand-soft)] px-2.5 py-0.5 text-xs font-medium text-fd-primary">
+              {role}
+            </p>
+            <p className="mt-1 max-w-prose text-sm leading-6 text-pretty text-fd-muted-foreground">
+              {author.bio[lang]}
+            </p>
+            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-fd-muted-foreground">
+              <MapPin aria-hidden className="size-3.5" strokeWidth={1.75} />
+              {author.location[lang]}
+            </p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <a href={author.url} target="_blank" rel="noreferrer" className={linkClass}>
+                <Globe aria-hidden className="size-4" strokeWidth={1.75} />
+                {labels.site}
+              </a>
+              <a href={author.github} target="_blank" rel="noreferrer" className={linkClass}>
+                <GitHubMark className="size-4" />
+                {labels.github}
+              </a>
+              <a href={author.x} target="_blank" rel="noreferrer" className={linkClass}>
+                <XMark className="size-3.5" />
+                {labels.x}
+              </a>
+            </div>
+          </div>
         </div>
       </figcaption>
     </figure>
