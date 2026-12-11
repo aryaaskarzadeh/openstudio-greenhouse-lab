@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>bd8d2c10-019e-4dc8-9e68-27b33a4df6c9</version_id>
-  <version_modified>2026-12-11T21:11:23Z</version_modified>
+  <version_id>ad1cb23b-cc33-4bbb-999b-c020b3ee2f5b</version_id>
+  <version_modified>2026-12-11T21:57:54Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
@@ -66,6 +66,24 @@
       <default_value>28</default_value>
     </argument>
     <argument>
+      <name>plant_minimum_c</name>
+      <display_name>Plant band lower limit (C)</display_name>
+      <description>Lower edge in C of the band in which plants are comfortable. Used only to count hours in the band in the summary. Default 10.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>10</default_value>
+    </argument>
+    <argument>
+      <name>plant_maximum_c</name>
+      <display_name>Plant band upper limit (C)</display_name>
+      <description>Upper edge in C of the plant band, greater than its lower edge. Default 30.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>30</default_value>
+    </argument>
+    <argument>
       <name>report_language</name>
       <display_name>Report language</display_name>
       <description>Initial report language. Switch at any time using the report header.</description>
@@ -112,7 +130,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>DD199B46</checksum>
+      <checksum>C2668338</checksum>
     </file>
   </files>
 </measure>

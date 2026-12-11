@@ -2,13 +2,15 @@ require_relative 'resources/retrofit'
 class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Thermal Mass and Shade'; end
   def description; 'Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.'; end
-  def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. Fixed exterior glazing only; operable windows remain uncovered.'; end
+  def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered.'; end
   def arguments(model)
     a=OpenStudio::Measure::OSArgumentVector.new
     zones=OpenStudio::StringVector.new;model.getThermalZones.each{|z|zones<<z.nameString};zones<<'Select a thermal zone' if zones.empty?
     x=OpenStudio::Measure::OSArgument.makeChoiceArgument('sunspace_zone',zones,true,true);x.setDisplayName('Sunspace thermal zone');a<<x
     types=OpenStudio::StringVector.new;%w[none water concrete brick stone].each{|t|types<<t}
     x=OpenStudio::Measure::OSArgument.makeChoiceArgument('mass_type',types,true);x.setDisplayName('Thermal mass preset');x.setDefaultValue('water');a<<x
+    mixing=OpenStudio::StringVector.new;%w[solid mixed].each{|t|mixing<<t}
+    x=OpenStudio::Measure::OSArgument.makeChoiceArgument('water_mixing',mixing,true);x.setDisplayName('Water mixing (water only)');x.setDefaultValue('solid');a<<x
     x=OpenStudio::Measure::OSArgument.makeIntegerArgument('count',true);x.setDefaultValue(4);x.setDisplayName('Number of equivalent units');a<<x
     [['liters_each',200.0,'Volume per unit (liters)'],['diameter_m',0.58,'Equivalent diameter (m)'],['solar_transmittance',0.1,'Summer shade solar transmittance'],['solar_reflectance',0.5,'Summer shade solar reflectance']].each{|key,value,label|x=OpenStudio::Measure::OSArgument.makeDoubleArgument(key,true);x.setDisplayName(label);x.setDefaultValue(value);a<<x}
     [['seasonal_shade',false,'Add seasonal exterior shade'],['replace_existing',false,'Replace existing fixed-window shading controls']].each{|key,value,label|x=OpenStudio::Measure::OSArgument.makeBoolArgument(key,true);x.setDisplayName(label);x.setDefaultValue(value);a<<x}
@@ -20,6 +22,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
     help = {
       'sunspace_zone' => 'Choose the greenhouse zone. Its spaces must have usable floor area.',
       'mass_type' => 'Choose water, concrete, brick or stone. Select none to omit toolkit thermal mass.',
+      'water_mixing' => 'Only for water. solid keeps still-water conductivity (0.6 W/mK, the original behaviour). mixed uses 6 W/mK to represent natural convection in a barrel, which buffers the daily swing faster.',
       'count' => '1 to 100 equivalent units. Combined footprint is limited to 40 percent of zone floor area.',
       'liters_each' => 'Volume per unit in litres, 1 to 2000. Four 200 L units represent 800 L.',
       'diameter_m' => 'Equivalent cylinder diameter, 0.1 to 3 m. Calculated height must be 0.1 to 2.5 m.',
@@ -63,7 +66,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
   end
   def run(model,runner,args)
     super(model,runner,args);return false unless runner.validateUserArguments(arguments(model),args)
-    cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args)}}
+    cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args),'water_mixing'=>runner.getStringArgumentValue('water_mixing',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args)}}
     begin
       first,last=%w[shade_start_hour shade_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
       if cfg['shade']['mode']=='seasonal'

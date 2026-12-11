@@ -30,7 +30,7 @@ Check winter heating as well as summer peaks: a shade that stays too long, or ma
 
 - Mass is **equivalent internal mass**. A stratified tank, water circulation, evaporation, freezing and barrels shading each other are not modelled.
 - The concrete, brick and stone properties are reviewable defaults, not product data. Check structural loading separately.
-- Water is treated as a solid layer, so short daily swings may reach the mass more slowly than in a real barrel that mixes by convection.
+- By default (`water_mixing` = `solid`) water is a still solid layer (k = 0.6 W/mK), so short daily swings reach the mass more slowly than in a real barrel that mixes by convection. Set `water_mixing` to `mixed` to use an effective conductivity of 6 W/mK instead. A 200 L barrel heated through its wall by a few kelvin has a Rayleigh number near 10^10, so real mixing is stronger than this; the factor of 10 is a deliberately conservative lumped approximation, not a convection model. Compare both settings to see how sensitive your result is.
 
 ## Inputs
 

@@ -10,6 +10,7 @@ A reporting measure. It requests hourly output variables and leaves geometry and
 
 ## What the report shows
 
+- **At a glance:** at the top, the focus zone's hours above and below the limits, peak and minimum, degree-hours, and hours inside a plant band (`plant_minimum_c` to `plant_maximum_c`, default 10 to 30 C), the room's hours outside its limits, and total sensible heating and cooling.
 - **Hourly charts** of zone air temperature against outdoor air, with the temperature limits you set.
 - **Heating and cooling** sensible loads per zone, in red and blue, grouped by hour, day or month depending on the period.
 - **Compare zones:** hours above and below the limits, peak temperature and degree-hours, ranked across zones.
@@ -17,7 +18,7 @@ A reporting measure. It requests hourly output variables and leaves geometry and
 
 Each zone can have its own band. `minimum_c` and `maximum_c` apply to the greenhouse; give a separate room its own `room_minimum_c` and `room_maximum_c` with `room_zone`. Limits only flag hours: they do not change the thermostat.
 
-The report opens in English or Persian (`report_language`) and switches language, period, zone and month without rerunning. Use **Print / PDF** for a review, or **Export hourly CSV** for every zone of the selected weather period.
+The report opens in English or Persian (`report_language`) and switches language, period, zone and month without rerunning. Use **Print / PDF** for a review, **Export hourly CSV** for every zone of the selected weather period, or **Download summary JSON** for the at-a-glance numbers of every weather period in a machine-readable file. The same numbers are registered as measure values, for example `focus_zone_peak_c`, `focus_zone_degree_hours_above_limit`, `focus_zone_plant_band_hours` and `room_degree_hours_outside_limits`, so a workflow can compare runs without opening the HTML.
 
 ## Reading it carefully
 
