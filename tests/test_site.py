@@ -81,6 +81,20 @@ class SiteTest(unittest.TestCase):
             self.check_links(file)
         self.check_demo()
 
+    def test_installer_and_creator_footer(self):
+        home = (self.out/'index.html').read_text(encoding='utf-8')
+        self.assertIn('id="install"', home)
+        self.assertIn('uv run https://openstudio-greenhouse-lab.vercel.app/install.py', home)
+        self.assertIn('Repeat downloads are counted.', home)
+        self.assertIn('connect-src https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases;', home)
+        for name in ('index.html', 'guide.html', 'csv.html', 'review.html', 'annual.html'):
+            page = (self.out/name).read_text(encoding='utf-8')
+            self.assertEqual(page.count('<footer class="site-footer">'), 1)
+            self.assertIn('آریا عسکرزاده">Arya Askarzadeh</a>', page)
+            self.check_links(name)
+            if name != 'index.html':
+                self.assertIn("connect-src 'none'", page)
+
     def test_bilingual_lessons_and_local_assets(self):
         home = (self.out / 'index.html').read_text(encoding='utf-8')
         guide = (self.out / 'guide.html').read_text(encoding='utf-8')
