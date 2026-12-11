@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>46b916ec-0914-4d30-ab63-0e0c68d9355d</version_id>
-  <version_modified>2026-12-11T14:49:30Z</version_modified>
+  <version_id>1beba517-69c5-4864-b882-74a8dd84cd29</version_id>
+  <version_modified>2026-12-11T15:58:15Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
@@ -112,7 +112,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>BE315173</checksum>
+      <checksum>09324DF2</checksum>
     </file>
   </files>
 </measure>
