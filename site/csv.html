@@ -6,16 +6,10 @@
 <meta name="theme-color" content="#07583f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Explore EnergyPlus results locally and compare passive design strategies in OpenStudio.">
+<meta name="description" content="Run native OpenStudio measures to explain sunspace overheating, compare thermal mass and shade, and schedule summer ventilation.">
 <link rel="stylesheet" href="site.css">
 </head>
-<body>
-<header><nav>
-<a class="brand" dir="ltr" href="index.html"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>Greenhouse Lab</a>
-<div class="links"><a href="guide.html" data-fa="آموزش">Learn</a><a href="index.html#review" data-fa="مژرها">Measures</a><a href="index.html#lab" data-fa="مطالعهٔ رشت">Case study</a><a href="index.html#start" data-fa="دانلودها">Downloads</a></div>
-<div class="tools" dir="ltr"><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" class="repo">GitHub ↗</a><div class="switch"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div></div>
-</nav></header>
-<main id="top">
+<body><header><nav><a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="34" height="34" alt="">Greenhouse Lab</a><div class="links"><a href="index.html#review" class="" data-fa="مژرها">Measures</a><a href="guide.html" class="" data-fa="آموزش">Guide</a><a href="review.html" class="" data-fa="گزارش">Report</a><a href="index.html#agents" class="" data-fa="ایجنت‌ها">Agents</a></div><div class="tools" dir="ltr"><button class="mode" aria-label="Toggle light and dark" data-label-fa="تغییر حالت روشن و تیره"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button><div class="switch"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" class="repo">GitHub ↗</a></div></nav></header><main id="top">
 <section class="reader"><small data-fa="ابزار اختیاری   /   پردازش محلی">OPTIONAL TOOL   /   LOCAL ONLY</small><h2 data-fa="فایل CSV را از کجا بگیرم؟">Where do I get the CSV?</h2><p data-fa="مژر Performance Report را در OpenStudio اجرا کنید. فایل HTML گزارش را در مرورگر باز کنید و «دانلود CSV ساعتی دوره» را بزنید. فایل همهٔ زون‌های دورهٔ انتخابی را دارد. مشخصات تجهیزات و برنامه‌ها در گزارش اصلی است.">Run Performance Report in OpenStudio. Open its HTML in a browser and click Export hourly CSV. The file covers every zone in the selected weather period. For equipment and schedules, use the original report.</p><div class="actions"><a class="button light" href="guide.html" data-fa="آموزش گام‌به‌گام ←">Step-by-step guide →</a><a class="button" href="review.html" data-fa="مشاهدهٔ گزارش نمونه ↗">Explore the sample report ↗</a></div><div class="window" id="workspace">
 <div class="chrome"><span class="dots" aria-hidden="true">● ● ●</span><span data-fa="مرور خروجی ساعتی">Hourly results</span><span class="privacy"><i></i> <span data-fa="فقط روی دستگاه شما">On device</span></span></div>
 <div class="inside">
@@ -39,5 +33,5 @@
 <p class="fine" data-fa="فایل فقط در این مرورگر خوانده می‌شود. برای تشخیص دقیق تجهیزات و برنامه‌ها از مژر گزارش در OpenStudio استفاده کنید.">Your file stays in this browser. Use the reporting measure in OpenStudio for equipment and schedule checks.</p>
 </section>
 
-</main><footer><span dir="ltr">Greenhouse Lab · MIT</span><a href="OFL.txt" dir="ltr">Vazirmatn · OFL</a><span data-fa="پروژهٔ مستقل جامعهٔ کاربران">Independent community project</span></footer>
-<script src="locale.js"></script><script src="lab.js"></script></body></html>
+</main><footer><span dir="ltr">Greenhouse Lab · MIT</span><a href="notices.txt" data-fa="مجوزها">Licenses</a><a href="OFL.txt" dir="ltr">Vazirmatn · OFL</a><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab">GitHub ↗</a></footer>
+<script src="locale.js"></script><script src="ui.js"></script><script src="lab.js"></script></body></html>
