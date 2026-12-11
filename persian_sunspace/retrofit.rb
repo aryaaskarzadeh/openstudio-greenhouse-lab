@@ -15,6 +15,11 @@ module PersianRetrofit
   end
   def self.season(model,start_md,end_md,name)
     s=OpenStudio::Model::ScheduleRuleset.new(model);s.setName(name)
+    limits=OpenStudio::Model::ScheduleTypeLimits.new(model)
+    limits.setName(name+' Limits')
+    limits.setLowerLimitValue(0.0);limits.setUpperLimitValue(1.0)
+    limits.setNumericType('Continuous');limits.setUnitType('Dimensionless')
+    raise 'Cannot assign fractional shade limits.' unless s.setScheduleTypeLimits(limits)
     s.defaultDaySchedule.addValue(OpenStudio::Time.new(0,24,0,0),0)
     dates=[start_md,end_md].map do |v|
       raise 'Use MM-DD seasonal dates.' unless v.to_s.match?(/^\d{2}-\d{2}$/)
