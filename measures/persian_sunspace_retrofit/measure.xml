@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>356c67be-e60b-4857-a727-b87a4aae2c15</version_id>
-  <version_modified>2026-12-11T12:54:47Z</version_modified>
+  <version_id>e134d531-fcfa-480e-bf55-c2217c7e8553</version_id>
+  <version_modified>2026-12-11T14:49:31Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -14,6 +14,7 @@
     <argument>
       <name>sunspace_zone</name>
       <display_name>Sunspace thermal zone</display_name>
+      <description>Choose the greenhouse zone. Its spaces must have usable floor area.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>true</model_dependent>
@@ -27,6 +28,7 @@
     <argument>
       <name>mass_type</name>
       <display_name>Thermal mass preset</display_name>
+      <description>Choose water, concrete, brick or stone. Select none to omit toolkit thermal mass.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -57,6 +59,7 @@
     <argument>
       <name>count</name>
       <display_name>Number of equivalent units</display_name>
+      <description>1 to 100 equivalent units. Combined footprint is limited to 40 percent of zone floor area.</description>
       <type>Integer</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -65,6 +68,7 @@
     <argument>
       <name>liters_each</name>
       <display_name>Volume per unit (liters)</display_name>
+      <description>Volume per unit in litres, 1 to 2000. Four 200 L units represent 800 L.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -73,6 +77,7 @@
     <argument>
       <name>diameter_m</name>
       <display_name>Equivalent diameter (m)</display_name>
+      <description>Equivalent cylinder diameter, 0.1 to 3 m. Calculated height must be 0.1 to 2.5 m.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -81,6 +86,7 @@
     <argument>
       <name>solar_transmittance</name>
       <display_name>Summer shade solar transmittance</display_name>
+      <description>Solar fraction passing through the shade, 0 to 1. Sum with reflectance must not exceed 1.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -89,6 +95,7 @@
     <argument>
       <name>solar_reflectance</name>
       <display_name>Summer shade solar reflectance</display_name>
+      <description>Reflected solar fraction, 0 to 1. Use tested material data.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -97,6 +104,7 @@
     <argument>
       <name>seasonal_shade</name>
       <display_name>Add seasonal exterior shade</display_name>
+      <description>Schedule an exterior shade for fixed exterior windows, glass doors and skylights. Operable windows stay clear.</description>
       <type>Boolean</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -115,6 +123,7 @@
     <argument>
       <name>replace_existing</name>
       <display_name>Replace existing fixed-window shading controls</display_name>
+      <description>Off preserves unrelated controls. Enable only to replace existing controls on eligible glazing.</description>
       <type>Boolean</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -132,7 +141,8 @@
     </argument>
     <argument>
       <name>summer_start</name>
-      <display_name>summer_start (MM-DD)</display_name>
+      <display_name>Shade start date (MM-DD)</display_name>
+      <description>First shade date, MM-DD. May be later than the end date for a cross-year season.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -140,11 +150,30 @@
     </argument>
     <argument>
       <name>summer_end</name>
-      <display_name>summer_end (MM-DD)</display_name>
+      <display_name>Shade end date (MM-DD)</display_name>
+      <description>Last shade date, MM-DD. Use non-leap dates.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>10-31</default_value>
+    </argument>
+    <argument>
+      <name>shade_start_hour</name>
+      <display_name>Shade from hour (0-23)</display_name>
+      <description>Local simulation hour from 0 to 23, inclusive. Example: 9.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
+      <name>shade_end_hour</name>
+      <display_name>Shade until hour (1-24)</display_name>
+      <description>Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>24</default_value>
     </argument>
   </arguments>
   <outputs />
@@ -179,7 +208,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>CB924049</checksum>
+      <checksum>6183AA15</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
