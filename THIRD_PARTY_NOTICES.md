@@ -29,6 +29,10 @@ SOFTWARE.
 
 The static site adapts the spotlight, hero, demo window, file drop interaction and file sizing helper from [dimah-s3](https://github.com/dimah-kz/dimah-s3/tree/0c650489ea084662e82736edcf48d63396884045). The local preview uses the browser File and Web Crypto APIs. No S3 service, bucket or credentials are required.
 
+The site includes a locally vendored adaptation of @dimah-s3/ui 2.9.5 (css/shadcn.css, src/lib/is-field-target.ts and src/lib/isolate-text.ts). The documentation borrows the quickstart structure, navigation, hero and code window from apps/docs, as well as the Markdown twin, decision sheet and absolute-link pattern from src/lib/llm-intro.ts. JSX and Tailwind-specific directives were translated to static HTML, CSS and JavaScript. The instructions, screenshots and model results describe OpenStudio. The S3 runtime, credentials, analytics and upload services are not used.
+
+The bundled Geist and Geist Mono Latin subsets are from apps/docs/src/assets/og. Copyright 2024 The Geist Project Authors. See site/geist-OFL.txt for the full SIL Open Font License.
+
 MIT License
 
 Copyright (c) 2026 dimah
