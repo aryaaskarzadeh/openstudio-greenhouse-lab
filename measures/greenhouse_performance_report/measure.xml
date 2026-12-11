@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>greenhouse_performance_report</name>
+  <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
+  <version_id>bcc24de3-42e6-4b71-aaa8-bb6b232eb586</version_id>
+  <version_modified>2026-12-11T12:19:20Z</version_modified>
+  <xml_checksum>58F01CAA</xml_checksum>
+  <class_name>GreenhousePerformanceReport</class_name>
+  <display_name>Greenhouse Lab - Performance Report</display_name>
+  <description>Explore hourly temperatures, heating and cooling in each zone without changing the design.</description>
+  <modeler_description>Weather run periods only. Hourly means can hide short peaks. Sensible thermal demand excludes fan electricity.</modeler_description>
+  <arguments>
+    <argument>
+      <name>minimum_c</name>
+      <display_name>Lower temperature limit (C)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>5</default_value>
+    </argument>
+    <argument>
+      <name>maximum_c</name>
+      <display_name>Upper temperature limit (C)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>35</default_value>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>Reporting.QAQC</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ReportingMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Measure Language</name>
+      <value>Ruby</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <version>
+        <software_program>OpenStudio</software_program>
+        <identifier>3.11.0</identifier>
+        <min_compatible>3.11.0</min_compatible>
+      </version>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>48409A7F</checksum>
+    </file>
+  </files>
+</measure>
