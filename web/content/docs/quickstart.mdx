@@ -35,7 +35,7 @@ OpenStudio files measures by topic, not by author. Open the **Measures** tab (th
 
 Each one is marked **My**, because it comes from your own library. Drag the divider between the two panels to the left if the names are cut off.
 
-![The three Greenhouse Lab measures in the OpenStudio library](/tutorial/library.png)
+<Figure src="/tutorial/library.png" alt="The three Greenhouse Lab measures in the OpenStudio library" width={1586} height={953} />
 
 ## Install the kit and run the baseline [#step1]
 
@@ -44,16 +44,18 @@ Each one is marked **My**, because it comes from your own library. Drag the divi
 1. **Open the model.** In OpenStudio, choose **File → Open** and pick `Studio-01.osm`.
 2. **Assign the weather.** In the **Site** tab (the globe icon, first in the left bar), click **Set Weather File** and choose your EPW. Name, latitude and longitude fill in.
 
-   ![The Site tab after choosing the Rasht weather file](/tutorial/site-weather.png)
+   <Figure src="/tutorial/site-weather.png" alt="The Site tab after choosing the Rasht weather file" width={1586} height={953} />
 
 3. **Add the report.** In the **Measures** tab, drag **Greenhouse Lab - Performance Report** from *Reporting → QAQC* into the **Reporting Measures** row. Click it, then fill in the **Edit** panel on the right:
    - *Open on zone*: `Sunspace`
    - *Room with separate limits*: `Studio`
    - Leave 5–35 °C for the sunspace and 20–28 °C for the room for now.
 
-   ![Performance Report under Reporting Measures with Sunspace and Studio filled in](/tutorial/report-inputs.png)
+   <Figure src="/tutorial/report-inputs.png" alt="Performance Report under Reporting Measures with Sunspace and Studio filled in" width={1586} height={953} />
 
 4. **Save and run.** Press **Ctrl+S**, open the **Run Simulation** tab (the play icon) and click **Run**. A year takes under a minute on a laptop.
+
+   <Figure src="/tutorial/run.png" alt="The Run Simulation tab after a successful run" caption={<>The log ends with <b>Step Result: Success</b> and <b>Created a local report for 1 weather period(s) and 2 zones</b>.</>} width={1586} height={953} />
 
 <Callout type="success" title="Check">
 The run ends without a red error, and **Results Summary → Reports** lists the Greenhouse Lab report with both **SUNSPACE** and **STUDIO**. Copy the project folder, or save the report HTML, before the next run: it is your baseline.
@@ -75,12 +77,12 @@ The run ends without a red error, and **Results Summary → Reports** lists the 
 Water stores heat; a screen reduces solar gains. Use separate runs to tell the effects apart.
 
 1. In a design copy choose `Sunspace`. Select `water`, two units, 200 L each and 0.58 m diameter. Leave seasonal shade off for the first run.
-2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers.
+2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers. *Water mixing* stays `solid`; `mixed` is a sensitivity test for barrels that are stirred or circulated, and only applies to water.
 3. Enable seasonal shade. Use March 23 to October 31, from 09:00 until 17:00. Check the effect on winter heating as well as summer peaks.
 
 In this model only the fixed panes receive shade. East Vent stays uncovered.
 
-![Thermal Mass and Shade inputs in OpenStudio](/lesson-2.png)
+<Figure src="/tutorial/thermal-mass-inputs.png" alt="Thermal Mass and Shade in OpenStudio Measures with Sunspace, water, 2 units of 200 litres and 0.58 m" caption={<>Sunspace, <code>water</code>, two units of 200 L, 0.58 m. The warning triangle disappears once the zone is chosen.</>} width={1586} height={953} />
 
 <Accordions>
   <Accordion title="Why is some glass unshaded?">
@@ -100,7 +102,9 @@ A permitted opening still needs cooler outdoor air and suitable wind.
 
 Check both the opening schedule and the ventilation flow. A value of 1 permits ventilation; it does not guarantee a flow rate.
 
-![Summer Window inputs in OpenStudio](/lesson-3.png)
+The last two inputs, *Minimum* and *Maximum outdoor temperature*, keep the vent shut when outdoor air is too cold or too hot. Their defaults (−100 and 100 °C) switch the guard off; try 10 °C as the minimum if you open the vent in spring or autumn.
+
+<Figure src="/tutorial/summer-window-inputs.png" alt="Summer Window in OpenStudio Measures with East Vent and a free area fraction of 0.25" caption="East Vent is the only window offered: the list shows operable windows on outdoor walls only." width={1586} height={953} />
 
 <Accordions>
   <Accordion title="Why is my window unavailable?">
@@ -116,11 +120,12 @@ Report limits flag hours for review. They leave the thermostat unchanged.
 
 1. Keep one Performance Report. Enter `Sunspace` as the starting zone and use 5–35 °C for this exercise. `Auto` also recognizes zones with toolkit controls.
 2. Enter `Studio` for the room and use 20–28 °C. For a standalone greenhouse, leave `room_zone` as `None`. Replace the example limits with your project's requirements.
-3. Choose English or Persian. Run with the same EPW, run period and occupancy as the baseline. Read `eplusout.err` if the run fails.
+3. *Plant band lower* and *upper limit* (10 and 30 °C) set the band counted as **hours in the plant band** in the summary. Use your crop's range.
+4. Choose English or Persian. Run with the same EPW, run period and occupancy as the baseline. Read `eplusout.err` if the run fails.
 
 Switch between Sunspace and Studio: each keeps its own temperature band.
 
-![Performance Report limits in OpenStudio](/lesson-4.png)
+<Figure src="/tutorial/report-limits.png" alt="Performance Report inputs: limits 5 and 35, Sunspace, Studio with 20 and 28, report language English" caption="The sunspace limits, the room and its own limits, and the report language." width={1586} height={953} />
 
 <Accordions>
   <Accordion title="Why is the report missing?">
@@ -133,12 +138,18 @@ Switch between Sunspace and Studio: each keeps its own temperature band.
 `Results Summary → Reports → Performance Report`
 
 1. Choose the report, sometimes listed as **Custom Report 1**. You can also open `reports/greenhouse_performance_report_report.html` in the project's run folder.
+
+   <Figure src="/tutorial/results-summary.png" alt="The Greenhouse Lab report inside OpenStudio Results Summary" caption="The report inside OpenStudio. These numbers come from a TMYx Rasht file; yours depend on your EPW." width={1586} height={953} />
 2. Choose `SUNSPACE` and select March 6 at 13:00. Compare the green zone trace with the grey outdoor line. The window schedule was zero even though outdoors was cooler.
 3. Heating is red and cooling blue; a dash means missing data. Compare annual totals in the full run: the [72-hour sample](/review.html) is an excerpt.
 
 Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 18.07 kWh of heating and 15.94 kWh of cooling. The selected hour shows 55.1 °C indoors, 31.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
 
-![The Performance Report chart at March 6, 13:00](/results.png)
+Start at the top: **At a glance** sums up the focus zone (hours above and below the limits, peak and minimum, degree-hours, hours in the plant band), the room and all zones.
+
+<Figure src="/tutorial/report-overview.png" alt="At a glance summary and filters of the sample report" caption="At a glance in the 72-hour sample: 26 hours above 35 °C, a 55.1 °C peak, 39 of 72 hours in the plant band." width={2240} height={1570} />
+
+<Figure src="/tutorial/report-chart.png" alt="The hourly temperature chart with March 6, 13:00 selected" caption="March 6 at 13:00: 55.1 °C in the sunspace, 31.9 °C outdoors." width={2240} height={1030} />
 
 <Accordions>
   <Accordion title="Why is the room temperature flat?">
@@ -156,7 +167,7 @@ Change only the start date from June 1 to March 1. Keep the end date, flow contr
 2. Over 8,760 hours the number above 35 °C fell from 1,647 to 1,225. The annual peak still reached 54.3 °C. Check the remaining episodes.
 3. Room cooling fell by 140.6 thermal kWh, while heating rose by 27.8 kWh. Compare both loads and room comfort before keeping the change.
 
-![Comparing the two runs](/lesson-6.png)
+<Figure src="/tutorial/start-date.png" alt="Summer Window inputs with the start date changed to 03-01" caption={<>Only <b>Start (MM-DD)</b> changes, to <code>03-01</code>. Everything else stays as in step 3.</>} width={1586} height={953} />
 
 <Accordions>
   <Accordion title="Does this prove what caused the peak?">
@@ -166,4 +177,4 @@ Change only the start date from June 1 to March 1. Keep the end date, flow contr
 
 ## Save the results [#export]
 
-Open the HTML report in a browser. Use **Print / PDF** for a review, or **Export hourly CSV** for all zones of the selected weather period. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).
+Open the HTML report in a browser. Use **Print / PDF** for a review, **Export hourly CSV** for all zones of the selected weather period, or **Download summary JSON** for the At a glance numbers, to compare runs in a script or a spreadsheet. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).
