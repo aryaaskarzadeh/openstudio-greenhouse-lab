@@ -2,10 +2,12 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from build_site import build, local_metadata
@@ -94,6 +96,16 @@ class SiteTest(unittest.TestCase):
             self.check_links(name)
             if name != 'index.html':
                 self.assertIn("connect-src 'none'", page)
+
+    def test_build_on_custom_domain(self):
+        destination = self.out / 'migration'
+        with patch.dict(os.environ, {'GREENHOUSE_LAB_SITE_URL': 'https://lab.example.org/'}):
+            build(None, None, destination)
+        for name in ('index.html', 'guide.html', 'guide-fa.md', 'guide.md', 'START.txt', 'llms.txt', 'llms-full.txt', 'ui.js'):
+            text = (destination/name).read_text(encoding='utf-8')
+            self.assertIn('https://lab.example.org', text)
+            self.assertNotIn('https://openstudio-greenhouse-lab.vercel.app', text)
+        self.assertEqual((destination/'install.py').read_bytes(), (self.out/'install.py').read_bytes())
 
     def test_bilingual_lessons_and_local_assets(self):
         home = (self.out / 'index.html').read_text(encoding='utf-8')
