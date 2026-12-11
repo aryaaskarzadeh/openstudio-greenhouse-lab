@@ -2,10 +2,12 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from build_site import build, local_metadata
@@ -80,6 +82,30 @@ class SiteTest(unittest.TestCase):
         for file in ('index.html', 'guide.html', 'csv.html'):
             self.check_links(file)
         self.check_demo()
+
+    def test_installer_and_creator_footer(self):
+        home = (self.out/'index.html').read_text(encoding='utf-8')
+        self.assertIn('id="install"', home)
+        self.assertIn('uv run https://openstudio-greenhouse-lab.vercel.app/install.py', home)
+        self.assertIn('Repeat downloads are counted.', home)
+        self.assertIn('connect-src https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases;', home)
+        for name in ('index.html', 'guide.html', 'csv.html', 'review.html', 'annual.html'):
+            page = (self.out/name).read_text(encoding='utf-8')
+            self.assertEqual(page.count('<footer class="site-footer">'), 1)
+            self.assertIn('آریا عسکرزاده">Arya Askarzadeh</a>', page)
+            self.check_links(name)
+            if name != 'index.html':
+                self.assertIn("connect-src 'none'", page)
+
+    def test_build_on_custom_domain(self):
+        destination = self.out / 'migration'
+        with patch.dict(os.environ, {'GREENHOUSE_LAB_SITE_URL': 'https://lab.example.org/'}):
+            build(None, None, destination)
+        for name in ('index.html', 'guide.html', 'guide-fa.md', 'guide.md', 'START.txt', 'llms.txt', 'llms-full.txt', 'ui.js'):
+            text = (destination/name).read_text(encoding='utf-8')
+            self.assertIn('https://lab.example.org', text)
+            self.assertNotIn('https://openstudio-greenhouse-lab.vercel.app', text)
+        self.assertEqual((destination/'install.py').read_bytes(), (self.out/'install.py').read_bytes())
 
     def test_bilingual_lessons_and_local_assets(self):
         home = (self.out / 'index.html').read_text(encoding='utf-8')

@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 import re
 from html import escape, unescape
 from xml.etree import ElementTree as ET
@@ -14,6 +15,15 @@ from pathlib import Path
 from persian_sunspace.data import load
 from persian_sunspace.server import export_html
 from persian_sunspace.installer import UIDS, filenames, has_uid
+
+DEFAULT_SITE_ORIGIN = 'https://openstudio-greenhouse-lab.vercel.app'
+
+
+def site_origin():
+    origin = os.environ.get('GREENHOUSE_LAB_SITE_URL', DEFAULT_SITE_ORIGIN).rstrip('/')
+    if not re.fullmatch(r'https://[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+', origin):
+        raise ValueError('GREENHOUSE_LAB_SITE_URL must be an HTTPS origin such as https://lab.example.org')
+    return origin
 
 
 def build_installer(root, output):
@@ -52,7 +62,7 @@ def seal_report(page):
     return page.replace('<head>', '<head>'+meta, 1)
 
 
-def build_review(root, output):
+def build_review(root, output, footer):
     """Render short and annual views of the public Studio 01 teaching simulation."""
     src = (root/'measures/greenhouse_performance_report/measure.rb').read_text(encoding='utf-8')
     template = textwrap.dedent(src.split("TEMPLATE = <<~'HTML'\n", 1)[1].split('\n  HTML', 1)[0])
@@ -93,6 +103,15 @@ def build_review(root, output):
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
         '<a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
         '<a href="guide.html#step5" data-fa="آموزش">Docs</a>')
+    for warm, green in (
+        ('#975615', '#176849'), ('#efb574', '#79d7aa'),
+        ('#fff7e9', '#ecf7f0'), ('#33271c', '#183326'),
+    ):
+        template = template.replace(warm, green)
+    footer_css = (root/'site/footer.css').read_text(encoding='utf-8')
+    template = template.replace('</style>', footer_css + '</style>', 1)
+    template = template.replace('<footer data-fa=', '<p class="muted" data-fa=', 1)
+    template = template.replace('</footer>', '</p>' + footer, 1)
     for annual in (False,True):
         path = 'annual' if annual else 'review'
         other = 'review' if annual else 'annual'
@@ -135,9 +154,8 @@ def local_metadata(path):
     parser.feed(content)
     return parser.close()
 
-def build_manual(output):
+def build_manual(output, origin):
     """Static Markdown twins following dimah-s3's quickstart and llm-intro routes."""
-    origin = 'https://openstudio-greenhouse-lab.vercel.app'
     guide = (output/'guide.html').read_text(encoding='utf-8')
     parts = re.findall(r'<section class="unit" id="(step[1-6]|export)">(.*?)</section>', guide, re.S)
     if len(parts) != 7:
@@ -178,7 +196,7 @@ def build_manual(output):
     return '\n'.join(result)
 
 
-def build_reference(root, output):
+def build_reference(root, output, origin):
     """Derive human and agent documentation from the same shipped argument metadata."""
     osm=(root/'site/Studio-01.osm').read_bytes().replace(b'\r\n', b'\n')
     if hashlib.sha256(osm).hexdigest()!=STUDIO_HASH:
@@ -207,7 +225,7 @@ def build_reference(root, output):
     if len(settings)!=len(registry):
         raise ValueError('Missing example arguments')
     body=[]
-    chapters = build_manual(output)
+    chapters = build_manual(output, origin)
     manual=[(output/'llms.txt').read_text(encoding='utf-8'),(output/'START.txt').read_text(encoding='utf-8'), chapters]
     index = []
     for m,example in zip(registry,settings):
@@ -241,19 +259,25 @@ def build_reference(root, output):
 
 def build(source, windows, output):
     root = Path(__file__).resolve().parent
+    origin = site_origin()
     output.mkdir(exist_ok=True, parents=True)
     for asset in ('dimah.css','geist-latin.woff2','geist-mono-latin.woff2','geist-OFL.txt',
                   'lesson-1.png','lesson-2.png','lesson-3.png','lesson-4.png','results.png','lesson-6.png',
-                  'index.html', 'csv.html', 'guide.html', 'ui.js', 'llms.txt', 'START.txt',
+                  'footer.css',
                   'studio.jpg', 'guide.js', 'OFL.txt', 'vazirmatn.woff2', 'case.js', 'site.css', 'icon.svg'):
         shutil.copyfile(root/'site'/asset, output/asset)
+    footer = (root/'site/footer.html').read_text(encoding='utf-8')
+    for name in ('index.html', 'guide.html', 'csv.html', 'ui.js', 'llms.txt', 'START.txt'):
+        page = (root/'site'/name).read_text(encoding='utf-8')
+        page = page.replace(DEFAULT_SITE_ORIGIN, origin).replace('<!-- SITE_FOOTER -->', footer)
+        (output/name).write_text(page, encoding='utf-8')
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
     data=load(root/'examples/synthetic_demo.csv')
     (output/'demo.html').write_text(seal_report(export_html(data)),encoding='utf-8')
     (output/'notices.txt').write_text('\n\n'.join((root/f).read_text(encoding='utf-8') for f in ['LICENSE','THIRD_PARTY_NOTICES.md']),encoding='utf-8')
-    build_reference(root,output)
-    build_review(root,output)
+    build_reference(root,output,origin)
+    build_review(root,output,footer)
     build_installer(root,output)
     if source is None and windows is None:
         index=output/'index.html'
