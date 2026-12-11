@@ -32,7 +32,7 @@ class State:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='OpenStudioToolkit/0.2'
+    server_version='OpenStudioGreenhouseLab/0.3'
     def log_message(self,*args):pass
     def send(self,value,status=200,content_type='application/json; charset=utf-8',attachment=None):
         body=value if isinstance(value,bytes) else json.dumps(value,ensure_ascii=False).encode()
@@ -122,7 +122,7 @@ def create_server(folder,port=0):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=0);p.add_argument('--no-browser',action='store_true');p.add_argument('--workspace',default=str(Path.home()/'OpenStudio-Toolkit-Results'));args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=0);p.add_argument('--no-browser',action='store_true');p.add_argument('--workspace',default=str(Path.home()/'OpenStudio-Greenhouse-Lab-Results'));args=p.parse_args()
     server=create_server(args.workspace,args.port);url='http://127.0.0.1:'+str(server.server_address[1])
     if sys.stdout is None:sys.stdout=open(server.state.folder/'application.log','a',encoding='utf-8')
     if sys.stderr is None:sys.stderr=sys.stdout

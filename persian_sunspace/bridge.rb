@@ -8,7 +8,13 @@ if cfg['epw']
   site=model.getSite;site.setLatitude(weather.latitude);site.setLongitude(weather.longitude);site.setTimeZone(weather.timeZone);site.setElevation(weather.elevation)
 end
 if cfg.fetch('action','inspect')=='inspect'
-  zones=model.getThermalZones.map{|z|{name:z.nameString,area_m2:z.spaces.map(&:floorArea).sum,conditioned:z.thermostatSetpointDualSetpoint.is_initialized,ideal_loads:z.useIdealAirLoads}}
+  zones=model.getThermalZones.map do |z|
+    panes=z.spaces.flat_map{|space|space.surfaces.select{|wall|wall.outsideBoundaryCondition=='Outdoors'}.flat_map{|wall|wall.subSurfaces.to_a}}
+    fixed=panes.select{|pane|%w[FixedWindow GlassDoor Skylight].include?(pane.subSurfaceType)}
+    {name:z.nameString,area_m2:z.spaces.map(&:floorArea).sum,conditioned:z.thermostatSetpointDualSetpoint.is_initialized,
+     ideal_loads:z.useIdealAirLoads,glazing_count:fixed.size,glazing_m2:fixed.map(&:grossArea).sum,
+     shaded_count:fixed.count{|pane|!pane.shadingControls.empty?},operable_count:panes.count{|pane|pane.subSurfaceType=='OperableWindow'}}
+  end
   File.write(cfg.fetch('result'),JSON.pretty_generate({zones:zones,schedules:model.getScheduleRulesets.map(&:nameString),version:OpenStudio.openStudioVersion}))
 else
   summary=cfg['retrofit'] ? PersianRetrofit.apply(model,cfg['retrofit']) : {assumptions:['Baseline; no mass or shading modifications.']}
