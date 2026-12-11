@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict');const {monthly,filterPoints,extent}=require('../persian_sunspace/web/app.js');
+let p=[['2024-01-01T00:00',10,.25],['2024-01-01T01:00',30,.75],['2024-02-01T00:00',40,1]];
+assert.equal(monthly(p)[0][1],25);assert.equal(monthly(p,true)[0][1],40);assert.deepEqual(extent(p),[10,40]);
+assert.equal(filterPoints(p,'2024-01','2024-01-31').length,2);
+let daily=[['2024-01-01T07:00',1,1],['2024-01-01T08:00',1,1],['2024-01-01T18:00',1,1]];
+assert.equal(filterPoints(daily,'2024','2025','day').length,1);assert.equal(filterPoints(daily,'2024','2025','night').length,2);
+assert.equal(monthly([['2024-01-01T00:00',1,1],['2025-01-01T00:00',2,1]]).length,2);
+console.log('PASS: weighted monthly means, conserved energy, date ranges, day/night, multi-year separation');
+
+const locale=require('../persian_sunspace/web/locale.js');
+const {best}=require('../site/case.js');
+assert.equal(locale.resolveLocale(undefined),'en');
+assert.equal(locale.resolveLocale('__proto__'),'en');
+assert.equal(locale.getLocaleDirection('fa'),'rtl');
+assert.equal(locale.getLocaleDirection('en'),'ltr');
+assert.equal(locale.formatNumber(12,'fa'),'۱۲');
+assert.equal(best(0),null);
+assert.equal(best(12.99),null);
+assert.equal(best(13)[0],159);
+assert.deepEqual(best(24).slice(0,2),[318,23.5]);
+assert.equal(best(NaN),null);
+console.log('PASS: locale fallback, RTL, numbers and constrained design ranking');
+
+// Simulate history restoration after pageshow without firing an input event.
+const controls={flow:{value:'318'},cut:{value:'23.5'},limit:{valueAsNumber:24},
+  heat:{},cool:{},peak:{},red:{style:{}},verdict:{},winner:{}};
+let show, frame;
+require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../site/case.js'),'utf8'),{
+  ToolkitLocale:{lang:'en', formatNumber:locale.formatNumber},
+  document:{getElementById:id=>controls[id],addEventListener(){},querySelectorAll:()=>[]},
+  window:{addEventListener:(name,fn)=>{if(name==='pageshow')show=fn}},
+  requestAnimationFrame:fn=>{frame=fn}
+});
+assert.match(controls.winner.textContent,/318 CFM/);
+show();
+controls.limit.valueAsNumber=0;
+frame();
+assert.match(controls.verdict.textContent,/Exceeds allowance/);
+assert.match(controls.winner.textContent,/None of the six/);
+console.log('PASS: restored history values update both the verdict and the ranking');
