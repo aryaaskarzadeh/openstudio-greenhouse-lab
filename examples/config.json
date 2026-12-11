@@ -1,0 +1,27 @@
+{
+  "room_zone": "Custom Room zone",
+  "sunspace_zone": "Custom Sunspace zone",
+  "mass": {
+    "type": "water",
+    "count": 4,
+    "liters_each": 200,
+    "diameter_m": 0.58
+  },
+  "shade": {
+    "mode": "seasonal",
+    "replace_existing": false,
+    "start": "03-23",
+    "end": "10-31",
+    "solar_transmittance": 0.1,
+    "solar_reflectance": 0.5
+  },
+  "compare": true,
+  "limits": {
+    "room_min": 20,
+    "room_max": 28,
+    "sun_min": 5,
+    "sun_max": 35,
+    "allowed_room_hours": 0,
+    "allowed_sun_hours": 24
+  }
+}

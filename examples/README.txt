@@ -1,0 +1,1 @@
+Synthetic demonstration only. These CSV values are artificial curves for testing the reader and UI, not EnergyPlus results or evidence of performance. The real private source model is not distributed in the public library.
