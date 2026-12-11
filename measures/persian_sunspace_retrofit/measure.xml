@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>20175d9c-2109-4836-9631-c54fd85b6c15</version_id>
-  <version_modified>2026-12-08T16:35:32Z</version_modified>
+  <version_id>12f30be8-dbfc-4379-b959-0541292dd9af</version_id>
+  <version_modified>2026-12-11T00:00:00Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Persian Sunspace Thermal Mass and Seasonal Shade</display_name>
@@ -185,7 +185,7 @@
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>7320C9EB</checksum>
+      <checksum>317D03BF</checksum>
     </file>
   </files>
 </measure>
