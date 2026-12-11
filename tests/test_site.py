@@ -32,6 +32,26 @@ class SiteTest(unittest.TestCase):
             self.check_links(file)
         self.check_demo()
 
+    def test_bilingual_lessons_and_local_assets(self):
+        home = (self.out / 'index.html').read_text(encoding='utf-8')
+        guide = (self.out / 'guide.html').read_text(encoding='utf-8')
+        self.assertIn('id="learn"', home)
+        self.assertIn('src="guide.js"', guide)
+        self.assertIn("font-src 'self'", guide)
+        self.assertEqual((self.out / 'vazirmatn.woff2').read_bytes()[:4], b'wOF2')
+        self.assertIn('SIL OPEN FONT LICENSE', (self.out / 'OFL.txt').read_text(encoding='utf-8'))
+        ids = re.findall(r' id="([^"]+)"', guide)
+        self.assertEqual(len(ids), len(set(ids)))
+        for number in range(1, 7):
+            self.assertIn(f'href="guide.html#step{number}"', home)
+            self.assertIn(f'href="#step{number}"', guide)
+            chapter = guide.split(f'id="step{number}"', 1)[1].split('</section>', 1)[0]
+            self.assertEqual(chapter.count('<li data-fa='), 3)
+            for item in ('<summary data-fa=', 'class="verify"', 'type="checkbox"', 'class="pointer"'):
+                self.assertIn(item, chapter)
+        for key in ('gross', 'clear', 'fraction', 'count', 'done', 'zoomShot'):
+            self.assertIn(key, ids)
+
     def check_links(self, file):
         page = (self.out / file).read_text(encoding='utf-8')
         for link in re.findall(r'(?:src|href)="([^"]+)"', page):

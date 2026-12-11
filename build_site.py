@@ -61,7 +61,7 @@ def build(source, windows, output):
     root = Path(__file__).resolve().parent
     output.mkdir(exist_ok=True, parents=True)
     for asset in ('index.html', 'csv.html', 'guide.html', 'measures.png', 'results.png', 'diagnosis.png',
-                  'interior.jpg', 'sunspace.jpg', 'case.js', 'site.css', 'icon.svg'):
+                  'interior.jpg', 'sunspace.jpg', 'guide.js', 'OFL.txt', 'vazirmatn.woff2', 'case.js', 'site.css', 'icon.svg'):
         shutil.copyfile(root/'site'/asset, output/asset)
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
