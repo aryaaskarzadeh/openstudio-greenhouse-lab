@@ -254,7 +254,17 @@ def main():
     parser.add_argument("--work", type=Path, default=ROOT / "tools" / "world" / "runs")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--only")
+    parser.add_argument("--out", type=Path, help="write results here instead of web/data/world (for experiments)")
+    parser.add_argument("--water-mixing", choices=["solid", "mixed"], help="Thermal Mass and Shade water_mixing")
+    parser.add_argument("--vent-min-outdoor", type=float, help="Summer Window min_outdoor_c")
     args = parser.parse_args()
+    global OUT
+    if args.out:
+        OUT = args.out
+    if args.water_mixing:
+        MASS["water_mixing"] = args.water_mixing
+    if args.vent_min_outdoor is not None:
+        VENT["min_outdoor_c"] = args.vent_min_outdoor
 
     sources = json.loads((args.epw_dir / "sources.json").read_text(encoding="utf-8"))
     keys = args.only.split(",") if args.only else list(sources)

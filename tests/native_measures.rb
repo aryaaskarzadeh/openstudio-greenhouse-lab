@@ -10,7 +10,7 @@ def apply_measure(measure, model, values)
     raise "Cannot set #{id}" unless x.setValue(v)
     args[id]=x
   end
-  measure.run(model,runner,args)
+  ok=measure.run(model,runner,args); puts "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]; ok
 end
 m=OpenStudio::Model::Model.new
 points=OpenStudio::Point3dVector.new
@@ -38,6 +38,13 @@ rules=v.openingAreaFractionSchedule.to_ScheduleRuleset.get
   d=OpenStudio::Date.new(OpenStudio::MonthOfYear.new(month),12,m.getYearDescription.assumedYear)
   raise 'Season reversed' unless rules.getDaySchedules(d,d).first.values.first==expected
 end
+raise 'Equal outdoor limits accepted' if apply_measure(vent,m,initial.merge('min_outdoor_c'=>10.0,'max_outdoor_c'=>10.0))
+raise 'Reversed outdoor limits accepted' if apply_measure(vent,m,initial.merge('min_outdoor_c'=>30.0,'max_outdoor_c'=>10.0))
+raise 'Out of range outdoor limit accepted' if apply_measure(vent,m,initial.merge('min_outdoor_c'=>-150.0))
+raise 'Default outdoor limits changed' unless v.minimumOutdoorTemperature==-100.0 && v.maximumOutdoorTemperature==100.0
+raise 'Outdoor limits failed' unless apply_measure(vent,m,initial.merge('min_outdoor_c'=>10.0,'max_outdoor_c'=>38.0))
+raise 'Outdoor limits not applied' unless v.minimumOutdoorTemperature==10.0 && v.maximumOutdoorTemperature==38.0
+raise 'Outdoor limits not reset' unless apply_measure(vent,m,initial) && v.minimumOutdoorTemperature==-100.0 && v.maximumOutdoorTemperature==100.0
 raise 'Oversized opening accepted' if apply_measure(vent,m,initial.merge('clear_area_m2'=>w.grossArea+1))
 raise 'Invalid hours accepted' if apply_measure(vent,m,initial.merge('vent_start_hour'=>7,'vent_end_hour'=>7))
 raise 'Overnight failed' unless apply_measure(vent,m,initial.merge('vent_start_hour'=>20,'vent_end_hour'=>6,'clear_area_m2'=>0.72))
@@ -50,9 +57,17 @@ retrofit=PersianSunspaceRetrofit.new
 raise 'Invalid shade accepted' if apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'seasonal_shade'=>true,'solar_transmittance'=>0.9,'solar_reflectance'=>0.5})
 raise 'Partial mass left after invalid input' unless m.getInternalMasss.empty?
 raise 'Valid design rejected' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'seasonal_shade'=>true})
+raise 'Invalid water mixing accepted' if (apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'water_mixing'=>'stirred'}) rescue false)
+def mass_k(model)
+  model.getInternalMasss.first.internalMassDefinition.construction.get.to_Construction.get.layers.first.to_StandardOpaqueMaterial.get.conductivity
+end
+raise 'Default water is not solid' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString}) && (mass_k(m)-0.6).abs<1e-9
+raise 'Mixed water failed' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'water_mixing'=>'mixed'}) && (mass_k(m)-6.0).abs<1e-9
+raise 'Mixing leaked to concrete' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'mass_type'=>'concrete','water_mixing'=>'mixed'}) && mass_k(m)==1.4
+raise 'Valid design rejected' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'seasonal_shade'=>true})
 raise 'Operable glazing shaded' unless w.shadingControls.empty?
 report=GreenhousePerformanceReport.new
-raise 'Missing report controls' unless report.arguments.map(&:name).sort==%w[focus_zone maximum_c minimum_c report_language room_maximum_c room_minimum_c room_zone]
+raise 'Missing report controls' unless report.arguments.map(&:name).sort==%w[focus_zone maximum_c minimum_c plant_maximum_c plant_minimum_c report_language room_maximum_c room_minimum_c room_zone]
 [report.arguments,vent.arguments(m),retrofit.arguments(m)].each{|v| raise 'Input lacks help' if v.any?{|arg|arg.description.to_s.empty?}}
 opts={'sunspace_zone'=>z.nameString,'seasonal_shade'=>true,'shade_start_hour'=>9,'shade_end_hour'=>17}
 raise 'Invalid shading hours accepted' if apply_measure(retrofit,m,opts.merge('shade_start_hour'=>17))

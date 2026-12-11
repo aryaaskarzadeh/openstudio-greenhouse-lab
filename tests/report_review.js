@@ -103,3 +103,49 @@ if(process.argv[2]){
  assert.deepEqual(roundTrip.zones[0].temp,Array.from(d.zones[0].temp));
 }
 console.log('PASS safe CSV export and hourly round-trip');
+// At-a-glance summary and the machine-readable export.
+{
+ const exported=JSON.parse(evaluate('summaryJson()'));
+ assert.equal(exported.schema,'greenhouse-lab-summary/1');
+ const count=evaluate('data.periods.length');
+ assert.equal(exported.periods.length,count);
+ const d0=evaluate('JSON.parse(JSON.stringify(data.periods[0]))'),[lo,hi]=evaluate('[data.low,data.high]');
+ const pb=exported.plant_band_c,fz=d0.zones[d0.focus||0],t=fz.temp.filter(Number.isFinite),v=exported.periods[0].values;
+ assert.deepEqual(pb,[10,30]);
+ assert.equal(v.focus_zone_hours_above_limit,t.filter(x=>x>hi).length);
+ assert.equal(v.focus_zone_hours_below_limit,t.filter(x=>x<lo).length);
+ assert.equal(v.focus_zone_peak_c,Math.round(Math.max(...t)*100)/100);
+ assert.equal(v.focus_zone_minimum_c,Math.round(Math.min(...t)*100)/100);
+ assert.equal(v.focus_zone_plant_band_hours,t.filter(x=>x>=10&&x<=30).length);
+ assert.equal(v.focus_zone_degree_hours_above_limit,Math.round(t.reduce((a,x)=>a+Math.max(x-hi,0),0)*100)/100);
+ assert.equal(v.focus_zone_degree_hours_below_limit,Math.round(t.reduce((a,x)=>a+Math.max(lo-x,0),0)*100)/100);
+ const kwh=k=>Math.round(d0.zones.reduce((a,z)=>a+(z[k]||[]).filter(Number.isFinite).reduce((b,x)=>b+x,0),0)*100)/100;
+ assert.equal(v.sensible_heating_kwh,kwh('heat'));assert.equal(v.sensible_cooling_kwh,kwh('cool'));
+ assert.ok(n.glanceBody.textContent.includes(evaluate('summarize(period()).focus_zone.zone')));
+ assert.ok(n.glanceBody.children.length>=2);
+ if(!process.argv[2]){
+  assert.equal(v.focus_zone_hours_above_limit,2);assert.equal(v.focus_zone_hours_below_limit,1);
+  assert.equal(v.focus_zone_degree_hours_above_limit,6);assert.equal(v.focus_zone_degree_hours_below_limit,1);
+  assert.equal(v.focus_zone_plant_band_hours,2);assert.equal(exported.periods[0].room_zone,null);
+  evaluate("data.plantLow=15;data.plantHigh=20");
+  assert.equal(JSON.parse(evaluate('summaryJson()')).periods[0].values.focus_zone_plant_band_hours,1);
+  evaluate("data.periods[0].room=1;data.periods[0].zones[1].band=[20,23]");
+  const room=JSON.parse(evaluate('summaryJson()')).periods[0].values;
+  assert.equal(room.room_hours_outside_limits,2);assert.equal(room.room_degree_hours_outside_limits,2);
+  evaluate("delete data.plantLow;delete data.plantHigh;delete data.periods[0].room");
+ }
+ // The button must produce a JSON blob without touching the network.
+ let blob=null,clicked=null;const original=ctx.document.createElement;
+ ctx.Blob=function(parts,opts){blob={text:parts.join(''),type:opts.type}};
+ ctx.URL={createObjectURL:()=>'blob:x',revokeObjectURL(){}};
+ ctx.setTimeout=()=>0;
+ ctx.document.createElement=()=>({click(){clicked=this.download}});
+ n.json.onclick();
+ ctx.document.createElement=original;
+ assert.match(blob.type,/^application\/json/);assert.equal(clicked,'Greenhouse-summary.json');
+ assert.equal(JSON.parse(blob.text).schema,'greenhouse-lab-summary/1');
+ const html0=html.split('<head>')[1].split('</head>')[0];
+ assert.match(html0,/default-src 'none'/);assert.doesNotMatch(html0,/connect-src [^;]*(https?:|\*)/);
+}
+console.log('PASS summary block, summary JSON values and download');
+

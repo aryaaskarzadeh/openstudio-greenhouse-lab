@@ -7,6 +7,13 @@ module PersianRetrofit
     'brick'=>[1800.0,840.0,0.72,0.70],
     'stone'=>[2600.0,790.0,2.50,0.65]
   }
+  # Effective conductivity for water in a barrel when natural convection mixes it.
+  # A 200 L barrel (about 0.58 m across and 0.76 m tall) heated through its wall by a few kelvin
+  # has Ra around 1e10, where Nu is in the hundreds. The equivalent slab is only about 0.12 m thick,
+  # so a factor of 10 (k=6 W/mK) is a conservative choice: it brings the slab Biot number with a
+  # 5 W/m2K room film from about 1 (solid, k=0.6) to about 0.1, i.e. nearly uniform temperature.
+  WATER_MIXED_K=6.0
+  WATER_MIXING=%w[solid mixed]
   def self.zone(model,name)
     opt=model.getThermalZoneByName(name.to_s)
     raise "Thermal zone not found: #{name}" unless opt.is_initialized
@@ -53,6 +60,9 @@ module PersianRetrofit
       area=count*(2*Math::PI*radius*height+Math::PI*radius**2) # exposed side and top, base excluded
       thickness=count*volume/area
       rho,cp,k,absorptance=PRESETS[type]
+      mixing=mass.fetch('water_mixing','solid').to_s
+      raise 'Water mixing must be solid or mixed.' unless WATER_MIXING.include?(mixing)
+      k=WATER_MIXED_K if type=='water' && mixing=='mixed'
       mat=OpenStudio::Model::StandardOpaqueMaterial.new(model);mat.setName(PREFIX+type+' equivalent mass material')
       mat.setRoughness('MediumSmooth');mat.setThickness(thickness);mat.setConductivity(k);mat.setDensity(rho);mat.setSpecificHeat(cp);mat.setSolarAbsorptance(absorptance);mat.setVisibleAbsorptance(absorptance);mat.setThermalAbsorptance(0.9)
       cons=OpenStudio::Model::Construction.new(model);cons.setName(PREFIX+type+' equivalent mass construction');cons.insertLayer(0,mat)
@@ -62,8 +72,10 @@ module PersianRetrofit
       sun.spaces.each do |space|
         instance=OpenStudio::Model::InternalMass.new(defn);instance.setName(PREFIX+type+' mass '+space.nameString);instance.setSpace(space);instance.setMultiplier(space.floorArea/total_floor)
       end
-      summary[:mass]={type:type,count:count,liters_each:liters,volume_m3:count*volume,exposed_area_m2:area,equivalent_thickness_m:thickness,mass_kg:count*volume*rho,capacity_kWh_per_K:count*volume*rho*cp/3600000,footprint_m2:footprint}
+      summary[:mass]={type:type,count:count,liters_each:liters,volume_m3:count*volume,exposed_area_m2:area,equivalent_thickness_m:thickness,mass_kg:count*volume*rho,capacity_kWh_per_K:count*volume*rho*cp/3600000,footprint_m2:footprint,conductivity_W_per_mK:k}
+      summary[:mass][:water_mixing]=mixing if type=='water'
       summary[:assumptions]<<'Equivalent InternalMass, not a stratified fluid tank. No water circulation, evaporation, freezing, barrel self-shading, or explicit cylinder mesh. Properties are design assumptions; exposed side and top only.'
+      summary[:assumptions]<<"Water mixing 'mixed' uses an effective conductivity of #{WATER_MIXED_K} W/mK to stand in for natural convection inside the barrel; it is a lumped approximation, not a convection model." if type=='water' && mixing=='mixed'
     end
     shade=cfg.fetch('shade',{})
     if shade.fetch('mode','keep')!='keep'

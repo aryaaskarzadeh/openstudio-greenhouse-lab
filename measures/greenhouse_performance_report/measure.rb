@@ -58,6 +58,10 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       x=OpenStudio::Measure::OSArgument.makeDoubleArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(value); args << x
     end
+    [['plant_minimum_c','Plant band lower limit (C)',10.0],['plant_maximum_c','Plant band upper limit (C)',30.0]].each do |id,label,value|
+      x=OpenStudio::Measure::OSArgument.makeDoubleArgument(id,true)
+      x.setDisplayName(label); x.setDefaultValue(value); args << x
+    end
     choices=OpenStudio::StringVector.new
     %w[English Persian].each{|v|choices << v}
     lang=OpenStudio::Measure::OSArgument.makeChoiceArgument('report_language',choices,true)
@@ -69,6 +73,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       'room_zone' => 'Optional zone name, for example Studio. None uses the general limits throughout.',
       'room_minimum_c' => 'Lower threshold in C for the named room only. Ignored when no room is named.',
       'room_maximum_c' => 'Upper threshold in C for the room, greater than its lower limit.',
+      'plant_minimum_c' => 'Lower edge in C of the band in which plants are comfortable. Used only to count hours in the band in the summary. Default 10.',
+      'plant_maximum_c' => 'Upper edge in C of the plant band, greater than its lower edge. Default 30.',
       'report_language' => 'Initial report language. Switch at any time using the report header.'
     }
     described=OpenStudio::Measure::OSArgumentVector.new
@@ -105,6 +111,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     sql = runner.lastEnergyPlusSqlFile.get
     focus,room,language=%w[focus_zone room_zone report_language].map{|id|runner.getStringArgumentValue(id,args).strip}
     room_low,room_high=%w[room_minimum_c room_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
+    plant_low,plant_high=%w[plant_minimum_c plant_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
+    raise 'Plant band limits must be finite and in ascending order.' unless plant_low.finite? && plant_high.finite? && plant_low<plant_high
     room=nil if room.empty? || room.casecmp('None').zero?
     focus=nil if focus.empty? || focus.casecmp('Auto').zero?
     raise 'Room limits must be finite and in ascending order.' if room && !(room_low.finite? && room_high.finite? && room_low<room_high)
@@ -163,10 +171,10 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones, focus: index || 0, room: room_index}
     end
     raise 'No hourly weather-period data. Add the reporting measure before running the simulation.' if periods.empty?
-    data = JSON.generate({periods: periods, low: low, high: high, persian: language=='Persian'}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
+    data = JSON.generate({periods: periods, low: low, high: high, plantLow: plant_low, plantHigh: plant_high, persian: language=='Persian'}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
     html = TEMPLATE.sub('__GREENHOUSE_DATA__') { data }
     File.write('report.html', html)
-    register_results(runner, periods.first, low, high)
+    register_results(runner, periods.first, low, high, plant_low, plant_high)
     runner.registerFinalCondition("Created a local report for #{periods.length} weather period(s) and #{periods.first[:zones].length} zones.")
     true
   rescue StandardError => e
@@ -176,26 +184,43 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
 
   # Key results of the first weather period as measure outputs, so a
   # workflow (PAT, an OSW, an agent) can compare runs without parsing HTML.
-  def register_results(runner, period, low, high)
+  # The report's "Download summary JSON" button computes the same numbers
+  # (summarize() in the template), so keep the two in step.
+  def summary_values(period, low, high, plant_low, plant_high)
+    values = []
     zone = period[:zones][period[:focus]]
     temps = (zone[:temp] || []).compact
     unless temps.empty?
-      runner.registerValue('focus_zone_peak_c', temps.max.round(2), 'C')
-      runner.registerValue('focus_zone_minimum_c', temps.min.round(2), 'C')
-      runner.registerValue('focus_zone_hours_above_limit', temps.count { |t| t > high })
-      runner.registerValue('focus_zone_hours_below_limit', temps.count { |t| t < low })
+      values << ['focus_zone_peak_c', temps.max.round(2), 'C']
+      values << ['focus_zone_minimum_c', temps.min.round(2), 'C']
+      values << ['focus_zone_hours_above_limit', temps.count { |t| t > high }, nil]
+      values << ['focus_zone_hours_below_limit', temps.count { |t| t < low }, nil]
+      values << ['focus_zone_degree_hours_above_limit', temps.sum { |t| [t - high, 0].max }.round(2), 'C-h']
+      values << ['focus_zone_degree_hours_below_limit', temps.sum { |t| [low - t, 0].max }.round(2), 'C-h']
+      values << ['focus_zone_plant_band_hours', temps.count { |t| t >= plant_low && t <= plant_high }, nil]
     end
     { heat: 'sensible_heating_kwh', cool: 'sensible_cooling_kwh' }.each do |key, name|
       total = period[:zones].sum { |z| (z[key] || []).compact.sum }
-      runner.registerValue(name, total.round(2), 'kWh')
+      values << [name, total.round(2), 'kWh']
     end
-    return unless period[:room]
-    room = period[:zones][period[:room]]
-    band = room[:band]
-    rtemps = (room[:temp] || []).compact
-    runner.registerValue('room_hours_outside_limits', rtemps.count { |t| t < band[0] || t > band[1] }) if band
-    runner.registerValue('room_heating_kwh', (room[:heat] || []).compact.sum.round(2), 'kWh')
-    runner.registerValue('room_cooling_kwh', (room[:cool] || []).compact.sum.round(2), 'kWh')
+    if period[:room]
+      room = period[:zones][period[:room]]
+      band = room[:band]
+      rtemps = (room[:temp] || []).compact
+      if band
+        values << ['room_hours_outside_limits', rtemps.count { |t| t < band[0] || t > band[1] }, nil]
+        values << ['room_degree_hours_outside_limits', rtemps.sum { |t| [band[0] - t, t - band[1], 0].max }.round(2), 'C-h']
+      end
+      values << ['room_heating_kwh', (room[:heat] || []).compact.sum.round(2), 'kWh']
+      values << ['room_cooling_kwh', (room[:cool] || []).compact.sum.round(2), 'kWh']
+    end
+    values
+  end
+
+  def register_results(runner, period, low, high, plant_low = 10.0, plant_high = 30.0)
+    summary_values(period, low, high, plant_low, plant_high).each do |name, value, unit|
+      unit ? runner.registerValue(name, value, unit) : runner.registerValue(name, value)
+    end
   end
 
   TEMPLATE = <<~'HTML'
@@ -255,9 +280,13 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   @media(max-width:850px){section.filters{grid-template-columns:repeat(4,1fr)}.filters label:first-child,.filters label:nth-child(2),.filters label:nth-child(3){grid-column:span 2}.cards{grid-template-columns:repeat(2,1fr)}.cards article:nth-child(3){border:0;padding:0}.row>*{max-width:100%}.compact{gap:4px}}
   @media(max-width:580px){body{padding:0 14px 20px}section,.cards,section.filters{padding:14px;margin:12px 0}.cards{font-size:13px;gap:10px}.cards article+article{padding-inline-start:10px}h2{font-size:18px}h1{margin-top:18px}.tools{width:100%;gap:6px}.tools button{padding:7px 9px;font-size:13px}select,input{font-size:16px;padding:7px}.filters label:first-child,.filters label:nth-child(2){grid-column:1/-1}.compact,.compact select{width:100%}.compact span{flex-basis:100%}#readings{grid-template-columns:1fr 1fr;column-gap:8px}#readings bdi{font-size:15px}.summary{gap:6px}.summary>div{padding:9px;font-size:14px}.summary strong{font-size:16px}.pair{grid-template-columns:44px 1fr 1fr;gap:8px;font-size:13px}.pair>span{flex-direction:column-reverse;gap:6px;align-items:start}.pair bdi{min-width:0}.pair meter{width:100%;flex:none}.status{gap:6px 14px}.status strong{font-size:25px}#chart{height:245px}#events{font-size:14px}.legend{gap:8px 13px}.context{margin-top:12px}nav{gap:12px}.row .muted{flex-basis:100%}}
   @media print{body{padding:0;font-size:11pt}button,nav,.switch,#overview{display:none}section{padding:10px;border:0;box-shadow:none}.pair,article,#readings,canvas,.summary{break-inside:avoid}*{print-color-adjust:exact}h2{break-after:avoid}}
+  #glance h3{margin:16px 0 2px;font-size:15px}#glance .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:2px 18px}
+  #glance .grid div{padding:6px 0;border-bottom:1px solid var(--line)}#glance .grid span{display:block;font-size:13px;color:var(--muted)}
+  #glance bdi{display:block;font:600 16px/1.6 Geist,'Segoe UI',sans-serif;color:var(--ink)}
   </style></head><body>
-  <header><nav><b class="brand" dir="ltr">Greenhouse Lab</b></nav><div class="tools"><button id="theme">◐</button><button id="lang">فارسی</button><button id="csv" data-fa="دانلود CSV دوره">Export hourly CSV</button><button id="print" data-fa="چاپ / PDF">Print / PDF</button></div></header>
+  <header><nav><b class="brand" dir="ltr">Greenhouse Lab</b></nav><div class="tools"><button id="theme">◐</button><button id="lang">فارسی</button><button id="csv" data-fa="دانلود CSV دوره">Export hourly CSV</button><button id="json" data-fa="دانلود JSON خلاصه">Download summary JSON</button><button id="print" data-fa="چاپ / PDF">Print / PDF</button></div></header>
   <h1 data-fa="گزارش عملکرد حرارتی">Thermal performance</h1>
+  <section id="glance"><div class="row"><h2 data-fa="خلاصه در یک نگاه">At a glance</h2><span id="glanceScope" class="muted"></span></div><div id="glanceBody"></div></section>
   <section class="filters"><label><span data-fa="دورهٔ شبیه‌سازی">Weather period</span><select id="env"></select></label>
   <label><span data-fa="زون دما">Temperature zone</span><select id="zone"></select></label>
   <label><span data-fa="ماه میلادی">Month</span><select id="month"></select></label>
@@ -310,6 +339,69 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     a.download='Greenhouse-hourly-'+(1+Number($('env').value))+'.csv';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   };
+  // Key numbers per weather period. Names match the values the measure registers.
+  const r2=x=>Math.round(x*100)/100,series=(p,a)=>Array.isArray(a)&&a.length===p.dates.length?a:[];
+  const total=a=>a.reduce((s,v)=>s+v,0),plantBand=()=>[num(data.plantLow)?data.plantLow:10,num(data.plantHigh)?data.plantHigh:30];
+  function zoneStats(p,z,lo,hi){
+    const [pl,ph]=plantBand(),t=series(p,z.temp).filter(num),heat=series(p,z.heat).filter(num),cool=series(p,z.cool).filter(num);
+    return {zone:z.name,limits_c:[lo,hi],valid_hours:t.length,
+      hours_above_limit:t.filter(v=>v>hi).length,hours_below_limit:t.filter(v=>v<lo).length,
+      hours_outside_limits:t.filter(v=>v<lo||v>hi).length,
+      peak_c:t.length?r2(t.reduce((m,v)=>Math.max(m,v),-Infinity)):null,minimum_c:t.length?r2(t.reduce((m,v)=>Math.min(m,v),Infinity)):null,
+      degree_hours_above_limit:t.length?r2(total(t.map(v=>Math.max(v-hi,0)))):null,degree_hours_below_limit:t.length?r2(total(t.map(v=>Math.max(lo-v,0)))):null,
+      plant_band_hours:t.filter(v=>v>=pl&&v<=ph).length,
+      heating_kwh:heat.length?r2(total(heat)):null,cooling_kwh:cool.length?r2(total(cool)):null};
+  }
+  function summarize(p){
+    const lo=data.low,hi=data.high,[pl,ph]=plantBand();
+    const focus=zoneStats(p,p.zones[p.focus||0],lo,hi),rz=Number.isInteger(p.room)?p.zones[p.room]:null;
+    const room=rz?zoneStats(p,rz,...(rz.band||[lo,hi])):null;
+    const all=k=>r2(total(p.zones.map(z=>total(series(p,z[k]).filter(num)))));
+    const values={};
+    if(focus.valid_hours)Object.assign(values,{focus_zone_peak_c:focus.peak_c,focus_zone_minimum_c:focus.minimum_c,
+      focus_zone_hours_above_limit:focus.hours_above_limit,focus_zone_hours_below_limit:focus.hours_below_limit,
+      focus_zone_degree_hours_above_limit:focus.degree_hours_above_limit,focus_zone_degree_hours_below_limit:focus.degree_hours_below_limit,
+      focus_zone_plant_band_hours:focus.plant_band_hours});
+    values.sensible_heating_kwh=all('heat');values.sensible_cooling_kwh=all('cool');
+    if(room)Object.assign(values,{room_hours_outside_limits:room.hours_outside_limits,
+      room_degree_hours_outside_limits:r2(total(series(p,rz.temp).filter(num).map(v=>Math.max(room.limits_c[0]-v,v-room.limits_c[1],0)))),
+      room_heating_kwh:room.heating_kwh??0,room_cooling_kwh:room.cooling_kwh??0});
+    return {period:p.name,hours:p.dates.length,plant_band_c:[pl,ph],focus_zone:focus,room_zone:room,values};
+  }
+  function summaryJson(){
+    return JSON.stringify({schema:'greenhouse-lab-summary/1',report:'Greenhouse Lab - Performance Report',
+      limits_c:[data.low,data.high],plant_band_c:plantBand(),periods:data.periods.map(summarize)},null,2)+'\n';
+  }
+  $('json').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([summaryJson()],{type:'application/json;charset=utf-8'}));
+    a.download='Greenhouse-summary.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  };
+  function renderGlance(){
+    const p=period(),s=summarize(p),body=$('glanceBody'),dash=v=>num(v)?String(v):'—';
+    body.textContent='';
+    $('glanceScope').textContent=tr('Weather period · ','دورهٔ شبیه‌سازی · ')+p.name+' · '+s.hours+' h';
+    function group(title,name,cells){
+      part(body,'h3',name?title+' · '+name:title);const grid=part(body,'div','','grid');
+      for(const [label,value] of cells){const cell=part(grid,'div','');part(cell,'span',label);part(cell,'bdi',value).dir='ltr'}
+    }
+    const f=s.focus_zone,r=s.room_zone,pb=s.plant_band_c.join('–')+' °C';
+    group(tr('Focus zone','زون اصلی'),f.zone,[
+      [tr('Hours above ','ساعت بالای ')+f.limits_c[1]+' °C',dash(f.hours_above_limit)],
+      [tr('Hours below ','ساعت زیر ')+f.limits_c[0]+' °C',dash(f.hours_below_limit)],
+      [tr('Peak · minimum °C','بیشینه · کمینه °C'),num(f.peak_c)?fmt(f.peak_c)+' · '+fmt(f.minimum_c):'—'],
+      [tr('Degree-hours above · below','درجه‌ساعت بالا · پایین'),num(f.degree_hours_above_limit)?fmt(f.degree_hours_above_limit)+' · '+fmt(f.degree_hours_below_limit):'—'],
+      [tr('Hours in plant band ','ساعت در بازهٔ گیاه ')+pb,num(f.peak_c)?f.plant_band_hours+' / '+f.valid_hours:'—']]);
+    if(r)group(tr('Room','اتاق'),r.zone,[
+      [tr('Hours outside ','ساعت خارج از ')+r.limits_c.join('–')+' °C',dash(r.hours_outside_limits)],
+      [tr('Peak · minimum °C','بیشینه · کمینه °C'),num(r.peak_c)?fmt(r.peak_c)+' · '+fmt(r.minimum_c):'—'],
+      [tr('Degree-hours outside','درجه‌ساعت خارج از حد'),num(r.degree_hours_above_limit)?fmt(r.degree_hours_above_limit+r.degree_hours_below_limit):'—'],
+      [tr('Heating · cooling kWh','گرمایش · سرمایش kWh'),dash(r.heating_kwh??0)+' · '+dash(r.cooling_kwh??0)]]);
+    group(tr('All zones','همهٔ زون‌ها'),'',[
+      [tr('Sensible heating kWh','گرمایش محسوس kWh'),dash(s.values.sensible_heating_kwh)],
+      [tr('Sensible cooling kWh','سرمایش محسوس kWh'),dash(s.values.sensible_cooling_kwh)]]);
+  }
   const limits=new Map();
   function limitKey(index){return $('env').value+'/'+index}
   function band(index){return limits.get(limitKey(index))||period().zones[index].band||[data.low,data.high]}
@@ -506,6 +598,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   }
   let zoomAnchor=null;
   function render(){
+    renderGlance();
     const p=period(),z=p.zones[+$('zone').value],m=$('month'),low=$('low').valueAsNumber,high=$('high').valueAsNumber;
     const ids=p.dates.map((_,i)=>i).filter(i=>!m.selectedIndex||p.dates[i].slice(0,2)===m.options[m.selectedIndex].text);
     const cards=$('cards'),chart=$('chart'),ctx=chart.getContext('2d');

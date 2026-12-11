@@ -32,7 +32,13 @@ def main():
     p.add_argument("--osm", required=True, type=Path)
     p.add_argument("--epw", required=True, type=Path)
     p.add_argument("--work", type=Path, default=ROOT / "tools" / "thirdparty" / "runs")
+    p.add_argument("--water-mixing", choices=["solid", "mixed"], help="Thermal Mass and Shade water_mixing")
+    p.add_argument("--vent-min-outdoor", type=float, help="Summer Window min_outdoor_c")
     a = p.parse_args()
+    if a.water_mixing:
+        WITH[0]["arguments"]["water_mixing"] = a.water_mixing
+    if a.vent_min_outdoor is not None:
+        WITH[1]["arguments"]["min_outdoor_c"] = a.vent_min_outdoor
     shutil.rmtree(a.work, ignore_errors=True)
     a.work.mkdir(parents=True)
     model = a.work / "case960.osm"
