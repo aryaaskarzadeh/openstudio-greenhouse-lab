@@ -16,21 +16,7 @@ const en = {
     body: "Test how shading, thermal mass and window controls change heating and cooling in your model.",
     start: "Get started",
   },
-  window: {
-    title: "Studio 01 · Rasht",
-    preview: "Simulation preview",
-    when: "March 6 · 13:00",
-    sunspace: "Sunspace",
-    outdoor: "Outdoor",
-    limit: "35 °C limit",
-    ventilation: "Ventilation",
-    hoursAbove: "Annual hours above 35 °C",
-    june: "Vent from June",
-    march: "Vent from March",
-    note: "Two saved Rasht runs. Moving the vent start from June 1 to March 1 cut the hours above 35 °C. Both runs still exceed it.",
-    chartLabel:
-      "Hourly air temperature of the sunspace and outdoors, March 5 to 7, Rasht teaching run. The sunspace peaks at 55.1 °C on March 6 at 13:00.",
-  },
+
   explorer: {
     title: "Climate explorer",
     inputsTab: "Measure inputs",
@@ -208,21 +194,7 @@ const fa: Dictionary = {
     body: "اثر سایه‌بان، جرم حرارتی و بازشوی پنجره را بر گرمایش و سرمایش مدل خودتان بسنجید.",
     start: "شروع کنید",
   },
-  window: {
-    title: "استودیو ۰۱ · رشت",
-    preview: "پیش‌نمایش شبیه‌سازی",
-    when: "۶ مارس · ساعت ۱۳",
-    sunspace: "گلخانه",
-    outdoor: "بیرون",
-    limit: "حد ۳۵ درجه",
-    ventilation: "تهویه",
-    hoursAbove: "ساعات سال بالای ۳۵ درجه",
-    june: "تهویه از ژوئن",
-    march: "تهویه از مارس",
-    note: "دو اجرای ذخیره‌شدهٔ رشت. با جابه‌جایی شروع تهویه از ۱ ژوئن به ۱ مارس، ساعات بالای ۳۵ درجه کم شد. در هر دو اجرا دما هنوز از این حد عبور می‌کند.",
-    chartLabel:
-      "دمای ساعتی هوای گلخانه و بیرون، ۵ تا ۷ مارس، اجرای تمرینی رشت. اوج دمای گلخانه ۵۵٫۱ درجه در ۶ مارس ساعت ۱۳ است.",
-  },
+
   explorer: {
     title: "کاوشگر اقلیم",
     inputsTab: "ورودی مژرها",

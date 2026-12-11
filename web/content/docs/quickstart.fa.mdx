@@ -4,33 +4,69 @@ description: شش مرحله روی یک مدل کوچک همراه بسته، �
 icon: GraduationCap
 ---
 
-**استودیو ۰۱** یک مدل تمرینی برای OpenStudio SDK 3.11 و بدون فایل اقلیم است: یک گلخانهٔ ۲۰ مترمربعی بدون سیستم به نام **Sunspace** با پنجرهٔ بازشوی **East Vent** (۴٫۵ مترمربع) و یک اتاق ۴۰ مترمربعی به نام **Studio** با گرمایش و سرمایش ایده‌آل و نقاط تنظیم ۲۱ و ۲۷ درجه. پوسته، بارها و شرایط زمین آن ساده‌سازی شده‌اند. این مدل همراه `START.txt` در [بستهٔ ZIP مژرها](/Greenhouse-Lab-OpenStudio-Measures.zip) است و فایل EPW را خودتان می‌دهید.
+**استودیو ۰۱** یک مدل تمرینی برای OpenStudio SDK 3.11 و بدون فایل اقلیم است: یک گلخانهٔ ۲۰ مترمربعی بدون سیستم به نام **Sunspace** با پنجرهٔ بازشوی **East Vent** (۴٫۵ مترمربع) و یک اتاق ۴۰ مترمربعی به نام **Studio** با گرمایش و سرمایش ایده‌آل و نقاط تنظیم ۲۱ و ۲۷ درجه. پوسته، بارها و شرایط زمین آن ساده‌سازی شده‌اند. این مدل همراه `START.txt` در [بستهٔ ZIP مژرها](/Greenhouse-Lab-OpenStudio-Measures.zip) است.
 
-اعداد این صفحه از اجرای این مدل با اقلیم رشت هستند. با فایل اقلیم و مصالح دیگر، نتایج شما متفاوت خواهد بود.
+## پیش از شروع [#before]
+
+<Callout title="حدود ۲۰ دقیقه وقت و چهار چیز لازم دارید">
+
+1. **OpenStudio Application نسخهٔ ۱٫۱۱ یا ۱٫۱۲** از [openstudiocoalition.org](https://openstudiocoalition.org). نصب SDK به‌تنهایی کافی نیست.
+2. **سه مژر** در My Measures: دستور `uv run https://openstudio-greenhouse-lab.vercel.app/install.py` را اجرا کنید ([روش‌های دیگر](/docs/installation)) و OpenStudio را دوباره باز کنید.
+3. **فایل Studio-01.osm** از [بستهٔ ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). آن را در یک پوشهٔ جدا بگذارید، مثلاً `C:\GreenhouseLab-Tutorial`.
+4. **فایل اقلیم EPW** شهر خودتان. در [climate.onebuilding.org](https://climate.onebuilding.org) فایل‌های رایگان TMYx هست: کشور خود را باز کنید، ZIP نزدیک‌ترین ایستگاه را دانلود و فایل `.epw` را از آن خارج کنید.
+
+</Callout>
+
+تصاویر با اقلیم رشت گرفته شده‌اند. اعداد این صفحه از اجرای این مدل با اقلیم رشت هستند و با فایل اقلیم شما متفاوت خواهند بود.
+
+### مژرها کجای کتابخانه‌اند
+
+OpenStudio مژرها را بر اساس موضوع دسته‌بندی می‌کند، نه سازنده. تب **Measures** (آیکون طومار در نوار چپ) را باز کنید و در پنل **Library** سمت راست ببینید:
+
+| مژر | محل در کتابخانه | محل قرار دادن |
+| --- | --- | --- |
+| Greenhouse Lab - Thermal Mass and Shade | HVAC → Distribution | OpenStudio Measures |
+| Greenhouse Lab - Summer Window | HVAC → Ventilation | OpenStudio Measures |
+| Greenhouse Lab - Performance Report | Reporting → QAQC | Reporting Measures |
+
+کنار هر کدام برچسب **My** هست، چون از کتابخانهٔ خودتان می‌آید. اگر نام‌ها کامل دیده نمی‌شوند، جداکنندهٔ بین دو پنل را به چپ بکشید.
+
+![سه مژر Greenhouse Lab در کتابخانهٔ OpenStudio](/tutorial/library.png)
 
 ## نصب بسته و اجرای مدل پایه [#step1]
 
-`Measures → Reporting Measures`
+**هدف:** یک اجرای مرجع از مدل بدون هیچ تغییری. همهٔ اجراهای بعدی با آن مقایسه می‌شوند.
 
-ابتدا [مژرها را نصب کنید](/docs/installation). سپس مدل را بدون تغییر اجرا کنید تا برای مقایسه یک مبنا داشته باشید.
+1. **مدل را باز کنید.** در OpenStudio از **File → Open** فایل `Studio-01.osm` را انتخاب کنید.
+2. **اقلیم را بدهید.** در تب **Site** (آیکون کره، اولین آیکون نوار چپ) روی **Set Weather File** بزنید و فایل EPW را انتخاب کنید. نام، عرض و طول جغرافیایی پر می‌شوند.
 
-1. فایل `Studio-01.osm` را از بسته در یک پوشهٔ پروژهٔ جدا بگذارید. اگر نصب خودکار انجام شده، پوشه‌های مژر را دوباره کپی نکنید.
-2. یک کپی از `Studio-01.osm` را باز کنید. در **Site** فایل EPW را بدهید. گلخانهٔ Sunspace سیستم مستقل ندارد و اتاق Studio با بار ایده‌آل و نقاط تنظیم ۲۱ و ۲۷ درجه مدل شده است.
-3. فعلاً فقط **Performance Report** را در **Reporting Measures** قرار دهید. در `focus_zone` بنویسید `Sunspace` و در `room_zone` بنویسید `Studio`. شبیه‌سازی با فایل اقلیم را اجرا و قبل از اجرای بعدی گزارش HTML را ذخیره کنید.
+   ![تب Site پس از انتخاب فایل اقلیم رشت](/tutorial/site-weather.png)
 
-هر دو زون باید در گزارش دیده شوند. نتیجهٔ پایه را در پوشه‌ای جدا نگه دارید.
+3. **گزارش را اضافه کنید.** در تب **Measures** مژر **Greenhouse Lab - Performance Report** را از *Reporting → QAQC* به ردیف **Reporting Measures** بکشید. روی آن بزنید و در پنل **Edit** سمت راست وارد کنید:
+   - *Open on zone*: `Sunspace`
+   - *Room with separate limits*: `Studio`
+   - فعلاً بازهٔ ۵ تا ۳۵ درجه برای گلخانه و ۲۰ تا ۲۸ درجه برای اتاق را نگه دارید.
 
-![مژر Performance Report در بخش Reporting Measures برنامهٔ OpenStudio](/lesson-1.png)
+   ![مژر Performance Report در Reporting Measures با Sunspace و Studio](/tutorial/report-inputs.png)
+
+4. **ذخیره و اجرا.** کلید **Ctrl+S** را بزنید، تب **Run Simulation** (آیکون پخش) را باز کنید و **Run** را بزنید. اجرای یک سال روی لپ‌تاپ کمتر از یک دقیقه طول می‌کشد.
+
+<Callout type="success" title="بررسی کنید">
+اجرا بدون خطای قرمز تمام می‌شود و در **Results Summary → Reports** گزارش Greenhouse Lab با هر دو زون **SUNSPACE** و **STUDIO** دیده می‌شود. پیش از اجرای بعدی، پوشهٔ پروژه یا فایل HTML گزارش را کپی کنید؛ این نتیجهٔ پایهٔ شماست.
+</Callout>
 
 <Accordions>
   <Accordion title="چرا مژر در کتابخانه دیده نمی‌شود؟">
-    بررسی کنید پوشه‌ای هم‌نام با فایل فشرده بین My Measures و پوشهٔ مژر باقی نمانده باشد. مسیر نسبی باید به `greenhouse_performance_report/measure.rb` برسد. اگر چند نسخه از برنامه دارید، تنظیمات همان نسخه را ببینید.
+    پس از نصب، OpenStudio را دوباره باز کنید. اگر باز هم نبود، بررسی کنید پوشه‌ای هم‌نام با فایل فشرده بین My Measures و پوشهٔ مژر باقی نمانده باشد: مسیر باید به `greenhouse_performance_report/measure.rb` برسد. مسیر را در **Preferences → Change My Measures Directory** ببینید، به‌خصوص اگر چند نسخه از برنامه دارید.
+  </Accordion>
+  <Accordion title="اجرا شکست خورد">
+    پوشهٔ اجرا را باز کنید و اولین خط `Severe` را در `run/eplusout.err` بخوانید. علت معمول، نبودن فایل اقلیم یا نوشتن نام زون به شکلی متفاوت با مدل است. نام اشتباه زون در Performance Report فقط یک هشدار می‌دهد و گزارش از مقدار پیش‌فرض استفاده می‌کند.
   </Accordion>
 </Accordions>
 
 ## آزمون جداگانهٔ جرم و سایه [#step2]
 
-`OpenStudio Measures → Thermal Mass and Shade`
+`OpenStudio Measures → Thermal Mass and Shade` · کتابخانه: *HVAC → Distribution*
 
 آب گرما را ذخیره می‌کند و سایه‌بان تابش ورودی را کم می‌کند. با اجراهای جدا اثرشان را از هم تفکیک کنید.
 
@@ -50,7 +86,7 @@ icon: GraduationCap
 
 ## تنظیم سطح آزاد پنجره [#step3]
 
-`OpenStudio Measures → Summer Window`
+`OpenStudio Measures → Summer Window` · کتابخانه: *HVAC → Ventilation*
 
 برای تهویه، علاوه بر مجاز بودن ساعت، هوای بیرون باید خنک‌تر و سرعت باد مناسب باشد.
 

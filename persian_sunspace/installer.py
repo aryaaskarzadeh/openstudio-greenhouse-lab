@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 # Replaced at site build time. The pip package carries the same files as resources.
 BUNDLE = ""
 DIGEST = ""
@@ -26,11 +26,22 @@ UIDS = {
     "greenhouse_window_control": "1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd",
     "persian_sunspace_retrofit": "c36d2035-af23-45be-b491-9f2b5b59d21e",
 }
-# SHA-256 of the original public releases (948d9ec, bfbc533, 6c42c44), LF normalized.
+# SHA-256 of earlier public releases, LF normalized: v0.3.0 (948d9ec, bfbc533,
+# 6c42c44) and v0.4.0 (4a05509). These are replaced after a backup, without
+# --update; any other content is treated as a local edit.
 LEGACY = {
-    "greenhouse_performance_report": "3e8aa52814337dca7c57def5df5861eaebc272688935f9a44d5b1df2e3080cd9",
-    "greenhouse_window_control": "7f625436f4ec2ab90b4ad4c0d0a7fa4442da1cd0d6f1b4dd57f979a64a19de51",
-    "persian_sunspace_retrofit": "32b23dccf6e13b30e3febd5eddf10d06e6a3c10697b6721d498451e0cff10a31",
+    "greenhouse_performance_report": (
+        "3e8aa52814337dca7c57def5df5861eaebc272688935f9a44d5b1df2e3080cd9",
+        "bd8088cad308c2a0900ef9f149a7496e2a5f75bdbebd91604c0c28019c724706",
+    ),
+    "greenhouse_window_control": (
+        "7f625436f4ec2ab90b4ad4c0d0a7fa4442da1cd0d6f1b4dd57f979a64a19de51",
+        "c561c60b729df6b6fdfb460ed84806131ac1dd628ae29866846b1e0d933ed144",
+    ),
+    "persian_sunspace_retrofit": (
+        "32b23dccf6e13b30e3febd5eddf10d06e6a3c10697b6721d498451e0cff10a31",
+        "33fbd2e6de53930641bfa51f284575f9cc62b9b5ce28a3838d8bc36857d209bf",
+    ),
 }
 
 
@@ -191,7 +202,7 @@ def inspect_folder(folder, data, update):
     if all(found.get(f) == data[f"{name}/{f}"].replace(b"\r\n", b"\n") for f in filenames(name)):
         return "current"
     digest = hashlib.sha256(b"".join(found[f] for f in filenames(name) if f in found)).hexdigest()
-    if digest != LEGACY[name] and not update:
+    if digest not in LEGACY[name] and not update:
         raise InstallError(f"Local changes or another version in {folder}. Review it, then use --update to back it up and replace it.")
     return "update"
 

@@ -35,6 +35,9 @@ for (const name of readdirSync(dist)) {
   copied += 1;
 }
 
+// Images kept with the app, such as the OpenStudio screenshots of the tutorial.
+cpSync(join(web, "static"), target, { recursive: true });
+
 // The world comparison (tools/world/run_world.py): one JSON file per city.
 cpSync(join(web, "data", "world"), join(target, "world"), { recursive: true });
 
