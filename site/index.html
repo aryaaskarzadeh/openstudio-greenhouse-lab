@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenStudio Toolkit</title>
+<meta name="description" content="Explore EnergyPlus results locally and compare passive design strategies in OpenStudio.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><nav>
+<a class="brand" dir="ltr" href="#top"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>OpenStudio Toolkit</a>
+<div class="links"><a href="#lab" data-fa="آزمایشگاه">Case study</a><a href="#start" data-fa="راهنما">Quick start</a></div>
+<div class="switch" dir="ltr"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div>
+</nav></header>
+<main id="top">
+<section class="hero">
+<div><small dir="ltr"><i></i> OPEN SOURCE &nbsp; / &nbsp; v0.2</small>
+<h1 data-fa="اثر هر تغییر را در مدل ساختمان ببینید.">See what changes your building’s energy use.</h1>
+<p data-fa="نتایج EnergyPlus را بخوانید، دمای فضاها را بررسی کنید و اثر جرم حرارتی و سایه‌بان را روی نسخه‌ای جدا از مدل بسنجید.">Explore EnergyPlus results, check room temperatures and compare thermal mass and shading on a copy of your model.</p>
+<div class="actions"><a class="button" href="OpenStudio-Toolkit-Windows-x64.zip" download data-fa="دریافت برای ویندوز ↓">Download for Windows ↓</a><a class="button light" href="demo.html" data-fa="دیدن نمودار نمونه ↗">Try sample charts ↗</a></div>
+<p class="fine" data-fa="پردازش روی رایانهٔ شما انجام می‌شود. نمونهٔ نمودار از دادهٔ آموزشی ساخته شده است.">Your files stay on your machine. The chart demo uses synthetic data.</p></div>
+<figure><svg viewBox="0 0 510 405" role="img" aria-label="Room and glazed sunspace schematic" data-label-fa="طرح اتاق و گلخانه" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bed0c5"/></pattern>
+<linearGradient id="glass" x2="0.7" y2="1"><stop stop-color="#d8ffdd" stop-opacity=".85"/><stop offset="1" stop-color="#48ae83" stop-opacity=".46"/></linearGradient></defs>
+<rect width="510" height="405" fill="url(#dots)"/>
+<g fill="none" stroke="#1b4335" stroke-linejoin="round" stroke-width="1.6">
+<path fill="#d2dfd4" stroke="none" d="M31 255 227 144 479 259 277 377Z"/>
+<circle cx="412" cy="74" r="33" fill="#ffdb78" stroke="#dd9c32"/>
+<path stroke="#df9e33" stroke-dasharray="6 6" d="M391 114 319 235M416 117 344 238M367 97 295 218"/>
+<path fill="#fdfdfa" d="M69 127 242 39 395 113 222 206Z"/>
+<path fill="#ecf1ec" d="M69 127 222 206V328L69 249Z"/>
+<path fill="#a0bba9" d="M222 206 395 113V235L222 328Z"/>
+<path fill="#2c5e50" d="M96 167 151 195V244L96 216ZM166 203 201 221V317L166 299Z"/>
+<path stroke="#d0ead5" d="M123 181V230M96 192 151 220"/>
+<path fill="#32604f" d="M245 221 374 151V228L245 298Z"/>
+<path fill="#e1ede3" d="M222 328 395 235 468 272 295 365Z"/>
+<g fill="#177659"><path d="M256 289v30q13 14 26 0v-30M293 269v30q13 14 26 0v-30M330 249v30q13 14 26 0v-30M367 229v30q13 14 26 0v-30"/>
+<ellipse cx="269" cy="289" rx="13" ry="6"/><ellipse cx="306" cy="269" rx="13" ry="6"/><ellipse cx="343" cy="249" rx="13" ry="6"/><ellipse cx="380" cy="229" rx="13" ry="6"/></g>
+<path fill="url(#glass)" d="M222 206 395 113 468 185 295 278Z M295 278 468 185V272L295 365Z M222 206 295 278V365L222 328Z"/>
+<path d="M265 183 338 255V342M308 160 381 232V319M351 137 424 209V296M295 318 468 225M258 242V346"/>
+</g></svg><figcaption dir="ltr">01 &nbsp; / &nbsp; <span data-fa="اتاق و گلخانهٔ متصل">Room + attached sunspace</span></figcaption></figure>
+</section>
+<section id="lab"><small dir="ltr">01 &nbsp; / &nbsp; RASHT · ENERGYPLUS</small>
+<h2 data-fa="کدام تنظیم، بار حرارتی کمتری دارد؟">Which setting reduces thermal load?</h2>
+<p data-fa="۶ اجرای سالانه با چهار بشکهٔ معادل ۲۰۰ لیتری را مقایسه کنید. دمای قطع انتقال با دمای تنظیمی ترموستات اتاق فرق دارد.">Compare six annual runs with four equivalent 200 L barrels. The transfer cutoff controls mixing, while room setpoints stay at 21 and 27 °C.</p>
+<div class="bench"><div class="fields">
+<label><span data-fa="دبی انتقال">Flow rate</span><select id="flow"><option>159 CFM</option><option selected>318 CFM</option></select></label>
+<label><span data-fa="دمای قطع انتقال">Transfer cutoff</span><select id="cut"><option>21.5 °C</option><option>22.5 °C</option><option selected>23.5 °C</option></select></label>
+<label><span data-fa="ساعت مجاز خارج از محدودهٔ گلخانه">Allowed sunspace hours outside limits</span><input id="limit" type="number" step="any" min="0" max="8760" value="24"></label></div>
+<div aria-live="polite"><div class="metrics"><div><span data-fa="گرمایش">Heating</span><b id="heat"></b></div><div><span data-fa="سرمایش">Cooling</span><b id="cool"></b></div><div><span data-fa="اوج گلخانه">Peak temperature</span><b id="peak"></b></div></div>
+<div class="bar" dir="ltr"><div id="red"></div></div><p id="verdict"></p><strong id="winner"></strong></div></div>
+<p class="fine" data-fa="نتایج از پیش محاسبه شده‌اند. محدودهٔ گلخانه ۵ تا ۳۵ و اتاق ۲۰ تا ۲۸ درجه است. اعداد بار حرارتی‌اند و برق فن و هزینه محاسبه نشده است.">Precomputed thermal demand for room limits of 20–28 °C and sunspace limits of 5–35 °C. All six cases meet room limits. Fan power and cost are excluded.</p></section>
+<section id="start"><small dir="ltr">02 &nbsp; / &nbsp; QUICK START</small><h2 data-fa="با فایل خودتان شروع کنید">Start with your own files</h2>
+<div class="steps"><article><h3 data-fa="۱. برنامه را باز کنید">01. Open the toolkit</h3><p data-fa="بستهٔ ویندوز را کامل استخراج و OpenStudioToolkit.exe را اجرا کنید. برای نمودار نیازی به نصب OpenStudio ندارید.">Extract the full Windows ZIP and run OpenStudioToolkit.exe. Chart viewing works without OpenStudio.</p></article>
+<article><h3 data-fa="۲. خروجی را بررسی کنید">02. Inspect results</h3><p data-fa="فایل eplusout.sql یا CSV را انتخاب کنید. دما، بار و بازه‌های شب و روز را کنار هم ببینید و گزارش آفلاین بگیرید.">Choose eplusout.sql or a CSV. Compare temperatures, loads and day or night periods. Export a standalone report.</p></article>
+<article><h3 data-fa="۳. طرح‌ها را بسنجید">03. Test a design</h3><p data-fa="با نصب OpenStudio و EnergyPlus، مدل OSM و فایل EPW را بدهید. زون‌ها، سایه و جرم را تأیید کنید. مژرهای جداگانهٔ پروژه خودکار اجرا نمی‌شوند.">With OpenStudio and EnergyPlus installed, choose OSM and EPW, confirm zones and set your limits. Separate workflow measures are not imported automatically.</p></article></div>
+<div class="actions"><a class="button light" href="openstudio-toolkit-source.zip" download data-fa="دریافت کد منبع ↓">Source code ↓</a><a href="example.csv" download data-fa="نمونهٔ CSV ↓">Sample CSV ↓</a><a href="notices.txt" data-fa="مجوزها">Licenses</a></div></section>
+</main><footer><span>OpenStudio Toolkit · MIT</span><span data-fa="پروژهٔ مستقل جامعهٔ کاربران">Independent community project</span></footer>
+<script src="locale.js"></script><script src="case.js"></script></body></html>
