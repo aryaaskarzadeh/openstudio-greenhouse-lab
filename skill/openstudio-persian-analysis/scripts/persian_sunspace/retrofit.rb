@@ -88,7 +88,7 @@ module PersianRetrofit
   end
   def self.outputs(model)
     %w[Site\ Outdoor\ Air\ Drybulb\ Temperature Zone\ Mean\ Air\ Temperature Zone\ Operative\ Temperature Zone\ Thermostat\ Heating\ Setpoint\ Temperature Zone\ Thermostat\ Cooling\ Setpoint\ Temperature Zone\ Air\ System\ Sensible\ Heating\ Energy Zone\ Air\ System\ Sensible\ Cooling\ Energy].each do |name|
-      unless model.getOutputVariables.any?{|o|o.variableName==name && o.reportingFrequency=='Timestep'}
+      unless model.getOutputVariables.any?{|o|o.variableName==name && o.reportingFrequency=='Timestep' && o.keyValue=='*'}
         v=OpenStudio::Model::OutputVariable.new(name,model);v.setKeyValue('*');v.setReportingFrequency('Timestep')
       end
     end

@@ -65,33 +65,46 @@ def evaluate(sql, room, sun, limits):
                   WHERE r.ReportDataDictionaryIndex=? AND COALESCE(t.WarmupFlag,0)=0 AND t.EnvironmentPeriodIndex=? ORDER BY t.TimeIndex''',(choices[0][0],envs[0][0])).fetchall()
             if not rows:raise InputError('خروجی زمانی خالی است.')
             return rows
-        rt=raw('Zone Mean Air Temperature',room);st=raw('Zone Mean Air Temperature',sun)
-        heat=raw('Zone Air System Sensible Heating Energy',room);cool=raw('Zone Air System Sensible Cooling Energy',room)
+        st=raw('Zone Mean Air Temperature',sun)
+        rt=raw('Zone Mean Air Temperature',room) if room else st
+        heat=raw('Zone Air System Sensible Heating Energy',room or sun)
+        cool=raw('Zone Air System Sensible Cooling Energy',room or sun)
         if not (len(rt)==len(st)==len(heat)==len(cool)):
             raise InputError('پوشش زمانی خروجی‌ها برای مقایسه برابر نیست.')
         if any([r[2:] for r in other]!=[r[2:] for r in rt] for other in [st,heat,cool]):
             raise InputError('زمان رکوردها برای ارزیابی برابر نیست.')
         signature=hashlib.sha256(json.dumps([r[2:] for r in rt]).encode()).hexdigest()
         total_h=sum(r[1]/60 for r in rt)
-        room_bad=sum(r[1]/60 for r in rt if r[0]<limits['room_min'] or r[0]>limits['room_max'])
+        room_bad=sum(r[1]/60 for r in rt if r[0]<limits['room_min'] or r[0]>limits['room_max']) if room else None
         sun_bad=sum(r[1]/60 for r in st if r[0]<limits['sun_min'] or r[0]>limits['sun_max'])
         return {'heating_kWh':sum(r[0] for r in heat)/3600000,'cooling_kWh':sum(r[0] for r in cool)/3600000,
-                'room_min_C':min(r[0] for r in rt),'room_max_C':max(r[0] for r in rt),
+                'room_min_C':min(r[0] for r in rt) if room else None,'room_max_C':max(r[0] for r in rt) if room else None,
+                'target_zone':room or sun,'standalone':not room,
+                'sun_degree_hours':sum(max(0,limits['sun_min']-v,v-limits['sun_max'])*dt/60 for v,dt,*_ in st),
                 'sun_min_C':min(r[0] for r in st),'sun_max_C':max(r[0] for r in st),
                 'room_violation_hours':room_bad,'sun_violation_hours':sun_bad,'coverage_hours':total_h,
-                'timeline_sha256':signature,'feasible':room_bad<=limits['allowed_room_hours']+1e-8 and sun_bad<=limits['allowed_sun_hours']+1e-8}
+                'timeline_sha256':signature,'feasible':(not room or room_bad<=limits['allowed_room_hours']+1e-8) and sun_bad<=limits['allowed_sun_hours']+1e-8}
     finally:c.close()
 
 
 def validate_request(config):
-    if not config.get('room_zone') or not config.get('sunspace_zone') or config['room_zone']==config['sunspace_zone']:
+    mode=config.get('project_type','attached')
+    if mode not in ('standalone','attached') or not isinstance(config.get('sunspace_zone'),str) or not config['sunspace_zone'].strip():
+        raise InputError('Select a project type and greenhouse zone.')
+    standalone=mode=='standalone'
+    if standalone and (config.get('airflow') or config.get('room_zone')):
+        raise InputError('Standalone mode cannot add a room or interzone transfer.')
+    if not standalone and (not isinstance(config.get('room_zone'),str) or not config['room_zone'].strip() or config['room_zone'].casefold()==config['sunspace_zone'].casefold()):
         raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کن.')
     limits=config.get('limits',{})
-    for low,high in [('room_min','room_max'),('sun_min','sun_max')]:
-        if not (-50<=float(limits.get(low,0))<float(limits.get(high,0))<=100):
+    for zone in (['sun'] if standalone else ['room','sun']):
+        low,high=zone+'_min',zone+'_max'
+        k='allowed_'+zone+'_hours'
+        if not isinstance(limits,dict) or any(type(limits.get(key)) not in (int,float) for key in (low,high,k)):
+            raise InputError('Temperature bounds and allowed hours must be numbers.')
+        if not (-50<=limits[low]<limits[high]<=100):
             raise InputError('حد پایین و بالای دما معتبر نیست.')
-    for k in ['allowed_room_hours','allowed_sun_hours']:
-        if not 0<=float(limits.get(k,0))<=8784:raise InputError('ساعت مجاز نقض قید معتبر نیست.')
+        if not 0<=limits[k]<=8784:raise InputError('ساعت مجاز نقض قید معتبر نیست.')
     if config.get('shade',{}).get('mode','keep') not in ('keep','off','seasonal'):
         raise InputError('حالت سایه‌بان معتبر نیست.')
     mass=config.get('mass',{'type':'none'})
@@ -124,7 +137,10 @@ def scenario_configs(config):
 
 def choose_best(results):
     valid=[r for r in results if r.get('status')=='success' and r['metrics']['feasible']]
-    return min(valid,key=lambda r:r['metrics']['heating_kWh']+r['metrics']['cooling_kWh']) if valid else None
+    def score(row):
+        m=row['metrics']
+        return (m['heating_kWh']+m['cooling_kWh'],m['sun_degree_hours'] if m.get('standalone') else 0)
+    return min(valid,key=score) if valid else None
 
 
 def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None):
@@ -147,7 +163,7 @@ def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None):
             execute([energy,'-x','-w',epw,'-d',d/'run',d/'model.idf'],d,d/'energyplus.log')
             end=(d/'run/eplusout.end').read_text()
             if 'Completed Successfully' not in end or ' 0 Severe Errors' not in end:raise InputError('EnergyPlus بدون خطای شدید تمام نشده است.')
-            metrics=evaluate(d/'run/eplusout.sql',config['room_zone'],config['sunspace_zone'],config['limits'])
+            metrics=evaluate(d/'run/eplusout.sql',config.get('room_zone'),config['sunspace_zone'],config['limits'])
             if baseline_signature is None:baseline_signature=metrics['timeline_sha256']
             if metrics['timeline_sha256']!=baseline_signature:raise InputError('بازهٔ زمانی سناریو با خط پایه متفاوت است.')
             results.append({'id':label,'status':'success','retrofit':retrofit,'metrics':metrics,'energyplus_end':end.strip(),'assumptions':json.loads((d/'assumptions.json').read_text())})
@@ -155,9 +171,11 @@ def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None):
             results.append({'id':label,'status':'failed','error':str(e)})
         (folder/'comparison.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
     if hashlib.sha256(model.read_bytes()).hexdigest()!=model_hash:raise RuntimeError('Source model unexpectedly changed.')
-    best=choose_best(results)
+    best=choose_best(results) if results[0]['status']=='success' else None
     report={'source_sha256':model_hash,'weather_sha256':weather_hash,'criteria':config['limits'],'results':results,'best':best['id'] if best else None,
             'conclusion':'کمترین بار حرارتی در سناریوهای آزموده‌شده با رعایت قیود.' if best else 'هیچ سناریوی موفقی همهٔ قیود را رعایت نکرد؛ برندهٔ مجاز وجود ندارد.'}
+    report.update(project_type=config.get('project_type','attached'),target_zone=config.get('room_zone') or config['sunspace_zone'],greenhouse_zone=config['sunspace_zone'])
+    if results[0]['status']!='success':report['conclusion']='مقایسه بدون خط پایهٔ موفق ممکن نیست.'
     (folder/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     progress(report['conclusion'])
     return report
