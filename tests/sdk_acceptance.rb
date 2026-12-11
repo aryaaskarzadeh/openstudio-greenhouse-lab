@@ -29,3 +29,10 @@ cfg['sunspace_zone']=rz.nameString;cfg['mass']['type']='water';PersianRetrofit.a
 raise 'Other zone mass was deleted' unless m.getInternalMasss.size==2
 PersianRetrofit.outputs(m)
 puts JSON.generate({status:'PASS',custom_zone_names:true,idempotent:true,other_zone_preserved:true,winter_retraction:true,cross_year_season:true,presets:4,water_capacity_kWh_per_K:r[:mass][:capacity_kWh_per_K]})
+
+specific=OpenStudio::Model::OutputVariable.new('Zone Mean Air Temperature',m)
+specific.setReportingFrequency('Timestep')
+specific.setKeyValue('Legacy Zone')
+2.times { PersianRetrofit.outputs(m) }
+raise 'Missing or duplicate wildcard' unless m.getOutputVariables.count{|v| v.variableName=='Zone Mean Air Temperature' && v.keyValue=='*' && v.reportingFrequency=='Timestep'}==1
+puts 'PASS: stale zone output requests cannot suppress wildcard reporting'

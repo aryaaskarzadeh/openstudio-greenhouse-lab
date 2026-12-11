@@ -38,3 +38,23 @@ frame();
 assert.match(controls.verdict.textContent,/Exceeds allowance/);
 assert.match(controls.winner.textContent,/None of the six/);
 console.log('PASS: restored history values update both the verdict and the ranking');
+
+const {zoneDefaults}=require('../persian_sunspace/web/app.js');
+assert.equal(zoneDefaults([]),null);
+assert.equal(zoneDefaults([{name:'Bay West'}]).kind,'standalone');
+const z=zoneDefaults([{name:'Bay A'},{name:'Bay B'},{name:'Studio',conditioned:true}]);
+assert.equal(z.room,'Studio');assert.equal(z.sun,'Bay A');
+assert.equal(zoneDefaults([{name:'North'},{name:'South'}]).sun,'South');
+console.log('PASS: standalone and multi-zone detection with arbitrary zone names');
+const {climateSeason}=require('../persian_sunspace/web/app.js');
+function climateExample(warm){
+  const rows=['LOCATION,Example',...Array(7).fill('header')];
+  for(let m=1;m<=12;m++)for(let d=1;d<=new Date(Date.UTC(2023,m,0)).getUTCDate();d++)
+    for(let h=1;h<=24;h++)rows.push([2023,m,d,h,60,'',warm.includes(m)?28:8].join(','));
+  return rows.join('\n');
+}
+assert.deepEqual(climateSeason(climateExample([5,6,7,8])),{city:'Example',start:'05-01',end:'08-31'});
+assert.deepEqual(climateSeason(climateExample([11,12,1,2])),{city:'Example',start:'11-01',end:'02-28'});
+assert.equal(climateSeason('LOCATION,Empty'),null);
+assert.equal(climateSeason(climateExample([])),null);
+console.log('PASS: northern, southern, incomplete and uniform weather inputs');

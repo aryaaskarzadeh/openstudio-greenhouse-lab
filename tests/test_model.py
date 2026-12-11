@@ -26,4 +26,33 @@ class ModelTests(unittest.TestCase):
  def test_no_automatic_thermostat_change(self):
   for _,c in scenario_configs(config()):
    if c:self.assertEqual(set(c),{'sunspace_zone','mass','shade'})
+ def test_one_zone(self):
+  c=config();c.pop('room_zone');c['project_type']='standalone'
+  c['limits']={'sun_min':12,'sun_max':32,'allowed_sun_hours':24}
+  self.assertEqual(len(scenario_configs(c)),6)
+ def test_no_phantom_transfer(self):
+  c=config();c.update(room_zone=None,project_type='standalone',airflow={'cfm':150})
+  with self.assertRaises(InputError):validate_request(c)
+ def test_no_implicit_standalone(self):
+  c=config();c.pop('room_zone')
+  with self.assertRaises(InputError):validate_request(c)
+ def test_reject_unknown_project(self):
+  c=config();c.update(project_type='other')
+  with self.assertRaises(InputError):validate_request(c)
+ def test_greenhouse_tie(self):
+  rows=[{'id':i,'status':'success','metrics':{'standalone':True,'feasible':i>0,'sun_degree_hours':i,'heating_kWh':0,'cooling_kWh':0}} for i in [3,0,1]]
+  self.assertEqual(choose_best(rows)['id'],1)
+ def test_single_zone_native_timestep(self):
+  import tempfile,sqlite3
+  from pathlib import Path
+  from test_data import fixture
+  from persian_sunspace.model import evaluate
+  with tempfile.TemporaryDirectory() as folder:
+   sql=Path(folder)/'one.sql';fixture(sql)
+   db=sqlite3.connect(sql)
+   db.execute("INSERT INTO ReportDataDictionary VALUES(4,'Zone Air System Sensible Cooling Energy','Custom Persian Zone','J','Zone Timestep')")
+   db.execute("INSERT INTO ReportData SELECT 4,TimeIndex,0 FROM Time");db.commit();db.close()
+   m=evaluate(sql,None,'Custom Persian Zone',{'sun_min':20,'sun_max':24,'allowed_sun_hours':0})
+   self.assertIsNone(m['room_violation_hours']);self.assertFalse(m['feasible'])
+   self.assertAlmostEqual(m['sun_degree_hours'],0.5);self.assertAlmostEqual(m['heating_kWh'],1)
 if __name__=='__main__':unittest.main()
