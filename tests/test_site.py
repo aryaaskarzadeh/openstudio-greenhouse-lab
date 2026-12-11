@@ -1,4 +1,6 @@
 """Check the exact static deployment and the downloadable native measures."""
+import base64
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -47,3 +49,18 @@ class SiteTest(unittest.TestCase):
             for name in names:
                 src = ROOT if name == 'LICENSE' else ROOT / 'measures'
                 self.assertEqual(archive.read(name), (src / name).read_bytes())
+
+    def test_local_report_integrity(self):
+        js = (self.out / 'lab.js').read_text(encoding='utf-8')
+        page = (self.out / 'index.html').read_text(encoding='utf-8')
+        self.assertIn("connect-src 'none'", page)
+        template, _ = json.JSONDecoder().raw_decode(js.split('window.labTemplate=', 1)[1])
+        self.assertEqual(template.count('__GREENHOUSE_DATA__'), 1)
+        self.assertIn('type="application/json" id="results">__GREENHOUSE_DATA__</script>', template)
+        script = template.split('<script>', 1)[1].split('</script>', 1)[0]
+        self.assertNotIn('__GREENHOUSE_DATA__', script)
+        for mode in ('true', 'false'):
+            code = script.replace('__START_FA__', mode).encode()
+            digest = base64.b64encode(hashlib.sha256(code).digest()).decode()
+            self.assertIn("'sha256-" + digest + "'", page)
+        self.assertIn('Copyright (c) 2026 dimah\n', (self.out / 'notices.txt').read_text(encoding='utf-8'))

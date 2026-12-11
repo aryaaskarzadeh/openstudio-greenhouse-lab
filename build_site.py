@@ -1,4 +1,6 @@
 """Build the standalone project site from the public tree and release archives."""
+import base64
+import hashlib
 import json
 import math
 import textwrap
@@ -13,6 +15,25 @@ def build_review(root, output):
     """Use only the public template and invented hourly inputs in the demo."""
     src = (root/'measures/greenhouse_performance_report/measure.rb').read_text(encoding='utf-8')
     template = textwrap.dedent(src.split("TEMPLATE = <<~'HTML'\n", 1)[1].split('\n  HTML', 1)[0])
+    # Reuse the native template offline. The page never needs to post model data.
+    toggle = "if(__START_FA__)$('lang').click();"
+    template = template.replace('</script>', toggle + '</script>', 1)
+    app = (root/'site/lab.js').read_text(encoding='utf-8')
+    sample = (root/'examples/synthetic_demo.csv').read_text(encoding='utf-8')
+    # A blob opened from the workspace inherits the page's CSP. Keep the CSV
+    # in an inert JSON block and allow only the known report script by hash.
+    offline = template.replace('<script>', '<script type="application/json" id="results">__GREENHOUSE_DATA__</script><script>', 1)
+    offline = offline.replace('const data=__GREENHOUSE_DATA__;', "const data=JSON.parse(document.getElementById('results').textContent);")
+    script = offline.split('<script>', 1)[1].split('</script>', 1)[0]
+    allowed = []
+    for mode in ('true', 'false'):
+        digest = hashlib.sha256(script.replace('__START_FA__', mode).encode()).digest()
+        allowed.append("'sha256-" + base64.b64encode(digest).decode() + "'")
+    home = output/'index.html'
+    home.write_text(home.read_text(encoding='utf-8').replace("script-src 'self';", "script-src 'self' " + ' '.join(allowed) + ';'), encoding='utf-8')
+    (output/'lab.js').write_text('window.labTemplate=' + json.dumps(offline) +
+        ';\nwindow.labExample=' + json.dumps(sample) + ';\n' + app, encoding='utf-8')
+    template = template.replace('__START_FA__', """(()=>{try{return localStorage.getItem('ost-language')==='fa'}catch{return false}})()""")
     hours = range(72)
     dates = [f'07-{1+i//24:02} {i%24:02}:00' for i in hours]
     sun = [max(0, math.sin((i%24-6)*math.pi/14)) for i in hours]
@@ -39,7 +60,7 @@ def build_review(root, output):
 def build(source, windows, output):
     root = Path(__file__).resolve().parent
     output.mkdir(exist_ok=True, parents=True)
-    for asset in ('index.html', 'case.js', 'site.css'):
+    for asset in ('index.html', 'case.js', 'site.css', 'icon.svg'):
         shutil.copyfile(root/'site'/asset, output/asset)
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')

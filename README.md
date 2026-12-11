@@ -1,5 +1,11 @@
 # OpenStudio Greenhouse Lab
 
+[Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
+
+### Quick CSV review in the browser
+
+Drop one UTF-8, comma-delimited EnergyPlus CSV on the home page. Include Date/Time or timestamp and Zone Mean Air Temperature [C] or [F]. Use one continuous hourly weather run with interval-end timestamps. Limits are 12 MB, 8,784 rows, 100 zones and 200 recognized series. The browser converts °F to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are excluded. Exported HTML includes the parsed series and zone names. Treat it as project data when sharing. For equipment and schedules, use the native measure.
+
 [راهنمای فارسی](README.fa.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 Compare shading and thermal storage in a standalone greenhouse or an attached sunspace. Bring your own OpenStudio model, weather file and temperature limits. Explore EnergyPlus results locally and export a shareable HTML report.
