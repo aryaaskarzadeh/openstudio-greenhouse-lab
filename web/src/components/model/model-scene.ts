@@ -1,0 +1,1134 @@
+/**
+ * The WebGL scene of the model viewer. Loaded lazily (dynamic import) the first
+ * time the figure scrolls into view. Model coordinates are metres, z up and +y
+ * north; three.js is y up, so a model point (x, y, z) is drawn at (x, z, -y):
+ * north is -Z, east is +X and south (the glazed side) is +Z. That mapping is a
+ * proper rotation, so polygon winding and outward normals carry over unchanged.
+ */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, ViewerLabels } from "./model-types";
+
+type V = THREE.Vector3;
+const V3 = THREE.Vector3;
+const UP = new V3(0, 1, 0);
+
+const to3 = (p: [number, number, number]): V => new V3(p[0], p[2], -p[1]);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const fmt = (n: number) => (Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1));
+
+/** Outward normal of a planar polygon (Newell's method). */
+function newell(p: V[]): V {
+  let x = 0;
+  let y = 0;
+  let z = 0;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i] as V;
+    const b = p[(i + 1) % p.length] as V;
+    x += (a.y - b.y) * (a.z + b.z);
+    y += (a.z - b.z) * (a.x + b.x);
+    z += (a.x - b.x) * (a.y + b.y);
+  }
+  return new V3(x, y, z).normalize();
+}
+
+function centroid(p: V[]): V {
+  return p.reduce((a, q) => a.add(q), new V3()).multiplyScalar(1 / p.length);
+}
+
+/** A planar polygon, optionally with holes, as a flat-shaded geometry in 3D. */
+function planar(pts: V[], holes: V[][] = []) {
+  const n = newell(pts);
+  const p0 = pts[0] as V;
+  const u = (pts[1] as V).clone().sub(p0).normalize();
+  const v = new V3().crossVectors(n, u);
+  const to2 = (p: V) => {
+    const d = p.clone().sub(p0);
+    return new THREE.Vector2(d.dot(u), d.dot(v));
+  };
+  const shape = new THREE.Shape(pts.map(to2));
+  for (const h of holes) shape.holes.push(new THREE.Path(h.map(to2)));
+  const geo = new THREE.ShapeGeometry(shape);
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const nor = geo.attributes.normal as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    pos.setXYZ(i, p0.x + u.x * x + v.x * y, p0.y + u.y * x + v.y * y, p0.z + u.z * x + v.z * y);
+    nor.setXYZ(i, n.x, n.y, n.z);
+  }
+  pos.needsUpdate = true;
+  geo.computeBoundingSphere();
+  return { geo, n, to2 };
+}
+
+function inPoly(pt: THREE.Vector2, poly: THREE.Vector2[]) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i] as THREE.Vector2;
+    const b = poly[j] as THREE.Vector2;
+    if (a.y > pt.y !== b.y > pt.y && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+let probeCtx: CanvasRenderingContext2D | null = null;
+/** Resolves any CSS colour expression (var(), color-mix(), oklch()) to a three.js colour. */
+function cssColor(host: HTMLElement, expr: string, fallback: string): THREE.Color {
+  const out = new THREE.Color(fallback);
+  try {
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    probe.style.color = expr;
+    if (!probe.style.color) return out;
+    host.appendChild(probe);
+    const computed = getComputedStyle(probe).color;
+    host.removeChild(probe);
+    if (!probeCtx) {
+      const c = document.createElement("canvas");
+      c.width = 1;
+      c.height = 1;
+      probeCtx = c.getContext("2d", { willReadFrequently: true });
+    }
+    if (!probeCtx) return out;
+    probeCtx.clearRect(0, 0, 1, 1);
+    probeCtx.fillStyle = "#000";
+    probeCtx.fillStyle = computed;
+    probeCtx.fillRect(0, 0, 1, 1);
+    const d = probeCtx.getImageData(0, 0, 1, 1).data;
+    return out.setRGB((d[0] ?? 0) / 255, (d[1] ?? 0) / 255, (d[2] ?? 0) / 255, THREE.SRGBColorSpace);
+  } catch {
+    return out;
+  }
+}
+
+type Palette = ReturnType<typeof makePalette>;
+function makePalette(host: HTMLElement, dark: boolean) {
+  const c = (hex: string) => new THREE.Color(hex);
+  const primary = cssColor(host, "var(--color-fd-primary)", "#2f8f5b");
+  const cool = cssColor(host, "var(--cool-color)", "#3b82c4");
+  const fg = cssColor(host, "var(--color-fd-foreground)", dark ? "#eeeeee" : "#222222");
+  const plinth = cssColor(host, "color-mix(in oklab, var(--color-fd-foreground) 6%, var(--color-fd-card))", dark ? "#1f2123" : "#efeeea");
+  return {
+    dark,
+    primary,
+    cool,
+    fg,
+    plinth,
+    wall: c(dark ? "#bcc0c6" : "#f3f0ea"),
+    floor: c(dark ? "#6c7077" : "#d7d2c7"),
+    floorSun: c(dark ? "#6c7077" : "#d7d2c7").lerp(primary, dark ? 0.3 : 0.2),
+    roof: c(dark ? "#a2a6ad" : "#e6e2d9"),
+    line: c(dark ? "#101215" : "#2c2b28"),
+    lineAlpha: dark ? 0.75 : 0.5,
+    glass: c(dark ? "#8cc7e0" : "#a8d8ec").lerp(primary, 0.08),
+    glassAlpha: dark ? 0.34 : 0.3,
+    frame: c(dark ? "#14161a" : "#3a3e43"),
+    door: c(dark ? "#8b9097" : "#b9a98f"),
+    slat: c(dark ? "#b8ab94" : "#867964"),
+    barrel: cool.clone().lerp(c("#ffffff"), 0.35),
+    water: cool.clone(),
+    sun: c("#ffb938"),
+    sunLight: c(dark ? "#ffeed2" : "#fff1d8"),
+    sky: c(dark ? "#c9d6ea" : "#ffffff"),
+    ground: c(dark ? "#2a2c30" : "#c9c6bf"),
+    shadowOpacity: dark ? 0.42 : 0.24,
+    sunI: dark ? 2.0 : 2.3,
+    hemiI: dark ? 0.85 : 1.15,
+    envI: dark ? 0.28 : 0.38,
+  };
+}
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    const halo = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    halo.addColorStop(0, "rgba(255,200,90,0.85)");
+    halo.addColorStop(0.35, "rgba(255,190,70,0.28)");
+    halo.addColorStop(1, "rgba(255,190,70,0)");
+    g.fillStyle = halo;
+    g.fillRect(0, 0, 128, 128);
+    const core = g.createRadialGradient(64, 64, 0, 64, 64, 17);
+    core.addColorStop(0, "#fffbe8");
+    core.addColorStop(0.7, "#ffd25e");
+    core.addColorStop(1, "#ffb938");
+    g.fillStyle = core;
+    g.beginPath();
+    g.arc(64, 64, 17, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function tileTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = "rgba(0,0,0,0.13)";
+    g.lineWidth = 2;
+    g.strokeRect(1, 1, 126, 126);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+function plinthTexture(color: THREE.Color) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const g = c.getContext("2d");
+  if (g) {
+    const hex = color.getHex();
+    const [r, gg, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, `rgba(${r},${gg},${b},1)`);
+    grad.addColorStop(0.72, `rgba(${r},${gg},${b},0.92)`);
+    grad.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+type Lbl = {
+  el: HTMLElement;
+  anchor: () => V;
+  normal?: V;
+  lab?: boolean;
+  occlude: boolean;
+  alpha: number;
+};
+
+type Opts = {
+  host: HTMLElement;
+  labelLayer: HTMLElement;
+  model: ModelData;
+  labels: ViewerLabels;
+  lab: boolean;
+  roof: boolean;
+  onHover: (h: HoverInfo | null) => void;
+};
+
+const LABEL_BASE =
+  "absolute left-0 top-0 whitespace-nowrap will-change-transform transition-none select-none pointer-events-none";
+const LABEL_ZONE = `${LABEL_BASE} rounded-full border border-fd-border bg-fd-card/85 px-2.5 py-0.5 text-[11px] font-medium text-fd-foreground shadow-sm backdrop-blur-sm`;
+const LABEL_TAG = `${LABEL_BASE} rounded-full border border-fd-primary/40 bg-fd-card/90 px-2.5 py-0.5 text-[11px] font-medium text-fd-foreground shadow-sm backdrop-blur-sm`;
+const LABEL_DIM = `${LABEL_BASE} rounded px-1 text-[10px] tabular-nums text-fd-muted-foreground bg-fd-card/60`;
+
+export function createScene(o: Opts): SceneHandle {
+  const { host, labelLayer, model, labels } = o;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const rtl = labels.dir === "rtl";
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const canvas = renderer.domElement;
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none";
+  canvas.setAttribute("aria-hidden", "true");
+  host.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new RoomEnvironment();
+  const envTarget = pmrem.fromScene(envScene, 0.04);
+  scene.environment = envTarget.texture;
+  envScene.traverse((ob) => {
+    const m = ob as THREE.Mesh;
+    if (m.geometry) m.geometry.dispose();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) for (const x of mat) x.dispose();
+    else mat?.dispose();
+  });
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+  const raycaster = new THREE.Raycaster();
+
+  // ---- palette and shared materials -------------------------------------------------------
+  const dark = () => document.documentElement.classList.contains("dark");
+  let pal: Palette = makePalette(host, dark());
+
+  const lineMat = new THREE.LineBasicMaterial({ transparent: true, toneMapped: false });
+  const roofLineMat = new THREE.LineBasicMaterial({ transparent: true, toneMapped: false });
+  const tile = tileTexture();
+  const poly = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 } as const;
+  const glassMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const ventMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const frameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  const ventFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  const doorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide, ...poly });
+  const slatMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+  const shellMat = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
+  const ribMat = new THREE.MeshStandardMaterial({ roughness: 0.35 });
+  const waterMat = new THREE.MeshPhysicalMaterial({ roughness: 0.12, transparent: true, opacity: 0.92, envMapIntensity: 1 });
+  const zoneMats = new Map<string, { wall: THREE.MeshStandardMaterial; floor: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; sun: boolean }>();
+  const mk = (extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, side: THREE.DoubleSide, ...poly, ...extra });
+
+  const sunZone = model.zones.find((z) => !z.conditioned)?.name ?? model.zones[0]?.name ?? "";
+  for (const z of model.zones) {
+    zoneMats.set(z.name, { wall: mk(), floor: mk({ map: tile, roughness: 0.85 }), roof: mk(), sun: z.name === sunZone });
+  }
+  const zm = (zone: string) => {
+    let m = zoneMats.get(zone);
+    if (!m) {
+      m = { wall: mk(), floor: mk({ map: tile }), roof: mk(), sun: false };
+      zoneMats.set(zone, m);
+    }
+    return m;
+  };
+
+  // ---- building -----------------------------------------------------------------------------
+  const world = new THREE.Group();
+  scene.add(world);
+  const roofGroup = new THREE.Group();
+  const labGroup = new THREE.Group();
+  world.add(roofGroup, labGroup);
+  const pickables: THREE.Object3D[] = [];
+  const occluders: THREE.Object3D[] = [];
+  const tag = (ob: THREE.Object3D, part: PartId, occlude = false) => {
+    ob.userData.part = part;
+    pickables.push(ob);
+    if (occlude) {
+      ob.userData.occlude = true;
+      occluders.push(ob);
+    }
+  };
+
+  const all = model.surfaces.flatMap((s) => s.points);
+  const mm = (i: number) => [Math.min(...all.map((p) => p[i] as number)), Math.max(...all.map((p) => p[i] as number))] as const;
+  const [xmin, xmax] = mm(0);
+  const [ymin, ymax] = mm(1);
+  const [, zmax] = mm(2);
+  const bw = xmax - xmin;
+  const bd = ymax - ymin;
+  const cx = (xmin + xmax) / 2;
+  const cy = (ymin + ymax) / 2;
+  const target = new V3(cx, zmax * 0.38, -cy);
+  const SLAB = 0.14;
+
+  const base: ModelSurface[] = [];
+  const subs: ModelSurface[] = [];
+  const seen = new Set<string>();
+  for (const s of model.surfaces) {
+    if (["Wall", "Floor", "RoofCeiling"].includes(s.kind)) {
+      // The same interior wall is exported once per side; draw it once.
+      const key = s.points.map((p) => p.map((c) => c.toFixed(2)).join(",")).sort().join("|");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      base.push(s);
+    } else subs.push(s);
+  }
+
+  type Win = { s: ModelSurface; pts: V[]; n: V };
+  const wins: Win[] = subs.map((s) => {
+    const pts = s.points.map(to3);
+    return { s, pts, n: newell(pts) };
+  });
+
+  const edgeOf = (geo: THREE.BufferGeometry, mat: THREE.LineBasicMaterial, parent: THREE.Object3D) => {
+    const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), mat);
+    parent.add(l);
+    return l;
+  };
+
+  for (const s of base) {
+    const pts = s.points.map(to3);
+    const m = zm(s.zone);
+    const roofy = s.kind === "RoofCeiling";
+    const flat = pts.every((p) => Math.abs(p.y - (pts[0] as V).y) < 1e-3);
+    if (roofy && flat) {
+      const xs = pts.map((p) => p.x);
+      const zs = pts.map((p) => p.z);
+      const w = Math.max(...xs) - Math.min(...xs);
+      const d = Math.max(...zs) - Math.min(...zs);
+      const geo = new THREE.BoxGeometry(w, SLAB, d);
+      const mesh = new THREE.Mesh(geo, m.roof);
+      mesh.position.set((Math.max(...xs) + Math.min(...xs)) / 2, (pts[0] as V).y + SLAB / 2, (Math.max(...zs) + Math.min(...zs)) / 2);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.roof = true;
+      tag(mesh, `zone:${s.zone}`, true);
+      roofGroup.add(mesh);
+      edgeOf(geo, roofLineMat, mesh);
+      continue;
+    }
+    const { geo, n, to2 } = planar(pts);
+    let holes: V[][] = [];
+    if (s.kind === "Wall") {
+      const outline = pts.map(to2);
+      holes = wins
+        .filter((w) => w.n.dot(n) > 0.98 && Math.abs(w.pts[0]!.clone().sub(pts[0] as V).dot(n)) < 0.08 && inPoly(to2(centroid(w.pts)), outline))
+        .map((w) => w.pts);
+    }
+    const built = holes.length ? planar(pts, holes) : { geo, n, to2 };
+    if (holes.length) geo.dispose();
+    const mat = s.kind === "Floor" ? m.floor : roofy ? m.roof : m.wall;
+    const mesh = new THREE.Mesh(built.geo, mat);
+    mesh.castShadow = s.kind !== "Floor";
+    mesh.receiveShadow = true;
+    if (roofy) {
+      mesh.userData.roof = true;
+      roofGroup.add(mesh);
+    } else world.add(mesh);
+    tag(mesh, `zone:${s.zone}`, true);
+    edgeOf(built.geo, roofy ? roofLineMat : lineMat, mesh);
+  }
+
+  // Windows, doors and the operable vent. Each sits in a frame at the top-centre of its opening.
+  const basis = (n: V) => {
+    const u = new V3().crossVectors(UP, n).normalize();
+    return new THREE.Matrix4().makeBasis(u, UP, n);
+  };
+  type Hinged = { hinge: THREE.Group; n: V; centre: V };
+  const vents: Hinged[] = [];
+  const anchors = new Map<PartId, V>();
+  let firstGlass: Win | null = null;
+  for (const w of wins) {
+    const b = basis(w.n);
+    const u = new V3().setFromMatrixColumn(b, 0);
+    const c = centroid(w.pts);
+    const topY = Math.max(...w.pts.map((p) => p.y));
+    const pivotPos = new V3(c.x, topY, c.z);
+    const loc = w.pts.map((p) => {
+      const d = p.clone().sub(pivotPos);
+      return new THREE.Vector2(d.dot(u), d.y);
+    });
+    const [lx0, lx1] = [Math.min(...loc.map((p) => p.x)), Math.max(...loc.map((p) => p.x))];
+    const [ly0, ly1] = [Math.min(...loc.map((p) => p.y)), Math.max(...loc.map((p) => p.y))];
+    const isDoor = w.s.kind.includes("Door") && !w.s.kind.includes("Glass");
+    const isVent = w.s.kind === "OperableWindow";
+    const pivot = new THREE.Group();
+    pivot.position.copy(pivotPos);
+    pivot.quaternion.setFromRotationMatrix(b);
+    const hinge = new THREE.Group();
+    pivot.add(hinge);
+    world.add(pivot);
+
+    const shape = new THREE.Shape(loc);
+    const paneGeo = new THREE.ShapeGeometry(shape);
+    const pane = new THREE.Mesh(paneGeo, isDoor ? doorMat : isVent ? ventMat : glassMat);
+    pane.renderOrder = 3;
+    if (isDoor) {
+      pane.castShadow = true;
+      pane.receiveShadow = true;
+    }
+    tag(pane, isVent ? "vent" : "glass", isDoor);
+    hinge.add(pane);
+    // Frame: four slim bars around the opening.
+    const t = 0.05;
+    const fm = isVent ? ventFrameMat : frameMat;
+    const bar = (x: number, y: number, bw2: number, bh: number) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw2, bh, 0.05), fm);
+      m.position.set(x, y, 0);
+      m.castShadow = true;
+      tag(m, isVent ? "vent" : "glass");
+      hinge.add(m);
+    };
+    const [fw, fh] = [lx1 - lx0, ly1 - ly0];
+    bar((lx0 + lx1) / 2, ly1 - t / 2, fw, t);
+    bar((lx0 + lx1) / 2, ly0 + t / 2, fw, t);
+    bar(lx0 + t / 2, (ly0 + ly1) / 2, t, fh);
+    bar(lx1 - t / 2, (ly0 + ly1) / 2, t, fh);
+    if (isVent) {
+      vents.push({ hinge, n: w.n, centre: c });
+      anchors.set("vent", c.clone().addScaledVector(w.n, 0.1));
+    } else if (!isDoor && (!firstGlass || (w.s.zone === sunZone && firstGlass.s.zone !== sunZone))) {
+      firstGlass = w;
+    }
+  }
+  if (firstGlass) anchors.set("glass", centroid((firstGlass as Win).pts).addScaledVector((firstGlass as Win).n, 0.1));
+
+  // Exterior shade (a lowering slatted blind) over the sunspace's fixed glass.
+  type Shade = { group: THREE.Group; slats: THREE.Mesh[]; ys: number[]; top: number; rails: THREE.Mesh[]; h: number; n: V; c: V };
+  const shades: Shade[] = [];
+  const slatGeos: THREE.BufferGeometry[] = [];
+  for (const w of wins.filter((q) => q.s.kind === "FixedWindow" && q.s.zone === sunZone)) {
+    const b = basis(w.n);
+    const u = new V3().setFromMatrixColumn(b, 0);
+    const c = centroid(w.pts);
+    const ws = w.pts.map((p) => p.clone().sub(c).dot(u));
+    const W = Math.max(...ws) - Math.min(...ws);
+    const hs = w.pts.map((p) => p.y);
+    const H = Math.max(...hs) - Math.min(...hs);
+    const count = Math.max(4, Math.floor(H / 0.075));
+    const group = new THREE.Group();
+    group.position.copy(c).addScaledVector(w.n, 0.2);
+    group.quaternion.setFromRotationMatrix(b);
+    group.visible = false;
+    const slatGeo = new THREE.BoxGeometry(W + 0.06, 0.012, 0.075);
+    slatGeos.push(slatGeo);
+    const slats: THREE.Mesh[] = [];
+    const ys: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(slatGeo, slatMat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      tag(m, "shade");
+      group.add(m);
+      slats.push(m);
+      ys.push(H / 2 - ((i + 0.5) * H) / count);
+    }
+    const rails: THREE.Mesh[] = [];
+    for (const sx of [-1, 1]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.025, H, 0.03), frameMat);
+      r.position.x = sx * (W / 2 + 0.02);
+      r.castShadow = true;
+      group.add(r);
+      rails.push(r);
+    }
+    const head = new THREE.Mesh(new THREE.BoxGeometry(W + 0.14, 0.1, 0.13), frameMat);
+    head.position.set(0, H / 2 + 0.05, 0);
+    head.castShadow = true;
+    tag(head, "shade");
+    group.add(head);
+    labGroup.add(group);
+    shades.push({ group, slats, ys, top: H / 2 - 0.02, rails, h: H, n: w.n, c });
+    if (!anchors.has("shade")) anchors.set("shade", c.clone().addScaledVector(w.n, 0.3));
+  }
+
+  // Four water barrels, 200 L each, along the sunspace's back wall.
+  type Barrel = { group: THREE.Group; h: number };
+  const barrels: Barrel[] = [];
+  const sunFloors = base.filter((s) => s.kind === "Floor" && s.zone === sunZone);
+  if (sunFloors.length) {
+    const fp = sunFloors.flatMap((s) => s.points);
+    const bx0 = Math.min(...fp.map((p) => p[0]));
+    const bx1 = Math.max(...fp.map((p) => p[0]));
+    const by1 = Math.max(...fp.map((p) => p[1]));
+    const r = 0.29;
+    const h = 0.2 / (Math.PI * r * r);
+    for (let i = 0; i < 4; i++) {
+      const g = new THREE.Group();
+      g.position.set(bx0 + ((i + 1) * (bx1 - bx0)) / 5, 0, -(by1 - r - 0.1));
+      const shell = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.98, h, 40, 1, true), shellMat);
+      shell.position.y = h / 2;
+      shell.renderOrder = 4;
+      tag(shell, "barrels");
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.94, r * 0.94, h * 0.88, 40), waterMat);
+      water.position.y = (h * 0.88) / 2 + 0.01;
+      water.castShadow = true;
+      water.receiveShadow = true;
+      tag(water, "barrels", true);
+      const base2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.99, r * 0.99, 0.02, 40), ribMat);
+      base2.position.y = 0.01;
+      base2.castShadow = true;
+      g.add(shell, water, base2);
+      for (const f of [0, 0.5, 1]) {
+        const rib = new THREE.Mesh(new THREE.TorusGeometry(r * 1.004, 0.011, 8, 56), ribMat);
+        rib.rotation.x = Math.PI / 2;
+        rib.position.y = 0.02 + f * (h - 0.04);
+        tag(rib, "barrels");
+        g.add(rib);
+      }
+      g.visible = false;
+      labGroup.add(g);
+      barrels.push({ group: g, h });
+    }
+    anchors.set("barrels", new V3((bx0 + bx1) / 2, h + 0.3, -(by1 - r - 0.1)));
+  }
+
+  for (const z of model.zones) {
+    const f = base.find((s) => s.kind === "Floor" && s.zone === z.name);
+    if (f) anchors.set(`zone:${z.name}` as PartId, centroid(f.points.map(to3)));
+  }
+
+  // ---- ground, grid, compass, dimensions, sun --------------------------------------------------
+  const G = Math.max(bw, bd) / 2 + 3.2;
+  const plinthMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
+  const plinth = new THREE.Mesh(new THREE.CircleGeometry(G + 2.2, 96), plinthMat);
+  plinth.rotation.x = -Math.PI / 2;
+  plinth.position.set(cx, -0.006, -cy);
+  plinth.renderOrder = 0;
+  scene.add(plinth);
+
+  const shadowMat = new THREE.ShadowMaterial({ transparent: true, depthWrite: false });
+  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(G + 2.2, 64), shadowMat);
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.set(cx, -0.002, -cy);
+  shadowPlane.receiveShadow = true;
+  shadowPlane.renderOrder = 1;
+  scene.add(shadowPlane);
+
+  const gridMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, toneMapped: false });
+  const gridPts: number[] = [];
+  const gx0 = Math.round(cx);
+  const gy0 = Math.round(cy);
+  for (let k = -Math.ceil(G); k <= Math.ceil(G); k++) {
+    const half = Math.sqrt(Math.max(0, G * G - k * k));
+    if (half <= 0.2) continue;
+    gridPts.push(gx0 + k, 0, -(cy - half), gx0 + k, 0, -(cy + half));
+    gridPts.push(cx - half, 0, -(gy0 + k), cx + half, 0, -(gy0 + k));
+  }
+  const gridGeo = new THREE.BufferGeometry();
+  gridGeo.setAttribute("position", new THREE.Float32BufferAttribute(gridPts, 3));
+  const grid = new THREE.LineSegments(gridGeo, gridMat);
+  grid.position.y = 0.002;
+  grid.renderOrder = 2;
+  scene.add(grid);
+
+  // Dimension lines on the ground, south and west of the building.
+  const dimMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.7, toneMapped: false, depthWrite: false });
+  const dimPts: number[] = [];
+  const seg = (a: [number, number], b: [number, number]) => dimPts.push(a[0], 0.01, -a[1], b[0], 0.01, -b[1]);
+  const off = 1.0;
+  seg([xmin, ymin - off], [xmax, ymin - off]);
+  seg([xmin, ymin - off - 0.18], [xmin, ymin - off + 0.18]);
+  seg([xmax, ymin - off - 0.18], [xmax, ymin - off + 0.18]);
+  seg([xmin - off, ymin], [xmin - off, ymax]);
+  seg([xmin - off - 0.18, ymin], [xmin - off + 0.18, ymin]);
+  seg([xmin - off - 0.18, ymax], [xmin - off + 0.18, ymax]);
+  const dimGeo = new THREE.BufferGeometry();
+  dimGeo.setAttribute("position", new THREE.Float32BufferAttribute(dimPts, 3));
+  const dims = new THREE.LineSegments(dimGeo, dimMat);
+  dims.renderOrder = 2;
+  scene.add(dims);
+
+  // North arrow on the ground (building +y is at azimuth north_axis_deg).
+  const compass = new THREE.Group();
+  const compassPos = new V3(xmax + 2.5, 0.012, -(ymax - 0.9));
+  compass.position.copy(compassPos);
+  compass.rotation.y = THREE.MathUtils.degToRad(model.north_axis_deg || 0);
+  const ringMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.7, 64), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.renderOrder = 2;
+  const arrowShape = new THREE.Shape([new THREE.Vector2(0, 0.95), new THREE.Vector2(-0.2, 0.08), new THREE.Vector2(0, 0.2), new THREE.Vector2(0.2, 0.08)]);
+  const arrowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), arrowMat);
+  arrow.rotation.x = -Math.PI / 2;
+  arrow.position.y = 0.004;
+  arrow.renderOrder = 3;
+  compass.add(ring, arrow);
+  scene.add(compass);
+  const northTip = new V3(0, 0, -1.3).applyAxisAngle(UP, compass.rotation.y).add(compassPos);
+
+  // The sun: south-south-east, 40 degrees up. A glyph, a ray to the roof, and a tick on the compass.
+  const az = THREE.MathUtils.degToRad(22);
+  const el = THREE.MathUtils.degToRad(40);
+  const sunDir = new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const sunDist = Math.max(bw, bd) * 1.15 + 2;
+  const sunPos = target.clone().addScaledVector(sunDir, sunDist);
+  const glow = glowTexture();
+  const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, toneMapped: false }));
+  sunSprite.scale.setScalar(2.1);
+  sunSprite.position.copy(sunPos);
+  sunSprite.renderOrder = 6;
+  tag(sunSprite, "sun");
+  scene.add(sunSprite);
+  anchors.set("sun", sunPos.clone());
+  const rayGeo = new THREE.BufferGeometry().setFromPoints([sunPos.clone().addScaledVector(sunDir, -0.7), new V3(cx, zmax + SLAB, -cy)]);
+  const rayMat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.22, gapSize: 0.2, transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
+  const ray = new THREE.Line(rayGeo, rayMat);
+  ray.computeLineDistances();
+  scene.add(ray);
+  const tick = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), new THREE.MeshBasicMaterial({ color: 0xffb938, toneMapped: false, depthWrite: false }));
+  tick.rotation.x = -Math.PI / 2;
+  tick.position.set(Math.sin(az) * 0.68, 0.02, Math.cos(az) * 0.68).add(compassPos);
+  tick.renderOrder = 3;
+  scene.add(tick);
+
+  // ---- lights ----------------------------------------------------------------------------------
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xb8b4aa, 1);
+  scene.add(hemi);
+  const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+  sunLight.position.copy(target).addScaledVector(sunDir, 40);
+  sunLight.target.position.copy(target);
+  sunLight.castShadow = true;
+  const sm = coarse ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(sm, sm);
+  const sr = Math.max(bw, bd) * 0.95 + 3;
+  Object.assign(sunLight.shadow.camera, { left: -sr, right: sr, top: sr, bottom: -sr, near: 5, far: 90 });
+  sunLight.shadow.camera.updateProjectionMatrix();
+  sunLight.shadow.bias = -0.0003;
+  sunLight.shadow.normalBias = 0.03;
+  scene.add(sunLight, sunLight.target);
+
+  function applyPalette() {
+    pal = makePalette(host, dark());
+    lineMat.color.copy(pal.line);
+    lineMat.opacity = pal.lineAlpha;
+    roofLineMat.color.copy(pal.line);
+    for (const m of zoneMats.values()) {
+      m.wall.color.copy(pal.wall);
+      m.floor.color.copy(m.sun ? pal.floorSun : pal.floor);
+      m.roof.color.copy(pal.roof);
+    }
+    for (const gm of [glassMat]) {
+      gm.color.copy(pal.glass);
+      gm.opacity = pal.glassAlpha;
+    }
+    ventMat.color.copy(pal.glass).lerp(pal.primary, 0.35);
+    ventMat.opacity = Math.min(0.5, pal.glassAlpha + 0.1);
+    frameMat.color.copy(pal.frame);
+    ventFrameMat.color.copy(pal.primary);
+    doorMat.color.copy(pal.door);
+    slatMat.color.copy(pal.slat);
+    shellMat.color.copy(pal.barrel);
+    ribMat.color.copy(pal.barrel).multiplyScalar(0.75);
+    waterMat.color.copy(pal.water);
+    plinthMat.map?.dispose();
+    plinthMat.map = plinthTexture(pal.plinth);
+    plinthMat.needsUpdate = true;
+    gridMat.color.copy(pal.fg);
+    dimMat.color.copy(pal.fg);
+    ringMat.color.copy(pal.fg);
+    arrowMat.color.copy(pal.fg);
+    shadowMat.opacity = pal.shadowOpacity;
+    hemi.color.copy(pal.sky);
+    hemi.groundColor.copy(pal.dark ? new THREE.Color("#22252a") : new THREE.Color("#c4bfb4"));
+    hemi.intensity = pal.hemiI;
+    sunLight.color.copy(pal.sunLight);
+    sunLight.intensity = pal.sunI;
+    scene.environmentIntensity = pal.envI;
+    dirty = true;
+  }
+
+  // ---- labels (HTML, positioned and faded per frame) ----------------------------------------------
+  const lbls: Lbl[] = [];
+  const addLabel = (text: string, cls: string, anchor: () => V, extra: Partial<Lbl> = {}) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.textContent = text;
+    el.dir = rtl && /[؀-ۿ]/.test(text) ? "rtl" : "ltr";
+    el.style.opacity = "0";
+    labelLayer.appendChild(el);
+    lbls.push({ el, anchor, occlude: true, alpha: 0, ...extra });
+  };
+  const roofTop = zmax + SLAB;
+  let roofP = o.roof ? 1 : 0;
+  let roofTarget = roofP;
+  for (const z of model.zones) {
+    const a = anchors.get(`zone:${z.name}` as PartId);
+    if (!a) continue;
+    addLabel(labels.zones[z.name] ?? z.name, LABEL_ZONE, () => new V3(a.x, lerp(0.14, roofTop + 0.3, roofP), a.z));
+  }
+  const ventAnchor = anchors.get("vent");
+  const ventN = vents[0]?.n;
+  if (ventAnchor && ventN) addLabel(labels.vent, LABEL_TAG, () => ventAnchor.clone().addScaledVector(ventN, 0.45), { normal: ventN });
+  const shade0 = shades[0];
+  const shadeAnchor = anchors.get("shade");
+  if (shade0 && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(shade0.n, 0.35), { normal: shade0.n, lab: true });
+  const barrelAnchor = anchors.get("barrels");
+  if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
+  addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, 0.95, 0)), { occlude: false });
+  addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false });
+  addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false });
+  addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false });
+  addLabel(labels.grid, LABEL_DIM, () => new V3(gx0 + G * 0.6, 0.05, -(gy0 + G * 0.6)), { occlude: false });
+
+  // ---- camera control ---------------------------------------------------------------------------
+  const home = { yaw: THREE.MathUtils.degToRad(42), pitch: THREE.MathUtils.degToRad(25), zoom: 1 };
+  const cur = { ...home };
+  const tgt = { ...home };
+  let baseDist = 20;
+  let interacted = false;
+  let wheelActive = false;
+  let width = 1;
+  let height = 1;
+  let dirty = true;
+
+  function resize() {
+    width = Math.max(1, host.clientWidth);
+    height = Math.max(1, host.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    const vf = THREE.MathUtils.degToRad(camera.fov);
+    const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    const fit = Math.min(vf, hf);
+    const radius = Math.hypot(bw, bd) / 2 + 2.1;
+    baseDist = (radius / Math.sin(fit / 2)) * 0.86;
+    dirty = true;
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  const touch = () => {
+    interacted = true;
+    dirty = true;
+  };
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinch = 0;
+  let travelled = 0;
+  const ndc = new THREE.Vector2();
+
+  function visibleChain(ob: THREE.Object3D | null) {
+    for (let p = ob; p; p = p.parent) if (!p.visible) return false;
+    return true;
+  }
+
+  function pick(e: PointerEvent): { part: PartId; x: number; y: number } | null {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    ndc.set((x / r.width) * 2 - 1, -(y / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    raycaster.far = Infinity;
+    const hits = raycaster.intersectObjects(pickables, false);
+    for (const h of hits) {
+      if (!visibleChain(h.object)) continue;
+      if (h.object.userData.roof && roofP < 0.5) continue;
+      return { part: h.object.userData.part as PartId, x, y };
+    }
+    return null;
+  }
+
+  let highlight: PartId | null = null;
+  const hlColor = () => pal.primary;
+  function setHighlight(part: PartId | null) {
+    if (part === highlight) return;
+    highlight = part;
+    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, slatMat, shellMat, waterMat];
+    for (const m of mats) m.emissive.setScalar(0);
+    for (const z of zoneMats.values()) for (const m of [z.wall, z.floor, z.roof]) m.emissive.setScalar(0);
+    const on = (list: THREE.MeshStandardMaterial[], k = 0.32) => {
+      for (const m of list) {
+        m.emissive.copy(hlColor());
+        m.emissiveIntensity = k;
+      }
+    };
+    if (part === "glass") on([glassMat, frameMat], 0.4);
+    else if (part === "vent") on([ventMat, ventFrameMat], 0.4);
+    else if (part === "barrels") on([shellMat, waterMat], 0.35);
+    else if (part === "shade") on([slatMat, frameMat], 0.4);
+    else if (part?.startsWith("zone:")) {
+      const z = zoneMats.get(part.slice(5));
+      if (z) on([z.floor, z.wall, z.roof], 0.22);
+    }
+    dirty = true;
+  }
+
+  const onDown = (e: PointerEvent) => {
+    touch();
+    wheelActive = true;
+    canvas.setPointerCapture?.(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    travelled = 0;
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    canvas.style.cursor = "grabbing";
+    o.onHover(null);
+  };
+  const onMove = (e: PointerEvent) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) {
+      if (e.pointerType === "mouse" || e.pointerType === "pen") {
+        const h = pick(e);
+        setHighlight(h?.part ?? null);
+        o.onHover(h);
+        canvas.style.cursor = h ? "pointer" : "grab";
+      }
+      return;
+    }
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    travelled += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size === 1) {
+      // Grab-and-drag: pulling right turns the model to the right (camera orbits the other way).
+      tgt.yaw -= dx * 0.0075;
+      tgt.pitch = THREE.MathUtils.clamp(tgt.pitch + dy * 0.006, 0.06, 1.5);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0 && d > 0) tgt.zoom = THREE.MathUtils.clamp(tgt.zoom * (pinch / d), 0.38, 1.8);
+      pinch = d;
+    }
+    dirty = true;
+  };
+  const onUp = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    if (!pointers.size) canvas.style.cursor = "grab";
+  };
+  const onLeave = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") {
+      wheelActive = false;
+      setHighlight(null);
+      o.onHover(null);
+    }
+  };
+  const onWheel = (e: WheelEvent) => {
+    if (!wheelActive && !e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    touch();
+    const k = e.deltaMode === 1 ? 0.05 : 0.0016;
+    tgt.zoom = THREE.MathUtils.clamp(tgt.zoom * Math.exp(e.deltaY * k), 0.38, 1.8);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const step = 0.14;
+    let used = true;
+    switch (e.key) {
+      case "ArrowLeft":
+        tgt.yaw -= step;
+        break;
+      case "ArrowRight":
+        tgt.yaw += step;
+        break;
+      case "ArrowUp":
+        tgt.pitch = Math.min(1.5, tgt.pitch + step * 0.7);
+        break;
+      case "ArrowDown":
+        tgt.pitch = Math.max(0.06, tgt.pitch - step * 0.7);
+        break;
+      case "+":
+      case "=":
+        tgt.zoom = Math.max(0.38, tgt.zoom / 1.2);
+        break;
+      case "-":
+      case "_":
+        tgt.zoom = Math.min(1.8, tgt.zoom * 1.2);
+        break;
+      case "0":
+      case "Home":
+        reset();
+        break;
+      default:
+        used = false;
+    }
+    if (used) {
+      e.preventDefault();
+      touch();
+    }
+  };
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointerleave", onLeave);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  host.addEventListener("keydown", onKey);
+  host.addEventListener("blur", () => (wheelActive = false));
+
+  function reset() {
+    tgt.yaw = home.yaw + Math.round((cur.yaw - home.yaw) / (2 * Math.PI)) * 2 * Math.PI;
+    tgt.pitch = home.pitch;
+    tgt.zoom = home.zoom;
+    interacted = true;
+    dirty = true;
+  }
+
+  // ---- animation state --------------------------------------------------------------------------
+  let labP = o.lab ? 1 : 0;
+  let labTarget = labP;
+  const hingeMax = THREE.MathUtils.degToRad(35);
+  const tilt = THREE.MathUtils.degToRad(32);
+
+  function applyAnimation() {
+    barrels.forEach((b, i) => {
+      const e = easeOutCubic(clamp01((labP - i * 0.09) / 0.5));
+      b.group.visible = e > 0.002;
+      b.group.position.y = -b.h * (1 - e);
+    });
+    const se = easeInOutCubic(clamp01((labP - 0.22) / 0.55));
+    for (const s of shades) {
+      s.group.visible = se > 0.002;
+      const tl = tilt * clamp01(se * 1.5 - 0.35);
+      s.slats.forEach((m, i) => {
+        m.position.y = lerp(s.top, s.ys[i] ?? 0, se);
+        m.rotation.x = -tl;
+      });
+      for (const r of s.rails) {
+        r.scale.y = Math.max(0.001, se);
+        r.position.y = s.h / 2 - (s.h * se) / 2;
+      }
+    }
+    const ve = easeInOutCubic(clamp01((labP - 0.45) / 0.5));
+    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve;
+    // Roof: lifts off and fades.
+    const re = easeInOutCubic(roofP);
+    roofGroup.visible = roofP > 0.003;
+    roofGroup.position.y = (1 - re) * 2.6;
+    for (const z of zoneMats.values()) {
+      z.roof.opacity = re;
+      z.roof.transparent = re < 0.995;
+      z.roof.depthWrite = re >= 0.995;
+    }
+    roofLineMat.opacity = pal.lineAlpha * re;
+  }
+
+  // ---- render loop ------------------------------------------------------------------------------
+  const tmp = new V3();
+  const camPos = new V3();
+  function updateLabels(dt: number) {
+    camera.updateMatrixWorld();
+    camPos.copy(camera.position);
+    let moving = false;
+    for (const l of lbls) {
+      const a = l.anchor();
+      let want = l.lab ? (labTarget > 0.5 ? 1 : 0) : 1;
+      tmp.copy(a).project(camera);
+      const sx = (tmp.x * 0.5 + 0.5) * width;
+      const sy = (-tmp.y * 0.5 + 0.5) * height;
+      if (tmp.z > 1 || tmp.z < -1 || sx < -20 || sx > width + 20 || sy < -10 || sy > height + 10) want = 0;
+      if (want && l.normal && l.normal.dot(camPos.clone().sub(a)) < 0.06 * camPos.distanceTo(a)) want = 0;
+      if (want && l.occlude) {
+        const dir = a.clone().sub(camPos);
+        const dist = dir.length();
+        raycaster.set(camPos, dir.normalize());
+        raycaster.far = dist - 0.12;
+        const hits = raycaster.intersectObjects(occluders, false);
+        if (hits.some((h) => visibleChain(h.object) && !(h.object.userData.roof && roofP < 0.5))) want = 0;
+        raycaster.far = Infinity;
+      }
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 12);
+      l.alpha += (want - l.alpha) * k;
+      if (Math.abs(want - l.alpha) < 0.01) l.alpha = want;
+      else moving = true;
+      l.el.style.opacity = l.alpha.toFixed(2);
+      l.el.style.visibility = l.alpha > 0.01 ? "visible" : "hidden";
+      l.el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-50%)`;
+    }
+    return moving;
+  }
+
+  let raf = 0;
+  let last = performance.now();
+  let onScreen = true;
+  const io = new IntersectionObserver((en) => {
+    onScreen = en.some((x) => x.isIntersecting);
+    if (onScreen) {
+      last = performance.now();
+      dirty = true;
+    }
+  });
+  io.observe(host);
+
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    if (!onScreen || document.hidden) {
+      last = now;
+      return;
+    }
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const k = 1 - Math.exp(-dt * 9);
+    if (!interacted && !reduced) {
+      tgt.yaw += dt * 0.07;
+      dirty = true;
+    }
+    for (const key of ["yaw", "pitch", "zoom"] as const) {
+      const d = tgt[key] - cur[key];
+      if (Math.abs(d) > 1e-4) {
+        cur[key] += d * k;
+        dirty = true;
+      } else cur[key] = tgt[key];
+    }
+    if (labP !== labTarget) {
+      labP = reduced ? labTarget : labTarget > labP ? Math.min(labTarget, labP + dt / 1.7) : Math.max(labTarget, labP - dt / 1.2);
+      dirty = true;
+    }
+    if (roofP !== roofTarget) {
+      roofP = reduced ? roofTarget : roofTarget > roofP ? Math.min(roofTarget, roofP + dt / 0.8) : Math.max(roofTarget, roofP - dt / 0.8);
+      dirty = true;
+    }
+    if (!dirty) return;
+    dirty = false;
+    applyAnimation();
+    const d = baseDist * cur.zoom;
+    const cp = Math.cos(cur.pitch);
+    camera.position.set(target.x + d * cp * Math.sin(cur.yaw), target.y + d * Math.sin(cur.pitch), target.z + d * cp * Math.cos(cur.yaw));
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    renderer.render(scene, camera);
+    if (updateLabels(dt)) dirty = true;
+  };
+
+  applyPalette();
+  resize();
+  applyAnimation();
+  raf = requestAnimationFrame(frame);
+
+  // Re-theme when the site switches between light and dark.
+  const mo = new MutationObserver(() => applyPalette());
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+  const project = (p: V) => {
+    const q = p.clone().project(camera);
+    if (q.z > 1) return null;
+    return { x: (q.x * 0.5 + 0.5) * width, y: (-q.y * 0.5 + 0.5) * height };
+  };
+
+  return {
+    setLab(on) {
+      labTarget = on ? 1 : 0;
+      dirty = true;
+    },
+    setRoof(on) {
+      roofTarget = on ? 1 : 0;
+      dirty = true;
+    },
+    setHighlight,
+    anchorOf(part) {
+      const a = anchors.get(part);
+      if (!a) return null;
+      camera.updateMatrixWorld();
+      return project(a);
+    },
+    zoomBy(f) {
+      tgt.zoom = THREE.MathUtils.clamp(tgt.zoom * f, 0.38, 1.8);
+      touch();
+    },
+    reset,
+    dispose() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      mo.disconnect();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("wheel", onWheel);
+      host.removeEventListener("keydown", onKey);
+      for (const l of lbls) l.el.remove();
+      const mats = new Set<THREE.Material>();
+      scene.traverse((ob) => {
+        const m = ob as THREE.Mesh;
+        m.geometry?.dispose();
+        const mt = m.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mt)) for (const x of mt) mats.add(x);
+        else if (mt) mats.add(mt);
+      });
+      for (const g of slatGeos) g.dispose();
+      for (const m of mats) {
+        (m as THREE.MeshBasicMaterial).map?.dispose();
+        m.dispose();
+      }
+      tile.dispose();
+      glow.dispose();
+      envTarget.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}
