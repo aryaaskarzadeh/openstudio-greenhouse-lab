@@ -2,22 +2,22 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenStudio Toolkit</title>
+<title>OpenStudio Greenhouse Lab</title>
 <meta name="description" content="Explore EnergyPlus results locally and compare passive design strategies in OpenStudio.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><nav>
-<a class="brand" dir="ltr" href="#top"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>OpenStudio Toolkit</a>
+<a class="brand" dir="ltr" href="#top"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>OpenStudio Greenhouse Lab</a>
 <div class="links"><a href="#lab" data-fa="آزمایشگاه">Case study</a><a href="#start" data-fa="راهنما">Quick start</a></div>
 <div class="switch" dir="ltr"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div>
 </nav></header>
 <main id="top">
 <section class="hero">
-<div><small dir="ltr"><i></i> OPEN SOURCE &nbsp; / &nbsp; v0.2</small>
-<h1 data-fa="اثر هر تغییر را در مدل ساختمان ببینید.">See what changes your building’s energy use.</h1>
-<p data-fa="نتایج EnergyPlus را بخوانید، دمای فضاها را بررسی کنید و اثر جرم حرارتی و سایه‌بان را روی نسخه‌ای جدا از مدل بسنجید.">Explore EnergyPlus results, check room temperatures and compare thermal mass and shading on a copy of your model.</p>
-<div class="actions"><a class="button" href="OpenStudio-Toolkit-Windows-x64.zip" download data-fa="دریافت برای ویندوز ↓">Download for Windows ↓</a><a class="button light" href="demo.html" data-fa="دیدن نمودار نمونه ↗">Try sample charts ↗</a></div>
+<div><small dir="ltr"><i></i> OPEN SOURCE &nbsp; / &nbsp; v0.3</small>
+<h1 data-fa="چه چیزی دمای گلخانه را تغییر می‌دهد؟">How does your greenhouse handle heat?</h1>
+<p data-fa="اثر سایه‌بان و جرم حرارتی را روی نسخه‌ای از مدل گلخانهٔ مستقل یا متصل به ساختمان بسنجید و دما و بارهای گرمایش و سرمایش را مقایسه کنید.">Test shading and thermal mass on a copy of your standalone greenhouse or attached sunspace. Compare temperatures and heating and cooling loads with EnergyPlus.</p>
+<div class="actions"><a class="button" href="OpenStudio-Greenhouse-Lab-Windows-x64.zip" download data-fa="دریافت برای ویندوز ↓">Download for Windows ↓</a><a class="button light" href="demo.html" data-fa="دیدن نمودار نمونه ↗">Try sample charts ↗</a></div>
 <p class="fine" data-fa="پردازش روی رایانهٔ شما انجام می‌شود. نمونهٔ نمودار از دادهٔ آموزشی ساخته شده است.">Your files stay on your machine. The chart demo uses synthetic data.</p></div>
 <figure><svg viewBox="0 0 510 405" role="img" aria-label="Room and glazed sunspace schematic" data-label-fa="طرح اتاق و گلخانه" xmlns="http://www.w3.org/2000/svg">
 <defs><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bed0c5"/></pattern>
@@ -51,9 +51,9 @@
 <div class="bar" dir="ltr"><div id="red"></div></div><p id="verdict"></p><strong id="winner"></strong></div></div>
 <p class="fine" data-fa="نتایج از پیش محاسبه شده‌اند. محدودهٔ گلخانه ۵ تا ۳۵ و اتاق ۲۰ تا ۲۸ درجه است. اعداد بار حرارتی‌اند و برق فن و هزینه محاسبه نشده است.">Precomputed thermal demand for room limits of 20–28 °C and sunspace limits of 5–35 °C. All six cases meet room limits. Fan power and cost are excluded.</p></section>
 <section id="start"><small dir="ltr">02 &nbsp; / &nbsp; QUICK START</small><h2 data-fa="با فایل خودتان شروع کنید">Start with your own files</h2>
-<div class="steps"><article><h3 data-fa="۱. برنامه را باز کنید">01. Open the toolkit</h3><p data-fa="بستهٔ ویندوز را کامل استخراج و OpenStudioToolkit.exe را اجرا کنید. برای نمودار نیازی به نصب OpenStudio ندارید.">Extract the full Windows ZIP and run OpenStudioToolkit.exe. Chart viewing works without OpenStudio.</p></article>
+<div class="steps"><article><h3 data-fa="۱. برنامه را باز کنید">01. Open the app</h3><p data-fa="بستهٔ ویندوز را کامل استخراج و OpenStudioGreenhouseLab.exe را اجرا کنید. برای نمودار نیازی به نصب OpenStudio ندارید.">Extract the full Windows ZIP and run OpenStudioGreenhouseLab.exe. Chart viewing works without OpenStudio.</p></article>
 <article><h3 data-fa="۲. خروجی را بررسی کنید">02. Inspect results</h3><p data-fa="فایل eplusout.sql یا CSV را انتخاب کنید. دما، بار و بازه‌های شب و روز را کنار هم ببینید و گزارش آفلاین بگیرید.">Choose eplusout.sql or a CSV. Compare temperatures, loads and day or night periods. Export a standalone report.</p></article>
 <article><h3 data-fa="۳. طرح‌ها را بسنجید">03. Test a design</h3><p data-fa="با نصب OpenStudio و EnergyPlus، مدل OSM و فایل EPW را بدهید. زون‌ها، سایه و جرم را تأیید کنید. مژرهای جداگانهٔ پروژه خودکار اجرا نمی‌شوند.">With OpenStudio and EnergyPlus installed, choose OSM and EPW, confirm zones and set your limits. Separate workflow measures are not imported automatically.</p></article></div>
-<div class="actions"><a class="button light" href="openstudio-toolkit-source.zip" download data-fa="دریافت کد منبع ↓">Source code ↓</a><a href="example.csv" download data-fa="نمونهٔ CSV ↓">Sample CSV ↓</a><a href="notices.txt" data-fa="مجوزها">Licenses</a></div></section>
-</main><footer><span>OpenStudio Toolkit · MIT</span><span data-fa="پروژهٔ مستقل جامعهٔ کاربران">Independent community project</span></footer>
+<div class="actions"><a class="button light" href="openstudio-greenhouse-lab-source.zip" download data-fa="دریافت کد منبع ↓">Source code ↓</a><a href="example.csv" download data-fa="نمونهٔ CSV ↓">Sample CSV ↓</a><a href="notices.txt" data-fa="مجوزها">Licenses</a></div></section>
+</main><footer><span>OpenStudio Greenhouse Lab · MIT</span><span data-fa="پروژهٔ مستقل جامعهٔ کاربران">Independent community project</span></footer>
 <script src="locale.js"></script><script src="case.js"></script></body></html>
