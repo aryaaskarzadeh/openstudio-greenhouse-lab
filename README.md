@@ -8,15 +8,21 @@ Compare shading and thermal storage in a standalone greenhouse or an attached su
 
 ## Start inside OpenStudio
 
-[Download the native measures](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/Greenhouse-Lab-OpenStudio-Measures.zip) · [OpenStudio workflow guide](https://openstudiocoalition.org/getting_started/creating_your_model/)
+[Get current measures in the source ZIP](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/archive/refs/heads/main.zip) · [OpenStudio workflow guide](https://openstudiocoalition.org/getting_started/creating_your_model/)
 
-Extract the three measure folders into your **My Measures** directory. Keep each `measure.xml` next to `measure.rb` and preserve the resources folder. Check the directory in OpenStudio Preferences and reopen the model. In the **Measures** tab, add only the steps you need.
+Extract the **three subfolders inside measures/** into your **My Measures** directory. Keep each `measure.xml` next to `measure.rb` and preserve the resources folder. Check the directory in OpenStudio Preferences and reopen the model. In the **Measures** tab, add only the steps you need.
 
 | During design | Measure | What you control |
 | --- | --- | --- |
 | Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. |
 | Model a summer opening | Greenhouse Lab - Summer Window | Pick a real exterior operable window, effective opening fraction, indoor threshold, indoor–outdoor difference, stack height, wind cutoff and dates. Skip this step if ventilation is already modeled. |
 | Review a simulation | Greenhouse Lab - Performance Report | Add under Reporting Measures and run the model. Select a period, zone, month and temperature band in the report. Print or switch languages without rerunning. |
+
+### Architect's review
+
+Run **Greenhouse Lab - Performance Report** with a weather file on any named thermal zones. Open **Compare zones** to rank hours above and below your selected limits. Set a separate range for each zone, choose a month, and click a peak or a point on the chart. The report remembers ranges per weather period and zone until you reload it. The initial 5–35 °C band is an example. Set project-specific limits before interpreting the counts.
+
+Check the readings and settings shown for the selected hour. Ventilation totals cannot distinguish multiple openings. Missing readings stay unavailable. The report suggests checks and controlled reruns, never edits the model or proves causality. No model upload or external API is required. Run **python build_site.py** to generate the static site, synthetic example and native ZIP in **site-dist/**.
 
 For a first pass, add just the report. It requests hourly variables and leaves geometry and HVAC alone. The report shows hourly means, so use timestep output for strict limits. The window measure does not cut new openings, replace AirflowNetwork or add winter heat transfer. It models one equivalent opening in a zone. Confirm the effective area and dates. A window area is not a guaranteed ventilation rate.
 
