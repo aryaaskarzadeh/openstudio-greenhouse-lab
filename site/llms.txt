@@ -10,6 +10,7 @@
 - [Argument types, defaults and teaching values](https://openstudio-greenhouse-lab.vercel.app/measures.json)
 - [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/guide.html)
 - [Single kit with Studio-01.osm](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+- [Annual simulated report](https://openstudio-greenhouse-lab.vercel.app/annual.html) — 8760 hourly values, Studio 01. Choose SUNSPACE for temperature and STUDIO for loads.
 - [72-hour simulated report](https://openstudio-greenhouse-lab.vercel.app/review.html)
 - [Source and license](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab)
 

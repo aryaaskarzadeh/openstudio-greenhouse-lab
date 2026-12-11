@@ -52,7 +52,7 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn('C:/Users/', guide)
 
     def test_hardened_static_reports(self):
-        for name in ('review.html','demo.html'):
+        for name in ('review.html','annual.html','demo.html'):
             text=(self.out/name).read_text(encoding='utf-8')
             policy=text.split('Content-Security-Policy" content="')[1].split('"')[0]
             self.assertNotIn('unsafe-inline',policy)
@@ -123,6 +123,28 @@ class SiteTest(unittest.TestCase):
         self.assertGreater(max(period['zones'][0]['temp']), data['high'])
         self.assertNotIn('C:\\Users\\', demo)
         self.assertEqual(json.loads((ROOT / 'vercel.json').read_text())['outputDirectory'], 'site-dist')
+
+    def test_annual_and_short_report_are_same_simulation(self):
+        def period(page):
+            html = (self.out / page).read_text(encoding='utf-8')
+            self.assertIn('id="loadZone"', html)
+            self.assertIn('id="rangeLink"', html)
+            self.assertNotIn('__START_FA__', html)
+            return json.loads(html.split('const data=')[1].split(';\n')[0])['periods'][0]
+        full, brief = period('annual.html'), period('review.html')
+        self.assertEqual(len(set(full['dates'])), 8760)
+        i = full['dates'].index(brief['dates'][0])
+        for key in ('dates','outside'):
+            self.assertEqual(full[key][i:i+72], brief[key])
+        for a,b in zip(full['zones'], brief['zones']):
+            self.assertEqual(a['name'],b['name'])
+            for key, series in b.items():
+                if isinstance(series, list) and len(series)==72:
+                    self.assertEqual(a[key][i:i+72], series)
+        room = full['zones'][full['room']]
+        self.assertAlmostEqual(sum(room['heat']), 2282.55, places=2)
+        self.assertAlmostEqual(sum(room['cool']), 1472.35, places=2)
+        self.assertEqual(sum(full['zones'][full['focus']]['heat']), 0)
 
     def test_zip_uses_only_public_measure_files(self):
         names = {'LICENSE', 'persian_sunspace_retrofit/resources/retrofit.rb'}

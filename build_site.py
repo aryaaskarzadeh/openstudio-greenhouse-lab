@@ -22,14 +22,14 @@ def seal_report(page):
         return ' '.join("'sha256-"+base64.b64encode(
             hashlib.sha256(block.encode()).digest()).decode()+"'" for block in blocks)
     policy = ("default-src 'none'; script-src "+hashes('script')+"; style-src "+hashes('style')+
-              "; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'")
+              "; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'")
     meta = '<meta http-equiv="Content-Security-Policy" content="'+policy+'">'
     page = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]+>', '', page)
     return page.replace('<head>', '<head>'+meta, 1)
 
 
 def build_review(root, output):
-    """Render a 72-hour excerpt of the public Studio 01 teaching simulation."""
+    """Render short and annual views of the public Studio 01 teaching simulation."""
     src = (root/'measures/greenhouse_performance_report/measure.rb').read_text(encoding='utf-8')
     template = textwrap.dedent(src.split("TEMPLATE = <<~'HTML'\n", 1)[1].split('\n  HTML', 1)[0])
     # Reuse the native template offline. The page never needs to post model data.
@@ -50,12 +50,40 @@ def build_review(root, output):
     home.write_text(home.read_text(encoding='utf-8').replace("script-src 'self';", "script-src 'self' " + ' '.join(allowed) + ';'), encoding='utf-8')
     (output/'lab.js').write_text('window.labTemplate=' + json.dumps(offline) +
         ';\nwindow.labExample=' + json.dumps(sample) + ';\n' + app, encoding='utf-8')
-    template = template.replace('__START_FA__', """(()=>{try{return localStorage.getItem('ost-language')==='fa'}catch{return false}})()""")
-    data = json.loads((root/'site/study.json').read_text(encoding='utf-8'))
-    payload = json.dumps(data,ensure_ascii=True).replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
-    demo = template.replace('__GREENHOUSE_DATA__',payload)
-    demo = demo.replace('<header>', '<p data-fa="مدل آموزشی استودیو ۰۱ · رشت · ۵ تا ۷ مارس · جمع بار فقط برای این ۷۲ ساعت است">Studio 01 · Rasht · March 5–7 · Load totals cover these 72 hours only.</p><header>',1)
-    (output/'review.html').write_text(seal_report(demo), encoding='utf-8')
+    template = template.replace('__START_FA__', """(()=>{try{const lang=new URLSearchParams(location.search).get('lang');
+      return (lang||localStorage.getItem('ost-language'))==='fa'}catch{return false}})()""")
+    template = template.replace('</script>', """
+      if(typeof window!=='undefined'){
+        function syncLanguage(){
+          try{localStorage.setItem('ost-language',fa?'fa':'en')}catch{}
+          const link=$('rangeLink');
+          link.href=link.dataset.target+'?lang='+(fa?'fa':'en')+(location.hash==='#loads'?'#loads':'');
+        }
+        syncLanguage();$('lang').addEventListener('click',syncLanguage);
+        window.addEventListener('hashchange',syncLanguage);
+      }
+    </script>""")
+    template = template.replace('<style>', """<link rel="icon" href="icon.svg"><style>
+    @font-face{font-family:Geist;src:url(geist-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+    @font-face{font-family:Vazir;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}""")
+    template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
+        '<a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
+        '<a href="guide.html#step5" data-fa="آموزش">Docs</a>')
+    for annual in (False,True):
+        path = 'annual' if annual else 'review'
+        other = 'review' if annual else 'annual'
+        data = json.loads((root/'site'/('annual.json' if annual else 'study.json')).read_text(encoding='utf-8'))
+        payload = json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
+        title = 'Studio 01 · Rasht · Annual simulation · 8,760 hours' if annual else 'Studio 01 · Rasht · March 5–7 · 72 simulated hours'
+        title_fa = 'استودیو ۰۱ · رشت · شبیه‌سازی سالانه · ۸۷۶۰ ساعت' if annual else 'استودیو ۰۱ · رشت · ۵ تا ۷ مارس · ۷۲ ساعت شبیه‌سازی'
+        action = 'View 72 hours' if annual else 'View full year'
+        action_fa = 'نمای ۷۲ ساعته' if annual else 'نمای کل سال'
+        context = (f'<div class="row context"><span data-fa="{title_fa}">{title}</span>'
+                   f'<a id="rangeLink" class="switch" data-target="{other}.html" href="{other}.html" data-fa="{action_fa}">{action}</a></div>')
+        demo = template.replace('</header>', '</header>'+context,1).replace('__GREENHOUSE_DATA__',payload)
+        (output/(path+'.html')).write_text(seal_report(demo), encoding='utf-8')
+
+
     with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w',zipfile.ZIP_DEFLATED) as z:
         for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit'):
             for path in sorted((root/'measures'/folder).rglob('*')):
