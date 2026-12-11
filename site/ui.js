@@ -34,7 +34,7 @@
         button.textContent = 'Ctrl+C';
       }
       timer = setTimeout(() => {
-        button.textContent = root.lang === 'fa' ? 'کپی دستور' : 'Copy command';
+        button.textContent = button.dataset[root.lang];
       }, 2000);
     };
   }
@@ -63,6 +63,39 @@
   }
   show();
 })();
+
+// Display public download totals for the two distributed packages.
+(() => {
+  const total = document.getElementById('downloadTotal');
+  if (!total) return;
+  const unavailable = document.getElementById('downloadUnavailable');
+  const endpoint = 'https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases?per_page=100';
+  const packages = new Set(['Greenhouse-Lab-OpenStudio-Measures.zip', 'OpenStudio-Greenhouse-Lab-Windows-x64.zip']);
+
+  fetch(endpoint, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000)})
+    .then(response => {
+      if (!response.ok || response.headers.get('Link')?.includes('rel="next"')) {
+        throw new Error('Release totals unavailable');
+      }
+      return response.json();
+    })
+    .then(releases => {
+      const assets = releases.flatMap(release => release.assets).filter(asset => packages.has(asset.name));
+      if (!assets.length || assets.some(asset => !Number.isSafeInteger(asset.download_count) || asset.download_count < 0)) {
+        throw new Error('Missing download counts');
+      }
+      const count = assets.reduce((sum, asset) => sum + asset.download_count, 0);
+      function display() {
+        const locale = document.documentElement.lang === 'fa' ? 'fa-IR' : 'en';
+        total.textContent = new Intl.NumberFormat(locale).format(count);
+        total.hidden = false;
+      }
+      document.addEventListener('toolkit-language', display);
+      display();
+    })
+    .catch(() => { unavailable.hidden = false; });
+})();
+
 // Local search and preview. No CDN, external search index or project upload.
 (() => {
   const $ = id => document.getElementById(id);

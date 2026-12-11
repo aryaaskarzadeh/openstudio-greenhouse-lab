@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenhouse Lab for OpenStudio</title>
-<meta name="theme-color" content="#9e5e19">
+<meta name="theme-color" content="#176849">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Run native OpenStudio measures to explain sunspace overheating, compare thermal mass and shade, and schedule summer ventilation.">
-<link rel="stylesheet" href="dimah.css"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="dimah.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="footer.css">
 </head>
 <body><header><nav><a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="34" height="34" alt="">Greenhouse Lab</a><div class="links"><a href="index.html#review" class="" data-fa="مژرها">Measures</a><a href="guide.html" class="" data-fa="آموزش">Docs</a><a href="review.html" class="" data-fa="گزارش">Report</a><a href="index.html#agents" class="" data-fa="ایجنت‌ها">Agents</a></div><div class="tools" dir="ltr"><button class="find" aria-label="Search documentation" data-label-fa="جست‌وجو در مستندات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span  data-fa="جست‌وجو">Search</span><kbd>Ctrl K</kbd></button><button class="mode" aria-label="Toggle light and dark" data-label-fa="تغییر حالت روشن و تیره"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button><div class="switch"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" class="repo">GitHub ↗</a></div></nav></header><main id="top">
 <section class="lead"><div class="lights" aria-hidden="true"><div class="rays"></div></div>
@@ -15,7 +15,18 @@
 <a class="hook" href="guide.html#step1"><i></i><span  data-fa="استودیو ۰۱ · همراه با مدل تمرینی">Studio 01 · Sample model included</span><span aria-hidden="true">→</span></a>
 <h1><span><span  data-fa="شبیه‌سازی">Greenhouse</span> <em  data-fa="گلخانه">measures</em></span> <span><span  data-fa="در OpenStudio">for OpenStudio</span></span></h1>
 <p><strong  data-fa="ساعت اوج دمای گلخانه را پیدا کنید.">Trace a temperature spike to the hour.</strong> <span  data-fa="اثر سایه‌بان، جرم حرارتی و بازشوی پنجره را بر گرمایش و سرمایش مدل خودتان بسنجید.">Test how shading, thermal mass and window controls change heating and cooling in your model.</span></p>
-<div class="actions"><a href="guide.html" class="button" data-fa="شروع آموزش  ←">Get started  →</a><a href="Greenhouse-Lab-OpenStudio-Measures.zip" class="button light" data-fa="دانلود بسته  ↓">Download kit  ↓</a></div><div class="quickcmd"><div class="cmdbar" dir="ltr"><code>uv run https://openstudio-greenhouse-lab.vercel.app/install.py</code><button type="button" class="copyCmd" data-fa="کپی دستور">Copy command</button></div><a href="guide.html#install" data-fa="نصب با uv یا Python و راهنمای رفع خطا ←">Install with uv or Python · Troubleshooting →</a></div></div>
+<div class="quickcmd" id="install" aria-labelledby="installTitle">
+  <h2 id="installTitle" data-fa="نصب سه مژر با یک دستور">Install three measures with one command</h2>
+  <p data-fa="با uv، این دستور را در ترمینال اجرا کنید. پس از پیام 3/3، OpenStudio را دوباره باز کنید و Greenhouse Lab را در My Measures پیدا کنید.">Run this in your terminal with uv. After the 3/3 message, reopen OpenStudio and find Greenhouse Lab in My Measures.</p>
+  <div class="cmdbar" dir="ltr"><code>uv run https://openstudio-greenhouse-lab.vercel.app/install.py</code><button type="button" class="copyCmd" data-fa="کپی دستور نصب">Copy install command</button></div>
+  <div class="install-links"><a href="guide.html#install" data-fa="راهنمای نصب و گزینهٔ Python">Setup guide and Python option</a><a href="Greenhouse-Lab-OpenStudio-Measures.zip" data-fa="دانلود بستهٔ ZIP">Download ZIP</a></div>
+  <div class="release-stat" aria-live="polite">
+    <strong id="downloadTotal" hidden></strong>
+    <a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases" data-fa="دانلودهای ثبت‌شدهٔ گیت‌هاب">Recorded GitHub downloads</a>
+    <span id="downloadUnavailable" data-fa="آمار فعلاً در دسترس نیست" hidden>Count temporarily unavailable</span>
+    <small data-fa="بستهٔ مژرها و نسخهٔ ویندوز. هر دانلود یک‌بار شمرده می‌شود.">Measures kit and Windows bundle. Repeat downloads are counted.</small>
+  </div>
+</div></div>
 <div class="playground"><div class="source"><div class="tabs"><button aria-pressed="true" data-test="0" aria-controls="config0 run0" data-fa="شروع از ژوئن">June start</button><button aria-pressed="false" data-test="1" aria-controls="config1 run1" data-fa="شروع از مارس">March start</button><button id="copyArgs" aria-label="Copy window inputs as JSON" data-label-fa="کپی ورودی‌های پنجره به صورت JSON" data-fa="کپی">Copy</button></div><pre id="config0" dir="ltr"><code><span>{</span>
 <span>  <b>"window"</b>: <i>"East Vent"</i>,</span>
 <span class="chosen">  <b>"start_date"</b>: <i>"06-01"</i>,</span>
@@ -105,7 +116,7 @@
 </details>
 <details id="agents"><summary data-fa="راهنمای ایجنت‌ها و توسعه‌دهندگان">For AI agents and developers</summary><p data-fa="برای معرفی پروژه به ایجنت، راهنمای کوتاه را بدهید. مرجع کامل و فایل JSON شامل نوع ورودی‌ها، مقدار پیش‌فرض و تنظیمات مدل تمرینی هستند.">Start with the short workflow or use the argument reference generated from the measure metadata. No model data is sent.</p><div class="actions"><a href="llms.txt" class="lineLink" data-fa="راهنمای کوتاه">Quick guide</a><a href="llms-full.txt" class="lineLink" data-fa="مرجع کامل">Full reference</a><a href="measures.json" class="lineLink" data-fa="JSON">JSON</a><button id="copyGuide" hidden data-fa="کپی لینک راهنما">Copy guide link</button><output id="copied" aria-live="polite"></output></div>
 </details>
-</section></main><footer><span dir="ltr">Greenhouse Lab · MIT</span><a href="notices.txt" data-fa="مجوزها">Licenses</a><a href="OFL.txt" dir="ltr">Vazirmatn</a><a href="geist-OFL.txt">Geist</a><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab">GitHub ↗</a></footer>
+</section></main><!-- SITE_FOOTER -->
 <dialog id="searchDocs" aria-labelledby="dtitle"><div class="dhead"><h2 id="dtitle" data-fa="جست‌وجوی مستندات">Search documentation</h2><button aria-label="Close" data-label-fa="بستن" type="button" id="closeDocs">×</button></div>
 <input id="query" type="search" dir="auto" aria-label="Search by topic or input" data-label-fa="جست‌وجوی موضوع یا ورودی" autocomplete="off" maxlength="96">
 <div id="hits"></div><small data-fa="برای بستن، Esc را بزنید.">Press Esc to close.</small></dialog>
