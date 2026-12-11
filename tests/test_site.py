@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from build_site import build
+from build_site import build, local_metadata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,12 +21,20 @@ class SiteTest(unittest.TestCase):
         self.out = Path(tmp.name)
         build(None, None, self.out)
 
+    def test_metadata_rejects_entities_and_oversize(self):
+        path = self.out / 'measure.xml'
+        for raw in (b'<!DOCTYPE x [<!ENTITY a SYSTEM "file:///test">]><x>&a;</x>',
+                    b'<x/>\x00', b'x' * 256001):
+            path.write_bytes(raw)
+            with self.assertRaises(ValueError):
+                local_metadata(path)
+
     def test_links_and_demo(self):
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('filePick', page)
         self.assertIn('guide.html', page)
         guide = (self.out / 'guide.html').read_text(encoding='utf-8')
-        self.assertEqual(guide.count('class="pointer"'), 6)
+        self.assertEqual(guide.count('class="panel"'), 6)
         self.assertIn('Export hourly CSV', guide)
         for file in ('index.html', 'guide.html', 'csv.html'):
             self.check_links(file)
@@ -47,9 +55,9 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'href="#step{number}"', guide)
             chapter = guide.split(f'id="step{number}"', 1)[1].split('</section>', 1)[0]
             self.assertEqual(chapter.count('<li data-fa='), 3)
-            for item in ('<summary data-fa=', 'class="verify"', 'type="checkbox"', 'class="pointer"'):
+            for item in ('<summary data-fa=', 'class="verify"', 'type="checkbox"', 'class="panel"'):
                 self.assertIn(item, chapter)
-        for key in ('gross', 'clear', 'fraction', 'count', 'done', 'zoomShot'):
+        for key in ('gross', 'clear', 'fraction', 'count', 'done', 'inputs'):
             self.assertIn(key, ids)
 
     def check_links(self, file):
@@ -65,12 +73,12 @@ class SiteTest(unittest.TestCase):
 
     def check_demo(self):
         demo = (self.out / 'review.html').read_text(encoding='utf-8')
-        self.assertIn('Synthetic example', demo)
+        self.assertIn('Studio 01', demo)
         self.assertNotIn('__GREENHOUSE_DATA__', demo)
         data = json.loads(demo.split('const data=')[1].split(';\n')[0])
         period, = data['periods']
         self.assertEqual(len(period['dates']), 72)
-        self.assertEqual(len(period['zones']), 3)
+        self.assertEqual(len(period['zones']), 2)
         self.assertGreater(max(period['zones'][0]['temp']), data['high'])
         self.assertNotIn('C:\\Users\\', demo)
         self.assertEqual(json.loads((ROOT / 'vercel.json').read_text())['outputDirectory'], 'site-dist')
@@ -81,10 +89,37 @@ class SiteTest(unittest.TestCase):
             names.update({folder + '/measure.rb', folder + '/measure.xml'})
         with ZipFile(self.out / 'Greenhouse-Lab-OpenStudio-Measures.zip') as archive:
             self.assertIsNone(archive.testzip())
-            self.assertCountEqual(archive.namelist(), names)
+            self.assertCountEqual(archive.namelist(), names | {'START.txt', 'Studio-01.osm', 'measures.json'})
+            for member in ('START.txt', 'Studio-01.osm', 'measures.json'):
+                self.assertEqual(archive.read(member), (self.out/member).read_bytes())
             for name in names:
                 src = ROOT if name == 'LICENSE' else ROOT / 'measures'
                 self.assertEqual(archive.read(name), (src / name).read_bytes())
+
+    def test_agent_reference_and_sample(self):
+        meta = json.loads((self.out/'measures.json').read_text(encoding='utf-8'))
+        ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
+        guide = (self.out/'guide.html').read_text(encoding='utf-8')
+        self.assertNotIn('<!-- INPUTS -->', guide)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [13, 11, 7])
+        self.assertEqual(guide.count('class="field"'), 31)
+        for step in meta['steps']:
+            self.assertIn(step['measure_dir_name'], ref)
+            for field in step['arguments']:
+                self.assertIn(field['name'], ref)
+                self.assertTrue(field['description'])
+                if field['model_dependent']:
+                    self.assertNotIn('choices',field)
+        osm = (self.out/'Studio-01.osm').read_text(encoding='utf-8')
+        self.assertNotIn('OS:WeatherFile,',osm)
+        self.assertNotIn('Users',osm)
+        self.assertEqual(osm.count('OS:ThermalZone,'),2)
+        self.assertIn('East Vent',osm)
+        d = json.loads((ROOT/'site/study.json').read_text(encoding='utf-8'))['periods'][0]
+        self.assertEqual(d['dates'][37], '03-06 13:00')
+        self.assertAlmostEqual(d['zones'][0]['temp'][37],55.125873)
+        self.assertEqual(d['zones'][0]['allowed'][37],0)
+        self.assertEqual(d['zones'][1]['band'],[20,28])
 
     def test_local_report_integrity(self):
         js = (self.out / 'lab.js').read_text(encoding='utf-8')
