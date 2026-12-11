@@ -23,11 +23,27 @@ class SiteTest(unittest.TestCase):
 
     def test_links_and_demo(self):
         page = (self.out / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('filePick', page)
+        self.assertIn('guide.html', page)
+        guide = (self.out / 'guide.html').read_text(encoding='utf-8')
+        self.assertEqual(guide.count('class="pointer"'), 6)
+        self.assertIn('Export hourly CSV', guide)
+        for file in ('index.html', 'guide.html', 'csv.html'):
+            self.check_links(file)
+        self.check_demo()
+
+    def check_links(self, file):
+        page = (self.out / file).read_text(encoding='utf-8')
         for link in re.findall(r'(?:src|href)="([^"]+)"', page):
             if link.startswith('#'):
                 self.assertIn('id="' + link[1:] + '"', page)
             elif not link.startswith('https://github.com/'):
-                self.assertTrue((self.out / link).is_file(), link)
+                path, _, anchor = link.partition('#')
+                self.assertTrue((self.out / path).is_file(), link)
+                if anchor:
+                    self.assertIn('id="' + anchor + '"', (self.out / path).read_text(encoding='utf-8'))
+
+    def check_demo(self):
         demo = (self.out / 'review.html').read_text(encoding='utf-8')
         self.assertIn('Synthetic example', demo)
         self.assertNotIn('__GREENHOUSE_DATA__', demo)
@@ -52,7 +68,7 @@ class SiteTest(unittest.TestCase):
 
     def test_local_report_integrity(self):
         js = (self.out / 'lab.js').read_text(encoding='utf-8')
-        page = (self.out / 'index.html').read_text(encoding='utf-8')
+        page = (self.out / 'csv.html').read_text(encoding='utf-8')
         self.assertIn("connect-src 'none'", page)
         template, _ = json.JSONDecoder().raw_decode(js.split('window.labTemplate=', 1)[1])
         self.assertEqual(template.count('__GREENHOUSE_DATA__'), 1)

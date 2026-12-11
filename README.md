@@ -2,9 +2,15 @@
 
 [Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
 
-### Quick CSV review in the browser
+### Start with the OpenStudio measures
 
-Drop one UTF-8, comma-delimited EnergyPlus CSV on the home page. Include Date/Time or timestamp and Zone Mean Air Temperature [C] or [F]. Use one continuous hourly weather run with interval-end timestamps. Limits are 12 MB, 8,784 rows, 100 zones and 200 recognized series. The browser converts °F to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are excluded. Exported HTML includes the parsed series and zone names. Treat it as project data when sharing. For equipment and schedules, use the native measure.
+[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/guide.html) · [Download all three measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+
+Run Performance Report on a baseline first. Test Thermal Mass and Shade and Summer Window on a copy. Compare hot and cold degree-hours, peak temperature and sensible loads at the same limits and weather. Select an episode to see the hourly evidence and the next setting to test. The guidance is rule-based and cannot establish causation.
+
+### Optional CSV review in the browser
+
+Open the HTML report in a browser and click **Export hourly CSV** for all zones in the selected weather period. Drop the exported file or one UTF-8, comma-delimited EnergyPlus CSV into the [local viewer](https://openstudio-greenhouse-lab.vercel.app/csv.html). Include Date/Time or timestamp and Zone Mean Air Temperature [C] or [F]. Use one continuous hourly weather run with interval-end timestamps. Limits are 12 MB, 8,784 rows, 100 zones and 200 recognized series. The browser converts °F to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are excluded. Exported HTML includes the parsed series and zone names. Treat it as project data when sharing. For equipment and schedules, use the native measure.
 
 [راهنمای فارسی](README.fa.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
@@ -69,3 +75,15 @@ An OSM does not carry separate workflow measures. Optional cross-mixing is added
 Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build the static site using `python build_site.py source.zip windows.zip site-dist` with the release archives. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
 
 License MIT. The localization layer adapts code from Dimah Starter and Dimah Portfolio. See the [credits and upstream revisions](THIRD_PARTY_NOTICES.md). OpenStudio and EnergyPlus are separate installations. This is an independent community project.
+
+## Layout checks behind the site
+
+Six EnergyPlus 25.2 weather runs used Rasht TMY2, 8,760 hours each. The 3 m tall test spaces used a 65% exterior wall glazing ratio in the free-running greenhouse and 20% in any adjacent rooms with ideal loads at 21/27 °C. All dimensions below are in metres. The intervention combined two equivalent 200 L water units, seasonal shade on fixed exterior windows and a south operable window at 25% free area, 26 °C threshold and 1 °C minimum indoor-outdoor difference. Other measure inputs used their defaults.
+
+| Geometry | Hours above 35 °C, baseline | With controls | Peak with controls |
+|---|---:|---:|---:|
+| Detached 6 × 4 | 3475 | 105 | 39.9 °C |
+| South strip 8 × 2.5 against an 8 × 5 room | 3763 | 494 | 42.1 °C |
+| Corner 5 × 3 with rooms north and east | 3205 | 291 | 39.6 °C |
+
+These are integration checks on newly drawn plans. Ground temperatures used the 18 °C fallback. The annual runs had warnings about absent design days, unused objects, meters and missing optional series, with zero severe errors. No winter mixing was installed in these cases. No case eliminated all hot hours. Change one input per run to isolate individual effects.
