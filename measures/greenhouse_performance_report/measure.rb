@@ -146,7 +146,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   #overview{padding:10px 0}summary{cursor:pointer;color:#115e47;font-weight:600}#ranking{justify-content:flex-start;padding:12px 0;max-height:240px;overflow:auto}#ranking button{overflow-wrap:anywhere;text-align:start}#ranking button[aria-current=true]{border:2px solid #08795c;background:#eef9f4}#ranking button[data-alert=true]{color:#a03920}
   @media print{button{display:none}section{break-inside:avoid}body{padding:0}}
   </style></head><body>
-  <header><b>OPENSTUDIO &nbsp; / &nbsp; GREENHOUSE LAB</b><div class="row"><button id="lang">فارسی</button><button id="print" data-fa="چاپ / PDF">Print / PDF</button></div></header>
+  <header><b>OPENSTUDIO &nbsp; / &nbsp; GREENHOUSE LAB</b><div class="row"><button id="lang">فارسی</button><button id="csv" data-fa="دانلود CSV ساعتی دوره">Export hourly CSV</button><button id="print" data-fa="چاپ / PDF">Print / PDF</button></div></header>
   <h1 data-fa="تحلیل عملکرد حرارتی زون‌ها">Thermal performance by zone</h1>
   <section class="row"><label><span data-fa="دورهٔ شبیه‌سازی">Weather period</span><select id="env"></select></label>
   <label><span data-fa="زون حرارتی">Thermal zone</span><select id="zone"></select></label>
@@ -162,7 +162,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   <div class="row"><span class="muted" data-fa="روی نمودار بزن یا یک رخداد را انتخاب کن. حلقهٔ روی نمودار ساعت بررسی‌شده را نشان می‌دهد.">Click any hour or choose an episode. The ring marks the selected hour.</span>
   <button id="zoom" data-fa="نمای نزدیک ۴۸ ساعته">Inspect 48 hours</button></div></section>
   <section id="guide" aria-live="polite"><div class="row"><h2 data-fa="راهنمای معمار">Design review</h2><select aria-label="Temperature episode" id="events"></select></div>
-  <h2 id="diagnosis"></h2><div id="readings"></div><div id="advice"></div>
+  <h2 id="diagnosis"></h2><p id="episode"></p><p id="priority"></p><div id="readings"></div><div id="advice"></div>
   <p class="muted" data-fa="این سرنخ‌ها از میانگین‌های ساعتی‌اند. برای سنجش علت، در یک کپی فقط یک ورودی را عوض کن، دوباره Run بگیر و ساعت‌های داغ و بار هر دو فصل را مقایسه کن.">These are clues from hourly means. Change one input in a copy, rerun and compare exceedance hours and both seasonal loads.</p></section>
   <section><h2 data-fa="بار محسوس ماهانه · کیلووات‌ساعت حرارتی">Monthly sensible demand · thermal kWh</h2>
   <div class="row"><b class="heat" data-fa="گرمایش">Heating</b><b class="cool" data-fa="سرمایش">Cooling</b></div>
@@ -175,6 +175,33 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   const tr=(en,ir)=>fa?ir:en;
   function select(id,items){const el=$(id);el.textContent='';items.forEach((v,i)=>el.add(new Option(v,i)));}
   function period(){return data.periods[+$('env').value]}
+  // The reader expects EnergyPlus interval ends, including 24:00 at midnight.
+  function hourlyCsv(p){
+    const labels=['Date/Time'],columns=[];
+    const fields={temp:'Zone Mean Air Temperature [C]',heat:'Zone Air System Sensible Heating Energy [kWh]',
+      cool:'Zone Air System Sensible Cooling Energy [kWh]',vent:'Zone Ventilation Current Density Volume Flow Rate [m3/s]',
+      mix:'Zone Mixing Current Density Volume Flow Rate [m3/s]',gain:'Zone Windows Total Heat Gain Rate [W]',
+      hsp:'Zone Thermostat Heating Setpoint Temperature [C]',csp:'Zone Thermostat Cooling Setpoint Temperature [C]'};
+    function column(name,series,title){
+      if(!Array.isArray(series)||series.length!==p.dates.length||!series.some(num))return;
+      name=name.replace(/[\x00-\x1f\uFEFF]/g,' ').trim().replace(/^[=+@\-＝＋＠－]/u,"'$&");
+      labels.push('"'+name.replace(/"/g,'""')+':'+title+'(Hourly)"');columns.push(series);
+    }
+    column('Environment',p.outside,'Site Outdoor Air Drybulb Temperature [C]');
+    for(const z of p.zones)for(const [k,title] of Object.entries(fields))column(z.name,z[k],title);
+    const rows=[labels.join(',')];
+    p.dates.forEach((stamp,i)=>{
+      const time=stamp.slice(0,5).replace('-','/')+' '+String(+stamp.slice(6,8)+1).padStart(2,'0')+':00:00';
+      rows.push([time,...columns.map(a=>num(a[i])?a[i]:'')].join(','));
+    });
+    return '\uFEFF'+rows.join('\r\n')+'\r\n';
+  }
+  $('csv').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([hourlyCsv(period())],{type:'text/csv;charset=utf-8'}));
+    a.download='Greenhouse-hourly-'+(1+Number($('env').value))+'.csv';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  };
   const limits=new Map();
   function limitKey(index){return $('env').value+'/'+index}
   function band(index){return limits.get(limitKey(index))||[data.low,data.high]}
@@ -315,6 +342,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     function card(k,v,c=''){let a=document.createElement('article'),b=document.createElement('strong');a.textContent=k;b.textContent=v;b.className=c;a.append(b);cards.append(a);}
     card(tr('Min / max °C','کمینه / بیشینه °C'),fmt(min(ts))+' / '+fmt(max(ts)));
     card(tr('Hours below / above','ساعت زیر / بالای حد'),ts.filter(v=>v<low).length+' / '+ts.filter(v=>v>high).length);
+    card(tr('Cold / heat excess · °C·h','شدت تجمعی سرما / گرما · درجه‌ساعت'),
+      fmt(ts.reduce((s,t)=>s+Math.max(low-t,0),0))+' / '+fmt(ts.reduce((s,t)=>s+Math.max(t-high,0),0)));
     card(tr('Valid hours','ساعت معتبر'),ts.length+' / '+ids.length);
     card(tr('Heating kWh','گرمایش kWh'),fmt(sum(z.heat,ids)),'heat');card(tr('Cooling kWh','سرمایش kWh'),fmt(sum(z.cool,ids)),'cool');
     const maxTemp=max(ts),events=[];let last=null;
@@ -322,8 +351,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       const t=temps[i],kind=!num(t)?0:t>high?1:t<low?-1:0;
       if(!kind){last=null;continue}
       const diff=kind>0?t-high:low-t;
-      if(!last||last.kind!==kind){last={kind,i,diff,h:0};events.push(last)}
-      if(diff>last.diff){last.diff=diff;last.i=i}last.h++;
+      if(!last||last.kind!==kind){last={kind,i,diff,h:0,first:i,total:0};events.push(last)}
+      if(diff>last.diff){last.diff=diff;last.i=i}last.h++;last.total+=diff;last.end=i;
     }
     events.sort((a,b)=>b.diff-a.diff);
     if(!ids.includes(chosen)||!num(temps[chosen]))chosen=events.length?events[0].i:ids.find(i=>temps[i]===maxTemp);
@@ -333,6 +362,21 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     menu.value=String(chosen);$('guide').hidden=false;$('zoom').disabled=false;
     $('zoom').textContent=zoomed?tr('Full range','کل بازه'):tr('Inspect 48 hours','نمای نزدیک ۴۸ ساعته');
     diagnose(z,chosen,temps[chosen],low,high,outside[chosen]);
+    const evt=events.find(e=>e.first<=chosen&&chosen<=e.end);
+    const prev=temps[chosen-1],t=temps[chosen],out=z.local?.[chosen]??outside[chosen];
+    const rising=num(prev)&&ids.includes(chosen-1)?tr('Change in 1 h ','تغییر در یک ساعت ')+fmt(t-prev)+' °C':'';
+    $('episode').textContent=[evt?p.dates[evt.first]+' → '+p.dates[evt.end]+' · '+evt.h+' h · '+fmt(evt.total)+' °C·h':'',rising].filter(Boolean).join('  |  ');
+    const priority=$('priority');
+    priority.textContent=tr('Next test · ','آزمایش بعدی · ')+(
+      !evt?tr('Keep this hour as a reference. Check loads before tightening setpoints.','این ساعت را مبنا قرار بده و پیش از تغییر نقطهٔ تنظیم، بارها را بسنج.'):
+      evt.kind<0?(z.vent?.[chosen]>0&&num(out)&&out<t?
+        tr('Review the opening schedule during this cold spell. Verify fresh-air requirements before reducing flow.','برنامهٔ بازشو را در این دورهٔ سرد بررسی کن. پیش از کاهش دبی، نیاز هوای تازه را بسنج.'):
+        tr('Compare night heat loss through glazing and infiltration against the base case.','اتلاف شبانهٔ شیشه و نفوذ هوا را با مدل پایه مقایسه کن.')):
+      num(out)&&out>=t?tr('Outside air cannot cool this hour by sensible exchange. Test shade and internal gains first.','هوای بیرون در این ساعت خنک‌تر نیست. ابتدا سایه و بار داخلی را بررسی کن.'):
+      z.allowed?.[chosen]===0&&num(out)&&out<t?tr('Check whether this cooler hour is excluded by the opening schedule.','بررسی کن چرا این ساعت با هوای خنک‌تر از برنامهٔ بازشو خارج است.'):
+      z.gain?.[chosen]>0?tr('Compare a shaded run at this hour. Track winter heating and the full episode in °C·h.','سایه‌بان را برای همین ساعت آزمایش کن. گرمایش زمستان و درجه‌ساعت کل رخداد را بسنج.'):
+      tr('Inspect hourly gains and air exchange. Request missing series before sizing an opening.','بارهای ورودی و تبادل هوا را بررسی کن. پیش از تعیین اندازهٔ بازشو، داده‌های ناقص را تکمیل کن.'));
+
     const start=Math.max(0,Math.min(ids.indexOf(chosen)-24,ids.length-48)),plot=zoomed?ids.slice(start,start+48):ids;
     const all=plot.flatMap(i=>[temps[i],outside[i]]).filter(num).concat([low,high]),lo=Math.floor(min(all))-1,hi=Math.ceil(max(all))+1;
     const x=j=>56+1060*j/Math.max(1,plot.length-1),y=t=>304-282*(t-lo)/(hi-lo);
@@ -340,9 +384,9 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     for(let i=0;i<=5;i++){let t=lo+(hi-lo)*i/5;ctx.fillText(fmt(t),3,y(t)+4);ctx.fillStyle='#e2e8e4';ctx.fillRect(56,y(t),1060,1);ctx.fillStyle='#526962';}
     for(let k=0;k<=5;k++){let j=Math.round(k*(plot.length-1)/5);ctx.fillText(p.dates[plot[j]].slice(0,zoomed?11:5),x(j)-(zoomed?43:20),335);}
     function line(arr,color,w){ctx.beginPath();let active=false;plot.forEach((i,j)=>{if(!num(arr[i])){active=false;return}if(active)ctx.lineTo(x(j),y(arr[i]));else ctx.moveTo(x(j),y(arr[i]));active=true;});ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
-    ctx.setLineDash([6,5]);for(let t of [low,high]){ctx.beginPath();ctx.moveTo(56,y(t));ctx.lineTo(1116,y(t));ctx.strokeStyle='#ad772c';ctx.stroke()}ctx.setLineDash([]);
+    ctx.setLineDash([6,5]);for(let t of [low,high]){ctx.beginPath();ctx.moveTo(56,y(t));ctx.lineTo(1116,y(t));ctx.strokeStyle='#527f70';ctx.stroke()}ctx.setLineDash([]);
     line(outside,'#9aa7ad',1);line(temps,'#00755a',1.8);view={p,ids:plot,temps,outside};
-    ctx.beginPath();ctx.arc(x(plot.indexOf(chosen)),y(temps[chosen]),6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#c14519';ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();ctx.arc(x(plot.indexOf(chosen)),y(temps[chosen]),6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#075541';ctx.lineWidth=3;ctx.stroke();
     const months=[...new Set(ids.map(i=>p.dates[i].slice(0,2)))];
     const groups=months.map(m=>{const list=ids.filter(i=>p.dates[i].startsWith(m));return [sum(z.heat,list),sum(z.cool,list)]});
     const top=Math.max(1,...groups.flat().filter(num));bars.font='14px sans-serif';bars.textAlign='center';
