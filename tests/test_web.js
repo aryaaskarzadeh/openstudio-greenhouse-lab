@@ -59,3 +59,4 @@ assert.equal(climateSeason('LOCATION,Empty'),null);
 assert.equal(climateSeason(climateExample([])),null);
 console.log('PASS: northern, southern, incomplete and uniform weather inputs');
 require('./report_review.js');
+require('./csv_review.js');
