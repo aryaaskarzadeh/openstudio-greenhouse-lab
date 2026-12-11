@@ -28,10 +28,10 @@ export function githubContentUrl(path: string, mode: "view" | "edit") {
 
 export const author = {
   name: { en: "Arya Askarzadeh", fa: "آریا عسکرزاده" },
-  /** From the GitHub profile. */
+  /** After the GitHub profile, in the studio's voice. */
   bio: {
-    en: "Co-founder & CEO, Nothing · Askarzadeh Architecture Studio. I build software for architects.",
-    fa: "هم‌بنیان‌گذار و مدیرعامل Nothing · استودیو معماری عسکرزاده. برای معماران نرم‌افزار می‌سازم.",
+    en: "Co-founder & CEO, Nothing · Askarzadeh Architecture Studio. We build software for architects.",
+    fa: "هم‌بنیان‌گذار و مدیرعامل Nothing · استودیو معماری عسکرزاده. برای معماران نرم‌افزار می‌سازیم.",
   },
   location: { en: "Shiraz, Iran", fa: "شیراز، ایران" },
   image: "/author.png",
