@@ -97,10 +97,31 @@ class SetupTest(unittest.TestCase):
             self.assertEqual(setup.choose_release("sdk", "4.0.0-alpha", win)["tag_name"], "v4.0.0-alpha")
         with mock.patch.object(setup, "releases", return_value=[sdk_alpha]), self.assertRaises(setup.SetupError):
             setup.choose_release("sdk", None, win)
-        # Application: stable 1.9+ has no direct files, so the release candidate is chosen.
+        # Application, real shape: stable 1.9-1.11.1 have no files, 1.8.0 has, 1.12.0-rc2 has.
         app_beta = {"tag_name": "v1.13.0-beta", "prerelease": True, "assets": APP["assets"]}
-        with mock.patch.object(setup, "releases", return_value=[GATED, app_beta, APP]):
+        gated = lambda tag: {"tag_name": tag, "prerelease": False, "assets": []}
+        old = {"tag_name": "v1.8.0", "prerelease": False, "assets": [{"name": "OpenStudioApplication-1.8.0-Windows.exe", "size": 1}]}
+        rels = [gated("v1.11.1"), gated("v1.10.0"), old, app_beta, APP]
+        with mock.patch.object(setup, "releases", return_value=rels):
             self.assertEqual(setup.choose_release("app", None, win)["tag_name"], "v1.12.0-rc2")
+        # Newest stable is gated and no newer rc exists: the newest usable stable.
+        with mock.patch.object(setup, "releases", return_value=[gated("v1.12.1"), old, APP]):
+            self.assertEqual(setup.choose_release("app", None, win)["tag_name"], "v1.8.0")
+
+    def test_sketchup_choice_still_follows_the_year(self):
+        asset = {"name": "openstudio-sketchup-plugin.rbz", "size": 1, "browser_download_url": "https://github.com/x/y.rbz"}
+        rels = [{"tag_name": "v1.12.0-rc1", "prerelease": True, "assets": [asset]},
+                {"tag_name": "v1.11.1", "prerelease": False, "assets": [asset]}]
+        args = setup.argparse.Namespace(sketchup=2024, version=None, plugins_dir="plugins", dir=None, update=False, dry_run=True, allow_unverified=False)
+        out = StringIO()
+        with mock.patch.object(setup, "releases", return_value=rels), redirect_stdout(out):
+            setup.cmd_sketchup(args, plat("Windows"))
+        self.assertIn("Plug-in 1.11.1 for SketchUp 2024", out.getvalue())
+        args.sketchup = 2026
+        out = StringIO()
+        with mock.patch.object(setup, "releases", return_value=rels), redirect_stdout(out):
+            setup.cmd_sketchup(args, plat("Windows"))
+        self.assertIn("Plug-in 1.12.0-rc1 for SketchUp 2026", out.getvalue())
 
     def run_install(self, digest, extra=()):
         asset = {"name": "a-Windows.exe", "size": 3, "browser_download_url": "https://github.com/x/a.exe"}

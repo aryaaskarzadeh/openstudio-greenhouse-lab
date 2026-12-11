@@ -9,7 +9,7 @@ its installer.
 Examples:
   uv run openstudio.py                      choose interactively
   uv run openstudio.py list app             versions and whether they download directly
-  uv run openstudio.py app                  newest stable OpenStudio Application with a public installer (else newest -rc)
+  uv run openstudio.py app                  newest OpenStudio Application with a public installer (a newer -rc when the latest stable is members-only)
   uv run openstudio.py app --version 1.8.0
   uv run openstudio.py sdk --version 3.11.0
   uv run openstudio.py sketchup --sketchup 2024
@@ -18,9 +18,10 @@ Installers come only from the official GitHub releases of the OpenStudio
 Coalition and NREL/NLR. Nothing is installed silently: the operating system's
 own installer opens, and administrator approval stays with you.
 
-Without --version the newest stable release with a file for your computer is
-used; only if there is none, the newest release candidate (-rc). Alpha and beta
-tags are never chosen automatically; ask for them with --version.
+Without --version the newest stable release is used if it has a file for your
+computer. If it has none (the Application's 1.9+ stable releases are members-only),
+a newer release candidate (-rc) is used, else the newest stable release that has a
+file. Alpha and beta tags are never chosen automatically; ask for them with --version.
 
 Integrity: a file is launched (or a SketchUp plug-in extracted) only after its
 SHA-256 matched the digest GitHub publishes for it. A cached copy is reused only
@@ -301,22 +302,30 @@ def choose_release(kind, version, plat):
             if version_of(r["tag_name"]) == wanted:
                 return r
         raise SetupError(f"{LABELS[kind]} {wanted} not found. Run: list {kind}")
-    # Newest stable release with a file for this computer. Only if there is none, the
-    # newest release candidate (-rc). Alpha and beta tags are never picked automatically.
-    usable = [r for r in rels if pick_asset(kind, r, plat)]
-
+    # The newest stable release wins if it has a file for this computer. If it has none
+    # (members-only), take a newer -rc with a file, else the newest stable with a file.
+    # Alpha and beta tags are never picked automatically.
     def key(r):
         return numeric(version_of(r["tag_name"]))
 
     def tag(r):
         return r["tag_name"].lower()
 
-    stable = [r for r in usable if not r.get("prerelease") and "-" not in version_of(tag(r))]
-    if stable:
-        return max(stable, key=key)
-    candidates = [r for r in usable if "-rc" in tag(r) and "alpha" not in tag(r) and "beta" not in tag(r)]
+    def is_stable(r):
+        return not r.get("prerelease") and "-" not in version_of(tag(r))
+
+    stable_all = [r for r in rels if is_stable(r)]
+    newest_stable = max(stable_all, key=key, default=None)
+    if newest_stable and pick_asset(kind, newest_stable, plat):
+        return newest_stable
+    usable = [r for r in rels if pick_asset(kind, r, plat)]
+    floor = key(newest_stable) if newest_stable else ()
+    candidates = [r for r in usable if "-rc" in tag(r) and "alpha" not in tag(r) and "beta" not in tag(r) and key(r) > floor]
     if candidates:
         return max(candidates, key=key)
+    usable_stable = [r for r in usable if is_stable(r)]
+    if usable_stable:
+        return max(usable_stable, key=key)
     raise SetupError(f"No {LABELS[kind]} download for this computer. Run: list {kind}")
 
 
@@ -414,7 +423,7 @@ def interactive(plat):
     if kind == "sketchup":
         return cmd_sketchup(argparse.Namespace(sketchup=None, version=None, plugins_dir=None, dir=None, update=False, dry_run=False, allow_unverified=False), plat)
     cmd_list(kind, plat)
-    version = input("Version (Enter for the newest stable direct download): ").strip() or None
+    version = input("Version (Enter for the newest recommended direct download): ").strip() or None
     return cmd_install(kind, argparse.Namespace(version=version, dir=None, download_only=False, dry_run=False, allow_unverified=False), plat)
 
 
@@ -427,7 +436,7 @@ def main(argv=None):
     listing.add_argument("kind", choices=("app", "sdk", "sketchup"), nargs="?", default="app")
     for kind in ("app", "sdk"):
         p = sub.add_parser(kind, help=f"download and open the {LABELS[kind]} installer")
-        p.add_argument("--version", help="for example 1.12.0-rc2 or 3.11.0 (default: newest stable direct download, else newest -rc)")
+        p.add_argument("--version", help="for example 1.12.0-rc2 or 3.11.0 (default: newest stable, or a newer -rc when that stable has no direct download)")
         p.add_argument("--dir", help="where to save the installer")
         p.add_argument("--download-only", action="store_true", help="save the installer without opening it")
         p.add_argument("--allow-unverified", action="store_true", help="open the installer even if GitHub published no SHA-256 for it")
