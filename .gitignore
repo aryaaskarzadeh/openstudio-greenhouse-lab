@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+runtime/
+dist/
+build/
+*.egg-info/
+GolkhanehYar.exe
+OpenStudioToolkit.exe
+site-dist/
+*.sql
+*.epw
+*.osm
+*.idf
+*.zip
+!examples/*.csv

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openstudio-toolkit"
+version = "0.2.0"
+description = "Local EnergyPlus charts and constrained sunspace retrofit comparison"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "aryaaskarzadeh"}]
+dependencies = []
+
+[project.scripts]
+openstudio-toolkit = "persian_sunspace.server:main"
+
+[tool.setuptools.packages.find]
+include = ["persian_sunspace*"]
+
+[tool.setuptools.package-data]
+persian_sunspace = ["*.rb", "web/*.html", "web/*.css", "web/*.js"]
