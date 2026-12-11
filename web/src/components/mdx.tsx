@@ -8,6 +8,7 @@ import type { MDXComponents } from "mdx/types";
 import { MeasureArguments } from "@/components/docs/measure-arguments";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { InstallCommand } from "@/components/docs/install-command";
+import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
 import { WorldTable } from "@/components/docs/world-table";
 import { ModelView } from "@/components/model/model-view";
 import { ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
@@ -21,6 +22,9 @@ export function getMDXComponents(components?: MDXComponents) {
     InstallTabs,
     InstallCommand,
     WorldTable,
+    Figure,
+    Kbd,
+    UiPath,
     ModelView,
     ReleaseTable,
     SetupCommand,
