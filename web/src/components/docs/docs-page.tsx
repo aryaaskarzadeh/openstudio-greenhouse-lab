@@ -6,9 +6,9 @@ import {
   DocsDescription,
   DocsPage,
   DocsTitle,
-  EditOnGitHub,
 } from "fumadocs-ui/layouts/spacious/page";
 import { cn } from "cn";
+import { ArrowUpRight, Pencil } from "lucide-react";
 import { getMDXComponents } from "@/components/mdx";
 import { type Locale, localePath } from "@/lib/i18n";
 import { alternates } from "@/lib/metadata";
@@ -35,8 +35,8 @@ export async function DocsPageView({ lang, slug }: { lang: Locale; slug?: string
   return (
     <DocsPage toc={toc} full={page.data.full}>
       <JsonLd data={docsJsonLd(lang, { title: page.data.title, description: page.data.description, url: page.url })} />
-      <DocsTitle className={enterPart}>{page.data.title}</DocsTitle>
-      <DocsDescription className={cn(enterPart, "mb-0 border-b pb-6 motion-safe:delay-75")}>
+      <DocsTitle className={cn(enterPart, "text-balance tracking-tight")}>{page.data.title}</DocsTitle>
+      <DocsDescription className={cn(enterPart, "mb-0 border-b pb-6 text-pretty motion-safe:delay-75")}>
         {page.data.description}
       </DocsDescription>
       <DocsBody className={cn(enterPart, "motion-safe:delay-150")}>
@@ -56,9 +56,18 @@ export async function DocsPageView({ lang, slug }: { lang: Locale; slug?: string
           })}
         />
       </DocsBody>
-      <EditOnGitHub href={githubContentUrl(`docs/${file}`, "edit")} className="mt-4">
-        {editLabel[lang]}
-      </EditOnGitHub>
+      <div className="mt-10 flex border-t border-fd-border pt-5">
+        <a
+          href={githubContentUrl(`docs/${file}`, "edit")}
+          target="_blank"
+          rel="noreferrer"
+          className="group inline-flex items-center gap-2 rounded-lg border border-fd-border px-3 py-1.5 text-sm text-fd-muted-foreground transition-colors hover:border-fd-primary/40 hover:bg-fd-muted/50 hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
+        >
+          <Pencil aria-hidden className="size-3.5" />
+          {editLabel[lang]}
+          <ArrowUpRight aria-hidden className="size-3.5 opacity-60 transition-transform group-hover:-translate-y-px group-hover:translate-x-px motion-reduce:transition-none rtl:-scale-x-100" />
+        </a>
+      </div>
     </DocsPage>
   );
 }
