@@ -1,0 +1,58 @@
+// Run against the Ruby template or an actual two-zone Rasht report.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const input=process.argv[2]||require.resolve('../measures/greenhouse_performance_report/measure.rb');
+const html=fs.readFileSync(input,'utf8');
+const code=html.split('<script>')[1].split('</script>')[0];
+const zone={name:'Bay A',temp:[12,37,39,19,4],control:{season:'Open',shade:'Screen',labWindow:true,labShade:true,delta:1,threshold:26},allowed:[0,0,0,1,1],vent:[0,0,0,0,0],screen:[0,0,0,1,1],gain:[0,750,850,0,0]};
+const mock={low:5,high:35,periods:[{name:'Annual',dates:['01-01 01:00','01-01 02:00','01-01 03:00','01-01 04:00','02-01 00:00'],outside:[1,25,27,19,0],zones:[zone,{name:'Room',temp:[21,21,24,24,21]}]}]};
+const canvas=new Proxy({},{get:()=>()=>{}});
+function element(){
+ return {children:[],dataset:{},options:[],clientWidth:1160,selectedIndex:0,
+ setAttribute(k,v){this[k]=v},get childElementCount(){return this.children.length},
+ get textContent(){return (this.text||'')+this.children.map(x=>typeof x==='string'?x:x.textContent).join('')},
+ set textContent(t){this.text=t;this.children=[];this.options=[];this.selectedIndex=0},
+ get valueAsNumber(){return Number(this.value)},append(...v){this.children.push(...v)},
+ add(o){if(!this.options.length)this.value=o.value;this.options.push(o)},getContext:()=>canvas};
+}
+const nodes={};for(const m of html.matchAll(/ id="([^"]+)"/g))nodes[m[1]]=element();
+const document={getElementById:id=>nodes[id],createElement:element,querySelectorAll:()=>[],documentElement:{}};
+const ctx={document,Option:function(text,value){this.text=text;this.value=value}};
+vm.runInNewContext(code.replace('__GREENHOUSE_DATA__',JSON.stringify(mock)),ctx,{timeout:5000});
+const n=nodes;
+assert.ok(n.diagnosis.textContent.includes('°C'));
+if(!process.argv[2]){
+ assert.match(n.diagnosis.textContent,/01-01 03:00/);
+ assert.equal(n.events.options.length,2);
+ assert.match(n.advice.textContent,/Start \/ End/);
+ assert.match(n.advice.textContent,/summer_start/);
+ n.events.value=4;n.events.onchange();assert.match(n.diagnosis.textContent,/below limit/);
+ assert.match(n.advice.textContent,/Glazing .*Infiltration/);
+}
+n.lang.onclick();assert.equal(document.documentElement.dir,'rtl');
+n.zoom.onclick();assert.equal(n.zoom.textContent,'کل بازه');
+n.chart.onclick({offsetX:56});n.chart.onmousemove({offsetX:56});assert.match(n.hover.textContent,/زون/);
+if(n.zone.options.length>1){
+ n.high.value=32;n.high.oninput();
+ assert.equal(n.ranking.children.length,n.zone.options.length);
+ n.zone.value=1;n.zone.oninput();assert.equal(n.high.value,35);
+ n.high.value=28;n.high.oninput();
+ n.zone.value=0;n.zone.oninput();assert.equal(n.high.value,32);
+ n.ranking.children[0].onclick();assert.ok(n.diagnosis.textContent.includes('°C'));
+}
+n.month.selectedIndex=1;n.month.oninput();assert.ok(n.diagnosis.textContent.includes(n.month.options[1].text+'-'));
+n.high.value=2;n.high.oninput();assert.ok(n.guide.hidden);
+n.high.value=22;n.high.oninput();assert.ok(!n.guide.hidden);
+const evaluate=(script)=>vm.runInNewContext(script,ctx,{timeout:5000});
+if(!process.argv[2]){
+ evaluate("fa=false;diagnose({control:{windows:2,equipment:['East','West']},vent:[0.5],mix:[0.4]},0,39,5,35,22)");
+ assert.match(n.advice.textContent,/East · West/);assert.doesNotMatch(n.advice.textContent,/Summer Window|Winter Cross Mixing/);
+ evaluate("diagnose({control:{season:'night purge',equipment:['Vent 41']},allowed:[0],gain:[150]},0,39,5,35,22)");
+ assert.match(n.advice.textContent,/Vent 41/);assert.doesNotMatch(n.advice.textContent,/Measures →/);
+ evaluate("diagnose({control:{network:true}},0,39,5,35,22)");
+ assert.match(n.advice.textContent,/AirflowNetwork/);
+ evaluate("diagnose({control:{}},0,39,5,35,null)");
+ assert.match(n.advice.textContent,/No single cause/);assert.equal(n.readings.children.length,0);
+ evaluate("data.periods.push({name:'Other',dates:['11-10 01:00'],outside:null,zones:[{name:'<img onerror=alert(1)>',temp:[12]}]});$('env').value=1;$('env').onchange()");
+ assert.equal(n.overview.hidden,true);assert.match(n.diagnosis.textContent,/11-10/);assert.equal(n.high.value,35);
+}
+console.log('PASS review, episode selection, chart inspection, Persian, zoom, zone, month and invalid limits');

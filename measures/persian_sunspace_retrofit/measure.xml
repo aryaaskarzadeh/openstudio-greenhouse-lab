@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>d2fe8949-2f2b-40bb-a82f-a4e076b61d10</version_id>
-  <version_modified>2026-12-11T12:19:19Z</version_modified>
+  <version_id>356c67be-e60b-4857-a727-b87a4aae2c15</version_id>
+  <version_modified>2026-12-11T12:54:47Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -185,7 +185,7 @@
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>317D03BF</checksum>
+      <checksum>0FC67F27</checksum>
     </file>
   </files>
 </measure>
