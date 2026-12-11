@@ -23,6 +23,9 @@ assert.ok(n.diagnosis.textContent.includes('°C'));
 if(!process.argv[2]){
  assert.match(n.diagnosis.textContent,/01-01 03:00/);
  assert.equal(n.events.options.length,2);
+ assert.match(n.episode.textContent,/2 h · 6(\.0+)? °C·h/);
+ assert.match(n.priority.textContent,/opening schedule/);
+
  assert.match(n.advice.textContent,/Start \/ End/);
  assert.match(n.advice.textContent,/summer_start/);
  n.events.value=4;n.events.onchange();assert.match(n.diagnosis.textContent,/below limit/);
@@ -56,3 +59,16 @@ if(!process.argv[2]){
  assert.equal(n.overview.hidden,true);assert.match(n.diagnosis.textContent,/11-10/);assert.equal(n.high.value,35);
 }
 console.log('PASS review, episode selection, chart inspection, Persian, zoom, zone, month and invalid limits');
+
+const {readCsv}=require('../site/lab.js');
+const parsed=readCsv(evaluate('hourlyCsv({dates:["01-01 23:00","01-02 00:00"],outside:[20,21],zones:[{name:"=BAD, A",temp:[30,31],cool:[0.5,0]}]})')).periods[0];
+assert.deepEqual(parsed.dates,['01-01 23:00','01-02 00:00']);
+assert.equal(parsed.zones[0].name,"'=BAD, A");
+assert.deepEqual(parsed.zones[0].cool,[0.5,0]);
+assert.deepEqual(parsed.outside,[20,21]);
+if(process.argv[2]){
+ const d=evaluate('data.periods[0]'),roundTrip=readCsv(evaluate('hourlyCsv(data.periods[0])')).periods[0];
+ assert.deepEqual(roundTrip.dates,Array.from(d.dates));
+ assert.deepEqual(roundTrip.zones[0].temp,Array.from(d.zones[0].temp));
+}
+console.log('PASS safe CSV export and hourly round-trip');
