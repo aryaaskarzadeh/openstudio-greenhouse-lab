@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as m from "motion/react-m";
+import { useReducedMotion } from "motion/react";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { easeSmooth } from "@/lib/motion";
@@ -9,9 +10,7 @@ import type { CityDetail } from "@/lib/world";
 
 export type ChartView = "year" | "hot" | "cold";
 
-const W = 720;
-const H = 260;
-const pad = { top: 12, right: 12, bottom: 24, left: 36 };
+const pad = { top: 14, right: 14, bottom: 26, left: 38 };
 const monthStarts = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 
 function dayLabel(day: number, months: string[]) {
@@ -20,12 +19,11 @@ function dayLabel(day: number, months: string[]) {
   return { month: months[mo], day: day - monthStarts[mo] + 1 };
 }
 
-const transition = { duration: 0.7, ease: easeSmooth };
-
 /**
  * The selected city's sunspace temperature, without and with Greenhouse Lab,
  * against outdoor air: daily ranges over the year, or hour by hour over the
- * hottest or coldest week. Paths morph between cities.
+ * hottest or coldest week. Paths morph between cities; hover, touch-drag or
+ * the arrow keys read a value.
  */
 export function WorldChart({
   city,
@@ -38,8 +36,25 @@ export function WorldChart({
   lang: Locale;
   t: Dictionary["explorer"];
 }) {
-  const [hover, setHover] = useState<number | null>(null);
+  const [rawHover, setHover] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  // Draw at the real pixel width so text stays readable on a phone.
+  const [W, setW] = useState(720);
+  const H = W < 480 ? 220 : 260;
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const measure = () => setW(Math.max(280, Math.round(el.getBoundingClientRect().width)));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const narrow = W < 520;
+  const reduced = useReducedMotion();
+  const transition = { duration: reduced ? 0 : 0.7, ease: easeSmooth };
+  const locale = lang === "fa" ? "fa-IR" : "en";
 
   const data = useMemo(() => {
     if (view === "year") {
@@ -70,65 +85,84 @@ export function WorldChart({
   const ticks: number[] = [];
   for (let v = lo; v <= hi; v += 10) ticks.push(v);
   const isYear = view === "year";
-  const key = `${view}`;
+  const hover = rawHover !== null && rawHover < data.n ? rawHover : null;
 
-  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const at = (clientX: number) => {
     const box = svg.current?.getBoundingClientRect();
-    if (!box) return;
-    const px = ((e.clientX - box.left) / box.width) * W;
+    if (!box || box.width === 0) return;
+    const px = ((clientX - box.left) / box.width) * W;
     const i = Math.round(((px - pad.left) / (W - pad.left - pad.right)) * (data.n - 1));
-    setHover(i >= 0 && i < data.n ? i : null);
+    setHover(Math.max(0, Math.min(data.n - 1, i)));
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = (e.shiftKey ? 7 : 1) * (isYear ? 1 : 3);
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      setHover((h) => Math.max(0, Math.min(data.n - 1, (h ?? (dir > 0 ? -step : data.n - 1 + step)) + dir * step)));
+    } else if (e.key === "Escape") setHover(null);
   };
 
-  const fmt = (v: number) => v.toLocaleString(lang === "fa" ? "fa-IR" : "en", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const when = (i: number) => {
-    if (isYear) {
-      const d = dayLabel(i, t.months);
-      return `${d.day.toLocaleString(lang === "fa" ? "fa-IR" : "en")} ${d.month}`;
-    }
-    const day = data.start + Math.floor(i / 24);
-    const d = dayLabel(Math.min(364, day), t.months);
-    return `${d.day.toLocaleString(lang === "fa" ? "fa-IR" : "en")} ${d.month} · ${(i % 24).toLocaleString(lang === "fa" ? "fa-IR" : "en")}:00`;
+  const num = (v: number) => v.toLocaleString(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const dayText = (i: number) => {
+    const d = dayLabel(Math.min(364, i), t.months);
+    return `${d.day.toLocaleString(locale)} ${d.month}`;
   };
+  const when = (i: number) =>
+    isYear ? dayText(i) : `${dayText(data.start + Math.floor(i / 24))} · ${(i % 24).toLocaleString(locale)}:00`;
+
+  const hx = hover === null ? 0 : x(hover);
+  const leftPct = (hx / W) * 100;
+  const flip = leftPct > 55;
 
   return (
-    <div className="relative" dir="ltr">
+    <div ref={wrap} className="relative" dir="ltr">
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full touch-pan-y select-none"
+        style={{ height: H }} className="w-full touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-fd-primary/50"
         role="img"
-        aria-label={`${t.without} / ${t.with}`}
-        onPointerMove={onMove}
-        onPointerLeave={() => setHover(null)}
+        tabIndex={0}
+        aria-label={`${t.without} / ${t.with}. ${t.chartHint}`}
+        onPointerMove={(e) => at(e.clientX)}
+        onPointerDown={(e) => at(e.clientX)}
+        onPointerLeave={(e) => e.pointerType !== "touch" && setHover(null)}
+        onBlur={() => setHover(null)}
+        onKeyDown={onKey}
       >
         {/* The plant band, 10–30 °C, and the 35 °C limit */}
-        <rect x={pad.left} width={W - pad.left - pad.right} y={y(30)} height={y(10) - y(30)} className="fill-fd-primary/[0.05]" />
+        <rect x={pad.left} width={W - pad.left - pad.right} y={y(30)} height={y(10) - y(30)} className="fill-fd-primary/[0.06]" />
         {ticks.map((v) => (
           <g key={v}>
-            <line x1={pad.left} x2={W - pad.right} y1={y(v)} y2={y(v)} className="stroke-fd-border" strokeWidth={1} />
-            <text x={pad.left - 6} y={y(v) + 4} textAnchor="end" className="fill-fd-muted-foreground font-mono text-[10px]">
-              {v}
+            <line x1={pad.left} x2={W - pad.right} y1={y(v)} y2={y(v)} className="stroke-fd-border" strokeWidth={1} strokeDasharray={v === lo ? undefined : "1 4"} strokeLinecap="round" />
+            <text x={pad.left - 8} y={y(v) + 3.5} textAnchor="end" className="fill-fd-muted-foreground text-[10px] tabular-nums">
+              {v.toLocaleString(locale)}°
             </text>
           </g>
         ))}
-        <line x1={pad.left} x2={W - pad.right} y1={y(35)} y2={y(35)} stroke="var(--heat-color)" strokeDasharray="4 4" strokeOpacity={0.7} />
+        <text x={pad.left + 6} y={y(30) + 11} className="fill-fd-primary text-[9.5px] font-medium" fillOpacity={0.85}>
+          {t.plantLabel}
+        </text>
+        <line x1={pad.left} x2={W - pad.right} y1={y(35)} y2={y(35)} stroke="var(--heat-color)" strokeDasharray="5 4" strokeOpacity={0.75} />
+        <text x={W - pad.right - 4} y={y(35) - 5} textAnchor="end" fill="var(--heat-color)" className="text-[9.5px] font-medium">
+          {t.limitLabel}
+        </text>
         {isYear
-          ? monthStarts.map((d, i) => (
-              <text key={d} x={x(d) + 3} y={H - 6} className="fill-fd-muted-foreground text-[10px]">
+          ? monthStarts.map((d, i) => (narrow && lang === "fa" && i % 2 ? null : (
+              <text key={d} x={x(d) + 3} y={H - 8} className="fill-fd-muted-foreground text-[10px]">
                 {lang === "fa" ? t.months[i] : t.months[i].slice(0, 3)}
               </text>
-            ))
+            )))
           : Array.from({ length: 7 }, (_, d) => (
               <g key={d}>
-                <line x1={x(d * 24)} x2={x(d * 24)} y1={pad.top} y2={H - pad.bottom} className="stroke-fd-border" strokeDasharray="2 4" />
-                <text x={x(d * 24) + 3} y={H - 6} className="fill-fd-muted-foreground text-[10px]">
-                  {when(d * 24).split(" · ")[0]}
+                <line x1={x(d * 24)} x2={x(d * 24)} y1={pad.top} y2={H - pad.bottom} className="stroke-fd-border" strokeDasharray="1 4" strokeLinecap="round" />
+                <text x={x(d * 24) + 3} y={H - 8} className="fill-fd-muted-foreground text-[10px]">
+                  {dayText(data.start + d)}
                 </text>
               </g>
             ))}
 
-        <g key={key}>
+        <m.g key={view} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.35 }}>
           {isYear ? (
             <>
               <m.path initial={false} animate={{ d: band(data.out[0], data.out[1]) }} transition={transition} fill="var(--outdoor-color)" fillOpacity={0.14} />
@@ -136,31 +170,31 @@ export function WorldChart({
               <m.path initial={false} animate={{ d: band(data.with[0], data.with[1]) }} transition={transition} className="fill-fd-primary/20" />
             </>
           ) : null}
-          <m.path initial={false} animate={{ d: line(data.out[0]) }} transition={transition} fill="none" stroke="var(--outdoor-color)" strokeWidth={1.25} strokeOpacity={0.9} />
-          <m.path initial={false} animate={{ d: line(data.without[0]) }} transition={transition} fill="none" stroke="var(--heat-color)" strokeWidth={1.5} />
-          <m.path initial={false} animate={{ d: line(data.with[0]) }} transition={transition} fill="none" className="stroke-fd-primary" strokeWidth={2} strokeLinejoin="round" />
-        </g>
+          <m.path initial={false} animate={{ d: line(data.out[0]) }} transition={transition} fill="none" stroke="var(--outdoor-color)" strokeWidth={1.25} strokeOpacity={0.9} strokeLinejoin="round" />
+          <m.path initial={false} animate={{ d: line(data.without[0]) }} transition={transition} fill="none" stroke="var(--heat-color)" strokeWidth={1.5} strokeLinejoin="round" />
+          <m.path initial={false} animate={{ d: line(data.with[0]) }} transition={transition} fill="none" className="stroke-fd-primary" strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" />
+        </m.g>
 
         {hover !== null ? (
           <g pointerEvents="none">
-            <line x1={x(hover)} x2={x(hover)} y1={pad.top} y2={H - pad.bottom} className="stroke-fd-foreground/40" />
-            <circle cx={x(hover)} cy={y(data.without[0][hover])} r={3.5} fill="var(--heat-color)" />
-            <circle cx={x(hover)} cy={y(data.with[0][hover])} r={3.5} className="fill-fd-primary" />
-            <circle cx={x(hover)} cy={y(data.out[0][hover])} r={3} fill="var(--outdoor-color)" />
+            <line x1={hx} x2={hx} y1={pad.top} y2={H - pad.bottom} className="stroke-fd-foreground/35" strokeDasharray="3 3" />
+            <circle cx={hx} cy={y(data.out[0][hover])} r={3} fill="var(--outdoor-color)" className="stroke-fd-card" strokeWidth={1.5} />
+            <circle cx={hx} cy={y(data.without[0][hover])} r={3.75} fill="var(--heat-color)" className="stroke-fd-card" strokeWidth={1.5} />
+            <circle cx={hx} cy={y(data.with[0][hover])} r={4} className="fill-fd-primary stroke-fd-card" strokeWidth={1.5} />
           </g>
         ) : null}
       </svg>
 
       {hover !== null ? (
         <div
-          className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg border border-fd-border bg-fd-popover/95 px-3 py-2 text-xs shadow-lg backdrop-blur"
-          style={hover > data.n / 2 ? { left: 40 } : { right: 12 }}
+          className="pointer-events-none absolute top-1 z-10 w-44 rounded-lg border border-fd-border bg-fd-popover/95 px-3 py-2 text-xs shadow-lg backdrop-blur"
+          style={flip ? { right: `${100 - leftPct + 2}%` } : { left: `${leftPct + 2}%` }}
           dir={lang === "fa" ? "rtl" : "ltr"}
         >
           <p className="mb-1 font-medium text-fd-foreground">{when(hover)}</p>
-          <Row color="var(--heat-color)" label={t.withoutShort} value={isYear ? `${fmt(data.without[1][hover])} – ${fmt(data.without[0][hover])}` : fmt(data.without[0][hover])} />
-          <Row color="var(--color-fd-primary)" label={t.withShort} value={isYear ? `${fmt(data.with[1][hover])} – ${fmt(data.with[0][hover])}` : fmt(data.with[0][hover])} />
-          <Row color="var(--outdoor-color)" label={t.outdoor} value={isYear ? `${fmt(data.out[1][hover])} – ${fmt(data.out[0][hover])}` : fmt(data.out[0][hover])} />
+          <Row color="var(--heat-color)" label={t.withoutShort} value={isYear ? `${num(data.without[1][hover])} – ${num(data.without[0][hover])}` : num(data.without[0][hover])} />
+          <Row color="var(--color-fd-primary)" label={t.withShort} value={isYear ? `${num(data.with[1][hover])} – ${num(data.with[0][hover])}` : num(data.with[0][hover])} />
+          <Row color="var(--outdoor-color)" label={t.outdoor} value={isYear ? `${num(data.out[1][hover])} – ${num(data.out[0][hover])}` : num(data.out[0][hover])} />
         </div>
       ) : null}
     </div>
@@ -170,9 +204,9 @@ export function WorldChart({
 function Row({ color, label, value }: { color: string; label: string; value: string }) {
   return (
     <p className="flex items-center gap-2 py-0.5">
-      <span aria-hidden className="size-2 rounded-full" style={{ background: color }} />
+      <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: color }} />
       <span className="text-fd-muted-foreground">{label}</span>
-      <span className="ms-auto font-medium tabular-nums text-fd-foreground" dir="ltr">
+      <span className="ms-auto whitespace-nowrap font-medium tabular-nums text-fd-foreground" dir="ltr">
         {value} °C
       </span>
     </p>
