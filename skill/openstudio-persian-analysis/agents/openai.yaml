@@ -1,0 +1,4 @@
+interface:
+  display_name: "تحلیل فارسی OpenStudio"
+  short_description: "نمودار دما و مقایسهٔ جرم حرارتی و سایه‌بان گلخانه"
+  default_prompt: "از $openstudio-persian-analysis برای بررسی خروجی مدل، علت خط ثابت دما و مقایسهٔ سناریوهای گلخانه استفاده کن."
