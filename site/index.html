@@ -2,8 +2,8 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenStudio Greenhouse Lab</title>
-<meta name="theme-color" content="#a7570b">
+<title>Greenhouse Lab for OpenStudio</title>
+<meta name="theme-color" content="#07583f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Explore EnergyPlus results locally and compare passive design strategies in OpenStudio.">
@@ -11,47 +11,21 @@
 </head>
 <body>
 <header><nav>
-<a class="brand" dir="ltr" href="#top"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>Greenhouse Lab</a>
-<div class="links"><a href="#review" data-fa="نصب مژرها">Installation</a><a href="#lab" data-fa="مطالعهٔ رشت">Case study</a><a href="#start" data-fa="دانلودها">Downloads</a></div>
+<a class="brand" dir="ltr" href="index.html"><svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 25V10L16 3 29 10V25L16 31Z M3 10L16 17 29 10M16 17V31M9 7L22 14V28"/></svg>Greenhouse Lab</a>
+<div class="links"><a href="guide.html" data-fa="آموزش گام‌به‌گام">Field guide</a><a href="index.html#lab" data-fa="مطالعهٔ رشت">Case study</a><a href="index.html#start" data-fa="دانلودها">Downloads</a></div>
 <div class="tools" dir="ltr"><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" class="repo">GitHub ↗</a><div class="switch"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div></div>
 </nav></header>
 <main id="top">
-<section class="hero">
-<div class="glow" aria-hidden="true"></div>
-<a class="pill" href="#workspace"><i></i><span data-fa="پیش‌نمایش خروجی بدون بارگذاری روی سرور">Local CSV preview</span> <span aria-hidden="true">↓</span></a>
-<h1><span data-fa="تحلیل حرارتی گلخانه">Greenhouse analysis</span><br><span data-fa="در">for</span> <em dir="ltr">OpenStudio</em></h1>
-<p data-fa="ساعت‌های بحرانی را پیدا کنید. اثر تهویه، سایه‌بان و جرم حرارتی را در مدل خودتان بسنجید.">Find the hours your greenhouse overheats. Test ventilation, shading and thermal mass in your own model.</p>
-<div class="actions"><a class="button" href="Greenhouse-Lab-OpenStudio-Measures.zip" download data-fa="دریافت سه مژر ↓">Download measures ↓</a><a class="button light" href="review.html" data-fa="نمایش راهنمای معمار ↗">Try design review ↗</a></div>
-<div class="window" id="workspace">
-<div class="chrome"><span class="dots" aria-hidden="true">● ● ●</span><span data-fa="مرور خروجی ساعتی">Hourly results</span><span class="privacy"><i></i> <span data-fa="فقط روی دستگاه شما">On device</span></span></div>
-<div class="inside">
-<div class="drop" id="localDrop">
-<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="8" width="33" height="34" rx="5" transform="rotate(-9 23 25)" fill="var(--elev)"/><rect x="11" y="6" width="31" height="35" rx="5" fill="var(--bg)"/><path d="M18 33h17M26 27V14m-6 6 6-6 6 6"/></svg>
-<h3 data-fa="فایل CSV را اینجا رها کنید">Drop an EnergyPlus CSV</h3>
-<p data-fa="خروجی ساعتی دمای هوای زون، تا ۱۲ مگابایت">Hourly zone air temperature, up to 12 MB</p>
-<input type="file" id="filePick" accept=".csv,text/csv" hidden>
-<button class="button light" id="choose" data-fa="انتخاب فایل">Choose file</button>
-<a class="example" href="example.csv" download data-fa="دانلود نمونهٔ CSV">Get sample CSV ↓</a>
-<div role="alert" id="issue"></div>
-</div>
-<div class="preview">
-<div class="file"><b id="dataName" dir="auto"></b><span id="dataInfo"></span><button hidden id="removeLocal" data-fa="پاک کردن انتخاب">Clear</button></div>
-<label><span class="sr" data-fa="زون نمودار">Preview zone</span><select id="previewZone"></select></label>
-<div class="value"><span data-fa="بیشینهٔ دما">Peak</span><b id="temperature" dir="ltr"></b><span id="peakAt" dir="ltr"></span></div>
-<svg class="trend" viewBox="0 0 480 110" preserveAspectRatio="none" aria-label="Zone temperature" role="img"><path d="M0 10h480 M0 55h480 M0 100h480" stroke="currentColor" opacity=".16" stroke-dasharray="4 4"/><path id="spark" fill="none" stroke="currentColor" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
-<div class="axis" dir="ltr"><span id="chartStart"></span><span id="chartEnd"></span></div>
-<div class="previewLinks"><a id="openLocal" href="demo.html" target="_blank" rel="noopener" data-fa="باز کردن گزارش ↗">Open report ↗</a><a id="saveLocal" hidden download="Greenhouse-Review.html" data-fa="ذخیرهٔ گزارش ↓">Save HTML ↓</a></div></div>
-</div></div>
-<p class="fine" data-fa="فایل فقط در این مرورگر خوانده می‌شود. برای تشخیص دقیق تجهیزات و برنامه‌ها از مژر گزارش در OpenStudio استفاده کنید.">Your file stays in this browser. Use the reporting measure in OpenStudio for equipment and schedule checks.</p>
-</section>
-
-<section id="review"><small dir="ltr">OPENSTUDIO &nbsp; / &nbsp; REPORTING MEASURES</small>
-<h2 data-fa="راهنمای معمار را روی مدل خودتان اجرا کنید">Run the review on your own model</h2>
-<div class="steps"><article><h3 data-fa="۱. مژر را اضافه کنید">01. Add the report</h3><p data-fa="بسته را در مسیر My Measures استخراج کنید. در تب Measures گزینهٔ Performance Report را از Reporting به بخش گزارش‌ها بکشید.">Extract the ZIP into My Measures. In the Measures tab, drag Performance Report from Reporting into Reporting Measures.</p></article>
-<article><h3 data-fa="۲. محدوده را تنظیم کنید">02. Choose limits</h3><p data-fa="شبیه‌سازی را اجرا کنید. در Results Summary گزارش را باز کنید و برای هر زون محدودهٔ دمای خودش را وارد کنید.">Run your weather simulation. In Results Summary, open the report and set each zone’s temperature band.</p></article>
-<article><h3 data-fa="۳. علت احتمالی را بسنجید">03. Check the evidence</h3><p data-fa="روی یک رخداد بزنید و ۴۸ ساعت اطرافش را ببینید. در یک کپی فقط یک ورودی را عوض کنید و دوباره اجرا بگیرید.">Choose an episode and inspect 48 hours around it. Change one input in a copy and rerun to test the explanation.</p></article></div>
-<div class="actions"><a href="review.html" class="button light" data-fa="نمونهٔ سه زون ↗">Explore three sample zones ↗</a><a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" data-fa="کد و راهنما در گیت‌هاب ↗">Code and instructions on GitHub ↗</a></div></section>
-<section id="lab"><div class="compare"><div><small dir="ltr">01 &nbsp; / &nbsp; RASHT · ENERGYPLUS</small>
+<section class="cover"><div>
+<small dir="ltr">GREENHOUSE LAB &nbsp; / &nbsp; OPENSTUDIO</small>
+<h1><span data-fa="طراحی حرارتی">Design a cooler</span> <em data-fa="گلخانه">greenhouse.</em></h1>
+<p data-fa="در OpenStudio سایه‌بان، جرم حرارتی و تهویهٔ تابستانی را آزمایش کنید. ببینید گلخانه چه ساعتی بیش از حد گرم می‌شود و کدام تنظیم را تغییر دهید.">Test shade, thermal mass and summer ventilation in OpenStudio. See when your design overheats and what to change next.</p><div class="actions"><a class="button" href="Greenhouse-Lab-OpenStudio-Measures.zip" data-fa="دانلود ۳ مژر ↓">Download 3 measures ↓</a><a class="button light" href="guide.html" data-fa="آموزش گام‌به‌گام ←">Step-by-step guide →</a></div>
+<p class="fine" data-fa="متن‌باز با مجوز MIT · تحلیل داخل OpenStudio، بدون نیاز به CSV">Open source · MIT · Runs in OpenStudio without a CSV</p></div>
+<div class="photo"><img src="sunspace.jpg" width="1536" height="1024" fetchpriority="high" alt="Attached sunspace with a retractable fabric shade and high vents"><span data-fa="تصویر مفهومی · گلخانهٔ متصل">Concept view · Attached sunspace</span></div></section>
+<section id="review"><small data-fa="۰۱   /   مژرهای پروژه">01   /   THE MEASURES</small><h2 data-fa="سه مژر در یک گردش کار">Three measures, one workflow</h2><div class="steps native"><article><small dir="ltr">01 &nbsp; Thermal Mass and Shade</small><h3 data-fa="ذخیرهٔ گرما و کنترل تابش">Store heat and filter sunlight</h3><p data-fa="زون را انتخاب کنید. آب، آجر، سنگ یا بتن را مقایسه کنید و برای شیشه‌های ثابت خارجی تاریخ سایه‌اندازی بگذارید.">Select a zone. Compare water, brick, stone or concrete and set seasonal shade dates for fixed exterior glass.</p><a class="lineLink" href="guide.html#step2" data-fa="مشاهدهٔ مرحله ←">View step →</a></article>
+<article><small dir="ltr">02 &nbsp; Summer Window</small><h3 data-fa="تهویه در هوای خنک‌تر">Vent when it helps</h3><p data-fa="پنجرهٔ بازشو را انتخاب و سطح آزاد، آستانهٔ دمای داخل و حداقل اختلاف دما با بیرون را تنظیم کنید.">Choose an operable window. Set its free area, the indoor threshold and the minimum difference from outdoors.</p><a class="lineLink" href="guide.html#step3" data-fa="مشاهدهٔ مرحله ←">View step →</a></article>
+<article><small dir="ltr">03 &nbsp; Performance Report</small><h3 data-fa="بررسی ساعت بحرانی">Investigate the peak</h3><p data-fa="روی یک ساعت بزنید و جریان هوا، گرمای ورودی پنجره و تنظیم ترموستات را ببینید. از روی شواهد، ورودی مدل را پیدا کنید.">Click an hour to inspect airflows, solar gains and thermostat targets. Follow the evidence back to a model input.</p><a class="lineLink" href="guide.html#step4" data-fa="مشاهدهٔ مرحله ←">View step →</a></article>
+</div></section><section class="feature"><img loading="lazy" src="interior.jpg" width="1536" height="1024" alt="Concept interior with water barrels and a high operable window"><div><small data-fa="۰۲   /   راهنمای معمار">02   /   DESIGN REVIEW</small><h2 data-fa="ساعت ۱۳ چه اتفاقی افتاد؟">What happened at 13:00?</h2><p data-fa="در نمونهٔ آموزشی دمای گلخانه به ۳۹ درجه می‌رسد و بیرون ۳۰ درجه است. برنامهٔ بازشو خاموش است. پیش از بزرگ کردن پنجره، تاریخ‌های برنامه را بررسی کنید.">In the teaching example, the greenhouse reaches 39 °C while it is 30 °C outside. The opening schedule is off. Check its dates before making the window bigger.</p><div class="actions"><a class="button" href="review.html" data-fa="مشاهدهٔ گزارش نمونه ↗">Explore the sample report ↗</a></div><p data-fa="دادهٔ آموزشی ساختگی · ۳ زون · ۷۲ ساعت">Illustrative data · 3 zones · 72 hours</p></div></section><section id="plans"><small data-fa="۰۳   /   آزمون پلان‌ها">03   /   FIELD TESTS</small><h2 data-fa="ساعت‌های بالای ۳۵ درجه">Hours above 35 °C</h2><p data-fa="برای هر پلان دو شبیه‌سازی ۸۷۶۰ ساعته با آب‌وهوای رشت انجام شد. مدل پایه را با دو بشکهٔ معادل ۲۰۰ لیتری، سایه‌بان فصلی و تهویهٔ کنترل‌شده مقایسه کنید.">Three test layouts, each simulated twice in Rasht weather for 8,760 hours. Compare the base model with two 200 L equivalent water barrels, seasonal shade and a controlled vent.</p><div class="steps plans"><article><svg viewBox="0 0 150 84" aria-hidden="true"><rect class="glass" x="30" y="10" width="90" height="60"/></svg><h3 data-fa="مستقل">Detached</h3><strong dir="ltr">3,475 → 105 h</strong><p data-fa="اوج پس از تغییر · 39.9 درجه">Peak after changes · 39.9 °C</p></article><article><svg viewBox="0 0 150 84" aria-hidden="true"><rect x="35" y="3" width="80" height="50"/><rect class="glass" x="35" y="53" width="80" height="25"/></svg><h3 data-fa="نواری جنوبی">South strip</h3><strong dir="ltr">3,763 → 494 h</strong><p data-fa="اوج پس از تغییر · 42.1 درجه">Peak after changes · 42.1 °C</p></article><article><svg viewBox="0 0 150 84" aria-hidden="true"><rect x="30" y="1" width="50" height="50"/><rect x="80" y="51" width="40" height="30"/><rect class="glass" x="30" y="51" width="50" height="30"/></svg><h3 data-fa="گوشه‌ای">Corner</h3><strong dir="ltr">3,205 → 291 h</strong><p data-fa="اوج پس از تغییر · 39.6 درجه">Peak after changes · 39.6 °C</p></article></div><p data-fa="سبز نشان‌دهندهٔ گلخانه است. در هر سه پلان هنوز ساعت‌های گرم وجود دارد. اعداد اثر ترکیبی تغییرها در مدل‌های آزمایشی‌اند و به ساختمان شما قابل تعمیم نیستند.">Green marks the greenhouse. All three still overheat. These are combined changes in test models, not predictions for your building.</p></section><section id="lab"><div class="compare"><div><small dir="ltr">04 &nbsp; / &nbsp; RASHT · ENERGYPLUS</small>
 <h2 data-fa="کدام تنظیم، بار حرارتی کمتری دارد؟">Which setting reduces thermal load?</h2>
 <p data-fa="۶ اجرای سالانه با چهار بشکهٔ معادل ۲۰۰ لیتری را مقایسه کنید. دمای قطع انتقال با دمای تنظیمی ترموستات اتاق فرق دارد.">Compare six annual runs with four equivalent 200 L barrels. The transfer cutoff controls mixing, while room setpoints stay at 21 and 27 °C.</p>
 </div><figure><svg viewBox="0 0 510 405" role="img" aria-label="Room and glazed sunspace schematic" data-label-fa="طرح اتاق و گلخانه" xmlns="http://www.w3.org/2000/svg">
@@ -80,10 +54,10 @@
 <div aria-live="polite"><div class="metrics"><div><span data-fa="گرمایش">Heating</span><b id="heat"></b></div><div><span data-fa="سرمایش">Cooling</span><b id="cool"></b></div><div><span data-fa="اوج گلخانه">Peak temperature</span><b id="peak"></b></div></div>
 <div class="bar" dir="ltr"><div id="red"></div></div><p id="verdict"></p><strong id="winner"></strong></div></div>
 <p class="fine" data-fa="نتایج از پیش محاسبه شده‌اند. محدودهٔ گلخانه ۵ تا ۳۵ و اتاق ۲۰ تا ۲۸ درجه است. اعداد بار حرارتی‌اند و برق فن و هزینه محاسبه نشده است.">Precomputed thermal demand for room limits of 20–28 °C and sunspace limits of 5–35 °C. All six cases meet room limits. Fan power and cost are excluded.</p></section>
-<section id="start"><small dir="ltr">02 &nbsp; / &nbsp; QUICK START</small><h2 data-fa="با فایل خودتان شروع کنید">Start with your own files</h2>
+<section id="start"><div class="actions"><a class="button" href="Greenhouse-Lab-OpenStudio-Measures.zip" data-fa="دانلود ۳ مژر ↓">Download 3 measures ↓</a><a class="button light" href="guide.html" data-fa="آموزش گام‌به‌گام ←">Step-by-step guide →</a><a class="lineLink" href="csv.html" data-fa="مرورگر اختیاری CSV ←">Optional CSV viewer →</a></div><small dir="ltr">05 &nbsp; / &nbsp; OPTIONAL TOOLS</small><h2 data-fa="ابزارهای جانبی">Companion tools</h2>
 <div class="steps"><article><h3 data-fa="۱. برنامه را باز کنید">01. Open the app</h3><p data-fa="بستهٔ ویندوز را کامل استخراج و OpenStudioGreenhouseLab.exe را اجرا کنید. برای نمودار نیازی به نصب OpenStudio ندارید.">Extract the full Windows ZIP and run OpenStudioGreenhouseLab.exe. Chart viewing works without OpenStudio.</p></article>
 <article><h3 data-fa="۲. خروجی را بررسی کنید">02. Inspect results</h3><p data-fa="فایل eplusout.sql یا CSV را انتخاب کنید. دما، بار و بازه‌های شب و روز را کنار هم ببینید و گزارش آفلاین بگیرید.">Choose eplusout.sql or a CSV. Compare temperatures, loads and day or night periods. Export a standalone report.</p></article>
 <article><h3 data-fa="۳. طرح‌ها را بسنجید">03. Test a design</h3><p data-fa="با نصب OpenStudio و EnergyPlus، مدل OSM و فایل EPW را بدهید. زون‌ها، سایه و جرم را تأیید کنید. مژرهای جداگانهٔ پروژه خودکار اجرا نمی‌شوند.">With OpenStudio and EnergyPlus installed, choose OSM and EPW, confirm zones and set your limits. Separate workflow measures are not imported automatically.</p></article></div>
 <div class="actions"><a class="button" href="OpenStudio-Greenhouse-Lab-Windows-x64.zip" download data-fa="نسخهٔ جانبی ویندوز ↓">Windows companion ↓</a><a href="demo.html" data-fa="نمودار نمونه ↗">Sample charts ↗</a><a class="button light" href="openstudio-greenhouse-lab-source.zip" download data-fa="دریافت کد منبع ↓">Source code ↓</a><a href="example.csv" download data-fa="نمونهٔ CSV ↓">Sample CSV ↓</a><a href="notices.txt" data-fa="مجوزها">Licenses</a></div></section>
 </main><footer><span>OpenStudio Greenhouse Lab · MIT</span><span data-fa="پروژهٔ مستقل جامعهٔ کاربران">Independent community project</span></footer>
-<script src="locale.js"></script><script src="case.js"></script><script src="lab.js"></script></body></html>
+<script src="locale.js"></script><script src="case.js"></script></body></html>
