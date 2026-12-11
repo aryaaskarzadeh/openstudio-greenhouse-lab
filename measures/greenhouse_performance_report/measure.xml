@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>bb1d50fa-563c-4117-89a7-ea09663ed077</version_id>
-  <version_modified>2026-12-11T14:12:48Z</version_modified>
+  <version_id>46b916ec-0914-4d30-ab63-0e0c68d9355d</version_id>
+  <version_modified>2026-12-11T14:49:30Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
@@ -14,6 +14,7 @@
     <argument>
       <name>minimum_c</name>
       <display_name>Lower temperature limit (C)</display_name>
+      <description>Report threshold in C. Does not change thermostat settings.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -22,10 +23,66 @@
     <argument>
       <name>maximum_c</name>
       <display_name>Upper temperature limit (C)</display_name>
+      <description>Upper report threshold in C, greater than the lower limit.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>35</default_value>
+    </argument>
+    <argument>
+      <name>focus_zone</name>
+      <display_name>Open on zone (Auto or exact name)</display_name>
+      <description>Exact thermal zone name, ignoring case. Auto starts on a toolkit zone if one exists.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>Auto</default_value>
+    </argument>
+    <argument>
+      <name>room_zone</name>
+      <display_name>Room with separate limits (None or exact name)</display_name>
+      <description>Optional zone name, for example Studio. None uses the general limits throughout.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>None</default_value>
+    </argument>
+    <argument>
+      <name>room_minimum_c</name>
+      <display_name>Room lower limit (C)</display_name>
+      <description>Lower threshold in C for the named room only. Ignored when no room is named.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>20</default_value>
+    </argument>
+    <argument>
+      <name>room_maximum_c</name>
+      <display_name>Room upper limit (C)</display_name>
+      <description>Upper threshold in C for the room, greater than its lower limit.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>28</default_value>
+    </argument>
+    <argument>
+      <name>report_language</name>
+      <display_name>Report language</display_name>
+      <description>Initial report language. Switch at any time using the report header.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>English</default_value>
+      <choices>
+        <choice>
+          <value>English</value>
+          <display_name>English</display_name>
+        </choice>
+        <choice>
+          <value>Persian</value>
+          <display_name>Persian</display_name>
+        </choice>
+      </choices>
     </argument>
   </arguments>
   <outputs />
@@ -55,7 +112,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>C5E1AF87</checksum>
+      <checksum>BE315173</checksum>
     </file>
   </files>
 </measure>
