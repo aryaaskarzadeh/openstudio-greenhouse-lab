@@ -58,3 +58,4 @@ assert.deepEqual(climateSeason(climateExample([11,12,1,2])),{city:'Example',star
 assert.equal(climateSeason('LOCATION,Empty'),null);
 assert.equal(climateSeason(climateExample([])),null);
 console.log('PASS: northern, southern, incomplete and uniform weather inputs');
+require('./report_review.js');
