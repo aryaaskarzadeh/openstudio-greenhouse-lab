@@ -37,9 +37,18 @@ export function baseOptions(lang: Locale): BaseLayoutProps {
         on: "nav",
       },
       {
-        text: t.report,
-        url: `/review.html?lang=${lang}`,
+        // review.html is a static file, not a Next route: a plain anchor avoids
+        // next/link prefetching a non-existent route (404) and `external` (new tab).
+        type: "custom",
         on: "nav",
+        children: (
+          <a
+            href={`/review.html?lang=${lang}`}
+            className="inline-flex items-center gap-1 p-2 text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground"
+          >
+            {t.report}
+          </a>
+        ),
       },
     ],
   };
