@@ -29,7 +29,7 @@ def build_review(root, output):
     for mode in ('true', 'false'):
         digest = hashlib.sha256(script.replace('__START_FA__', mode).encode()).digest()
         allowed.append("'sha256-" + base64.b64encode(digest).decode() + "'")
-    home = output/'index.html'
+    home = output/'csv.html'
     home.write_text(home.read_text(encoding='utf-8').replace("script-src 'self';", "script-src 'self' " + ' '.join(allowed) + ';'), encoding='utf-8')
     (output/'lab.js').write_text('window.labTemplate=' + json.dumps(offline) +
         ';\nwindow.labExample=' + json.dumps(sample) + ';\n' + app, encoding='utf-8')
@@ -60,7 +60,8 @@ def build_review(root, output):
 def build(source, windows, output):
     root = Path(__file__).resolve().parent
     output.mkdir(exist_ok=True, parents=True)
-    for asset in ('index.html', 'case.js', 'site.css', 'icon.svg'):
+    for asset in ('index.html', 'csv.html', 'guide.html', 'measures.png', 'results.png', 'diagnosis.png',
+                  'interior.jpg', 'sunspace.jpg', 'case.js', 'site.css', 'icon.svg'):
         shutil.copyfile(root/'site'/asset, output/asset)
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
