@@ -1,0 +1,112 @@
+[
+  {
+    "name": "OpenStudio SDK",
+    "repository": "https://github.com/NatLabRockies/OpenStudio",
+    "license_url": "https://github.com/NatLabRockies/OpenStudio/blob/develop/LICENSE.md",
+    "license": "مجوز اختصاصی با اجازهٔ بازتوزیع و شروط نام/انتساب",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "هستهٔ مدل، تبدیل و API چندزبان",
+    "scope_or_assessment": "SDK برای توسعه‌دهنده است؛ مسیر کاربر نهایی را باید روی آن ساخت.",
+    "product_opportunity": "از API رسمی استفاده کنیم؛ موتور فیزیکی تازه نسازیم."
+  },
+  {
+    "name": "OpenStudio Application",
+    "repository": "https://github.com/openstudiocoalition/OpenStudioApplication",
+    "license_url": "https://github.com/openstudiocoalition/OpenStudioApplication/blob/develop/LICENSE.md",
+    "license": "مجوز اختصاصی با شروط بازتوزیع و علامت تجاری",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "رابط مدل‌سازی پوسته، بار، زمان‌بندی و HVAC",
+    "scope_or_assessment": "هماهنگی نسخهٔ برنامه، SDK و EnergyPlus در تحویل پروژه اهمیت دارد.",
+    "product_opportunity": "پیش‌بررسی نسخه‌ها و پیام راه‌حل‌دار؛ رابط موجود را صرفاً ترجمه نکنیم."
+  },
+  {
+    "name": "openstudio-standards",
+    "repository": "https://github.com/NatLabRockies/openstudio-standards",
+    "license_url": "https://github.com/NatLabRockies/openstudio-standards/blob/develop/LICENSE.md",
+    "license": "مجوز اختصاصی OpenStudio با شروط بازتوزیع",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "ساخت مدل‌های متعارف/مبنا و بررسی استاندارد؛ ماژول QAQC",
+    "scope_or_assessment": "بررسی استاندارد، همهٔ فرض‌های فیزیکی یا کیفیت دادهٔ اندازه‌گیری را اثبات نمی‌کند.",
+    "product_opportunity": "به بررسی موجود متصل شویم؛ شواهد هر هشدار و تغییر قابل برگشت را اضافه کنیم."
+  },
+  {
+    "name": "OpenStudio PAT",
+    "repository": "https://github.com/NatLabRockies/OpenStudio-PAT",
+    "license_url": "https://github.com/NatLabRockies/OpenStudio-PAT/blob/develop/license.txt",
+    "license": "LGPL-2.1-or-later طبق متن license.txt، همراه اطلاعیه‌ها",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "تحلیل پارامتریک با خانوادهٔ OpenStudio",
+    "scope_or_assessment": "وجود ابزار پارامتریک یعنی مقایسهٔ سناریو به‌تنهایی نوآوری ما نیست.",
+    "product_opportunity": "شروع با چند حالت معتبر و توضیح علت رد/انتخاب؛ اتصال به تحلیل بزرگ‌تر در آینده."
+  },
+  {
+    "name": "OpenStudio Server",
+    "repository": "https://github.com/NatLabRockies/OpenStudio-server",
+    "license_url": "https://github.com/NatLabRockies/OpenStudio-server/blob/develop/LICENSE.md",
+    "license": "مجوز اختصاصی OpenStudio با شروط بازتوزیع",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "تحلیل گسترده با Docker یا Helm",
+    "scope_or_assessment": "زیرساخت استقرار دارد؛ برای کار کوچک محلی، راه‌اندازی اضافه یک مانع احتمالی تجربهٔ کاربر است.",
+    "product_opportunity": "اجرای محلی ساده به‌عنوان پیش‌فرض؛ سرور اختیاری برای مقیاس بالا."
+  },
+  {
+    "name": "Honeybee Energy",
+    "repository": "https://github.com/ladybug-tools/honeybee-energy",
+    "license_url": "https://github.com/ladybug-tools/honeybee-energy/blob/master/LICENSE",
+    "license": "AGPL-3.0",
+    "github_spdx": "AGPL-3.0",
+    "checked": "2026-12-11",
+    "strength": "خواص انرژی و ترجمهٔ مدل به OpenStudio/EnergyPlus؛ API و CLI",
+    "scope_or_assessment": "قالب و اکوسیستم Honeybee مسیر جداگانه‌ای دارد؛ استفاده از Python/CLI الزاماً به Rhino نیاز ندارد.",
+    "product_opportunity": "بعداً آداپتور ورودی بسازیم؛ در نسخهٔ نخست مسیر OSM را کامل کنیم."
+  },
+  {
+    "name": "Alfalfa",
+    "repository": "https://github.com/NatLabRockies/alfalfa",
+    "license_url": "https://github.com/NatLabRockies/alfalfa/blob/develop/LICENSE.md",
+    "license": "مجوز اختصاصی با شروط بازتوزیع",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "تعامل حین اجرا با مدل‌های OpenStudio/EnergyPlus و FMU از REST",
+    "scope_or_assessment": "کنترل حین اجرا مسئله‌ای فراتر از مقایسهٔ سالانهٔ فایل OSM است.",
+    "product_opportunity": "برای آزمایش کنترل پیشرفته در آینده اتصال اختیاری؛ فعلاً ادعای کنترل زنده نکنیم."
+  },
+  {
+    "name": "BOPTEST",
+    "repository": "https://github.com/ibpsa/project1-boptest",
+    "license_url": "https://github.com/ibpsa/project1-boptest/blob/master/license.md",
+    "license": "BSD سه‌بندی اصلاح‌شده با بند افزوده؛ مجوز اجزا هم مطرح است",
+    "github_spdx": "NOASSERTION",
+    "checked": "2026-12-11",
+    "strength": "ساختمان‌های شبیه‌ساز آماده، REST و KPI برای محک کنترل",
+    "scope_or_assessment": "بر پایهٔ Modelica/FMI است؛ هر OSM دلخواه خودکار به مورد آزمون آن تبدیل نمی‌شود.",
+    "product_opportunity": "از روش محک و KPI الهام بگیریم؛ سازگاری را با آزمون مشخص اثبات کنیم."
+  },
+  {
+    "name": "pythermalcomfort",
+    "repository": "https://github.com/pythermalcomfort/pythermalcomfort",
+    "license_url": "https://github.com/pythermalcomfort/pythermalcomfort/blob/master/LICENSE",
+    "license": "MIT",
+    "github_spdx": "MIT",
+    "checked": "2026-12-11",
+    "strength": "محاسبهٔ PMV، PPD، SET و آسایش تطبیقی",
+    "scope_or_assessment": "برای PMV دمای هوا کافی نیست؛ دمای تابشی، رطوبت، سرعت هوا، پوشش و فعالیت لازم است.",
+    "product_opportunity": "محاسبات آزموده‌شده را استفاده کنیم؛ ورودی ناقص را با حدس پنهان پر نکنیم."
+  },
+  {
+    "name": "DesignExplorer",
+    "repository": "https://github.com/tt-acm/DesignExplorer",
+    "license_url": "https://github.com/tt-acm/DesignExplorer/blob/gh-pages/license.txt",
+    "license": "MIT",
+    "github_spdx": "MIT",
+    "checked": "2026-12-11",
+    "strength": "کاوش بصری فضای طراحی چندبعدی",
+    "scope_or_assessment": "نمایش گزینه‌ها به‌خودی‌خود صحت فیزیک یا اعتبار قیود را تضمین نمی‌کند.",
+    "product_opportunity": "مقایسهٔ بصری همراه دلیل، هشدار و قابلیت بازتولید هر نقطه."
+  }
+]
