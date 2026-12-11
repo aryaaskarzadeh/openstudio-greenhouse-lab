@@ -52,7 +52,7 @@ def seal_report(page):
     return page.replace('<head>', '<head>'+meta, 1)
 
 
-def build_review(root, output):
+def build_review(root, output, footer):
     """Render short and annual views of the public Studio 01 teaching simulation."""
     src = (root/'measures/greenhouse_performance_report/measure.rb').read_text(encoding='utf-8')
     template = textwrap.dedent(src.split("TEMPLATE = <<~'HTML'\n", 1)[1].split('\n  HTML', 1)[0])
@@ -93,6 +93,15 @@ def build_review(root, output):
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
         '<a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
         '<a href="guide.html#step5" data-fa="آموزش">Docs</a>')
+    for warm, green in (
+        ('#975615', '#176849'), ('#efb574', '#79d7aa'),
+        ('#fff7e9', '#ecf7f0'), ('#33271c', '#183326'),
+    ):
+        template = template.replace(warm, green)
+    footer_css = (root/'site/footer.css').read_text(encoding='utf-8')
+    template = template.replace('</style>', footer_css + '</style>', 1)
+    template = template.replace('<footer data-fa=', '<p class="muted" data-fa=', 1)
+    template = template.replace('</footer>', '</p>' + footer, 1)
     for annual in (False,True):
         path = 'annual' if annual else 'review'
         other = 'review' if annual else 'annual'
@@ -244,16 +253,20 @@ def build(source, windows, output):
     output.mkdir(exist_ok=True, parents=True)
     for asset in ('dimah.css','geist-latin.woff2','geist-mono-latin.woff2','geist-OFL.txt',
                   'lesson-1.png','lesson-2.png','lesson-3.png','lesson-4.png','results.png','lesson-6.png',
-                  'index.html', 'csv.html', 'guide.html', 'ui.js', 'llms.txt', 'START.txt',
+                  'footer.css', 'ui.js', 'llms.txt', 'START.txt',
                   'studio.jpg', 'guide.js', 'OFL.txt', 'vazirmatn.woff2', 'case.js', 'site.css', 'icon.svg'):
         shutil.copyfile(root/'site'/asset, output/asset)
+    footer = (root/'site/footer.html').read_text(encoding='utf-8')
+    for name in ('index.html', 'guide.html', 'csv.html'):
+        page = (root/'site'/name).read_text(encoding='utf-8')
+        (output/name).write_text(page.replace('<!-- SITE_FOOTER -->', footer), encoding='utf-8')
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
     data=load(root/'examples/synthetic_demo.csv')
     (output/'demo.html').write_text(seal_report(export_html(data)),encoding='utf-8')
     (output/'notices.txt').write_text('\n\n'.join((root/f).read_text(encoding='utf-8') for f in ['LICENSE','THIRD_PARTY_NOTICES.md']),encoding='utf-8')
     build_reference(root,output)
-    build_review(root,output)
+    build_review(root,output,footer)
     build_installer(root,output)
     if source is None and windows is None:
         index=output/'index.html'
