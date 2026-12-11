@@ -2,7 +2,7 @@
 
 ## Automated coverage
 
-48 Python unittest cases: SQL schema/corruption, dynamic zone names, timestep priority, warmup exclusion, leap calendar, missing samples, Fahrenheit/Kelvin conversion, energy conservation, unequal intervals, duplicate/overlapping records, bounded candidates, comfort-constrained selection, no false winner, HTTP upload/report export, local origin checks, path restrictions and escaped report data.
+54 Python unittest cases: SQL schema/corruption, dynamic zone names, timestep priority, warmup exclusion, leap calendar, missing samples, Fahrenheit/Kelvin conversion, energy conservation, unequal intervals, duplicate/overlapping records, bounded candidates, comfort-constrained selection, no false winner, HTTP upload/report export, local origin checks, path restrictions and escaped report data.
 
 Node tests include localization, direction, constrained selection and weighted monthly temperatures, summed interval energy, date filters, day/night selection and separate calendar years.
 
@@ -39,3 +39,7 @@ Uploaded the two-zone OSM and EPW via the local API, simulated three annual case
 ## UI status
 
 Verified the local static site in the in-app browser, including English default, Persian switching, the zero-hour case with no eligible design, and the 168-hour offline sample. Hiding one zone and selecting daytime persisted when switching back to English. Two temperature paths and both load bars remained visible. A separate live desktop file chooser and an independent Windows installation are still unverified. HTTP upload and standalone report export are tested.
+
+## Greenhouse Lab 0.3 — standalone regression
+
+A single-zone test enclosure named Bay A West was adapted from a 40 m² box with added glazing, no thermostat and no ideal loads. It retained stale output requests for the old zone name. The new wildcard request supplied the actual zone data. Baseline and combined four-unit water mass plus seasonal screen simulations both covered 8,760 hours. HVAC loads were zero, as expected. Peak temperature fell from 51.61 to 36.19 °C and degree-hours outside 5–35 °C fell from 29,825.58 to 97.70. This is a functional test with a permissive 8,760-hour allowance. Both cases exceed a 24-hour allowance (3,857.17 and 236.50 hours). The test geometry and weather are local fixtures. These values do not predict the performance of other greenhouses.
