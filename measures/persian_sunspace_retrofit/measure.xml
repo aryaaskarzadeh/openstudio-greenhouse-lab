@@ -1,0 +1,191 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>persian_sunspace_retrofit</name>
+  <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
+  <version_id>20175d9c-2109-4836-9631-c54fd85b6c15</version_id>
+  <version_modified>2026-12-08T16:35:32Z</version_modified>
+  <xml_checksum>182031C2</xml_checksum>
+  <class_name>PersianSunspaceRetrofit</class_name>
+  <display_name>Persian Sunspace Thermal Mass and Seasonal Shade</display_name>
+  <description>Add equivalent water-barrel thermal mass and optional retractable summer shading to a selected sunspace zone.</description>
+  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. Fixed exterior glazing only; operable windows remain uncovered.</modeler_description>
+  <arguments>
+    <argument>
+      <name>sunspace_zone</name>
+      <display_name>Sunspace thermal zone</display_name>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>true</model_dependent>
+      <choices>
+        <choice>
+          <value>Select a thermal zone</value>
+          <display_name>Select a thermal zone</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>mass_type</name>
+      <display_name>Thermal mass preset</display_name>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>water</default_value>
+      <choices>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+        <choice>
+          <value>water</value>
+          <display_name>water</display_name>
+        </choice>
+        <choice>
+          <value>concrete</value>
+          <display_name>concrete</display_name>
+        </choice>
+        <choice>
+          <value>brick</value>
+          <display_name>brick</display_name>
+        </choice>
+        <choice>
+          <value>stone</value>
+          <display_name>stone</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>count</name>
+      <display_name>Number of equivalent units</display_name>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>4</default_value>
+    </argument>
+    <argument>
+      <name>liters_each</name>
+      <display_name>Volume per unit (liters)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>200</default_value>
+    </argument>
+    <argument>
+      <name>diameter_m</name>
+      <display_name>Equivalent diameter (m)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.58</default_value>
+    </argument>
+    <argument>
+      <name>solar_transmittance</name>
+      <display_name>Summer shade solar transmittance</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.1</default_value>
+    </argument>
+    <argument>
+      <name>solar_reflectance</name>
+      <display_name>Summer shade solar reflectance</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.5</default_value>
+    </argument>
+    <argument>
+      <name>seasonal_shade</name>
+      <display_name>Add seasonal exterior shade</display_name>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>replace_existing</name>
+      <display_name>Replace existing fixed-window shading controls</display_name>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>summer_start</name>
+      <display_name>summer_start (MM-DD)</display_name>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>03-23</default_value>
+    </argument>
+    <argument>
+      <name>summer_end</name>
+      <display_name>summer_end (MM-DD)</display_name>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>10-31</default_value>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>HVAC.Distribution</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ModelMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Measure Language</name>
+      <value>Ruby</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Intended Software Tool</name>
+      <value>OpenStudio Application</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Intended Software Tool</name>
+      <value>Parametric Analysis Tool</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>0CF8C144</checksum>
+    </file>
+    <file>
+      <filename>retrofit.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>resource</usage_type>
+      <checksum>7320C9EB</checksum>
+    </file>
+  </files>
+</measure>
