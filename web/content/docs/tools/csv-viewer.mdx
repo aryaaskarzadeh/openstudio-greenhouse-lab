@@ -1,0 +1,22 @@
+---
+title: CSV viewer
+description: Open an hourly EnergyPlus CSV in the browser for a quick look at zone temperatures. Optional, and processed only on your device.
+icon: Sheet
+---
+
+The [CSV viewer](/csv.html) charts the hourly CSV that Performance Report exports, or another EnergyPlus CSV. The file is read in your browser and never uploaded.
+
+## Get a CSV
+
+Run [Performance Report](/docs/measures/performance-report) in OpenStudio, open its HTML report in a browser and click **Export hourly CSV**. The file contains every zone of the selected weather period. A [sample CSV](/example.csv) is available to try the viewer.
+
+## What it accepts
+
+- One UTF-8, comma-delimited file with a `Date/Time` or `timestamp` column.
+- `Zone Mean Air Temperature [C]` or `[F]` for at least one zone.
+- One continuous hourly weather run with interval-end timestamps.
+- Up to 12 MB, 8,784 rows, 100 zones and 200 recognized series.
+
+°F is converted to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are left out.
+
+An HTML report saved from the viewer contains the parsed series and zone names: treat it as project data when you share it. For equipment and schedules, use the measure inside OpenStudio.

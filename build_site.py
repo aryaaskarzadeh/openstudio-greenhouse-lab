@@ -10,7 +10,7 @@ import textwrap
 import sys
 import shutil
 import zipfile
-import zlib
+
 from pathlib import Path
 from persian_sunspace.data import load
 from persian_sunspace.server import export_html
@@ -40,7 +40,7 @@ def build_installer(root, output):
             data[f'{folder}/{filename}'] = base64.b64encode(raw).decode('ascii')
     raw = json.dumps(data, sort_keys=True, separators=(',', ':')).encode('ascii')
     script = (root / 'persian_sunspace/installer.py').read_text(encoding='utf-8')
-    script = script.replace('BUNDLE = ""', 'BUNDLE = ' + repr(base64.b85encode(zlib.compress(raw, 9)).decode('ascii')), 1)
+    script = script.replace('BUNDLE = ""', 'BUNDLE = ' + repr(base64.b85encode(raw).decode('ascii')), 1)
     script = script.replace('DIGEST = ""', 'DIGEST = "' + hashlib.sha256(raw).hexdigest() + '"', 1)
     license_text = (root / 'LICENSE').read_text(encoding='utf-8')
     body = (script + '\n' + textwrap.indent(license_text, '# ')).encode('utf-8')
@@ -81,9 +81,9 @@ def build_review(root, output, footer):
         digest = hashlib.sha256(script.replace('__START_FA__', mode).encode()).digest()
         allowed.append("'sha256-" + base64.b64encode(digest).decode() + "'")
     home = output/'csv.html'
-    home.write_text(home.read_text(encoding='utf-8').replace("script-src 'self';", "script-src 'self' " + ' '.join(allowed) + ';'), encoding='utf-8')
+    home.write_text(home.read_text(encoding='utf-8').replace("script-src 'self';", "script-src 'self' " + ' '.join(allowed) + ';'), encoding='utf-8', newline='\n')
     (output/'lab.js').write_text('window.labTemplate=' + json.dumps(offline) +
-        ';\nwindow.labExample=' + json.dumps(sample) + ';\n' + app, encoding='utf-8')
+        ';\nwindow.labExample=' + json.dumps(sample) + ';\n' + app, encoding='utf-8', newline='\n')
     template = template.replace('__START_FA__', """(()=>{try{const lang=new URLSearchParams(location.search).get('lang');
       return (lang||localStorage.getItem('ost-language'))==='fa'}catch{return false}})()""")
     template = template.replace('</script>', """
@@ -101,8 +101,8 @@ def build_review(root, output, footer):
     @font-face{font-family:Geist;src:url(geist-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
     @font-face{font-family:Vazir;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}""")
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
-        '<a class="brand" dir="ltr" href="index.html"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
-        '<a href="guide.html#step5" data-fa="آموزش">Docs</a>')
+        '<a class="brand" dir="ltr" href="/"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
+        '<a href="/docs/quickstart#step5" data-fa="آموزش">Docs</a>')
     for warm, green in (
         ('#975615', '#176849'), ('#efb574', '#79d7aa'),
         ('#fff7e9', '#ecf7f0'), ('#33271c', '#183326'),
@@ -124,18 +124,24 @@ def build_review(root, output, footer):
         context = (f'<div class="row context"><span data-fa="{title_fa}">{title}</span>'
                    f'<a id="rangeLink" class="switch" data-target="{other}.html" href="{other}.html" data-fa="{action_fa}">{action}</a></div>')
         demo = template.replace('</header>', '</header>'+context,1).replace('__GREENHOUSE_DATA__',payload)
-        (output/(path+'.html')).write_text(seal_report(demo), encoding='utf-8')
+        (output/(path+'.html')).write_text(seal_report(demo), encoding='utf-8', newline='\n')
 
 
-    with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w',zipfile.ZIP_DEFLATED) as z:
+    # Same bytes on every machine: LF line endings, a fixed timestamp and order.
+    def add(z, path, name):
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, path.read_bytes().replace(b'\r\n', b'\n'))
+    with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w') as z:
         for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit'):
             for path in sorted((root/'measures'/folder).rglob('*')):
                 if path.is_file() and path.suffix in ('.rb','.xml') and not path.is_symlink():
-                    z.write(path,path.relative_to(root/'measures'))
-        z.write(root/'LICENSE','LICENSE')
-        z.write(output/'Studio-01.osm','Studio-01.osm')
-        z.write(output/'START.txt','START.txt')
-        z.write(output/'measures.json','measures.json')
+                    add(z, path, path.relative_to(root/'measures').as_posix())
+        add(z, root/'LICENSE', 'LICENSE')
+        add(z, output/'Studio-01.osm', 'Studio-01.osm')
+        add(z, output/'START.txt', 'START.txt')
+        add(z, output/'measures.json', 'measures.json')
 
 STUDIO_HASH = "4d472223ae66b562915f9f4e765d115223b39f11166907659e61c4433fc9c939"
 
@@ -173,7 +179,7 @@ def build_manual(output, origin):
                 end = block.index('<div class="walk">', start)
                 setup, block = block[start:end], block[:start] + block[end:]
             title, *items=localized(block,fa)
-            lines += [f'## {title}', '', f'[OpenStudio](/guide.html?lang={"fa" if fa else "en"}#{key})', '']
+            lines += [f'## {title}', '', f'[OpenStudio]({"/fa" if fa else ""}/docs/quickstart#{key})', '']
             route = re.search(r'<bdi dir="ltr">([^<]+)</bdi>',block)
             if route:
                 lines += ['\x60'+unescape(route[1])+'\x60', '']
@@ -191,7 +197,7 @@ def build_manual(output, origin):
                 lines.extend([f'![{title}](/{shot[1]})',''])
         # Port of absolutizeMarkdownUrls, apps/docs/src/lib/llm-intro.ts.
         text='\n'.join(lines).replace('](/',']('+origin+'/')
-        (output/file).write_text(text,encoding='utf-8')
+        (output/file).write_text(text,encoding='utf-8', newline='\n')
         result.append(text)
     return '\n'.join(result)
 
@@ -245,17 +251,17 @@ def build_reference(root, output, origin):
             manual.append(f"- {name} ({a['type']}, default {a['default']}, Studio 01 {val}): {full}")
             body.append('<div class="field" id="arg-'+name+'"><div dir="ltr"><strong>'+escape(a['display_name'])+'</strong> <code>'+escape(val)+'</code></div><p data-fa="'+escape(descriptions[name],quote=True)+'">'+escape(full)+'</p></div>')
         body.append('</details>')
-    (output/'measures.json').write_text(json.dumps({'model':'Studio-01.osm','sdk':'3.11.0','steps':registry},indent=2)+'\n',encoding='utf-8')
-    (output/'llms-full.txt').write_text('\n'.join(manual)+'\n',encoding='utf-8')
+    (output/'measures.json').write_text(json.dumps({'model':'Studio-01.osm','sdk':'3.11.0','steps':registry},indent=2)+'\n',encoding='utf-8', newline='\n')
+    (output/'llms-full.txt').write_text('\n'.join(manual)+'\n',encoding='utf-8', newline='\n')
     # Inert data keeps search offline, including on file://, under script-src self.
     for file in ('index.html','guide.html','csv.html'):
         target=output/file
         doc=target.read_text(encoding='utf-8')
         data='<template id="catalog">'+escape(json.dumps(index,ensure_ascii=False))+'</template>'
-        target.write_text(doc.replace('</body>',data+'</body>'),encoding='utf-8')
+        target.write_text(doc.replace('</body>',data+'</body>'),encoding='utf-8', newline='\n')
     page=output/'guide.html'
 
-    page.write_text(page.read_text(encoding='utf-8').replace('<!-- INPUTS -->','\n'.join(body)),encoding='utf-8')
+    page.write_text(page.read_text(encoding='utf-8').replace('<!-- INPUTS -->','\n'.join(body)),encoding='utf-8', newline='\n')
 
 def build(source, windows, output):
     root = Path(__file__).resolve().parent
@@ -270,22 +276,27 @@ def build(source, windows, output):
     for name in ('index.html', 'guide.html', 'csv.html', 'ui.js', 'llms.txt', 'START.txt'):
         page = (root/'site'/name).read_text(encoding='utf-8')
         page = page.replace(DEFAULT_SITE_ORIGIN, origin).replace('<!-- SITE_FOOTER -->', footer)
-        (output/name).write_text(page, encoding='utf-8')
+        (output/name).write_text(page, encoding='utf-8', newline='\n')
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
     data=load(root/'examples/synthetic_demo.csv')
-    (output/'demo.html').write_text(seal_report(export_html(data)),encoding='utf-8')
-    (output/'notices.txt').write_text('\n\n'.join((root/f).read_text(encoding='utf-8') for f in ['LICENSE','THIRD_PARTY_NOTICES.md']),encoding='utf-8')
+    (output/'demo.html').write_text(seal_report(export_html(data)),encoding='utf-8', newline='\n')
+    (output/'notices.txt').write_text('\n\n'.join((root/f).read_text(encoding='utf-8') for f in ['LICENSE','THIRD_PARTY_NOTICES.md']),encoding='utf-8', newline='\n')
     build_reference(root,output,origin)
     build_review(root,output,footer)
     build_installer(root,output)
+    # The OpenStudio setup helper, served beside install.py on the same origin.
+    helper = (root/'persian_sunspace/openstudio_setup.py').read_text(encoding='utf-8').replace(DEFAULT_SITE_ORIGIN, origin)
+    (output/'openstudio.py').write_text(helper, encoding='utf-8', newline=chr(10))
+    digest = hashlib.sha256((output/'openstudio.py').read_bytes()).hexdigest()
+    (output/'openstudio.py.sha256').write_text(digest + '  openstudio.py' + chr(10), encoding='utf-8', newline=chr(10))
     if source is None and windows is None:
         index=output/'index.html'
         page=index.read_text(encoding='utf-8')
         repo='https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab'
         page=page.replace('href="openstudio-greenhouse-lab-source.zip"',f'href="{repo}/archive/refs/heads/main.zip"')
         page=page.replace('href="OpenStudio-Greenhouse-Lab-Windows-x64.zip"',f'href="{repo}/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip"')
-        index.write_text(page,encoding='utf-8')
+        index.write_text(page,encoding='utf-8', newline='\n')
         return
     for archive,dest in [(source,'openstudio-greenhouse-lab-source.zip'),(windows,'OpenStudio-Greenhouse-Lab-Windows-x64.zip')]:
         with zipfile.ZipFile(archive) as z:
@@ -300,7 +311,7 @@ def build(source, windows, output):
                 raise ValueError('Unexpected archive contents')
         if archive == windows:
             index=output/'index.html'
-            index.write_text(index.read_text(encoding='utf-8').replace('href="'+dest+'"','href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/'+dest+'"'),encoding='utf-8')
+            index.write_text(index.read_text(encoding='utf-8').replace('href="'+dest+'"','href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/'+dest+'"'),encoding='utf-8', newline='\n')
         else:
             shutil.copyfile(archive,output/dest)
 

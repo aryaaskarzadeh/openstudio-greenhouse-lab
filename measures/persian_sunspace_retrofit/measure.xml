@@ -3,13 +3,13 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>e134d531-fcfa-480e-bf55-c2217c7e8553</version_id>
-  <version_modified>2026-12-11T14:49:31Z</version_modified>
+  <version_id>66fe314b-6962-44cc-9f67-67c182971c43</version_id>
+  <version_modified>2026-12-11T21:57:54Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
   <description>Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.</description>
-  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. Fixed exterior glazing only; operable windows remain uncovered.</modeler_description>
+  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered.</modeler_description>
   <arguments>
     <argument>
       <name>sunspace_zone</name>
@@ -53,6 +53,25 @@
         <choice>
           <value>stone</value>
           <display_name>stone</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>water_mixing</name>
+      <display_name>Water mixing (water only)</display_name>
+      <description>Only for water. solid keeps still-water conductivity (0.6 W/mK, the original behaviour). mixed uses 6 W/mK to represent natural convection in a barrel, which buffers the daily swing faster.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>solid</default_value>
+      <choices>
+        <choice>
+          <value>solid</value>
+          <display_name>solid</display_name>
+        </choice>
+        <choice>
+          <value>mixed</value>
+          <display_name>mixed</display_name>
         </choice>
       </choices>
     </argument>
@@ -208,13 +227,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>6183AA15</checksum>
+      <checksum>2B962A19</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>0FC67F27</checksum>
+      <checksum>D9313542</checksum>
     </file>
   </files>
 </measure>

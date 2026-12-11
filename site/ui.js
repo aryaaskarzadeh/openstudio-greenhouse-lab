@@ -129,7 +129,7 @@
     hits.replaceChildren();
     for (const [id,en,fa,,key] of matches.slice(0, value ? 39 : 8)) {
       const a = document.createElement('a');
-      a.href = (document.body.classList.contains('manual') ? '' : 'guide.html') + '#' + id;
+      a.href = (document.body.classList.contains('manual') ? '' : '/docs/quickstart') + '#' + id;
       a.textContent = local(en,fa);
       if (key) {
         const c = document.createElement('bdi');

@@ -22,7 +22,7 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 
 [سایت پروژه](https://openstudio-greenhouse-lab.vercel.app/) · [نمونهٔ راهنمای معمار](https://openstudio-greenhouse-lab.vercel.app/review.html)
 
-[آموزش شش‌مرحله‌ای](https://openstudio-greenhouse-lab.vercel.app/guide.html?lang=fa) · [بستهٔ سه مژر](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[آموزش شش‌مرحله‌ای](https://openstudio-greenhouse-lab.vercel.app/fa/docs/quickstart) · [مستندات فارسی](https://openstudio-greenhouse-lab.vercel.app/fa/docs) · [بستهٔ سه مژر](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 برای شروع نیازی به CSV ندارید. ابتدا Performance Report را روی مدل پایه اجرا کنید. در یک کپی، جرم و سایه‌بان و پنجرهٔ تابستانی را امتحان کنید. در همان وضعیت آب‌وهوا، درجه‌ساعت‌های خارج از محدوده و بارهای هر دو فصل را مقایسه کنید. پیشنهادهای راهنما بر اساس قواعد و شواهد ساعتی‌اند و علت را قطعی اثبات نمی‌کنند.
 
@@ -63,6 +63,10 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 ۵. ابزار خط پایه و حداکثر شش حالت را اجرا می‌کند. برنده فقط از بین حالت‌های موفق و مجاز انتخاب می‌شود. گزارش مستقل HTML و مدل‌ها/SQL/IDF/config قابل دریافت‌اند.
 
 همهٔ پردازش‌ها روی رایانهٔ خودت انجام می‌شوند؛ فایل‌ها به سرویس بیرونی ارسال نمی‌شوند. فایل اصلی تغییر نمی‌کند. نتایج در پوشهٔ `OpenStudio-Greenhouse-Lab-Results` کاربر ذخیره می‌شوند.
+
+## سایت و مستندات
+
+سایت و مستندات در پوشهٔ `web/` هستند: یک برنامهٔ Next.js با Fumadocs MDX، Tailwind CSS و shadcn/ui، با همان فناوری و ساختار [مستندات dimah-s3](https://s3.dimah.dev). نسخهٔ انگلیسی در `/` و نسخهٔ فارسی در `/fa` است. هر صفحه در `web/content/docs/<page>.mdx` و ترجمهٔ فارسی آن کنارش در `<page>.fa.mdx` قرار دارد. برای اجرای محلی ابتدا `python build_site.py` و سپس در پوشهٔ `web` دستورهای `pnpm install` و `pnpm dev` را اجرا کنید.
 
 ## استفاده از سورس یا کتابخانه
 

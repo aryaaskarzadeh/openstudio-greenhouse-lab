@@ -1,7 +1,7 @@
 require 'date'
 class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Summer Window'; end
-  def description; 'Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors.'; end
+  def description; 'Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors. Optional minimum and maximum outdoor temperatures stop cold drafts or hot-air intake.'; end
   def modeler_description; 'One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry.'; end
 
   def windows(model)
@@ -22,7 +22,8 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     args << x
     [['fraction','Free area fraction (0 to 1)',0.5],['threshold','Open above greenhouse temperature (C)',26.0],
      ['delta','Minimum indoor minus outdoor temperature (C)',1.0],['height','Effective stack height (m)',1.0],
-     ['wind_limit','Maximum wind speed (m/s)',12.0]].each do |id,label,default|
+     ['wind_limit','Maximum wind speed (m/s)',12.0],
+     ['min_outdoor_c','Minimum outdoor temperature (C)',-100.0],['max_outdoor_c','Maximum outdoor temperature (C)',100.0]].each do |id,label,default|
       x=OpenStudio::Measure::OSArgument.makeDoubleArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(default); args << x
     end
@@ -43,6 +44,8 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
       'delta' => 'Required indoor minus outdoor temperature in C, greater than 0 and at most 30.',
       'height' => 'Effective opening height difference in metres, above 0 and up to 100. Use the actual geometry.',
       'wind_limit' => 'Ventilation stops above this outdoor wind speed in m/s, greater than 0 and at most 40.',
+      'min_outdoor_c' => 'Do not ventilate when outdoor air is colder than this, in C (-100 to 100). Default -100 means no limit. Use about 10 to avoid cold drafts on plants in spring and autumn.',
+      'max_outdoor_c' => 'Do not ventilate when outdoor air is warmer than this, in C (-100 to 100). Default 100 means no limit. Must be above the minimum.',
       'start_date' => 'First permitted day, MM-DD. A season may span New Year.',
       'end_date' => 'Last permitted day, MM-DD. Use non-leap dates.',
       'clear_area_m2' => 'Set 0 to use the fraction, or enter measured unobstructed area up to the gross window area.',
@@ -85,6 +88,8 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     end
     fraction,threshold,delta,height,wind=%w[fraction threshold delta height wind_limit].map { |id| runner.getDoubleArgumentValue(id,args) }
     area=runner.getDoubleArgumentValue('clear_area_m2',args)
+    out_min,out_max=%w[min_outdoor_c max_outdoor_c].map { |id| runner.getDoubleArgumentValue(id,args) }
+    raise 'Outdoor temperature limits must be between -100 and 100 C, with the minimum below the maximum.' unless out_min.finite? && out_max.finite? && out_min.between?(-100,100) && out_max.between?(-100,100) && out_min<out_max
     first,last=%w[vent_start_hour vent_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
     raise 'Measured clear area must be between zero and the gross window area.' unless area.finite? && area>=0 && area<=window.grossArea+1e-8
     raise 'Use a free area fraction above 0 and up to 1.' if area.zero? && !(fraction>0 && fraction<=1)
@@ -114,11 +119,14 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     v.setName(name)
     angle=(window.azimuth*180.0/Math::PI+space.directionofRelativeNorth+model.getBuilding.northAxis)%360
     ok=[v.setOpeningArea(opening),v.setOpeningAreaFractionSchedule(schedule),v.setEffectiveAngle(angle),
-        v.setHeightDifference(height),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(delta),v.setMaximumWindSpeed(wind)]
+        v.setHeightDifference(height),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(delta),v.setMaximumWindSpeed(wind),
+        v.setMinimumOutdoorTemperature(out_min),v.setMaximumOutdoorTemperature(out_max)]
     raise 'Failed to set opening parameters.' if ok.include?(false)
     raise 'Cannot attach ventilation to this zone.' if existing.empty? && !v.addToThermalZone(zone)
     previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount==0 && previous.nameString.start_with?(name+' Season')
     runner.registerValue('clear_area_m2',opening)
+    runner.registerValue('min_outdoor_c',out_min)
+    runner.registerValue('max_outdoor_c',out_max)
     runner.registerInfo("Allowed local hours #{first} to #{last}. Temperature and wind limits still apply.")
     runner.registerFinalCondition(format('%s / %s: %.3f m2 free area. Check wind exposure, rain protection and actuator safety separately.',zone.nameString,window.nameString,opening))
     true

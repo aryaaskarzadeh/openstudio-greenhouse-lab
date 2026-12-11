@@ -1,0 +1,374 @@
+"use client";
+
+import { Minus, Plus, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cn } from "cn";
+import type { HoverInfo, ModelData, PartId, SceneHandle, ViewerLabels } from "./model-types";
+
+export type { ModelData, ModelSurface, ViewerLabels, PartId } from "./model-types";
+
+type Vec = [number, number, number];
+type Face = { key: string; pts: Vec[]; style: React.CSSProperties; opacity: number; bias: number };
+
+const W = 720;
+const H = 420;
+const mix = (pct: number, a: string, b: string) => `color-mix(in oklab, ${a} ${pct}%, ${b})`;
+const FG = "var(--color-fd-foreground)";
+const CARD = "var(--color-fd-card)";
+const PRIMARY = "var(--color-fd-primary)";
+const COOL = "var(--cool-color)";
+
+/** The outward normal of a planar polygon, from Newell's method. */
+function normal(pts: Vec[]): Vec {
+  let [x, y, z] = [0, 0, 0];
+  for (let i = 0; i < pts.length; i++) {
+    const [a, b] = [pts[i] as Vec, pts[(i + 1) % pts.length] as Vec];
+    x += (a[1] - b[1]) * (a[2] + b[2]);
+    y += (a[2] - b[2]) * (a[0] + b[0]);
+    z += (a[0] - b[0]) * (a[1] + b[1]);
+  }
+  const l = Math.hypot(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+}
+
+/**
+ * A static, lightweight drawing of the model (SVG, painter's algorithm) from the
+ * south-east. It fills the frame until the 3D chunk has loaded, and stays as the
+ * fallback when WebGL is not available.
+ */
+function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roof: boolean }) {
+  const sunZone = model.zones.find((z) => !z.conditioned)?.name ?? model.zones[0]?.name;
+  const faces = useMemo(() => {
+    const list: Face[] = [];
+    for (const s of model.surfaces) {
+      const sub = !["Wall", "Floor", "RoofCeiling"].includes(s.kind);
+      if (s.kind === "RoofCeiling" && !roof) continue;
+      const glass = sub && !s.kind.includes("Door");
+      const vent = s.kind === "OperableWindow";
+      const sun = s.zone === sunZone;
+      list.push({
+        key: s.name,
+        pts: s.points,
+        style: {
+          fill: glass
+            ? mix(vent ? 35 : 14, PRIMARY, "#9fd3ea")
+            : s.kind === "Floor"
+              ? sun
+                ? mix(18, PRIMARY, mix(10, FG, CARD))
+                : mix(10, FG, CARD)
+              : mix(5, FG, CARD),
+          stroke: mix(vent ? 90 : 32, vent ? PRIMARY : FG, "transparent"),
+        },
+        opacity: glass ? 0.55 : 1,
+        bias: sub ? -0.02 : 0,
+      });
+      if (lab && s.kind === "FixedWindow" && sun) {
+        const n = normal(s.points);
+        list.push({
+          key: `${s.name}-shade`,
+          pts: s.points.map(([x, y, z]) => [x + n[0] * 0.2, y + n[1] * 0.2, z] as Vec),
+          style: { fill: "url(#ph-slats)", stroke: mix(40, FG, "transparent") },
+          opacity: 0.95,
+          bias: -0.05,
+        });
+      }
+    }
+    if (lab) {
+      const floor = model.surfaces.find((s) => s.kind === "Floor" && s.zone === sunZone);
+      if (floor) {
+        const xs = floor.points.map((p) => p[0]);
+        const ys = floor.points.map((p) => p[1]);
+        const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
+        const r = 0.29;
+        const h = 0.2 / (Math.PI * r * r);
+        for (let i = 0; i < 4; i++) {
+          const cx = x0 + ((i + 1) * (x1 - x0)) / 5;
+          const cy = y1 - r - 0.1;
+          const n = 12;
+          const ring = (z: number) => Array.from({ length: n }, (_, k) => [cx + r * Math.cos((2 * Math.PI * k) / n), cy + r * Math.sin((2 * Math.PI * k) / n), z] as Vec);
+          const [bot, top] = [ring(0), ring(h)];
+          for (let k = 0; k < n; k++)
+            list.push({ key: `b${i}-${k}`, pts: [bot[k] as Vec, bot[(k + 1) % n] as Vec, top[(k + 1) % n] as Vec, top[k] as Vec], style: { fill: mix(80, COOL, "white"), stroke: "none" }, opacity: 0.95, bias: 0 });
+          list.push({ key: `b${i}-t`, pts: top, style: { fill: mix(55, COOL, "white"), stroke: mix(60, COOL, "black") }, opacity: 1, bias: -0.01 });
+        }
+      }
+    }
+    return list;
+  }, [model, lab, roof, sunZone]);
+
+  const all = model.surfaces.flatMap((s) => s.points);
+  const range = (i: number) => [Math.min(...all.map((p) => p[i] as number)), Math.max(...all.map((p) => p[i] as number))] as const;
+  const c = [0, 1, 2].map((i) => (range(i)[0] + range(i)[1]) / 2) as Vec;
+  const span = Math.max(...[0, 1, 2].map((i) => range(i)[1] - range(i)[0]));
+  const scale = Math.min(W, H) / (span * 1.25);
+  const [yaw, pitch] = [(-42 * Math.PI) / 180, (25 * Math.PI) / 180];
+  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+  const project = ([x, y, z]: Vec) => {
+    const [dx, dy, dz] = [x - c[0], y - c[1], z - c[2]];
+    const [rx, ry] = [dx * cy - dy * sy, dx * sy + dy * cy];
+    return { x: W / 2 + rx * scale, y: H / 2 + 10 - (dz * cp + ry * sp) * scale, depth: ry * cp - dz * sp };
+  };
+  const drawn = faces
+    .map((f) => {
+      const p = f.pts.map(project);
+      return { f, p, depth: p.reduce((a, q) => a + q.depth, 0) / p.length + f.bias };
+    })
+    .sort((a, b) => b.depth - a.depth);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="ph-slats" width="6" height="5" patternUnits="userSpaceOnUse">
+          <rect width="6" height="5" style={{ fill: mix(25, FG, "transparent") }} />
+          <rect width="6" height="2" style={{ fill: mix(70, FG, "transparent") }} />
+        </pattern>
+      </defs>
+      <ellipse cx={W / 2} cy={H / 2 + 70} rx={W * 0.4} ry={H * 0.2} style={{ fill: mix(7, FG, "transparent") }} />
+      {drawn.map(({ f, p }) => (
+        <polygon key={f.key} points={p.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ")} style={f.style} fillOpacity={f.opacity} strokeWidth={0.9} strokeLinejoin="round" />
+      ))}
+    </svg>
+  );
+}
+
+type Tip = { part: PartId };
+
+/**
+ * The model as an interactive 3D figure. A static SVG fills the frame at once;
+ * the three.js scene (a separate chunk) loads when the figure nears the
+ * viewport, and takes over if WebGL is available. "With Greenhouse Lab" adds
+ * what the measures add: barrels rise, a slatted shade lowers over the fixed
+ * glass and the vent swings open.
+ */
+export function ModelViewer({ model, labels, product = true }: { model: ModelData; labels: ViewerLabels; product?: boolean }) {
+  const [withLab, setWithLab] = useState(product);
+  const [roof, setRoof] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [tip, setTip] = useState<Tip | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const tipEl = useRef<HTMLDivElement>(null);
+  const tipPos = useRef({ x: 0, y: 0 });
+  const handle = useRef<SceneHandle | null>(null);
+  const latest = useRef({ withLab, roof });
+  latest.current = { withLab, roof };
+
+  const placeTip = useCallback(() => {
+    const el = tipEl.current;
+    const host = stage.current;
+    if (!el || !host) return;
+    const { x, y } = tipPos.current;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const px = Math.min(Math.max(8, x - w / 2), host.clientWidth - w - 8);
+    const py = y - h - 14 < 6 ? y + 18 : y - h - 14;
+    el.style.transform = `translate3d(${px.toFixed(0)}px, ${py.toFixed(0)}px, 0)`;
+  }, []);
+
+  useEffect(() => {
+    const host = stage.current;
+    const lay = layer.current;
+    if (!host || !lay) return;
+    let cancelled = false;
+    let started = false;
+    const start = async () => {
+      if (started) return;
+      started = true;
+      try {
+        const probe = document.createElement("canvas");
+        const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+        if (!gl) throw new Error("no webgl");
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        const { createScene } = await import("./model-scene");
+        if (cancelled) return;
+        handle.current = createScene({
+          host,
+          labelLayer: lay,
+          model,
+          labels,
+          lab: latest.current.withLab,
+          roof: latest.current.roof,
+          onContextLost: () => {
+            handle.current?.dispose();
+            handle.current = null;
+            setTip(null);
+            setReady(false);
+            setFailed(true);
+          },
+          onHover: (h: HoverInfo | null) => {
+            if (!h) {
+              setTip(null);
+              return;
+            }
+            tipPos.current = { x: h.x, y: h.y };
+            placeTip();
+            setTip((t) => (t?.part === h.part ? t : { part: h.part }));
+          },
+        });
+        setReady(true);
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    };
+    const io = new IntersectionObserver(
+      (en) => {
+        if (en.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          void start();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(host);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+      handle.current?.dispose();
+      handle.current = null;
+      setReady(false);
+    };
+  }, [model, labels, placeTip]);
+
+  useEffect(() => handle.current?.setLab(withLab), [withLab, ready]);
+  useEffect(() => handle.current?.setRoof(roof), [roof, ready]);
+  useLayoutEffect(() => {
+    if (tip) placeTip();
+  }, [tip, placeTip]);
+
+  const sunZone = model.zones.find((z) => !z.conditioned)?.name;
+  const hasVent = model.surfaces.some((s) => s.kind === "OperableWindow");
+  const hasGlass = model.surfaces.some((s) => s.kind.includes("Window") && s.kind !== "OperableWindow");
+  const hasShade = model.surfaces.some((s) => s.kind === "FixedWindow" && s.zone === sunZone);
+  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
+
+  // Chips and zone cells drive the same highlight and tooltip as hovering the 3D parts.
+  const show = (part: PartId) => {
+    const a = handle.current?.anchorOf(part);
+    handle.current?.setHighlight(part);
+    if (a) {
+      tipPos.current = a;
+      setTip({ part });
+      requestAnimationFrame(placeTip);
+    }
+  };
+  const hide = () => {
+    handle.current?.setHighlight(null);
+    setTip(null);
+  };
+  const hoverProps = (part: PartId) => ({
+    onPointerEnter: () => show(part),
+    onPointerLeave: hide,
+    onFocus: () => show(part),
+    onBlur: hide,
+  });
+
+  const tipText = (() => {
+    if (!tip) return null;
+    if (tip.part.startsWith("zone:")) {
+      const name = tip.part.slice(5);
+      const z = model.zones.find((q) => q.name === name);
+      return { name: labels.zones[name] ?? name, desc: z ? `${z.floor_area_m2} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
+    }
+    return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
+  })();
+
+  const seg = (active: boolean) =>
+    cn(
+      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+      active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
+    );
+  const iconBtn =
+    "grid size-8 place-items-center rounded-lg border border-fd-border bg-fd-card/85 text-fd-muted-foreground shadow-xs backdrop-blur-sm transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-primary";
+
+  return (
+    <figure className="not-prose overflow-hidden rounded-2xl border border-fd-border bg-fd-card" aria-label={labels.figure} dir={labels.dir}>
+      <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
+        <span className="text-sm font-medium">{labels.title}</span>
+        <div role="radiogroup" aria-label={labels.title} className="ms-auto inline-flex rounded-lg bg-fd-muted/70 p-0.5">
+          <button type="button" role="radio" aria-checked={!withLab} className={seg(!withLab)} onClick={() => setWithLab(false)}>
+            {labels.without}
+          </button>
+          <button type="button" role="radio" aria-checked={withLab} className={seg(withLab)} onClick={() => setWithLab(true)}>
+            {labels.with}
+          </button>
+        </div>
+        <button type="button" aria-pressed={roof} className={cn(seg(roof), "border border-fd-border")} onClick={() => setRoof((r) => !r)}>
+          {labels.roof}
+        </button>
+      </div>
+
+      <div
+        ref={stage}
+        dir="ltr"
+        tabIndex={ready ? 0 : -1}
+        role="group"
+        aria-roledescription="3D model"
+        aria-label={`${labels.title}. ${labels.hint}`}
+        className="relative h-[clamp(320px,56vw,540px)] w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset"
+      >
+        <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
+          <Placeholder model={model} lab={withLab} roof={roof} />
+        </div>
+        <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
+        {tip && tipText ? (
+          <div
+            ref={tipEl}
+            dir={labels.dir}
+            role="status"
+            className="pointer-events-none absolute left-0 top-0 z-20 max-w-[15rem] rounded-xl border border-fd-border bg-fd-popover/95 px-3 py-2 text-fd-popover-foreground shadow-lg backdrop-blur"
+          >
+            <span className="block text-xs font-semibold">{tipText.name}</span>
+            {tipText.desc ? <span className="mt-0.5 block text-[11px] leading-snug text-fd-muted-foreground">{tipText.desc}</span> : null}
+          </div>
+        ) : null}
+        <p className="pointer-events-none absolute bottom-2 start-3 z-10 max-w-[calc(100%-9rem)] text-[11px] leading-snug text-fd-muted-foreground" dir={labels.dir}>
+          {failed ? labels.unavailable : labels.hint}
+        </p>
+        {ready ? (
+          <div className="absolute bottom-2 end-2 z-20 flex gap-1.5" dir="ltr">
+            <button type="button" className={iconBtn} aria-label={labels.zoomOut} onClick={() => handle.current?.zoomBy(1.25)}>
+              <Minus className="size-4" />
+            </button>
+            <button type="button" className={iconBtn} aria-label={labels.zoomIn} onClick={() => handle.current?.zoomBy(0.8)}>
+              <Plus className="size-4" />
+            </button>
+            <button type="button" className={iconBtn} aria-label={labels.reset} onClick={() => handle.current?.reset()}>
+              <RotateCcw className="size-4" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <figcaption className="border-t border-fd-border text-xs">
+        {ready ? (
+          <div className="flex flex-wrap gap-1.5 border-b border-fd-border px-3 py-2">
+            {chips.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none"
+                {...hoverProps(p)}
+              >
+                {labels.parts[p as keyof ViewerLabels["parts"]].name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="grid grid-cols-2 gap-px bg-fd-border sm:grid-cols-4">
+          {model.zones.map((z) => (
+            <div key={z.name} tabIndex={ready ? 0 : undefined} className="bg-fd-card px-3 py-2 outline-none focus-visible:bg-fd-muted/60" {...(ready ? hoverProps(`zone:${z.name}`) : {})}>
+              <span className="font-medium text-fd-foreground">{labels.zones[z.name] ?? z.name}</span>
+              <span className="block text-fd-muted-foreground" dir="ltr">
+                {z.floor_area_m2} m² · {z.conditioned ? labels.conditioned : labels.free}
+              </span>
+            </div>
+          ))}
+          <div className="bg-fd-card px-3 py-2 sm:col-span-2">
+            <span className="text-fd-muted-foreground">{withLab ? `${labels.barrels} · ${labels.shade} · ${labels.vent}` : labels.area}</span>
+          </div>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}

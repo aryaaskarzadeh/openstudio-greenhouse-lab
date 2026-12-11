@@ -1,0 +1,75 @@
+---
+title: Installation
+description: Install the three measures into My Measures with one command, with Python, with pip, or by copying them from the ZIP.
+icon: Download
+---
+
+The installer puts the three measure folders into the **My Measures** directory of **OpenStudio Application**. It checks for the desktop app first and stops with an error if it cannot find it: the SDK alone is not enough. It never opens a project, runs Ruby, edits a model or sends data anywhere.
+
+## With uv
+
+With [uv](https://docs.astral.sh/uv/) installed, run this in a terminal:
+
+<InstallCommand />
+
+Look for **3/3 verified**. Reopen OpenStudio and search **My Measures** for **Greenhouse Lab**. Existing models stay unchanged.
+
+## With Python
+
+With Python 3.10 or later, [download install.py](/install.py) and run it in your downloads folder. On Windows you can use `py` instead of `python`. The file contains all three measures, so it needs no network after the download.
+
+```bash
+python install.py
+```
+
+Compare the file with its [SHA-256](/install.py.sha256) if you keep a copy.
+
+## With pip
+
+For a reusable `greenhouse-lab` command in your Python environment, run these two commands in order. The first installs the package from GitHub, the second installs the measures.
+
+```bash
+python -m pip install --upgrade https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/archive/refs/heads/main.zip
+greenhouse-lab install
+```
+
+## From the ZIP
+
+Without Python or uv, [download the ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip), extract it, and copy only the three measure folders into the My Measures directory configured in **Preferences**. Keep each `measure.xml` next to its `measure.rb` and keep the `resources` folder. The ZIP also contains `Studio-01.osm`, `START.txt` and the input reference `measures.json`.
+
+## Check, preview and custom paths
+
+`check` verifies without writing anything, and `--dry-run` shows what would change:
+
+<InstallCommand args="check" />
+
+<InstallCommand args="--dry-run" />
+
+- **Custom app location:** append `--app` and the quoted full path to `OpenStudioApp`, or set `OPENSTUDIO_APP`.
+- **Custom library:** append `--measures-dir` and a quoted absolute path, or set `OPENSTUDIO_MEASURES_DIR`. Otherwise the installer reads the Coalition `BCLMeasure` preference and falls back to `~/OpenStudio/Measures`. The directory in use is shown under **Preferences → Change My Measures Directory**.
+- Run as the current user. Avoid administrator or root sessions.
+
+`check` exits with `0` when the measures are current, `3` when they are missing or a recognized older version, and `1` for detection, integrity or file errors.
+
+## Updates and backups
+
+- Reruns skip identical files.
+- Recognized original versions are moved to a new folder under `Greenhouse-Lab-Backups`, next to My Measures, before they are replaced. Use `--backup-dir` for another location on the same drive.
+- For other versions with matching IDs, review your local changes before adding `--update`.
+- Unknown IDs, unexpected files and linked destinations are rejected, never overwritten.
+
+To restore, close the app, move the new folders out of My Measures and put the saved folders back. Keep the teaching model and your EPW outside the library.
+
+## Troubleshooting
+
+<Accordions>
+  <Accordion title="The measures do not appear in My Measures">
+    Check for an extra folder left by the ZIP between My Measures and the measure folders: the path from My Measures should end in `greenhouse_performance_report/measure.rb`. If you have several OpenStudio versions, check the directory configured in the one you opened.
+  </Accordion>
+  <Accordion title="The installer cannot find OpenStudio">
+    Install OpenStudio Application, not only the SDK, or pass the executable with `--app`. The installer stops instead of guessing.
+  </Accordion>
+  <Accordion title="The installer refuses to replace a folder">
+    The folder has an unknown ID, unexpected files, or is a link. Move it aside yourself after checking what it contains.
+  </Accordion>
+</Accordions>

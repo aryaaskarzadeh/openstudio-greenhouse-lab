@@ -3,12 +3,12 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>54c80a6f-32e0-46a9-8196-4359b9c65887</version_id>
-  <version_modified>2026-12-11T14:49:32Z</version_modified>
+  <version_id>b590dc65-ae6f-4f60-8e4b-830e7dd0ae5f</version_id>
+  <version_modified>2026-12-11T21:57:53Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
-  <description>Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors.</description>
+  <description>Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors. Optional minimum and maximum outdoor temperatures stop cold drafts or hot-air intake.</description>
   <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry.</modeler_description>
   <arguments>
     <argument>
@@ -69,6 +69,24 @@
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>12</default_value>
+    </argument>
+    <argument>
+      <name>min_outdoor_c</name>
+      <display_name>Minimum outdoor temperature (C)</display_name>
+      <description>Do not ventilate when outdoor air is colder than this, in C (-100 to 100). Default -100 means no limit. Use about 10 to avoid cold drafts on plants in spring and autumn.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>-100</default_value>
+    </argument>
+    <argument>
+      <name>max_outdoor_c</name>
+      <display_name>Maximum outdoor temperature (C)</display_name>
+      <description>Do not ventilate when outdoor air is warmer than this, in C (-100 to 100). Default 100 means no limit. Must be above the minimum.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>100</default_value>
     </argument>
     <argument>
       <name>start_date</name>
@@ -143,7 +161,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>708B9D44</checksum>
+      <checksum>5CC187DF</checksum>
     </file>
   </files>
 </measure>

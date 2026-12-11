@@ -47,7 +47,7 @@ class SiteTest(unittest.TestCase):
             page = (self.out/file).read_text(encoding='utf-8')
             self.assertIn('href="dimah.css"', page)
             entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
-            self.assertEqual(len(entries),31)
+            self.assertEqual(len(entries),36)
             for key, label, fa, help_text in entries:
                 self.assertIn('id="arg-'+key+'"',guide)
                 self.assertTrue(label and fa and help_text)
@@ -75,7 +75,8 @@ class SiteTest(unittest.TestCase):
     def test_links_and_demo(self):
         page = (self.out / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('filePick', page)
-        self.assertIn('guide.html', page)
+        self.assertIn('href="/docs/quickstart', page)
+        self.assertNotIn('href="guide.html', page)
         guide = (self.out / 'guide.html').read_text(encoding='utf-8')
         self.assertEqual(guide.count('class="panel"'), 6)
         self.assertIn('Export hourly CSV', guide)
@@ -118,7 +119,7 @@ class SiteTest(unittest.TestCase):
         ids = re.findall(r' id="([^"]+)"', guide)
         self.assertEqual(len(ids), len(set(ids)))
         for number in range(1, 7):
-            self.assertIn(f'href="guide.html#step{number}"', home)
+            self.assertIn(f'href="/docs/quickstart#step{number}"', home)
             self.assertIn(f'href="#step{number}"', guide)
             chapter = guide.split(f'id="step{number}"', 1)[1].split('</section>', 1)[0]
             self.assertEqual(chapter.count('<li data-fa='), 3)
@@ -132,6 +133,8 @@ class SiteTest(unittest.TestCase):
         for link in re.findall(r'(?:src|href)="([^"]+)"', page):
             if link.startswith('#'):
                 self.assertIn('id="' + link[1:] + '"', page)
+            elif re.match(r'/(?:fa)?(?:$|[#/]|docs(?:[/#]|$))', link):
+                continue  # a route of the Next.js site, not a file in site-dist
             elif not link.startswith('https://github.com/'):
                 path, _, anchor = link.partition('#')
                 self.assertTrue((self.out / path).is_file(), link)
@@ -148,7 +151,20 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(period['zones']), 2)
         self.assertGreater(max(period['zones'][0]['temp']), data['high'])
         self.assertNotIn('C:\\Users\\', demo)
-        self.assertEqual(json.loads((ROOT / 'vercel.json').read_text())['outputDirectory'], 'site-dist')
+        # The Next.js site in web/ is deployed; it copies site-dist beside its pages
+        # and replaces the old landing and guide, whose URLs redirect to the docs.
+        vercel = json.loads((ROOT / 'vercel.json').read_text())
+        self.assertEqual(vercel['outputDirectory'], 'web/out')
+        self.assertTrue(vercel['buildCommand'].startswith('python3 build_site.py && '))
+        moved = {r['source']: r['destination'] for r in vercel['redirects'] if 'has' not in r}
+        self.assertEqual(moved['/guide.html'], '/docs/quickstart')
+        headers = {h['key']: h['value'] for rule in vercel['headers'] if rule['source'] == '/(.*)' for h in rule['headers']}
+        csp = headers['Content-Security-Policy']
+        for directive in ("object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"):
+            self.assertIn(directive, csp)
+        # Next export needs inline scripts, and the offline reports carry their own meta CSP.
+        self.assertNotIn('script-src', csp)
+        self.assertNotIn('preload', headers['Strict-Transport-Security'])
 
     def test_annual_and_short_report_are_same_simulation(self):
         def period(page):
@@ -183,15 +199,16 @@ class SiteTest(unittest.TestCase):
                 self.assertEqual(archive.read(member), (self.out/member).read_bytes())
             for name in names:
                 src = ROOT if name == 'LICENSE' else ROOT / 'measures'
-                self.assertEqual(archive.read(name), (src / name).read_bytes())
+                # The ZIP stores LF line endings whatever the checkout uses.
+                self.assertEqual(archive.read(name), (src / name).read_bytes().replace(b'\r\n', b'\n'))
 
     def test_agent_reference_and_sample(self):
         meta = json.loads((self.out/'measures.json').read_text(encoding='utf-8'))
         ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
         guide = (self.out/'guide.html').read_text(encoding='utf-8')
         self.assertNotIn('<!-- INPUTS -->', guide)
-        self.assertEqual([len(x['arguments']) for x in meta['steps']], [13, 11, 7])
-        self.assertEqual(guide.count('class="field"'), 31)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [14, 13, 9])
+        self.assertEqual(guide.count('class="field"'), 36)
         for step in meta['steps']:
             self.assertIn(step['measure_dir_name'], ref)
             for field in step['arguments']:

@@ -1,0 +1,27 @@
+---
+title: For coding agents
+description: Machine-readable entry points, and the workflow an agent should follow when it applies the measures to someone's model.
+icon: Bot
+---
+
+## Entry points
+
+| File | Contents |
+| --- | --- |
+| [llms.txt](/llms.txt) | Short guide: install, files, workflow |
+| [llms-full.txt](/llms-full.txt) | Complete reference with every input |
+| [measures.json](/measures.json) | Argument names, types, defaults and Studio 01 values of the three measures |
+| [guide.md](/guide.md) · [guide-fa.md](/guide-fa.md) | The tutorial as Markdown, in English and Persian |
+| [START.txt](/START.txt) | The quick start shipped in the ZIP |
+
+## Install
+
+Run `uv run <site>/install.py` with uv. Use `check` for read-only verification or `--dry-run` to plan. Offline: `python install.py` with Python 3.10+. OpenStudio Application is required, not only the SDK. Do not pass `--update` for locally edited versions without review.
+
+## Workflow
+
+1. Inspect the user's OSM locally and work on a copy. Ask for the EPW if it is missing. Never infer design temperatures, weather, zone names or a window from the teaching example.
+2. The baseline OSW uses `greenhouse_performance_report` only, after any existing model measures. Request a weather run with SQL output. Keep each report before rerunning.
+3. On the copy, test `persian_sunspace_retrofit` and `greenhouse_window_control` independently, then together. Put `greenhouse_performance_report` last. Resolve model-dependent choices against the real model. A positive clear area overrides the fraction. Hours are local and end-exclusive; a later start means overnight. Do not duplicate AirflowNetwork or an existing ventilation path.
+4. Check `eplusout.err` and the report's completeness. Compare sensible heating and cooling kWh, peak, hot and cold hours and degree-hours at the same weather, schedules and per-zone limits. A low combined load does not mean both zones meet their limits. Do not claim causation from one point, read one window's flow from an aggregate, or claim a universal optimum.
+5. No structural, actuator, rain or crop safety assessment is included. No winter cross-mixing or geometry is created.

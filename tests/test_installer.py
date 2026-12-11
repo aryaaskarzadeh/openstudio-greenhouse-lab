@@ -117,6 +117,35 @@ class InstallerTest(unittest.TestCase):
         self.invoke("--update", expected=1)
         self.assertEqual(tmp.read_bytes(), b"private")
 
+    def test_previous_release_upgrades_without_update_flag(self):
+        # The v0.4.0 Performance Report, as git stores it, is a known release.
+        shown = subprocess.run(["git", "show", "4a05509:measures/greenhouse_performance_report/measure.rb"],
+                               cwd=Path(__file__).resolve().parents[1], capture_output=True)
+        if shown.returncode:
+            self.skipTest("git history unavailable")
+        xml = subprocess.run(["git", "show", "4a05509:measures/greenhouse_performance_report/measure.xml"],
+                             cwd=Path(__file__).resolve().parents[1], capture_output=True, check=True).stdout
+        self.invoke()
+        folder = self.root / "greenhouse_performance_report"
+        (folder / "measure.rb").write_bytes(shown.stdout)
+        (folder / "measure.xml").write_bytes(xml)
+        self.invoke("check", expected=3)
+        self.invoke()
+        self.assertEqual((folder / "measure.rb").read_bytes(), self.payload["greenhouse_performance_report/measure.rb"])
+        backup, = (self.root.parent / "Greenhouse-Lab-Backups").iterdir()
+        self.assertEqual((backup / "greenhouse_performance_report/measure.rb").read_bytes(), shown.stdout)
+
+    def test_desktop_junk_files_are_not_local_changes(self):
+        self.invoke()
+        folder = self.root / "greenhouse_performance_report"
+        for junk in (".DS_Store", "Thumbs.db", "desktop.ini"):
+            (folder / junk).write_bytes(b"added by the file manager")
+        self.invoke("check")
+        self.invoke()
+        self.assertEqual((folder / "Thumbs.db").read_bytes(), b"added by the file manager")
+        (folder / "notes.txt").write_bytes(b"mine")
+        self.invoke(expected=1)
+
     def test_link_refused(self):
         self.root.mkdir(parents=True)
         outside = self.base / "unrelated"

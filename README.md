@@ -12,6 +12,12 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 
 Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python install.py` with Python 3.10+. The script contains the seven measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **3/3** message. Search **My Measures** for **Greenhouse Lab**.
 
+No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py
+```
+
 For a persistent command, run these in a Python environment with pip. The source comes from GitHub.
 
 ```sh
@@ -34,7 +40,7 @@ The measures ZIP includes a purpose-built, weather-free Studio-01.osm for SDK 3.
 
 ### Start with the OpenStudio measures
 
-[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/guide.html) · [Download all three measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all three measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 Run Performance Report on a baseline first. Test Thermal Mass and Shade and Summer Window on a copy. Compare hot and cold degree-hours, peak temperature and sensible loads at the same limits and weather. Select an episode to see the hourly evidence and the next setting to test. The guidance is rule-based and cannot establish causation.
 
@@ -101,6 +107,20 @@ Ranking uses the sum of sensible heating and cooling in the selected target zone
 An OSM does not carry separate workflow measures. Optional cross-mixing is added at the EnergyPlus stage and is present in the generated IDF. Keep that IDF and configuration with the OSM. For a native ModelMeasure, see [the retrofit measure](measures/persian_sunspace_retrofit). The Python namespace remains `persian_sunspace` for compatibility.
 
 ## Development
+
+### Website
+
+The site and documentation live in `web/`: a Next.js app with Fumadocs MDX, Tailwind CSS and shadcn/ui on Base UI, built on the same stack and structure as the [dimah-s3 docs](https://s3.dimah.dev). It is a static export in English (`/`) and Persian (`/fa`). Each docs page is `web/content/docs/<page>.mdx` with its translation next to it as `<page>.fa.mdx`. `python build_site.py` still generates the installer, the native ZIP, the offline reports and the agent files; the web build copies them beside its pages.
+
+```sh
+python build_site.py
+cd web
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build    # static export in web/out
+```
+
+### Tests
 
 Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build the static site using `python build_site.py source.zip windows.zip site-dist` with the release archives. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
 

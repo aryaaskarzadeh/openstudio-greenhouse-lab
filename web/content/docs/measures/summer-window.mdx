@@ -1,0 +1,37 @@
+---
+title: Summer Window
+description: Ventilate a greenhouse through one of its real operable windows, only when it is warmer than outdoors and the wind permits.
+icon: Wind
+---
+
+`OpenStudio Measures → Greenhouse Lab - Summer Window` · folder `greenhouse_window_control`
+
+A model measure that adds controlled natural ventilation through an **existing** exterior operable window. Skip it if the model already has ventilation, AirflowNetwork or another zone ventilation object.
+
+## How the opening is controlled
+
+The window opens in a simulated hour when all of these hold:
+
+- the date is inside the season (`start_date` to `end_date`, `MM-DD`),
+- the hour is inside the daily window (`vent_start_hour` to `vent_end_hour`, simulation time, end hour excluded; a later start than end means overnight),
+- the greenhouse is above `threshold`,
+- indoors is warmer than outdoors by at least `delta`,
+- the wind is below `wind_limit`,
+- the outdoor air is between `min_outdoor_c` and `max_outdoor_c` (defaults -100 and 100 C, so no limit). Set the minimum to about 10 C to avoid cold drafts on plants in spring and autumn.
+
+The flow is driven by wind and stack effect through one **equivalent opening** in the zone. Its area is `clear_area_m2` when positive, otherwise the window's gross area times `fraction`. `height` is the effective stack height.
+
+## What it does not do
+
+- It does not cut new openings or change the window's geometry.
+- It does not replace AirflowNetwork, and it refuses models that use it.
+- It adds no winter heat transfer between the greenhouse and the house.
+- A schedule value of 1 permits ventilation; it does not guarantee a flow. Check the airflow in Performance Report.
+
+Measure the real free area of the opening. A window's frame area overstates what passes through it.
+
+## Inputs
+
+<MeasureArguments measure="greenhouse_window_control" lang="en" />
+
+The **Studio 01** column is the value used in the [tutorial](/docs/quickstart#step3).

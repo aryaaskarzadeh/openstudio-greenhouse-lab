@@ -1,0 +1,50 @@
+---
+title: Introduction
+description: Native OpenStudio measures for attached sunspaces and standalone greenhouses. Test thermal mass, shade and summer ventilation, and trace a temperature spike to the hour.
+icon: House
+---
+
+import { GraduationCap, Rocket } from "lucide-react";
+
+Greenhouse Lab is a set of three MIT-licensed measures for **OpenStudio Application**. They add thermal mass, seasonal shade and a controlled summer opening to a model, and report each zone's hourly temperature, airflow, schedules and loads side by side.
+
+It is built for architects and energy modellers who work with an attached sunspace or a standalone greenhouse, and who want to know **why** a zone overheated, not only **that** it did.
+
+<Cards>
+  <Card icon={<Rocket />} title="Install" href="/docs/installation">
+    One command with uv, or Python, pip or a ZIP.
+  </Card>
+  <Card icon={<GraduationCap />} title="Studio 01 tutorial" href="/docs/quickstart">
+    Six steps on a small included model, from baseline to a design comparison.
+  </Card>
+</Cards>
+
+## Why Greenhouse Lab
+
+A hot zone does not tell you whether ventilation was available or the window was already open. In a standard workflow you still need to find the matching zone, schedule and airflow outputs, then line them up by hour.
+
+**Performance Report** requests those series and aligns them by hour. Pick a peak and it shows the readings and settings of that hour, and suggests a check or a controlled rerun. It never claims that a correlation proves the cause.
+
+## The three measures
+
+| When you want to | Measure | What you control |
+| --- | --- | --- |
+| Test storage or solar protection | [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade) | Zone, water, concrete, brick or stone, equivalent dimensions, shade season, hours and optical properties |
+| Model a summer opening | [Summer Window](/docs/measures/summer-window) | A real exterior operable window, clear area, indoor threshold, indoor–outdoor difference, stack height, wind cutoff, season and hours |
+| Review a simulation | [Performance Report](/docs/measures/performance-report) | Temperature limits per zone, the zone to open on, a separate room and the report language |
+
+Run **Performance Report** alone on a baseline first. Then test the two model measures on a copy, one at a time, and compare at the same weather and limits.
+
+## What it does not do
+
+- It does not simulate anything on this website or upload your files. Simulations run in your OpenStudio installation.
+- It does not create geometry, cut new openings, replace AirflowNetwork or add winter heat transfer.
+- Water is modelled as equivalent internal mass, without circulation, stratification or evaporation.
+- Plant growth, transpiration, crop yield and structural loading are outside its scope.
+- Suggestions are rule-based. They point to the next test, not to a proven cause or a global optimum.
+
+See [Validation and limits](/docs/validation) for the test runs behind the examples.
+
+## For coding agents
+
+Every input, default and teaching value is in [measures.json](/measures.json). Start from [llms.txt](/llms.txt), or read [For coding agents](/docs/agents) for the workflow agents should follow.

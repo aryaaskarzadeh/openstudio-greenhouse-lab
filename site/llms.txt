@@ -5,13 +5,16 @@
 ## Install into My Measures
 Run uv run https://openstudio-greenhouse-lab.vercel.app/install.py with uv. Use check for read-only verification or --dry-run to plan. For offline use, download install.py and run python install.py with Python 3.10+. With the pip package, run greenhouse-lab install. Require OpenStudio Application, not only the SDK. Do not pass --update for locally edited versions without review. The installer never opens a project or sends model data.
 
+## Install OpenStudio itself
+Run uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py to download OpenStudio Application, the OpenStudio SDK or the SketchUp Plug-in in a chosen version from the official GitHub releases, checked against GitHub's SHA-256. Use list app, app --version V, sdk --version V or sketchup --sketchup YEAR. Stable OpenStudio Application releases from 1.9 need a free openstudiocoalition.org account; the helper opens that page instead. Nothing installs silently.
+
 ## Start here
 - [Quickstart in English](https://openstudio-greenhouse-lab.vercel.app/guide.md)
 - [Quickstart in Persian](https://openstudio-greenhouse-lab.vercel.app/guide-fa.md)
 - [Quick start](https://openstudio-greenhouse-lab.vercel.app/START.txt)
 - [Complete agent reference](https://openstudio-greenhouse-lab.vercel.app/llms-full.txt)
 - [Argument types, defaults and teaching values](https://openstudio-greenhouse-lab.vercel.app/measures.json)
-- [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/guide.html)
+- [Illustrated lessons](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart)
 - [Single kit with Studio-01.osm](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 - [Annual simulated report](https://openstudio-greenhouse-lab.vercel.app/annual.html) — 8760 hourly values, Studio 01. Choose SUNSPACE for temperature and STUDIO for loads.
 - [72-hour simulated report](https://openstudio-greenhouse-lab.vercel.app/review.html)
