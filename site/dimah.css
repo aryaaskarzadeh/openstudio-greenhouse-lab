@@ -1,0 +1,149 @@
+/* dimah-s3 v2.9.5, MIT © 2026 dimah. Static theme adapted from apps/docs and @dimah-s3/ui/css/shadcn.css. See notices.txt. */
+:root {
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted-bg: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --neutral-accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.45rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+}
+
+:root[data-theme=dark] {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted-bg: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --neutral-accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/**
+ * @dimah-s3/ui theme tokens ← host shadcn theme.
+ *
+ * Dimah-owned components read `--dimah-s3-*` through the `bg-dimah-s3-*` /
+ * `text-dimah-s3-*` utilities, so the library can be themed on its own. The
+ * tokens are unset by default: each utility falls back to the matching shadcn
+ * variable (`--primary`, `--muted`, …) where it is used, so a nested `.dark`
+ * or theme class reaches dimah-s3 components at any depth. `success` and
+ * `warning` read `--success` / `--warning` when your theme defines them, and
+ * fall back to a green and an amber otherwise.
+ *
+ * Override a token after this import, on `:root` or on any container:
+ *
+ *   :root {
+ *     --dimah-s3-primary: oklch(0.65 0.15 150);
+ *   }
+ *
+ *   .uploads-panel {
+ *     --dimah-s3-card: var(--muted-bg);
+ *   }
+ */
+:root {
+  --dimah-s3-success-default: oklch(0.627 0.194 149.214);
+  --dimah-s3-warning-default: oklch(0.769 0.188 70.08);
+}
+
+:root[data-theme=dark] {
+  --dimah-s3-success-default: oklch(0.723 0.219 149.579);
+  --dimah-s3-warning-default: oklch(0.828 0.189 84.429);
+}
+
+/* `inline` makes each utility resolve the whole chain on the element that
+   uses it, so overrides on a container reach the components inside it. */
+:root, :root[data-theme] {
+  --color-dimah-s3-background: var(--dimah-s3-background, var(--background));
+  --color-dimah-s3-foreground: var(--dimah-s3-foreground, var(--foreground));
+  --color-dimah-s3-card: var(--dimah-s3-card, var(--card));
+  --color-dimah-s3-card-foreground: var(
+    --dimah-s3-card-foreground,
+    var(--card-foreground)
+  );
+  --color-dimah-s3-primary: var(--dimah-s3-primary, var(--primary));
+  --color-dimah-s3-muted: var(--dimah-s3-muted, var(--muted-bg));
+  --color-dimah-s3-muted-foreground: var(
+    --dimah-s3-muted-foreground,
+    var(--muted-foreground)
+  );
+  --color-dimah-s3-border: var(--dimah-s3-border, var(--border));
+  --color-dimah-s3-ring: var(--dimah-s3-ring, var(--ring));
+  --color-dimah-s3-destructive: var(--dimah-s3-destructive, var(--destructive));
+  --color-dimah-s3-success: var(
+    --dimah-s3-success,
+    var(--success, var(--dimah-s3-success-default))
+  );
+  --color-dimah-s3-warning: var(
+    --dimah-s3-warning,
+    var(--warning, var(--dimah-s3-warning-default))
+  );
+}
+
+@keyframes tilt-in {
+    from {
+      opacity: 0;
+      transform: perspective(2400px) translateY(3rem) rotateX(16deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(2400px) translateY(0) rotateX(0) scale(1);
+    }
+  }
+
+  /* Light coming on, spreading down from the top. Set `origin-top`. */
+  @keyframes light-in {
+    from {
+      opacity: 0;
+      transform: scaleY(0.4);
+    }
+  }
+.lights .rays{background-image:conic-gradient(from 150deg at 50% 0%, transparent 0deg, transparent 8deg, color-mix(in oklab,var(--color-fd-primary) 10%, transparent) 12deg, transparent 16deg, transparent 19deg, color-mix(in oklab,var(--color-fd-primary) 16%, transparent) 22deg, transparent 25deg, transparent 27deg, color-mix(in oklab,var(--color-fd-primary) 24%, transparent) 30deg, transparent 33deg, transparent 35deg, color-mix(in oklab,var(--color-fd-primary) 16%, transparent) 38deg, transparent 41deg, transparent 44deg, color-mix(in oklab,var(--color-fd-primary) 10%, transparent) 48deg, transparent 52deg)}

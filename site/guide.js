@@ -51,18 +51,56 @@
 
   const items = [...document.querySelectorAll('.outline a')];
   const sections = items.map(a => $(a.hash.slice(1)));
-  function selectLesson() {
-    const current = sections.find(s => '#' + s.id === location.hash) || sections[0];
+  const image = $('viewer');
+  const label = (en,fa) => lang() ? fa : en;
+  for (const shot of document.querySelectorAll('.enlarge')) {
+    shot.onclick = () => {
+      const el = shot.querySelector('img').cloneNode();
+      el.loading = 'eager';
+      image.querySelector('.photoView').replaceChildren(el);
+      image.querySelector('p').textContent = shot.nextElementSibling.textContent;
+      image.showModal();
+    };
+  }
+  $('closeImage').onclick = () => image.close();
+  image.onclick = e => { if(e.target === image) image.close(); };
+  function anchors(current) {
+    $('anchors').replaceChildren();
+    const areas = [['.walk','Steps','مراحل'],['.shot','Screenshot','تصویر برنامه'],
+      ['.exercise','Exercise','تمرین'],['.verify','Check your work','بررسی نتیجه'],
+      ['.checkpoint','Next lesson','درس بعدی']];
+    for (const [selector,en,fa] of areas) {
+      const target = current.querySelector(selector);
+      if(!target) continue;
+      target.id = current.id + '-' + selector.slice(1);
+      const a = document.createElement('a');
+      a.href = '#' + target.id;
+      a.textContent = label(en,fa);
+      $('anchors').append(a);
+    }
+    const a = document.createElement('a');
+    a.href = '#inputs';
+    a.textContent = label('Input reference','مرجع ورودی‌ها');
+    $('anchors').append(a);
+    document.querySelector('.md').href = lang() ? 'guide-fa.md' : 'guide.md';
+  }
+  function selectLesson(scroll = true) {
+    const key = location.hash.slice(1);
+    const field = key.startsWith('arg-') ? $(key) : null;
+    const current = sections.find(s => key.split('-')[0] === s.id) || sections[0];
     sections.forEach((s,i) => {
       s.hidden = s !== current;
-      if (s === current) items[i].setAttribute('aria-current','location');
+      if (s === current && key !== 'inputs' && !field) items[i].setAttribute('aria-current','location');
       else items[i].removeAttribute('aria-current');
     });
-    if (location.hash && location.hash !== '#top') {
-      const target = location.hash === '#inputs' ? $('inputs') : current;
+    anchors(current);
+    if (field && field.classList.contains('field')) field.closest('details').open = true;
+    if (scroll && key && key !== 'top') {
+      const target = key === 'inputs' ? $('inputs') : field || (current.contains($(key)) && $(key)) || current;
       target.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
-  window.addEventListener('hashchange',selectLesson);
+  window.addEventListener('hashchange', () => selectLesson());
+  document.addEventListener('toolkit-language', () => selectLesson(false));
   selectLesson();
 })();
