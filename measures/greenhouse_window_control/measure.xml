@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>greenhouse_window_control</name>
+  <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
+  <version_id>29deeef8-d7f8-46ed-a7be-72be121d986c</version_id>
+  <version_modified>2026-12-11T12:19:19Z</version_modified>
+  <xml_checksum>A5BD99EA</xml_checksum>
+  <class_name>GreenhouseWindowControl</class_name>
+  <display_name>Greenhouse Lab - Summer Window</display_name>
+  <description>Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors.</description>
+  <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry.</modeler_description>
+  <arguments>
+    <argument>
+      <name>window</name>
+      <display_name>Exterior operable window</display_name>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>true</model_dependent>
+      <choices>
+        <choice>
+          <value>No eligible operable window</value>
+          <display_name>No eligible operable window</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>fraction</name>
+      <display_name>Free area fraction (0 to 1)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.5</default_value>
+    </argument>
+    <argument>
+      <name>threshold</name>
+      <display_name>Open above greenhouse temperature (C)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>26</default_value>
+    </argument>
+    <argument>
+      <name>delta</name>
+      <display_name>Minimum indoor minus outdoor temperature (C)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>1</default_value>
+    </argument>
+    <argument>
+      <name>height</name>
+      <display_name>Effective stack height (m)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>1</default_value>
+    </argument>
+    <argument>
+      <name>wind_limit</name>
+      <display_name>Maximum wind speed (m/s)</display_name>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>12</default_value>
+    </argument>
+    <argument>
+      <name>start_date</name>
+      <display_name>Start (MM-DD)</display_name>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>06-01</default_value>
+    </argument>
+    <argument>
+      <name>end_date</name>
+      <display_name>End (MM-DD)</display_name>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>09-30</default_value>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>HVAC.Ventilation</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ModelMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Measure Language</name>
+      <value>Ruby</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <version>
+        <software_program>OpenStudio</software_program>
+        <identifier>3.11.0</identifier>
+        <min_compatible>3.11.0</min_compatible>
+      </version>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>70771B00</checksum>
+    </file>
+  </files>
+</measure>
