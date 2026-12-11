@@ -15,7 +15,7 @@
     "postbuild": "node scripts/flatten-segments.mjs",
     "predev": "node scripts/sync-public.mjs",
     "dev": "next dev",
-    "types:check": "next typegen && tsc --noEmit"
+    "types:check": "next typegen && tsc6 --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

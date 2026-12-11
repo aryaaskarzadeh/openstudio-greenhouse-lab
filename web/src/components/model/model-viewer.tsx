@@ -177,7 +177,9 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
       started = true;
       try {
         const probe = document.createElement("canvas");
-        if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) throw new Error("no webgl");
+        const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+        if (!gl) throw new Error("no webgl");
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
         const { createScene } = await import("./model-scene");
         if (cancelled) return;
         handle.current = createScene({
@@ -187,6 +189,13 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
           labels,
           lab: latest.current.withLab,
           roof: latest.current.roof,
+          onContextLost: () => {
+            handle.current?.dispose();
+            handle.current = null;
+            setTip(null);
+            setReady(false);
+            setFailed(true);
+          },
           onHover: (h: HoverInfo | null) => {
             if (!h) {
               setTip(null);

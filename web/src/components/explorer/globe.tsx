@@ -13,8 +13,9 @@ import type { Dictionary } from "@/lib/dictionary";
 /*
  * An interactive globe: d3-geo's orthographic projection drawn in SVG. Drag or
  * swipe to rotate (the surface follows the pointer), wheel / pinch / buttons
- * to zoom, arrow keys and +/- from the keyboard. It turns slowly until the
- * first touch, and flies to a city when one is chosen. The 110 m coastline is
+ * to zoom, arrow keys and +/- from the keyboard. It starts centred on the
+ * selected city, holds still, and flies to a city when one is chosen. The
+ * 110 m coastline is
  * always present; the sharper 50 m one loads on the first zoom-in and is drawn
  * once the globe holds still.
  */
@@ -63,7 +64,10 @@ export function Globe({
   t: Dictionary["explorer"];
 }) {
   const reduced = useReducedMotion() ?? false;
-  const [view, setView] = useState<View>(HOME);
+  const [view, setView] = useState<View>(() => {
+    const c = cities.find((x) => x.key === selected);
+    return c ? { lon: c.lon, lat: c.lat, zoom: MIN_ZOOM } : HOME;
+  });
   const [settled, setSettled] = useState(true);
   const [hover, setHover] = useState<string | null>(null);
   const [land50, setLand50] = useState<GeoPermissibleObjects | null>(null);
@@ -71,18 +75,18 @@ export function Globe({
 
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const viewRef = useRef<View>(HOME);
+  const viewRef = useRef<View>(view);
   const raf = useRef(0);
   const last = useRef(0);
-  const onScreen = useRef(true);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const motion = useRef({
-    auto: false,
     flight: null as Flight | null,
     dragging: false,
     vx: 0,
     vy: 0,
   });
+  // The wheel zooms only once the globe was clicked or focused, or with Ctrl/Cmd held; otherwise the page scrolls.
+  const wheelOn = useRef(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef({ moved: false, startX: 0, startY: 0, pinch: 0, zoom0: 1 });
 
@@ -123,9 +127,6 @@ export function Globe({
           m.vx *= decay;
           m.vy *= decay;
           active = true;
-        } else if (m.auto && onScreen.current) {
-          v = { ...v, lon: wrap(v.lon + dt * 0.0055) };
-          active = true;
         }
       }
       commit(v);
@@ -140,14 +141,8 @@ export function Globe({
     raf.current = requestAnimationFrame(loop);
   }, [loop]);
 
-  /** Any touch of the globe ends the idle turning. */
-  const interrupt = useCallback(() => {
-    motion.current.auto = false;
-  }, []);
-
   const flyTo = useCallback(
     (to: View) => {
-      interrupt();
       const m = motion.current;
       m.vx = m.vy = 0;
       const from = viewRef.current;
@@ -160,28 +155,17 @@ export function Globe({
       m.flight = { from, to, t0: performance.now(), dur: clamp(600 + dist * 9, 700, 1700) };
       kick();
     },
-    [commit, interrupt, kick, reduced],
+    [commit, kick, reduced],
   );
 
-  // Idle turning, only while the globe is on screen and motion is welcome.
-  useEffect(() => {
-    motion.current.auto = !reduced;
-    const el = box.current;
-    const io = el
-      ? new IntersectionObserver(([entry]) => {
-          onScreen.current = entry.isIntersecting;
-          if (entry.isIntersecting) kick();
-        })
-      : null;
-    if (el) io?.observe(el);
-    kick();
-    return () => {
-      io?.disconnect();
+  useEffect(
+    () => () => {
       cancelAnimationFrame(raf.current);
       raf.current = 0;
       clearTimeout(settleTimer.current);
-    };
-  }, [kick, reduced]);
+    },
+    [],
+  );
 
   // Fly to a city when one is chosen, from the globe or the select.
   const prev = useRef(selected);
@@ -204,13 +188,12 @@ export function Globe({
 
   const zoomBy = useCallback(
     (factor: number) => {
-      interrupt();
       const v = viewRef.current;
       const zoom = clamp(v.zoom * factor, MIN_ZOOM, MAX_ZOOM);
       if (reduced) commit({ ...v, zoom });
       else flyTo({ ...v, zoom });
     },
-    [commit, flyTo, interrupt, reduced],
+    [commit, flyTo, reduced],
   );
 
   // Wheel zoom. It only takes the wheel while there is zoom left to give.
@@ -218,22 +201,22 @@ export function Globe({
     const el = svg.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!wheelOn.current && !e.ctrlKey && !e.metaKey) return;
       const v = viewRef.current;
       const zoom = clamp(v.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), MIN_ZOOM, MAX_ZOOM);
       if (zoom === v.zoom) return;
       e.preventDefault();
-      interrupt();
       motion.current.flight = null;
       commit({ ...v, zoom });
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [commit, interrupt]);
+  }, [commit]);
 
   const unitsPerPx = () => S / (svg.current?.getBoundingClientRect().width || S);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    interrupt();
+    wheelOn.current = true;
     const m = motion.current;
     m.flight = null;
     m.vx = m.vy = 0;
@@ -309,7 +292,6 @@ export function Globe({
       default: return;
     }
     e.preventDefault();
-    interrupt();
     motion.current.flight = null;
     commit(next);
   };
@@ -333,10 +315,36 @@ export function Globe({
       const dist = geoDistance([c.lon, c.lat], [view.lon, view.lat]);
       const p = proj([c.lon, c.lat]);
       if (!p || dist > Math.PI / 2 - 0.03 || p[0] < -20 || p[0] > S + 20 || p[1] < -20 || p[1] > S + 20) return null;
-      return { c, x: p[0], y: p[1], fade: clamp((Math.PI / 2 - dist) / 0.3, 0.25, 1) };
+      // Rounded so the server and the browser print identical coordinates.
+      return { c, x: Math.round(p[0] * 100) / 100, y: Math.round(p[1] * 100) / 100, fade: clamp((Math.PI / 2 - dist) / 0.3, 0.25, 1) };
     })
     .filter((d): d is NonNullable<typeof d> => d !== null)
     .sort((a, b) => Number(a.c.key === selected) - Number(b.c.key === selected));
+
+  // Labels: the selected city always wins, then the hovered one, then the rest
+  // in alphabetical order. A label that would overlap one already placed is hidden.
+  const shownLabels = new Set<string>();
+  {
+    const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+    const order = dots
+      .filter(({ c }) => c.key === selected || hover === c.key || showAll)
+      .sort(
+        (a, b) =>
+          Number(b.c.key === selected) - Number(a.c.key === selected) ||
+          Number(hover === b.c.key) - Number(hover === a.c.key) ||
+          a.c.name.localeCompare(b.c.name),
+      );
+    for (const { c, x, y } of order) {
+      const rad = c.key === selected ? 6 : 4.5;
+      const w = c.name.length * 6.6 + 4;
+      const left = x > S * 0.62;
+      const x0 = left ? x - (rad + 8) - w : x + rad + 8;
+      const bb = { x0: x0 - 2, x1: x0 + w + 2, y0: y - 9, y1: y + 9 };
+      if (placed.some((o) => bb.x0 < o.x1 && bb.x1 > o.x0 && bb.y0 < o.y1 && bb.y1 > o.y0)) continue;
+      placed.push(bb);
+      shownLabels.add(c.key);
+    }
+  }
 
   const cutColor = (cut: number) =>
     `color-mix(in oklab, var(--color-fd-primary) ${Math.round(28 + cut * 72)}%, var(--outdoor-color))`;
@@ -358,12 +366,19 @@ export function Globe({
       tabIndex={0}
       aria-label={`${t.pick}. ${t.mapHint}`}
       onKeyDown={onKeyDown}
+      onFocus={() => (wheelOn.current = true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) wheelOn.current = false;
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") wheelOn.current = false;
+      }}
       className="relative mx-auto aspect-square w-full max-w-[34rem] overflow-hidden rounded-xl border border-fd-border bg-[radial-gradient(circle_at_50%_40%,var(--color-fd-card),var(--color-fd-muted))] outline-none focus-visible:ring-2 focus-visible:ring-fd-primary/50"
     >
       <svg
         ref={svg}
         viewBox={`0 0 ${S} ${S}`}
-        className={cn("absolute inset-0 size-full touch-none select-none", grabbing ? "cursor-grabbing" : "cursor-grab")}
+        className={cn("absolute inset-0 size-full touch-pan-y select-none", grabbing ? "cursor-grabbing" : "cursor-grab")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
@@ -400,7 +415,7 @@ export function Globe({
 
         {dots.map(({ c, x, y, fade }) => {
           const active = c.key === selected;
-          const labelled = active || hover === c.key || showAll;
+          const labelled = shownLabels.has(c.key);
           const left = x > S * 0.62;
           const rad = active ? 6 : 4.5;
           return (

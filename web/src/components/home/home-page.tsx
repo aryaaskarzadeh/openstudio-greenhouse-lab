@@ -300,12 +300,21 @@ export function HomePage({ lang }: { lang: Locale }) {
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
                 <img
-                  src="/results.png"
-                  alt={t.diagnosis.title}
-                  width={1600}
-                  height={1000}
+                  src="/tutorial/report-chart-light.png"
+                  alt={t.diagnosis.imageAlt}
+                  width={2240}
+                  height={1030}
                   loading="lazy"
-                  className="h-auto w-full transition-transform duration-500 motion-safe:group-hover:scale-[1.015]"
+                  className="block h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:hidden"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                <img
+                  src="/tutorial/report-chart.png"
+                  alt={t.diagnosis.imageAlt}
+                  width={2240}
+                  height={1030}
+                  loading="lazy"
+                  className="hidden h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:block"
                 />
               </a>
               <figcaption className="mt-3 text-center text-xs text-fd-muted-foreground">
