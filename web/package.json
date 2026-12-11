@@ -15,8 +15,7 @@
     "postbuild": "node scripts/flatten-segments.mjs",
     "predev": "node scripts/sync-public.mjs",
     "dev": "next dev",
-    "postinstall": "fumadocs-mdx",
-    "types:check": "fumadocs-mdx && next typegen && tsc --noEmit"
+    "types:check": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
