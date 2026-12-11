@@ -1,0 +1,11 @@
+# Modeling assumptions and evidence
+
+Water preset: density 998 kg/m³, specific heat 4180 J/(kg·K), conductivity 0.60 W/(m·K). Count × liters gives inventory. Cylinder side+top give exposed area (base excluded). Equivalent thickness = volume / exposed area, so area × thickness × density × specific heat preserves heat capacity. Four 200 L units store approximately 0.927 kWh per kelvin. The floor footprint must fit the sunspace.
+
+This is an EnergyPlus InternalMass approximation, not fluid stratification, circulation, evaporation, freezing, detailed barrel self-shadowing or an explicit cylinder mesh. Other preset properties are indicative: concrete 2300/880/1.40, brick 1800/840/0.72, stone 2600/790/2.50 (density/specific heat/conductivity in SI). Confirm actual materials and inventory. Split a total inventory over multiple spaces; do not duplicate it per space. Re-running must update only toolkit-owned objects in the selected zone.
+
+Seasonal exterior shading uses a ScheduleRuleset and OnIfScheduleAllows. The warm-season dates are project inputs, not a universal northern-hemisphere rule. Test the effective days against the model's YearDescription.assumedYear; OpenStudio can choose 2006 for a Sunday start even if no explicit year is set. Winter must be 0 and summer 1. Cover only fixed exterior glazing. Existing shading controls require explicit replacement. Operable windows remain unshaded in this simplified model.
+
+An OSM alone does not contain separate workflow EnergyPlus measures. The app can explicitly add balanced cross-mixing using a user-selected existing winter schedule; its complete IDF contains that object. The prepared OSM alone does not contain that EnergyPlus-only addition. Export and retain the complete IDF/config together, or use the provided workflow export when present. Do not quietly omit controls and claim an equivalent model.
+
+EnergyPlus references: [InternalMass](https://bigladdersoftware.com/epx/docs/24-2/input-output-reference/group-thermal-zone-description-geometry.html), [Ideal Loads Air System](https://bigladdersoftware.com/epx/docs/25-1/engineering-reference/ideal-loads-air-system.html). InternalMass represents exposed mass without geometric detail; doubling an already total exposed area would double the intended mass.
