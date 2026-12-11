@@ -6,6 +6,24 @@ Compare shading and thermal storage in a standalone greenhouse or an attached su
 
 [Windows x64 download](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip) · [All downloads](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest) · [MIT license](LICENSE)
 
+## Start inside OpenStudio
+
+[Download the native measures](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/Greenhouse-Lab-OpenStudio-Measures.zip) · [OpenStudio workflow guide](https://openstudiocoalition.org/getting_started/creating_your_model/)
+
+Extract the three measure folders into your **My Measures** directory. Keep each `measure.xml` next to `measure.rb` and preserve the resources folder. Check the directory in OpenStudio Preferences and reopen the model. In the **Measures** tab, add only the steps you need.
+
+| During design | Measure | What you control |
+| --- | --- | --- |
+| Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. |
+| Model a summer opening | Greenhouse Lab - Summer Window | Pick a real exterior operable window, effective opening fraction, indoor threshold, indoor–outdoor difference, stack height, wind cutoff and dates. Skip this step if ventilation is already modeled. |
+| Review a simulation | Greenhouse Lab - Performance Report | Add under Reporting Measures and run the model. Select a period, zone, month and temperature band in the report. Print or switch languages without rerunning. |
+
+For a first pass, add just the report. It requests hourly variables and leaves geometry and HVAC alone. The report shows hourly means, so use timestep output for strict limits. The window measure does not cut new openings, replace AirflowNetwork or add winter heat transfer. It models one equivalent opening in a zone. Confirm the effective area and dates. A window area is not a guaranteed ventilation rate.
+
+The model measures can also be applied to a copy via **Components & Measures → Apply Measure Now**. Avoid applying the same intervention both permanently and as a workflow step. An OSM alone does not carry its workflow. When sharing an OpenStudio project, keep the same-named project folder, measures, weather file and OSW together. Check file references on the receiving machine.
+
+The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The optional local companion below handles batch comparisons. You do not need Python, a separate app or an account to use the native measures.
+
 ## Choose a model
 
 | Project | Choose | How designs are ranked |
@@ -20,7 +38,7 @@ For hourly EPW files under 16 MB with at least 95% temperature coverage per mont
 
 Use one weather run period and a self-contained OSM. A seasonal screen requires eligible exterior fixed glazing. The tool does not model plant growth, transpiration or crop yield. Set temperature limits for your own project.
 
-## Get started
+## Optional companion app
 
 Extract the Windows archive and open `OpenStudioGreenhouseLab.exe`. To start from source with Python 3.10 or later, run `python app.py` from this folder. Alternatively use `pip install .` and launch `openstudio-greenhouse-lab`. English is the default. Choose فارسی for right-to-left navigation. Offline reports include both languages.
 
@@ -36,6 +54,6 @@ An OSM does not carry separate workflow measures. Optional cross-mixing is added
 
 ## Development
 
-Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb`. Build the static site using `python build_site.py source.zip windows.zip site-dist` with the release archives. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
+Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build the static site using `python build_site.py source.zip windows.zip site-dist` with the release archives. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
 
 License MIT. The localization layer adapts code from Dimah Starter and Dimah Portfolio. See the [credits and upstream revisions](THIRD_PARTY_NOTICES.md). OpenStudio and EnergyPlus are separate installations. This is an independent community project.
