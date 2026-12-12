@@ -1,14 +1,16 @@
 import { ImageResponse } from "next/og";
-import { getWorldIndex } from "@/lib/world";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export const dynamic = "force-static";
 const size = { width: 1200, height: 630 };
 
-/** The share image: the mark, the name, and hot hours without and with the measures in six cities. */
+/** The share image: the mark, the name, the home page message, and Studio 01's hot hours without and with the measures. */
 export function GET() {
-  const pick = ["rasht", "tehran", "dubai", "beijing", "almeria", "denver"];
-  const cities = getWorldIndex().cities.filter((c) => pick.includes(c.key));
-  const max = Math.max(...cities.map((c) => c.without.hours_above_35));
+  const read = (f: string) => JSON.parse(readFileSync(join(process.cwd(), "data", "models", f), "utf8"));
+  const without: number = read("studio-01-scenarios.json").scenarios.b0s0v0x0.year.hot_h;
+  const withIt: number = read("studio-01-optimized.json").scenarios.b1s1v1x1.year.hot_h;
+  const barH = (h: number) => Math.max(4, (h / without) * 96);
 
   return new ImageResponse(
     (
@@ -19,7 +21,7 @@ export function GET() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 64,
+          padding: 52,
           background: "linear-gradient(160deg, #0c2a1e 0%, #0a0a0a 70%)",
           color: "white",
           fontFamily: "sans-serif",
@@ -36,33 +38,31 @@ export function GET() {
           <div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>Greenhouse Lab</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 700, lineHeight: 1.08 }}>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 64, fontWeight: 700, lineHeight: 1.08 }}>
             <div style={{ display: "flex" }}>
-              <span style={{ color: "#86dcb1", marginRight: 24 }}>Greenhouse</span>
-              <span>measures</span>
+              <span style={{ color: "#86dcb1" }}>Keep your plants in range</span>
             </div>
-            <div style={{ display: "flex" }}>for OpenStudio</div>
+            <div style={{ display: "flex" }}>all year</div>
           </div>
           <div style={{ display: "flex", fontSize: 30, color: "#b5c2bb" }}>
-            Thermal mass, shade and summer ventilation, tested in 21 cities
+            Free, open-source greenhouse tools for OpenStudio
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 28 }}>
-          {cities.map((c) => (
-            <div key={c.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-              <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 120 }}>
-                <div style={{ width: 26, height: Math.max(4, (c.without.hours_above_35 / max) * 120), background: "#e0574a", borderRadius: 4 }} />
-                <div style={{ width: 26, height: Math.max(4, (c.with.hours_above_35 / max) * 120), background: "#3fae7c", borderRadius: 4 }} />
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 40 }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 24 }}>
+            {[
+              { label: "Without", value: without, color: "#e0574a" },
+              { label: "With Greenhouse Lab", value: withIt, color: "#3fae7c" },
+            ].map((b) => (
+              <div key={b.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: b.color }}>{b.value.toLocaleString("en-US")}</div>
+                <div style={{ width: 120, height: barH(b.value), background: b.color, borderRadius: 6 }} />
+                <div style={{ display: "flex", fontSize: 20, color: "#b5c2bb" }}>{b.label}</div>
               </div>
-              <div style={{ display: "flex", fontSize: 20, color: "#b5c2bb" }}>{c.label}</div>
-            </div>
-          ))}
-          <div style={{ display: "flex", flexDirection: "column", marginLeft: "auto", fontSize: 22, color: "#b5c2bb", gap: 6 }}>
-            <div style={{ display: "flex" }}>Hours above 35 °C per year</div>
-            <div style={{ display: "flex", gap: 16 }}>
-              <span style={{ color: "#e0574a" }}>without</span>
-              <span style={{ color: "#3fae7c" }}>with Greenhouse Lab</span>
-            </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", marginLeft: "auto", fontSize: 26, color: "#b5c2bb", gap: 6 }}>
+            <div style={{ display: "flex" }}>Studio 01: hours above 35 °C per year</div>
           </div>
         </div>
       </div>
