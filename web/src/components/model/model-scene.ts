@@ -7,7 +7,10 @@
  */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, ViewerLabels } from "./model-types";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
+import { surfaceKey, transferPlan } from "./model-xfer";
 
 type V = THREE.Vector3;
 const V3 = THREE.Vector3;
@@ -37,6 +40,20 @@ function newell(p: V[]): V {
 
 function centroid(p: V[]): V {
   return p.reduce((a, q) => a.add(q), new V3()).multiplyScalar(1 / p.length);
+}
+
+/**
+ * A right-handed frame (u, v, n) for a planar part with outward normal n: v is "up" in the part's
+ * plane (the world up direction projected onto it; for a nearly horizontal part a fixed fallback axis,
+ * pointing north), and u = v x n runs along the part. Unlike cross(UP, n), it never degenerates.
+ */
+const FALLBACK_V = new V3(0, 0, -1);
+function frameOf(n: V) {
+  const v = UP.clone().addScaledVector(n, -UP.dot(n));
+  if (v.lengthSq() < 1e-4) v.copy(FALLBACK_V).addScaledVector(n, -FALLBACK_V.dot(n));
+  v.normalize();
+  const u = new V3().crossVectors(v, n).normalize();
+  return { u, v, b: new THREE.Matrix4().makeBasis(u, v, n) };
 }
 
 /** A planar polygon, optionally with holes, as a flat-shaded geometry in 3D. */
@@ -127,8 +144,17 @@ function makePalette(host: HTMLElement, dark: boolean) {
     glass: c(dark ? "#8cc7e0" : "#a8d8ec").lerp(primary, 0.08),
     glassAlpha: dark ? 0.34 : 0.3,
     frame: c(dark ? "#14161a" : "#3a3e43"),
+    alum: c(dark ? "#9ea4ac" : "#7d838a"),
+    xferFrame: c(dark ? "#4a4f56" : "#5a5f66"),
+    louvre: c(dark ? "#a8adb4" : "#8d9298"),
+    warm: c("#ff8a3d"),
     door: c(dark ? "#8b9097" : "#b9a98f"),
-    slat: c(dark ? "#e4dac4" : "#cbbd9a"),
+    screen: c(dark ? "#6b6760" : "#4a4743"),
+    cassette: c(dark ? "#8a867e" : "#57534d"),
+    rail: c(dark ? "#86827b" : "#4f4c48"),
+    hem: c(dark ? "#d2d2d0" : "#b4b6b8"),
+    wood: c(dark ? "#9a7b57" : "#a98660"),
+    soil: c(dark ? "#4a3a2c" : "#4d3b2b"),
     barrel: cool.clone().lerp(c("#ffffff"), 0.35),
     water: cool.clone(),
     sun: c("#ffb938"),
@@ -165,6 +191,65 @@ function glowTexture() {
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Seeded pseudo-random numbers, so the plants look the same on every load. */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A plain-weave solar-screen fabric: 8 x 8 threads per tile, tinted by the material colour. */
+const WEAVE_TILE_M = 0.04;
+function weaveTexture(maxAniso: number) {
+  const N = 64;
+  const P = 8;
+  const c = document.createElement("canvas");
+  c.width = N;
+  c.height = N;
+  const g = c.getContext("2d");
+  if (g) {
+    const rnd = rng(7);
+    g.fillStyle = "#9c9c9c";
+    g.fillRect(0, 0, N, N);
+    for (let iy = 0; iy < N / P; iy++) {
+      for (let ix = 0; ix < N / P; ix++) {
+        const horizontalOver = (ix + iy) % 2 === 0;
+        const x = ix * P;
+        const y = iy * P;
+        const grad = horizontalOver ? g.createLinearGradient(x, y, x, y + P) : g.createLinearGradient(x, y, x + P, y);
+        const lo = 196 + Math.floor(rnd() * 14);
+        const hi = 244 + Math.floor(rnd() * 11);
+        grad.addColorStop(0, `rgb(${lo},${lo},${lo})`);
+        grad.addColorStop(0.5, `rgb(${hi},${hi},${hi})`);
+        grad.addColorStop(1, `rgb(${lo},${lo},${lo})`);
+        g.fillStyle = grad;
+        if (horizontalOver) g.fillRect(x, y + 1, P, P - 2);
+        else g.fillRect(x + 1, y, P - 2, P);
+      }
+    }
+    const img = g.getImageData(0, 0, N, N);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const d = (rnd() - 0.5) * 14;
+      img.data[i] = Math.min(255, Math.max(0, (img.data[i] ?? 0) + d));
+      img.data[i + 1] = Math.min(255, Math.max(0, (img.data[i + 1] ?? 0) + d));
+      img.data[i + 2] = Math.min(255, Math.max(0, (img.data[i + 2] ?? 0) + d));
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = maxAniso;
   return t;
 }
 
@@ -212,10 +297,23 @@ type Lbl = {
   anchor: () => V;
   normal?: V;
   lab?: boolean;
+  /** Shown only in this season. */
+  season?: Season;
   occlude: boolean;
   alpha: number;
   /** Keep the label this many pixels inside the top edge of the canvas. */
   keepTop?: number;
+  /** Collision priority: 0 (zone names) beats 1 (part tags) beats 2 (dimensions, sun, compass). */
+  prio: number;
+  /** Cached size in px, measured once (and again on resize or when the text changes). */
+  w: number;
+  h: number;
+  /** Per-frame scratch: wanted opacity, screen position, and the vertical nudge (target and shown). */
+  want: number;
+  sx: number;
+  sy: number;
+  dyT: number;
+  dy: number;
 };
 
 type Opts = {
@@ -225,6 +323,9 @@ type Opts = {
   labels: ViewerLabels;
   lab: boolean;
   roof: boolean;
+  season: Season;
+  /** Draw the optional winter exchange (transfer openings and air loops). */
+  exchange?: boolean;
   onHover: (h: HoverInfo | null) => void;
   /** The GPU dropped the WebGL context; the caller should fall back to the drawing. */
   onContextLost?: () => void;
@@ -283,9 +384,22 @@ export function createScene(o: Opts): SceneHandle {
   const glassMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const ventMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const frameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  // Roof glazing: its own glass and aluminium, so that they fade with the Roof toggle like the roof itself.
+  const skyGlassMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  const alumMat = new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.45, transparent: true });
+  const gutterMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.4, side: THREE.DoubleSide, transparent: true });
   const ventFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  const xferFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
+  const louvreMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide });
   const doorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide, ...poly });
-  const slatMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, transparent: true, opacity: 0.62, depthWrite: false });
+  const weave = weaveTexture(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  const screenMat = new THREE.MeshStandardMaterial({ map: weave, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
+  const cassetteMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 });
+  const railMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 });
+  const hemMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.7 });
+  const woodMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+  const soilMat = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const plantMat = new THREE.MeshStandardMaterial({ roughness: 0.8, flatShading: true });
   const shellMat = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
   const ribMat = new THREE.MeshStandardMaterial({ roughness: 0.35 });
   const waterMat = new THREE.MeshPhysicalMaterial({ roughness: 0.12, transparent: true, opacity: 0.92, envMapIntensity: 1 });
@@ -334,13 +448,17 @@ export function createScene(o: Opts): SceneHandle {
   const target = new V3(cx, zmax * 0.38, -cy);
   const SLAB = 0.14;
 
+  let wallSolid: THREE.Mesh | null = null;
+  let wallHoled: THREE.Mesh | null = null;
   const base: ModelSurface[] = [];
   const subs: ModelSurface[] = [];
   const seen = new Set<string>();
+  // The wall the sunspace shares with a conditioned room: it can carry transfer openings.
+  const plan = o.exchange ? transferPlan(model) : null;
   for (const s of model.surfaces) {
     if (["Wall", "Floor", "RoofCeiling"].includes(s.kind)) {
       // The same interior wall is exported once per side; draw it once.
-      const key = s.points.map((p) => p.map((c) => c.toFixed(2)).join(",")).sort().join("|");
+      const key = surfaceKey(s);
       if (seen.has(key)) continue;
       seen.add(key);
       base.push(s);
@@ -359,12 +477,25 @@ export function createScene(o: Opts): SceneHandle {
     return l;
   };
 
+  // Roof glass (skylights) and their frames live in roofGroup, so they lift and fade with the roof.
+  const holesFor = (s: ModelSurface, pts: V[], n: V, to2: (p: V) => THREE.Vector2) => {
+    if (s.kind !== "Wall" && s.kind !== "RoofCeiling") return [] as V[][];
+    const outline = pts.map(to2);
+    return wins
+      .filter((w) => w.n.dot(n) > 0.98 && Math.abs(w.pts[0]!.clone().sub(pts[0] as V).dot(n)) < 0.08 && inPoly(to2(centroid(w.pts)), outline))
+      .map((w) => w.pts);
+  };
+  type Eave = { pts: V[]; n: V };
+  const slopedRoofs: Eave[] = [];
   for (const s of base) {
     const pts = s.points.map(to3);
     const m = zm(s.zone);
     const roofy = s.kind === "RoofCeiling";
     const flat = pts.every((p) => Math.abs(p.y - (pts[0] as V).y) < 1e-3);
-    if (roofy && flat) {
+    const first = planar(pts);
+    const holes = holesFor(s, pts, first.n, first.to2);
+    if (roofy && flat && !holes.length) {
+      first.geo.dispose();
       const xs = pts.map((p) => p.x);
       const zs = pts.map((p) => p.z);
       const w = Math.max(...xs) - Math.min(...xs);
@@ -380,16 +511,8 @@ export function createScene(o: Opts): SceneHandle {
       edgeOf(geo, roofLineMat, mesh);
       continue;
     }
-    const { geo, n, to2 } = planar(pts);
-    let holes: V[][] = [];
-    if (s.kind === "Wall") {
-      const outline = pts.map(to2);
-      holes = wins
-        .filter((w) => w.n.dot(n) > 0.98 && Math.abs(w.pts[0]!.clone().sub(pts[0] as V).dot(n)) < 0.08 && inPoly(to2(centroid(w.pts)), outline))
-        .map((w) => w.pts);
-    }
-    const built = holes.length ? planar(pts, holes) : { geo, n, to2 };
-    if (holes.length) geo.dispose();
+    const built = holes.length ? planar(pts, holes) : first;
+    if (holes.length) first.geo.dispose();
     const mat = s.kind === "Floor" ? m.floor : roofy ? m.roof : m.wall;
     const mesh = new THREE.Mesh(built.geo, mat);
     mesh.castShadow = s.kind !== "Floor";
@@ -397,29 +520,48 @@ export function createScene(o: Opts): SceneHandle {
     if (roofy) {
       mesh.userData.roof = true;
       roofGroup.add(mesh);
+      if (!flat) slopedRoofs.push({ pts, n: built.n });
     } else world.add(mesh);
     tag(mesh, `zone:${s.zone}`, true);
     edgeOf(built.geo, roofy ? roofLineMat : lineMat, mesh);
+    if (plan && surfaceKey(s) === surfaceKey(plan.wall)) {
+      // The same wall with the transfer openings cut out: swapped in with Greenhouse Lab, so the
+      // shared wall is drawn once at any time.
+      const cut = plan.openings.map((q) => {
+        const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
+        const [z0, z1] = [q.zc - plan.oh / 2, q.zc + plan.oh / 2];
+        return [plan.at(a0, z0, 0), plan.at(a0, z1, 0), plan.at(a1, z1, 0), plan.at(a1, z0, 0)].map(to3);
+      });
+      const holed = planar(pts, [...holes, ...cut]);
+      const hm = new THREE.Mesh(holed.geo, mat);
+      hm.castShadow = true;
+      hm.receiveShadow = true;
+      hm.visible = false;
+      world.add(hm);
+      tag(hm, `zone:${s.zone}`, true);
+      edgeOf(holed.geo, lineMat, hm);
+      wallSolid = mesh;
+      wallHoled = hm;
+    }
   }
 
   // Windows, doors and the operable vent. Each sits in a frame at the top-centre of its opening.
-  const basis = (n: V) => {
-    const u = new V3().crossVectors(UP, n).normalize();
-    return new THREE.Matrix4().makeBasis(u, UP, n);
-  };
+  // Roof glass (skylights) uses the same code with "up" along the slope, and glazing bars.
+  const basis = (n: V) => frameOf(n).b;
   type Hinged = { hinge: THREE.Group; n: V; centre: V };
   const vents: Hinged[] = [];
   const anchors = new Map<PartId, V>();
   let firstGlass: Win | null = null;
+  const isRoofGlass = (w: Win) => w.n.y > 0.5;
   for (const w of wins) {
-    const b = basis(w.n);
-    const u = new V3().setFromMatrixColumn(b, 0);
+    const { u, v, b } = frameOf(w.n);
+    const roofPart = isRoofGlass(w);
     const c = centroid(w.pts);
-    const topY = Math.max(...w.pts.map((p) => p.y));
-    const pivotPos = new V3(c.x, topY, c.z);
+    const topV = Math.max(...w.pts.map((p) => p.clone().sub(c).dot(v)));
+    const pivotPos = c.clone().addScaledVector(v, topV);
     const loc = w.pts.map((p) => {
       const d = p.clone().sub(pivotPos);
-      return new THREE.Vector2(d.dot(u), d.y);
+      return new THREE.Vector2(d.dot(u), d.dot(v));
     });
     const [lx0, lx1] = [Math.min(...loc.map((p) => p.x)), Math.max(...loc.map((p) => p.x))];
     const [ly0, ly1] = [Math.min(...loc.map((p) => p.y)), Math.max(...loc.map((p) => p.y))];
@@ -430,26 +572,29 @@ export function createScene(o: Opts): SceneHandle {
     pivot.quaternion.setFromRotationMatrix(b);
     const hinge = new THREE.Group();
     pivot.add(hinge);
-    world.add(pivot);
+    (roofPart ? roofGroup : world).add(pivot);
 
     const shape = new THREE.Shape(loc);
     const paneGeo = new THREE.ShapeGeometry(shape);
-    const pane = new THREE.Mesh(paneGeo, isDoor ? doorMat : isVent ? ventMat : glassMat);
+    const pane = new THREE.Mesh(paneGeo, isDoor ? doorMat : isVent ? ventMat : roofPart ? skyGlassMat : glassMat);
     pane.renderOrder = 3;
     if (isDoor) {
       pane.castShadow = true;
       pane.receiveShadow = true;
     }
     tag(pane, isVent ? "vent" : "glass", isDoor);
+    if (roofPart) pane.userData.roof = true;
     hinge.add(pane);
     // Frame: four slim bars around the opening.
-    const t = 0.05;
-    const fm = isVent ? ventFrameMat : frameMat;
-    const bar = (x: number, y: number, bw2: number, bh: number) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bw2, bh, 0.05), fm);
-      m.position.set(x, y, 0);
+    const t = roofPart ? 0.06 : 0.05;
+    const depth = roofPart ? 0.07 : 0.05;
+    const fm = isVent ? ventFrameMat : roofPart ? alumMat : frameMat;
+    const bar = (x: number, y: number, bw2: number, bh: number, bd = depth, z = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw2, bh, bd), fm);
+      m.position.set(x, y, z);
       m.castShadow = true;
       tag(m, isVent ? "vent" : "glass");
+      if (roofPart) m.userData.roof = true;
       hinge.add(m);
     };
     const [fw, fh] = [lx1 - lx0, ly1 - ly0];
@@ -457,62 +602,157 @@ export function createScene(o: Opts): SceneHandle {
     bar((lx0 + lx1) / 2, ly0 + t / 2, fw, t);
     bar(lx0 + t / 2, (ly0 + ly1) / 2, t, fh);
     bar(lx1 - t / 2, (ly0 + ly1) / 2, t, fh);
+    if (roofPart) {
+      // Slim glazing bars run down the slope, a pane about 0.7 m wide between each pair.
+      const nBars = Math.max(0, Math.round(fw / 0.7) - 1);
+      for (let k = 1; k <= nBars; k++) bar(lx0 + (fw * k) / (nBars + 1), (ly0 + ly1) / 2, 0.035, fh - 2 * t, 0.06, 0.008);
+    } else if (!isDoor && !isVent) {
+      // Mullions so that no pane is wider than about 1.35 m.
+      const nMul = Math.max(0, Math.ceil(fw / 1.35) - 1);
+      for (let k = 1; k <= nMul; k++) bar(lx0 + (fw * k) / (nMul + 1), (ly0 + ly1) / 2, 0.04, fh - 2 * t);
+      if (!w.s.kind.includes("Door")) {
+        // A slim sill ledge that sticks out about 6 cm.
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(fw + 0.1, 0.03, 0.085), frameMat);
+        sill.position.set((lx0 + lx1) / 2, ly0 - 0.015, 0.0175);
+        sill.castShadow = true;
+        sill.receiveShadow = true;
+        tag(sill, "glass");
+        hinge.add(sill);
+      }
+    }
     if (isVent) {
       vents.push({ hinge, n: w.n, centre: c });
       anchors.set("vent", c.clone().addScaledVector(w.n, 0.1));
-    } else if (!isDoor && (!firstGlass || (w.s.zone === sunZone && firstGlass.s.zone !== sunZone))) {
+    } else if (!isDoor && !roofPart && (!firstGlass || (w.s.zone === sunZone && firstGlass.s.zone !== sunZone))) {
       firstGlass = w;
     }
   }
   if (firstGlass) anchors.set("glass", centroid((firstGlass as Win).pts).addScaledVector((firstGlass as Win).n, 0.1));
 
-  // Exterior shade (a lowering slatted blind) over the sunspace's fixed glass.
-  type Shade = { group: THREE.Group; slats: THREE.Mesh[]; ys: number[]; top: number; rails: THREE.Mesh[]; h: number; n: V; c: V };
+  // A sloped roof reads as a greenhouse with a ridge cap along its high edge and a gutter at the eaves.
+  for (const r of slopedRoofs) {
+    const { u, v, b } = frameOf(r.n);
+    const ys = r.pts.map((p) => p.y);
+    const [yLo, yHi] = [Math.min(...ys), Math.max(...ys)];
+    const edge = (y: number) => r.pts.filter((p) => Math.abs(p.y - y) < 1e-3);
+    const hiE = edge(yHi);
+    const loE = edge(yLo);
+    if (hiE.length >= 2 && loE.length >= 2) {
+      const [h0, h1] = [hiE[0] as V, hiE[1] as V];
+      const len = h0.distanceTo(h1);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(len + 0.1, 0.035, 0.22), alumMat);
+      cap.position.copy(h0.clone().add(h1).multiplyScalar(0.5)).addScaledVector(v, -0.08).addScaledVector(r.n, 0.02);
+      cap.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, r.n, v.clone().negate()));
+      cap.castShadow = true;
+      tag(cap, "glass");
+      cap.userData.roof = true;
+      roofGroup.add(cap);
+      // Gutter: a shallow U channel along the low edge, just outside it, open to the sky.
+      const [l0, l1] = [loE[0] as V, loE[1] as V];
+      const llen = l0.distanceTo(l1);
+      const along = l1.clone().sub(l0).normalize();
+      const down = new V3(-v.x, 0, -v.z).normalize();
+      if (new V3().crossVectors(along, UP).dot(down) < 0) along.negate();
+      const g = new THREE.Group();
+      g.position.copy(l0.clone().add(l1).multiplyScalar(0.5)).addScaledVector(down, 0.02);
+      g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, UP, down));
+      const gb = (w2: number, h2: number, d2: number, x: number, y: number, z: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, d2), gutterMat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        tag(m, "glass");
+        m.userData.roof = true;
+        g.add(m);
+      };
+      gb(llen + 0.1, 0.02, 0.15, 0, -0.1, 0.075);
+      gb(llen + 0.1, 0.075, 0.02, 0, -0.0675, 0.15);
+      gb(llen + 0.1, 0.055, 0.02, 0, -0.0775, 0.0);
+      for (const sx of [-1, 1]) gb(0.02, 0.075, 0.15, (sx * (llen + 0.08)) / 2, -0.0675, 0.075);
+      roofGroup.add(g);
+    }
+  }
+
+  // Exterior roller solar screen over each of the sunspace's fixed windows: a head cassette, two
+  // side guide rails, a woven fabric that unrolls from the cassette and a weighted hem bar.
+  type Shade = {
+    group: THREE.Group;
+    cassette: THREE.Group;
+    rails: THREE.Mesh[];
+    fabric: THREE.Mesh;
+    hem: THREE.Mesh;
+    uv: THREE.BufferAttribute;
+    w: number;
+    top: number;
+    len: number;
+    n: V;
+    c: V;
+    /** A screen on a wall (not on the roof glass): only these carry the label. */
+    vertical: boolean;
+  };
   const shades: Shade[] = [];
-  const slatGeos: THREE.BufferGeometry[] = [];
-  for (const w of wins.filter((q) => q.s.kind === "FixedWindow" && q.s.zone === sunZone)) {
-    const b = basis(w.n);
-    const u = new V3().setFromMatrixColumn(b, 0);
+  const FAB_Z = 0.09;
+  // The roof glass gets one too (summer only, like the wall screens): it runs down the slope from a
+  // cassette at the ridge.
+  for (const w of wins.filter((q) => (q.s.kind === "FixedWindow" || q.s.kind === "Skylight") && q.s.zone === sunZone)) {
+    const { u, v, b } = frameOf(w.n);
+    const roofPart = isRoofGlass(w);
     const c = centroid(w.pts);
     const ws = w.pts.map((p) => p.clone().sub(c).dot(u));
     const W = Math.max(...ws) - Math.min(...ws);
-    const hs = w.pts.map((p) => p.y);
+    const hs = w.pts.map((p) => p.clone().sub(c).dot(v));
     const H = Math.max(...hs) - Math.min(...hs);
-    const count = Math.max(4, Math.floor(H / 0.15));
     const group = new THREE.Group();
-    group.position.copy(c).addScaledVector(w.n, 0.2);
+    group.position.copy(c);
     group.quaternion.setFromRotationMatrix(b);
     group.visible = false;
-    const slatGeo = new THREE.BoxGeometry(W + 0.06, 0.008, 0.06);
-    slatGeos.push(slatGeo);
-    const slats: THREE.Mesh[] = [];
-    const ys: number[] = [];
-    for (let i = 0; i < count; i++) {
-      const m = new THREE.Mesh(slatGeo, slatMat);
-      m.castShadow = true;
-      m.receiveShadow = true;
+    const top = Math.max(...hs);
+    const len = H + 0.03;
+    const mkPart = (geo: THREE.BufferGeometry, mat: THREE.Material, cast = true) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = cast;
       tag(m, "shade");
-      group.add(m);
-      slats.push(m);
-      ys.push(H / 2 - ((i + 0.5) * H) / count);
+      if (roofPart) m.userData.roof = true;
+      return m;
+    };
+    // Head cassette with a lighter end cap on each side.
+    const cassette = new THREE.Group();
+    cassette.position.set(0, top + 0.06, 0.085);
+    const capT = 0.012;
+    const box = mkPart(new RoundedBoxGeometry(W + 0.18 - 2 * capT, 0.12, 0.13, 3, 0.03), cassetteMat);
+    cassette.add(box);
+    for (const sx of [-1, 1]) {
+      const cap = mkPart(new RoundedBoxGeometry(capT, 0.124, 0.134, 2, 0.005), hemMat, false);
+      cap.position.x = (sx * (W + 0.18 - capT)) / 2;
+      cassette.add(cap);
     }
+    group.add(cassette);
+    // Zip guide rails, from the cassette to just below the sill.
+    const railLen = len + 0.04;
     const rails: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(0.025, H, 0.03), frameMat);
-      r.position.x = sx * (W / 2 + 0.02);
-      r.castShadow = true;
+      const geo = new THREE.BoxGeometry(0.035, railLen, 0.045);
+      geo.translate(0, -railLen / 2, 0);
+      const r = mkPart(geo, railMat);
+      r.position.set(sx * (W / 2 + 0.02), top, FAB_Z - 0.005);
       group.add(r);
       rails.push(r);
     }
-    const head = new THREE.Mesh(new THREE.BoxGeometry(W + 0.12, 0.06, 0.09), frameMat);
-    head.position.set(0, H / 2 + 0.03, 0);
-    head.castShadow = true;
-    tag(head, "shade");
-    group.add(head);
-    labGroup.add(group);
-    shades.push({ group, slats, ys, top: H / 2 - 0.02, rails, h: H, n: w.n, c });
-    if (!anchors.has("shade")) anchors.set("shade", c.clone().addScaledVector(w.n, 0.3));
+    // Fabric: a unit plane scaled to its unrolled length; its UVs keep the weave undistorted.
+    const fabGeo = new THREE.PlaneGeometry(1, 1);
+    const fabric = mkPart(fabGeo, screenMat);
+    fabric.renderOrder = 5;
+    fabric.castShadow = true;
+    fabric.position.z = FAB_Z;
+    group.add(fabric);
+    const hem = mkPart(new THREE.BoxGeometry(W + 0.04, 0.035, 0.03), hemMat);
+    hem.position.z = FAB_Z;
+    group.add(hem);
+    (roofPart ? roofGroup : labGroup).add(group);
+    shades.push({ group, cassette, rails, fabric, hem, uv: fabGeo.attributes.uv as THREE.BufferAttribute, w: W + 0.04, top, len, n: w.n, c, vertical: !roofPart });
   }
+  // The label sits on the widest wall screen, which is the one facing the camera by default.
+  const widest = shades.reduce<Shade | null>((a, q) => (q.vertical && (!a || q.w > a.w) ? q : a), null);
+  if (widest) anchors.set("shade", widest.c.clone().addScaledVector(widest.n, FAB_Z + 0.02));
 
   // Four water barrels, 200 L each, along the sunspace's back wall.
   type Barrel = { group: THREE.Group; h: number };
@@ -540,7 +780,14 @@ export function createScene(o: Opts): SceneHandle {
       const base2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.99, r * 0.99, 0.02, 40), ribMat);
       base2.position.y = 0.01;
       base2.castShadow = true;
-      g.add(shell, water, base2);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.97, 0.025, 40), ribMat);
+      lid.position.y = h - 0.0125;
+      lid.castShadow = true;
+      tag(lid, "barrels");
+      const bung = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 16), ribMat);
+      bung.position.set(r * 0.5, h + 0.015, 0);
+      tag(bung, "barrels");
+      g.add(shell, water, base2, lid, bung);
       for (const f of [0, 0.5, 1]) {
         const rib = new THREE.Mesh(new THREE.TorusGeometry(r * 1.004, 0.011, 8, 56), ribMat);
         rib.rotation.x = Math.PI / 2;
@@ -553,6 +800,189 @@ export function createScene(o: Opts): SceneHandle {
       barrels.push({ group: g, h });
     }
     anchors.set("barrels", new V3((bx0 + bx1) / 2, h + 0.3, -(by1 - r - 0.1)));
+  }
+
+  // Low raised planters along the inside of the south glass, so the sunspace reads as a greenhouse.
+  const instanced: THREE.InstancedMesh[] = [];
+  if (sunFloors.length) {
+    const fp = sunFloors.flatMap((s) => s.points);
+    const px0 = Math.min(...fp.map((p) => p[0]));
+    const px1 = Math.max(...fp.map((p) => p[0]));
+    const py0 = Math.min(...fp.map((p) => p[1]));
+    const py1 = Math.max(...fp.map((p) => p[1]));
+    if (py1 - py0 >= 1.2 && px1 - px0 >= 2) {
+      const rand = rng(20240611);
+      const D = 0.35;
+      const Hh = 0.38;
+      const count = px1 - px0 >= 5 ? 3 : 2;
+      const slot = (px1 - px0) / count;
+      const L = Math.min(2.2, slot - 0.5);
+      const leafGeo = new THREE.IcosahedronGeometry(0.1, 0);
+      const shootGeo = new THREE.ConeGeometry(0.05, 0.3, 5);
+      shootGeo.translate(0, 0.15, 0);
+      const greens = [new THREE.Color("#4f9a4b"), new THREE.Color("#6fb35a"), new THREE.Color("#3c7f45")];
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < count; i++) {
+        const pcx = px0 + slot * (i + 0.5);
+        const pcz = -(py0 + 0.1 + D / 2);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(L, Hh, D), woodMat);
+        body.position.set(pcx, Hh / 2, pcz);
+        body.castShadow = true;
+        body.receiveShadow = true;
+        const soil = new THREE.Mesh(new THREE.BoxGeometry(L - 0.06, 0.02, D - 0.06), soilMat);
+        soil.position.set(pcx, Hh - 0.01, pcz);
+        soil.receiveShadow = true;
+        const nLeaf = Math.round(L * 9);
+        const nShoot = Math.round(L * 7);
+        const leaves = new THREE.InstancedMesh(leafGeo, plantMat, nLeaf);
+        const shoots = new THREE.InstancedMesh(shootGeo, plantMat, nShoot);
+        for (let k = 0; k < nLeaf; k++) {
+          const sc = 0.65 + rand() * 0.75;
+          dummy.position.set(pcx + (rand() - 0.5) * (L - 0.2), Hh + 0.07 + rand() * 0.2, pcz + (rand() - 0.5) * (D - 0.14));
+          dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+          dummy.scale.set(sc, sc * (0.8 + rand() * 0.4), sc);
+          dummy.updateMatrix();
+          leaves.setMatrixAt(k, dummy.matrix);
+          leaves.setColorAt(k, greens[Math.floor(rand() * greens.length)] as THREE.Color);
+        }
+        for (let k = 0; k < nShoot; k++) {
+          const sc = 0.55 + rand() * 0.95;
+          dummy.position.set(pcx + (rand() - 0.5) * (L - 0.2), Hh, pcz + (rand() - 0.5) * (D - 0.14));
+          dummy.rotation.set((rand() - 0.5) * 0.35, rand() * 6, (rand() - 0.5) * 0.35);
+          dummy.scale.set(sc, sc * 1.1, sc);
+          dummy.updateMatrix();
+          shoots.setMatrixAt(k, dummy.matrix);
+          shoots.setColorAt(k, greens[Math.floor(rand() * greens.length)] as THREE.Color);
+        }
+        for (const im of [leaves, shoots]) {
+          im.castShadow = true;
+          im.receiveShadow = true;
+          im.instanceMatrix.needsUpdate = true;
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
+          instanced.push(im);
+        }
+        world.add(body, soil, leaves, shoots);
+      }
+    }
+  }
+
+  // Transfer openings in the shared wall (With mode): a slim frame and louvre flaps in each hole.
+  type Louvre = { pivot: THREE.Group; sign: number };
+  const louvres: Louvre[] = [];
+  const xfer = new THREE.Group();
+  xfer.visible = false;
+  labGroup.add(xfer);
+  if (plan) {
+    const toSunV = new V3(plan.toSun[0], 0, -plan.toSun[1]);
+    const q = new THREE.Quaternion().setFromRotationMatrix(basis(toSunV));
+    const FT = 0.03;
+    const FD = 0.1;
+    const nSlat = 4;
+    const band = plan.oh / nSlat;
+    for (const op of plan.openings) {
+      const g = new THREE.Group();
+      g.position.copy(to3(plan.at(op.a, op.zc, 0)));
+      g.quaternion.copy(q);
+      const bar = (x: number, y: number, w: number, h: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, FD), xferFrameMat);
+        m.position.set(x, y, 0);
+        tag(m, "transfer");
+        g.add(m);
+      };
+      bar(0, plan.oh / 2 + FT / 2, plan.ow + 2 * FT, FT);
+      bar(0, -plan.oh / 2 - FT / 2, plan.ow + 2 * FT, FT);
+      bar(-plan.ow / 2 - FT / 2, 0, FT, plan.oh);
+      bar(plan.ow / 2 + FT / 2, 0, FT, plan.oh);
+      for (let k = 0; k < nSlat; k++) {
+        const pivot = new THREE.Group();
+        pivot.position.y = -plan.oh / 2 + band * (k + 0.5);
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(plan.ow - 0.004, band * 1.14, 0.01), louvreMat);
+        tag(slat, "transfer");
+        pivot.add(slat);
+        g.add(pivot);
+        // High openings tilt their flaps one way, low openings the other.
+        louvres.push({ pivot, sign: op.kind === "high" ? 1 : -1 });
+      }
+      xfer.add(g);
+    }
+    const hi = plan.openings.find((o2) => o2.kind === "high" && o2.a > 0) ?? plan.openings[0];
+    if (hi) anchors.set("transfer", to3(plan.at(hi.a, hi.zc, 0.12)));
+  }
+
+  // Airflow arrows (With mode): each path is a curve with a few chevrons running along it.
+  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number };
+  type FlowPath = { curve: THREE.CatmullRomCurve3; flows: Flow[]; kind: Season; cool: boolean; speed: number };
+  const paths: FlowPath[] = [];
+  const flowGroup = new THREE.Group();
+  flowGroup.visible = false;
+  labGroup.add(flowGroup);
+  // One flat chevron per arrow; each frame it turns about its path tangent to face the camera.
+  const chevGeo = new THREE.ShapeGeometry(
+    new THREE.Shape([
+      new THREE.Vector2(0.1, 0),
+      new THREE.Vector2(-0.04, 0.12),
+      new THREE.Vector2(-0.11, 0.12),
+      new THREE.Vector2(0.03, 0),
+      new THREE.Vector2(-0.11, -0.12),
+      new THREE.Vector2(-0.04, -0.12),
+    ]),
+  );
+  const addPath = (pts: V[], kind: Season, cool: boolean, n: number, scale: number, speed = 0.2) => {
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const fl: Flow[] = [];
+    for (let i = 0; i < n; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: cool ? pal.cool : 0xff8a3d, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(chevGeo, mat);
+      mesh.scale.setScalar(scale);
+      mesh.renderOrder = 7;
+      flowGroup.add(mesh);
+      fl.push({ mesh, mat, phase: i / n });
+    }
+    paths.push({ curve, flows: fl, kind, cool, speed });
+  };
+  if (plan) {
+    // Winter loop through each pair: warm air up the glass and through the high opening, along the
+    // ceiling, then cooler air down the room and back through the low opening to the floor.
+    const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
+    const hiZ = plan.openings.find((o2) => o2.kind === "high")?.zc ?? plan.zHi - 0.4;
+    const loZ = plan.openings.find((o2) => o2.kind === "low")?.zc ?? plan.zLo + 0.25;
+    const dS = plan.depthSun;
+    const dR = Math.min(plan.depthRoom, 3);
+    const mid = (plan.zLo + plan.zHi) / 2;
+    for (const a of [...new Set(plan.openings.map((o2) => o2.a))]) {
+      const aw = a - 0.2;
+      const ac = a + 0.2;
+      addPath(
+        [P(aw, plan.zLo + 0.9, dS * 0.85), P(aw, mid + 0.2, dS * 0.62), P(aw, hiZ - 0.1, 0.55), P(aw, hiZ, 0), P(aw, hiZ + 0.02, -0.7), P(aw, hiZ + 0.05, -1.5), P(aw, hiZ, -dR * 0.8)],
+        "winter",
+        false,
+        7,
+        1.25,
+        0.11,
+      );
+      addPath(
+        [P(ac, hiZ - 0.1, -dR * 0.8), P(ac, mid, -dR * 0.7), P(ac, loZ + 0.5, -1.2), P(ac, loZ, -0.45), P(ac, loZ, 0), P(ac, loZ, 0.5), P(ac, loZ, Math.min(dS * 0.5, 1.4))],
+        "winter",
+        true,
+        7,
+        1.25,
+        0.11,
+      );
+    }
+  }
+  // Summer: single-sided ventilation at the vent. Warm air leaves at the top, cooler air comes in at the bottom.
+  const vent0 = vents[0];
+  if (vent0) {
+    const ventPts = wins.filter((q) => q.s.kind === "OperableWindow").flatMap((q) => q.pts);
+    const vTop = Math.max(...ventPts.map((p) => p.y));
+    const vBot = Math.min(...ventPts.map((p) => p.y));
+    const vu = new V3().setFromMatrixColumn(basis(vent0.n), 0);
+    const vn = vent0.n;
+    const at = (lat: number, y: number, out: number) => vent0.centre.clone().addScaledVector(vn, out).addScaledVector(vu, lat).setY(y);
+    for (const lat of [-0.5, 0.5]) {
+      addPath([at(lat, vTop - 0.45, -0.9), at(lat, vTop - 0.3, -0.2), at(lat, vTop - 0.15, 0.5), at(lat, vTop + 0.05, 1.2), at(lat, vTop + 0.35, 1.9)], "summer", false, 4, 1.5);
+      addPath([at(lat * 0.8, vBot + 0.9, 1.9), at(lat * 0.8, vBot + 0.5, 1.1), at(lat * 0.8, vBot + 0.28, 0.4), at(lat * 0.8, vBot + 0.28, -0.4), at(lat * 0.8, vBot + 0.35, -1.0)], "summer", true, 3, 1.5);
+    }
   }
 
   for (const z of model.zones) {
@@ -630,36 +1060,83 @@ export function createScene(o: Opts): SceneHandle {
   scene.add(compass);
   const northTip = new V3(0, 0, -1.3).applyAxisAngle(UP, compass.rotation.y).add(compassPos);
 
-  // The sun: south-south-east, 40 degrees up. A glyph, a ray to the roof, and a tick on the compass.
-  const az = THREE.MathUtils.degToRad(22);
-  const el = THREE.MathUtils.degToRad(40);
-  const sunDir = new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  const sunDist = Math.max(bw, bd) * 1.15 + 2;
-  const sunPos = target.clone().addScaledVector(sunDir, sunDist);
+  // The sun over Rasht (latitude 37 degrees north). The light and the glyph use the true noon
+  // elevation, about 30 degrees on 21 December and 76 degrees on 21 June, due south. Two dashed
+  // sun-path arcs, computed from the solar declination, are drawn on a sky dome around the building
+  // (the dome is a little closer overhead, so that the high summer sun stays in frame); the glyph sits
+  // at the noon point of the active arc and slides along the dome when the season changes.
+  const LAT = THREE.MathUtils.degToRad(37);
+  const DECL = { winter: THREE.MathUtils.degToRad(-23.4), summer: THREE.MathUtils.degToRad(23.4) };
+  const sunDir = new V3();
+  const sunPos = new V3();
+  const tmpRight = new V3();
+  /** Unit direction to the sun (x east, y up, z south) for declination d and hour angle h. */
+  const solar = (d: number, h: number, out: V) => {
+    const east = -Math.cos(d) * Math.sin(h);
+    const north = Math.sin(d) * Math.cos(LAT) - Math.cos(d) * Math.cos(h) * Math.sin(LAT);
+    const up = Math.sin(d) * Math.sin(LAT) + Math.cos(d) * Math.cos(h) * Math.cos(LAT);
+    return out.set(east, up, -north);
+  };
+  const noonEl = (d: number) => Math.asin(Math.sin(d) * Math.sin(LAT) + Math.cos(d) * Math.cos(LAT));
+  const elW = noonEl(DECL.winter);
+  const elS = noonEl(DECL.summer);
+  const span = Math.max(bw, bd);
+  /** Dome radius at an elevation: 1.07 spans at the winter noon sun, 0.7 near the summer one. */
+  const domeR = (el: number) => span * lerp(1.07, 0.7, THREE.MathUtils.clamp((el - elW) / (elS - elW), -1, 1));
+  const roofCentre = new V3(cx, zmax + SLAB, -cy);
   const glow = glowTexture();
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, toneMapped: false }));
-  sunSprite.scale.setScalar(2.1);
-  sunSprite.position.copy(sunPos);
+  sunSprite.scale.setScalar(span * 0.3);
   sunSprite.renderOrder = 6;
   tag(sunSprite, "sun");
   scene.add(sunSprite);
-  anchors.set("sun", sunPos.clone());
-  const rayGeo = new THREE.BufferGeometry().setFromPoints([sunPos.clone().addScaledVector(sunDir, -0.7), new V3(cx, zmax + SLAB, -cy)]);
+  // Display scale of the dome (1 on wide canvases, smaller on narrow ones so the glyph stays in frame).
+  // The light direction never changes, only how far along it the glyph, arcs and ghost markers sit.
+  let domeK = 1;
+  const arcGroup = new THREE.Group();
+  arcGroup.position.copy(target);
+  scene.add(arcGroup);
+  type SunArc = { mat: THREE.LineDashedMaterial; mark: THREE.Sprite; rel: V; at: V };
+  const arcTmp = new V3();
+  const makeArc = (d: number): SunArc => {
+    const hs = Math.acos(THREE.MathUtils.clamp(-Math.tan(LAT) * Math.tan(d), -1, 1));
+    const pts: V[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const dirv = solar(d, -hs + (2 * hs * i) / 24, arcTmp);
+      const el = Math.asin(Math.max(0, dirv.y));
+      pts.push(new V3().addScaledVector(dirv, domeR(el)));
+    }
+    const mat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.3, gapSize: 0.28, transparent: true, opacity: 0.3, toneMapped: false, depthWrite: false });
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+    line.computeLineDistances();
+    line.frustumCulled = false;
+    line.renderOrder = 2;
+    arcGroup.add(line);
+    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
+    mark.scale.setScalar(span * 0.08);
+    mark.position.copy(pts[12] as V);
+    mark.renderOrder = 5;
+    arcGroup.add(mark);
+    return { mat, mark, rel: (pts[1] as V).clone(), at: new V3() };
+  };
+  const arcs = { winter: makeArc(DECL.winter), summer: makeArc(DECL.summer) };
+  const rayGeo = new THREE.BufferGeometry();
+  rayGeo.setAttribute("position", new THREE.Float32BufferAttribute(6, 3));
+  rayGeo.setAttribute("lineDistance", new THREE.Float32BufferAttribute(2, 1));
   const rayMat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.22, gapSize: 0.2, transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
   const ray = new THREE.Line(rayGeo, rayMat);
-  ray.computeLineDistances();
+  ray.frustumCulled = false;
   scene.add(ray);
   const tick = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), new THREE.MeshBasicMaterial({ color: 0xffb938, toneMapped: false, depthWrite: false }));
   tick.rotation.x = -Math.PI / 2;
-  tick.position.set(Math.sin(az) * 0.68, 0.02, Math.cos(az) * 0.68).add(compassPos);
   tick.renderOrder = 3;
   scene.add(tick);
+  anchors.set("sun", sunPos);
 
   // ---- lights ----------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight(0xffffff, 0xb8b4aa, 1);
   scene.add(hemi);
   const sunLight = new THREE.DirectionalLight(0xffffff, 1);
-  sunLight.position.copy(target).addScaledVector(sunDir, 40);
   sunLight.target.position.copy(target);
   sunLight.castShadow = true;
   const sm = coarse ? 1024 : 2048;
@@ -688,9 +1165,21 @@ export function createScene(o: Opts): SceneHandle {
     ventMat.color.copy(pal.glass).lerp(pal.primary, 0.35);
     ventMat.opacity = Math.min(0.5, pal.glassAlpha + 0.1);
     frameMat.color.copy(pal.frame);
+    skyGlassMat.color.copy(pal.glass);
+    alumMat.color.copy(pal.alum);
+    gutterMat.color.copy(pal.alum);
+    xferFrameMat.color.copy(pal.xferFrame);
+    louvreMat.color.copy(pal.louvre);
+    for (const p of paths) for (const f of p.flows) f.mat.color.copy(p.cool ? pal.cool : pal.warm);
     ventFrameMat.color.copy(pal.primary);
     doorMat.color.copy(pal.door);
-    slatMat.color.copy(pal.slat);
+    screenMat.color.copy(pal.screen);
+    cassetteMat.color.copy(pal.cassette);
+    railMat.color.copy(pal.rail);
+    hemMat.color.copy(pal.hem);
+    woodMat.color.copy(pal.wood);
+    soilMat.color.copy(pal.soil);
+    plantMat.color.set(0xffffff);
     shellMat.color.copy(pal.barrel);
     ribMat.color.copy(pal.barrel).multiplyScalar(0.75);
     waterMat.color.copy(pal.water);
@@ -713,6 +1202,7 @@ export function createScene(o: Opts): SceneHandle {
 
   // ---- labels (HTML, positioned and faded per frame) ----------------------------------------------
   const lbls: Lbl[] = [];
+  let measure = true;
   const addLabel = (text: string, cls: string, anchor: () => V, extra: Partial<Lbl> = {}) => {
     const el = document.createElement("div");
     el.className = cls;
@@ -720,7 +1210,10 @@ export function createScene(o: Opts): SceneHandle {
     el.dir = rtl && /[؀-ۿ]/.test(text) ? "rtl" : "ltr";
     el.style.opacity = "0";
     labelLayer.appendChild(el);
-    lbls.push({ el, anchor, occlude: true, alpha: 0, ...extra });
+    const l: Lbl = { el, anchor, occlude: true, alpha: 0, prio: 1, w: 0, h: 0, want: 0, sx: 0, sy: 0, dyT: 0, dy: 0, ...extra };
+    measure = true;
+    lbls.push(l);
+    return l;
   };
   const roofTop = zmax + SLAB;
   let roofP = o.roof ? 1 : 0;
@@ -728,24 +1221,41 @@ export function createScene(o: Opts): SceneHandle {
   for (const z of model.zones) {
     const a = anchors.get(`zone:${z.name}` as PartId);
     if (!a) continue;
-    addLabel(labels.zones[z.name] ?? z.name, LABEL_ZONE, () => new V3(a.x, lerp(0.14, roofTop + 0.3, roofP), a.z));
+    addLabel(labels.zones[z.name] ?? z.name, LABEL_ZONE, () => new V3(a.x, lerp(0.14, roofTop + 0.3, roofP), a.z), { prio: 0 });
   }
   const ventAnchor = anchors.get("vent");
   const ventN = vents[0]?.n;
   if (ventAnchor && ventN) addLabel(labels.vent, LABEL_TAG, () => ventAnchor.clone().addScaledVector(ventN, 0.45), { normal: ventN });
-  const shade0 = shades[0];
   const shadeAnchor = anchors.get("shade");
-  if (shade0 && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(shade0.n, 0.35), { normal: shade0.n, lab: true });
+  if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, lab: true });
   const barrelAnchor = anchors.get("barrels");
   if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
-  addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, -1.15, 0)), { occlude: false, keepTop: 40 });
-  addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false });
-  addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false });
-  addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false });
-  addLabel(labels.grid, LABEL_DIM, () => new V3(gx0 + G * 0.6, 0.05, -(gy0 + G * 0.6)), { occlude: false });
+  if (plan) {
+    const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
+    const hiO = plan.openings.find((q) => q.kind === "high");
+    const loO = plan.openings.find((q) => q.kind === "low");
+    const [aA, aB] = [Math.min(...plan.openings.map((q) => q.a)), Math.max(...plan.openings.map((q) => q.a))];
+    // On the wall plane, so the tags read from both sides of it.
+    if (hiO) {
+      addLabel(labels.warmIn, LABEL_TAG, () => P(aA, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
+      addLabel(labels.transfer, LABEL_TAG, () => P(aB, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
+    }
+    if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { lab: true, season: "winter" });
+  }
+  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 1), -span * 0.17), { occlude: false, keepTop: 40, prio: -1 });
+  const dateCls = `${LABEL_BASE} text-[9px] text-fd-muted-foreground`;
+  addLabel(labels.dates.winter, dateCls, () => arcs.winter.at.copy(arcs.winter.rel).multiplyScalar(domeK).add(target), { occlude: false, prio: 2 });
+  addLabel(labels.dates.summer, dateCls, () => arcs.summer.at.copy(arcs.summer.rel).multiplyScalar(domeK).add(target), { occlude: false, prio: 2 });
+  addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false, prio: 2 });
+  addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false, prio: 2 });
+  addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false, prio: 2 });
+  addLabel(labels.grid, LABEL_DIM, () => new V3(gx0 + G * 0.6, 0.05, -(gy0 + G * 0.6)), { occlude: false, prio: 2 });
+
+  const order = [...lbls].sort((x, y) => x.prio - y.prio);
+  const placed = new Float32Array(lbls.length * 4);
 
   // ---- camera control ---------------------------------------------------------------------------
-  const home = { yaw: THREE.MathUtils.degToRad(42), pitch: THREE.MathUtils.degToRad(25), zoom: 1 };
+  const home = { yaw: THREE.MathUtils.degToRad(42), pitch: THREE.MathUtils.degToRad(16), zoom: 1 };
   const cur = { ...home };
   const tgt = { ...home };
   let baseDist = 20;
@@ -754,6 +1264,105 @@ export function createScene(o: Opts): SceneHandle {
   let width = 1;
   let height = 1;
   let dirty = true;
+
+  const fitA = new V3();
+  const fitB = new V3();
+  const fitC = new V3();
+  /** True when every glyph/label point at dome scale k and distance dist sits inside the frame (home view). */
+  function sunFits(k: number, dist: number, lw: number) {
+    const cp = Math.cos(home.pitch);
+    camera.position.set(target.x + dist * cp * Math.sin(home.yaw), target.y + dist * Math.sin(home.pitch), target.z + dist * cp * Math.cos(home.yaw));
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    const M = 36;
+    for (const d of [DECL.winter, DECL.summer]) {
+      solar(d, 0, fitA);
+      fitA.multiplyScalar(domeR(noonEl(d)) * k).add(target);
+      // The label hangs below the glyph, centred on it.
+      fitB.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-span * 0.17).add(fitA);
+      fitC.copy(fitA).project(camera);
+      const gx = (fitC.x * 0.5 + 0.5) * width;
+      const gy = (-fitC.y * 0.5 + 0.5) * height;
+      fitC.copy(fitB).project(camera);
+      const lx = (fitC.x * 0.5 + 0.5) * width;
+      const ly = (-fitC.y * 0.5 + 0.5) * height;
+      if (gx < M || gx > width - M || gy < Math.max(M, 40) || ly > height - 12) return false;
+      if (lx - lw / 2 < 8 || lx + lw / 2 > width - 8) return false;
+    }
+    return true;
+  }
+  /** Count of "Dec 21" / "Jun 21" labels (at the arc ends) that would fall outside the frame. */
+  function datesOut(k: number) {
+    let n = 0;
+    for (const arc of [arcs.winter, arcs.summer]) {
+      fitC.copy(arc.rel).multiplyScalar(k).add(target).project(camera);
+      const ax = (fitC.x * 0.5 + 0.5) * width;
+      const ay = (-fitC.y * 0.5 + 0.5) * height;
+      if (ax < 22 || ax > width - 22 || ay < 12 || ay > height - 12) n++;
+    }
+    return n;
+  }
+  /** Winter glyph (or its label) over the building's projected outline? Also returns the building's width fraction. */
+  function sunVsBuilding(k: number) {
+    const pts: number[][] = [];
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      fitB.set(i & 1 ? xmax : xmin, i & 2 ? zmax : 0, i & 4 ? -ymin : -ymax).project(camera);
+      const px = (fitB.x * 0.5 + 0.5) * width;
+      pts.push([px, (-fitB.y * 0.5 + 0.5) * height]);
+      x0 = Math.min(x0, px);
+      x1 = Math.max(x1, px);
+    }
+    // Convex hull (monotone chain), then a point-in-hull test with a 16 px pad.
+    pts.sort((p, q) => (p[0] as number) - (q[0] as number) || (p[1] as number) - (q[1] as number));
+    const cross = (o: number[], a: number[], b: number[]) => ((a[0] as number) - (o[0] as number)) * ((b[1] as number) - (o[1] as number)) - ((a[1] as number) - (o[1] as number)) * ((b[0] as number) - (o[0] as number));
+    const hull: number[][] = [];
+    for (const half of [pts, [...pts].reverse()]) {
+      const start = hull.length;
+      for (const q of half) {
+        while (hull.length >= start + 2 && cross(hull[hull.length - 2] as number[], hull[hull.length - 1] as number[], q) <= 0) hull.pop();
+        hull.push(q);
+      }
+      hull.pop();
+    }
+    const inside = (px: number, py: number) => {
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i] as number[];
+        const b = hull[(i + 1) % hull.length] as number[];
+        const len = Math.hypot((b[0] as number) - (a[0] as number), (b[1] as number) - (a[1] as number));
+        if (cross(a, b, [px, py]) / len < -6) return false;
+      }
+      return true;
+    };
+    solar(DECL.winter, 0, fitA);
+    fitA.multiplyScalar(domeR(elW) * k).add(target);
+    fitB.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-span * 0.17).add(fitA);
+    fitA.project(camera);
+    fitB.project(camera);
+    const over = inside((fitA.x * 0.5 + 0.5) * width, (-fitA.y * 0.5 + 0.5) * height);
+    const lblOver = inside((fitB.x * 0.5 + 0.5) * width, (-fitB.y * 0.5 + 0.5) * height);
+    return { over, lblOver, frac: (x1 - x0) / width };
+  }
+  /** Pick the dome display scale and the camera distance: the largest building that keeps the sun in frame. */
+  function fitSun() {
+    const lw = Math.max(sunLbl.w, 90) + 16;
+    const d0 = baseDist;
+    let best = { k: 1, dist: d0 * 1.8, score: Infinity };
+    for (let k = 1; k >= 0.35; k -= 0.05) {
+      for (let m = 1; m <= 1.8; m += 0.02) {
+        if (!sunFits(k, d0 * m, lw)) continue;
+        const v = sunVsBuilding(k);
+        const score = m * (v.over ? 1.4 : 1) * (v.lblOver ? 1.08 : 1) * (v.frac < 0.56 ? 1.5 : 1) + (1 - k) * 0.2 + datesOut(k) * 0.04;
+        if (score < best.score) best = { k, dist: d0 * m, score };
+        break;
+      }
+    }
+    domeK = best.k;
+    baseDist = best.dist;
+    arcGroup.scale.setScalar(domeK);
+  }
 
   function resize() {
     width = Math.max(1, host.clientWidth);
@@ -766,6 +1375,9 @@ export function createScene(o: Opts): SceneHandle {
     const fit = Math.min(vf, hf);
     const radius = Math.hypot(bw, bd) / 2 + 2.1;
     baseDist = (radius / Math.sin(fit / 2)) * 0.86;
+    fitSun();
+    measure = true;
+    sunApplied = -1;
     dirty = true;
   }
   const ro = new ResizeObserver(resize);
@@ -806,7 +1418,7 @@ export function createScene(o: Opts): SceneHandle {
   function setHighlight(part: PartId | null) {
     if (part === highlight) return;
     highlight = part;
-    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, slatMat, shellMat, waterMat];
+    const mats: THREE.MeshStandardMaterial[] = [glassMat, skyGlassMat, alumMat, gutterMat, ventMat, frameMat, ventFrameMat, xferFrameMat, louvreMat, screenMat, cassetteMat, railMat, hemMat, shellMat, waterMat];
     for (const m of mats) m.emissive.setScalar(0);
     for (const z of zoneMats.values()) for (const m of [z.wall, z.floor, z.roof]) m.emissive.setScalar(0);
     const on = (list: THREE.MeshStandardMaterial[], k = 0.32) => {
@@ -815,10 +1427,11 @@ export function createScene(o: Opts): SceneHandle {
         m.emissiveIntensity = k;
       }
     };
-    if (part === "glass") on([glassMat, frameMat], 0.4);
+    if (part === "glass") on([glassMat, frameMat, skyGlassMat, alumMat, gutterMat], 0.4);
     else if (part === "vent") on([ventMat, ventFrameMat], 0.4);
+    else if (part === "transfer") on([louvreMat, xferFrameMat], 0.45);
     else if (part === "barrels") on([shellMat, waterMat], 0.35);
-    else if (part === "shade") on([slatMat, frameMat], 0.4);
+    else if (part === "shade") on([screenMat, cassetteMat, railMat, hemMat], 0.4);
     else if (part?.startsWith("zone:")) {
       const z = zoneMats.get(part.slice(5));
       if (z) on([z.floor, z.wall, z.roof], 0.22);
@@ -952,8 +1565,51 @@ export function createScene(o: Opts): SceneHandle {
   // ---- animation state --------------------------------------------------------------------------
   let labP = o.lab ? 1 : 0;
   let labTarget = labP;
+  let seasonP = o.season === "summer" ? 1 : 0;
+  let seasonTarget = seasonP;
+  let sunApplied = -1;
+  let sunText = "";
+  const bbZ = new V3();
+  const bbY = new V3();
+  const bbM = new THREE.Matrix4();
+  const tmpT = new V3();
+  const louvreOpen = THREE.MathUtils.degToRad(62);
+  const louvreShut = THREE.MathUtils.degToRad(10);
+
+  /** The sun's place for a season blend (0 winter, 1 summer): glyph, ray, compass tick and the light. */
+  function applySun(sp: number) {
+    // Noon sun for a season blend: the declination slides from winter to summer, due south.
+    const d = lerp(DECL.winter, DECL.summer, sp);
+    solar(d, 0, sunDir);
+    const el = noonEl(d);
+    sunLight.position.copy(target).addScaledVector(sunDir, 40);
+    sunPos.copy(target).addScaledVector(sunDir, domeR(el) * domeK);
+    sunSprite.position.copy(sunPos);
+    arcs.winter.mat.opacity = lerp(0.6, 0.2, sp);
+    arcs.summer.mat.opacity = lerp(0.2, 0.6, sp);
+    arcs.winter.mark.material.opacity = lerp(0.55, 0.2, sp);
+    arcs.summer.mark.material.opacity = lerp(0.2, 0.55, sp);
+    // The ray follows the true light direction, from just below the glyph to the roof height.
+    const pos = rayGeo.attributes.position as THREE.BufferAttribute;
+    const gap = span * 0.1;
+    pos.setXYZ(0, sunPos.x - sunDir.x * gap, sunPos.y - sunDir.y * gap, sunPos.z - sunDir.z * gap);
+    const len = (sunPos.y - roofCentre.y) / sunDir.y;
+    pos.setXYZ(1, sunPos.x - sunDir.x * len, roofCentre.y, sunPos.z - sunDir.z * len);
+    pos.needsUpdate = true;
+    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).setX(1, Math.max(0, len - gap));
+    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).needsUpdate = true;
+    tick.position.set(sunDir.x, 0.02, sunDir.z).normalize().multiplyScalar(0.68).add(compassPos);
+    const text = sp > 0.5 ? labels.sunSummer : labels.sun;
+    if (text !== sunText) {
+      sunText = text;
+      sunLbl.el.textContent = text;
+      measure = true;
+    }
+  }
   const hingeMax = THREE.MathUtils.degToRad(35);
-  const tilt = THREE.MathUtils.degToRad(32);
+  let flowT = 0;
+  let flowAcc = 0;
+  const tmp2 = new V3();
 
   function applyAnimation() {
     barrels.forEach((b, i) => {
@@ -961,21 +1617,78 @@ export function createScene(o: Opts): SceneHandle {
       b.group.visible = e > 0.002;
       b.group.position.y = -b.h * (1 - e);
     });
+    // Season: 0 is winter (shade up, vent shut, exchange openings open), 1 is summer.
+    const sd = easeInOutCubic(seasonP);
+    if (sunApplied !== seasonP) {
+      sunApplied = seasonP;
+      applySun(sd);
+    }
+    const xv = labP > 0.04 && !!plan;
+    xfer.visible = xv;
+    if (wallSolid && wallHoled) {
+      wallHoled.visible = xv;
+      wallSolid.visible = !xv;
+    }
+    if (xv) {
+      const ang = lerp(louvreOpen, louvreShut, sd);
+      for (const l of louvres) l.pivot.rotation.x = l.sign * ang;
+    }
+    const charge = (1 - sd) * clamp01((labP - 0.6) / 0.4);
+    waterMat.color.copy(pal.water).lerp(pal.warm, 0.32 * charge);
+    if (highlight !== "barrels") {
+      waterMat.emissive.copy(pal.warm);
+      waterMat.emissiveIntensity = charge * (0.16 + 0.09 * Math.sin(flowT * 2.4));
+    }
     const se = easeInOutCubic(clamp01((labP - 0.22) / 0.55));
+    const hw = easeOutCubic(clamp01(se / 0.25));
+    const fe = easeInOutCubic(clamp01((se - 0.2) / 0.8));
     for (const s of shades) {
       s.group.visible = se > 0.002;
-      const tl = tilt * clamp01(se * 1.5 - 0.35);
-      s.slats.forEach((m, i) => {
-        m.position.y = lerp(s.top, s.ys[i] ?? 0, se);
-        m.rotation.x = -tl;
-      });
-      for (const r of s.rails) {
-        r.scale.y = Math.max(0.001, se);
-        r.position.y = s.h / 2 - (s.h * se) / 2;
-      }
+      s.cassette.scale.setScalar(Math.max(0.001, hw));
+      for (const r of s.rails) r.scale.y = Math.max(0.001, hw);
+      const fl = s.len * fe * sd;
+      s.fabric.visible = fl > 0.01;
+      s.hem.visible = fl > 0.01;
+      s.fabric.scale.set(s.w, Math.max(0.001, fl), 1);
+      s.fabric.position.y = s.top - fl / 2;
+      s.hem.position.y = s.top - fl;
+      const uRep = s.w / WEAVE_TILE_M;
+      const vRep = fl / WEAVE_TILE_M;
+      s.uv.setXY(0, 0, vRep);
+      s.uv.setXY(1, uRep, vRep);
+      s.uv.setXY(2, 0, 0);
+      s.uv.setXY(3, uRep, 0);
+      s.uv.needsUpdate = true;
     }
     const ve = easeInOutCubic(clamp01((labP - 0.45) / 0.5));
-    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve;
+    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve * sd;
+    // Airflow arrows: only once the openings are in place, and the vent fully open for the summer ones.
+    const fa = clamp01((labP - 0.95) / 0.05);
+    const wa = fa * clamp01(1 - seasonP * 10);
+    const sa = fa * clamp01((seasonP - 0.9) * 10);
+    flowGroup.visible = wa > 0.01 || sa > 0.01;
+    if (flowGroup.visible) {
+      for (const p of paths) {
+        const pa = p.kind === "winter" ? wa : sa;
+        for (const f of p.flows) {
+          const t = reduced ? (f.phase + 0.5 / p.flows.length) % 1 : (flowT * p.speed + f.phase) % 1;
+          const op = pa * 0.85 * Math.sin(Math.PI * t) ** 1.2;
+          f.mesh.visible = op > 0.01;
+          if (!f.mesh.visible) continue;
+          p.curve.getPointAt(t, f.mesh.position);
+          p.curve.getTangentAt(t, tmpT);
+          // Billboard constrained to the tangent: x along the path, z toward the camera.
+          bbZ.copy(camera.position).sub(f.mesh.position);
+          bbZ.addScaledVector(tmpT, -bbZ.dot(tmpT));
+          if (bbZ.lengthSq() < 1e-8) bbZ.set(0, 1, 0).addScaledVector(tmpT, -tmpT.y);
+          bbZ.normalize();
+          bbY.crossVectors(bbZ, tmpT);
+          bbM.makeBasis(tmpT, bbY, bbZ);
+          f.mesh.quaternion.setFromRotationMatrix(bbM);
+          f.mat.opacity = op;
+        }
+      }
+    }
     // Roof: lifts off and fades.
     const re = easeInOutCubic(roofP);
     roofGroup.visible = roofP > 0.003;
@@ -986,6 +1699,12 @@ export function createScene(o: Opts): SceneHandle {
       z.roof.depthWrite = re >= 0.995;
     }
     roofLineMat.opacity = pal.lineAlpha * re;
+    skyGlassMat.opacity = pal.glassAlpha * re;
+    for (const m of [alumMat, gutterMat]) {
+      m.opacity = re;
+      m.transparent = re < 0.995;
+      m.depthWrite = re >= 0.995;
+    }
   }
 
   // ---- render loop ------------------------------------------------------------------------------
@@ -994,14 +1713,22 @@ export function createScene(o: Opts): SceneHandle {
   function updateLabels(dt: number) {
     camera.updateMatrixWorld();
     camPos.copy(camera.position);
-    let moving = false;
+    if (measure) {
+      measure = false;
+      for (const l of lbls) {
+        l.w = l.el.offsetWidth;
+        l.h = l.el.offsetHeight;
+      }
+    }
+    // Pass 1: where each label wants to be, and whether it is visible at all.
     for (const l of lbls) {
       const a = l.anchor();
       let want = l.lab ? (labTarget > 0.5 ? 1 : 0) : 1;
+      if (l.season && (l.season === "winter") !== (seasonTarget < 0.5)) want = 0;
       tmp.copy(a).project(camera);
       const sx = (tmp.x * 0.5 + 0.5) * width;
       let sy = (-tmp.y * 0.5 + 0.5) * height;
-      if (tmp.z > 1 || tmp.z < -1 || sx < -20 || sx > width + 20 || sy < -10 || sy > height + 10) want = 0;
+      if (tmp.z > 1 || tmp.z < -1 || sx - l.w / 2 < 0 || sx + l.w / 2 > width || sy < -10 || sy > height + 10) want = 0;
       if (want && l.normal && l.normal.dot(camPos.clone().sub(a)) < 0.06 * camPos.distanceTo(a)) want = 0;
       if (want && l.occlude) {
         const dir = a.clone().sub(camPos);
@@ -1012,14 +1739,64 @@ export function createScene(o: Opts): SceneHandle {
         if (hits.some((h) => visibleChain(h.object) && !(h.object.userData.roof && roofP < 0.5))) want = 0;
         raycaster.far = Infinity;
       }
-      const k = reduced ? 1 : 1 - Math.exp(-dt * 12);
-      l.alpha += (want - l.alpha) * k;
-      if (Math.abs(want - l.alpha) < 0.01) l.alpha = want;
+      if (l.keepTop !== undefined) sy = Math.max(sy, l.keepTop);
+      l.want = want;
+      l.sx = sx;
+      l.sy = sy;
+    }
+    // Pass 2: a greedy collision pass in priority order. A label that overlaps one already placed is
+    // nudged up or down by at most about its own height, and fades out if that is not enough.
+    let np = 0;
+    for (const l of order) {
+      if (!l.want) continue;
+      if (!l.w) {
+        l.w = l.el.offsetWidth;
+        l.h = l.el.offsetHeight;
+      }
+      const hw = l.w / 2 + 2;
+      const hh = l.h / 2 + 1;
+      let y = l.sy;
+      let clear = false;
+      for (let it = 0; it < 4 && !clear; it++) {
+        clear = true;
+        for (let i = 0; i < np; i++) {
+          const o4 = i * 4;
+          if (l.sx + hw <= (placed[o4] as number) || l.sx - hw >= (placed[o4 + 1] as number)) continue;
+          const [top, bottom] = [placed[o4 + 2] as number, placed[o4 + 3] as number];
+          if (y + hh <= top || y - hh >= bottom) continue;
+          const down = bottom - (y - hh);
+          const up = top - (y + hh);
+          y += Math.abs(down) <= Math.abs(up) ? down : up;
+          clear = false;
+          break;
+        }
+      }
+      if (!clear || Math.abs(y - l.sy) > l.h * 1.1) {
+        l.want = 0;
+        continue;
+      }
+      l.dyT = y - l.sy;
+      placed[np * 4] = l.sx - hw;
+      placed[np * 4 + 1] = l.sx + hw;
+      placed[np * 4 + 2] = y - hh;
+      placed[np * 4 + 3] = y + hh;
+      np++;
+    }
+    // Pass 3: fade and place.
+    let moving = false;
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 12);
+    for (const l of lbls) {
+      l.alpha += (l.want - l.alpha) * k;
+      if (Math.abs(l.want - l.alpha) < 0.01) l.alpha = l.want;
       else moving = true;
+      if (l.want) {
+        l.dy += (l.dyT - l.dy) * k;
+        if (Math.abs(l.dyT - l.dy) < 0.3) l.dy = l.dyT;
+        else moving = true;
+      }
       l.el.style.opacity = l.alpha.toFixed(2);
       l.el.style.visibility = l.alpha > 0.01 ? "visible" : "hidden";
-      if (l.keepTop !== undefined) sy = Math.max(sy, l.keepTop);
-      l.el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-50%)`;
+      l.el.style.transform = `translate3d(${l.sx.toFixed(1)}px,${(l.sy + l.dy).toFixed(1)}px,0) translate(-50%,-50%)`;
     }
     return moving;
   }
@@ -1064,14 +1841,27 @@ export function createScene(o: Opts): SceneHandle {
       roofP = reduced ? roofTarget : roofTarget > roofP ? Math.min(roofTarget, roofP + dt / 0.8) : Math.max(roofTarget, roofP - dt / 0.8);
       dirty = true;
     }
+    if (seasonP !== seasonTarget) {
+      seasonP = reduced ? seasonTarget : seasonTarget > seasonP ? Math.min(seasonTarget, seasonP + dt / 1.3) : Math.max(seasonTarget, seasonP - dt / 1.3);
+      dirty = true;
+    }
+    // Airflow arrows need continuous rendering, but only in With mode, at about 30 fps.
+    if (paths.length && !reduced && labP === 1 && labTarget === 1) {
+      flowAcc += dt;
+      if (flowAcc >= 0.03) {
+        flowT += flowAcc;
+        flowAcc = 0;
+        dirty = true;
+      }
+    } else flowAcc = 0;
     if (!dirty) return;
     dirty = false;
-    applyAnimation();
     const d = baseDist * cur.zoom;
     const cp = Math.cos(cur.pitch);
     camera.position.set(target.x + d * cp * Math.sin(cur.yaw), target.y + d * Math.sin(cur.pitch), target.z + d * cp * Math.cos(cur.yaw));
     camera.lookAt(target);
     camera.updateMatrixWorld();
+    applyAnimation();
     renderer.render(scene, camera);
     if (updateLabels(dt)) dirty = true;
   };
@@ -1098,6 +1888,10 @@ export function createScene(o: Opts): SceneHandle {
     },
     setRoof(on) {
       roofTarget = on ? 1 : 0;
+      dirty = true;
+    },
+    setSeason(season) {
+      seasonTarget = season === "summer" ? 1 : 0;
       dirty = true;
     },
     setHighlight,
@@ -1135,11 +1929,13 @@ export function createScene(o: Opts): SceneHandle {
         if (Array.isArray(mt)) for (const x of mt) mats.add(x);
         else if (mt) mats.add(mt);
       });
-      for (const g of slatGeos) g.dispose();
+      for (const im of instanced) im.dispose();
       for (const m of mats) {
         (m as THREE.MeshBasicMaterial).map?.dispose();
         m.dispose();
       }
+      xferFrameMat.dispose();
+      louvreMat.dispose();
       tile.dispose();
       glow.dispose();
       envTarget.dispose();
