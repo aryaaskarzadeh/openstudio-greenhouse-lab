@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Greenhouse Lab (https://docs.signpath.io/artifact-configuration/syntax).
+  The release workflow (.github/workflows/release.yml) uploads a ZIP that holds only the launcher that CI compiled
+  from Launcher.cs. Only that file is signed. The python.exe, pythonw.exe and DLLs in the bundle's runtime folder
+  come from python.org and carry the Python Software Foundation's signature already; they are not in this artifact.
+  Paste this file into the SignPath project as its artifact configuration, or give it a slug and set the
+  repository variable SIGNPATH_ARTIFACT_CONFIGURATION_SLUG.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" />
+  </parameters>
+  <zip-file>
+    <pe-file path="OpenStudioGreenhouseLab.exe" product-name="Greenhouse Lab" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

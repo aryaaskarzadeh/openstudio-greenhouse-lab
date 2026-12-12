@@ -1,0 +1,174 @@
+name: Release
+# Builds every release asset from the repository source on a GitHub-hosted runner, signs the Windows launcher
+# with SignPath when the project is set up, and leaves a DRAFT GitHub release for a person to review and publish.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, for example v0.6.0'
+        required: true
+        type: string
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  build:
+    # windows-latest has the .NET Framework 4 csc.exe that compiles Launcher.cs.
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install wheel build tools
+        run: python -m pip install --disable-pip-version-check build==1.2.2.post1 setuptools==80.9.0 wheel==0.45.1
+      - name: Download the pinned Python runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pyembed"
+          read -r name version want < <(python - <<'PY'
+          import pathlib, re
+          src = pathlib.Path("tools/releases/build_release.py").read_text(encoding="utf-8")
+          version = re.search(r'^PYTHON_VERSION = "(.+)"', src, re.M).group(1)
+          sha = re.search(r'^PYTHON_EMBED_SHA256 = "([0-9a-f]{64})"', src, re.M).group(1)
+          print(f"python-{version}-embed-amd64.zip", version, sha)
+          PY
+          )
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/pyembed/$name" "https://www.python.org/ftp/python/${version}/${name}"
+          echo "${want}  $RUNNER_TEMP/pyembed/$name" | sha256sum -c -
+          echo "PYTHON_EMBED=$RUNNER_TEMP/pyembed/$name" >> "$GITHUB_ENV"
+      - name: Build the release assets
+        run: python tools/releases/build_release.py --out dist --python-embed "$env:PYTHON_EMBED"
+      - name: Keep the unsigned hashes
+        shell: bash
+        run: |
+          cp dist/Greenhouse-Lab-SHA256.txt "$RUNNER_TEMP/unsigned-SHA256.txt"
+          {
+            echo '### Reproducibility: hashes of the CI build before signing'
+            echo
+            echo 'Build the same commit locally with the command below and compare. The archives are deterministic; the site ZIP can differ with the Node or pnpm version.'
+            echo
+            echo '    python tools/releases/build_release.py --out DIR --python-embed python-3.13.17-embed-amd64.zip'
+            echo
+            echo "Commit: \`$(git rev-parse HEAD)\`"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/unsigned-SHA256.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the signing configuration
+        id: signing
+        shell: bash
+        env:
+          # A secret cannot be tested in a step condition, so this step, and only this one, receives it and reports true or false.
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if [ -n "$SIGNPATH_API_TOKEN" ] && [ -n "$SIGNPATH_ORGANIZATION_ID" ] && [ -n "$SIGNPATH_PROJECT_SLUG" ] && [ -n "$SIGNPATH_SIGNING_POLICY_SLUG" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "SignPath signing is configured: the launcher will be signed."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Code signing skipped::SIGNPATH_API_TOKEN (secret) or SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG or SIGNPATH_SIGNING_POLICY_SLUG (variables) is not set. The release assets are built unsigned."
+            echo '> Code signing was skipped: the SignPath secret and variables are not set. These assets are unsigned.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Take the unsigned launcher out of the Windows bundle
+        if: steps.signing.outputs.enabled == 'true'
+        run: python tools/releases/repack_signed.py extract --zip dist/OpenStudio-Greenhouse-Lab-Windows-x64.zip --out signing/unsigned
+      - name: Read the version
+        id: version
+        if: steps.signing.outputs.enabled == 'true'
+        shell: bash
+        run: echo "version=$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Upload the unsigned launcher
+        id: upload-unsigned
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-launcher
+          path: signing/unsigned/OpenStudioGreenhouseLab.exe
+          retention-days: 14
+      - name: Sign the launcher with SignPath
+        if: steps.signing.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # An open-source release needs a person to approve the request in SignPath, so allow a long wait.
+          wait-for-completion-timeout-in-seconds: 10000
+          output-artifact-directory: signing/signed
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+      - name: Verify the signature and put the signed launcher in the Windows bundle
+        if: steps.signing.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $exe = 'signing/signed/OpenStudioGreenhouseLab.exe'
+          $sig = Get-AuthenticodeSignature -FilePath $exe
+          if ($sig.Status -ne 'Valid') { throw "Signature of the launcher is $($sig.Status), not Valid" }
+          Write-Host "Signed by: $($sig.SignerCertificate.Subject)"
+          python tools/releases/repack_signed.py replace --zip dist/OpenStudio-Greenhouse-Lab-Windows-x64.zip --exe $exe
+          if ($LASTEXITCODE -ne 0) { throw 'repack failed' }
+          "Launcher signed by ``$($sig.SignerCertificate.Subject)``. The Windows ZIP and the SHA-256 file were rebuilt with it." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+      - name: List the final SHA-256 hashes
+        shell: bash
+        run: |
+          (cd dist && sha256sum -c Greenhouse-Lab-SHA256.txt)
+          {
+            echo '### SHA-256 of the release assets'
+            echo
+            echo '```'
+            cat dist/Greenhouse-Lab-SHA256.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+  release:
+    # A draft only: a person reviews the assets and publishes the release.
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-assets
+          path: dist
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "::error::'$TAG' is not a version tag like v0.6.0"; exit 1; }
+          gh release create "$TAG" dist/* --draft --verify-tag --title "$TAG" \
+            --notes "Draft built by the Release workflow from tag $TAG. Check the SHA-256 list in Greenhouse-Lab-SHA256.txt and the job summary, then publish."
