@@ -52,7 +52,7 @@ Open the HTML report in a browser and click **Export hourly CSV** for all zones 
 
 Compare shading and thermal storage in a standalone greenhouse or an attached sunspace. Bring your own OpenStudio model, weather file and temperature limits. Explore EnergyPlus results locally and export a shareable HTML report.
 
-[Windows x64 download](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip) · [All downloads](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest) · [MIT license](LICENSE)
+[Windows x64 download](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip) · [All downloads](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 ## Start inside OpenStudio
 
@@ -122,7 +122,7 @@ pnpm build    # static export in web/out
 
 ### Tests
 
-Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build the static site using `python build_site.py source.zip windows.zip site-dist` with the release archives. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
+Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build every release asset with `python tools/releases/build_release.py --out DIR --python-embed python-3.13.17-embed-amd64.zip`; the Windows bundle needs the .NET Framework `csc.exe`. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
 
 License MIT. The localization layer adapts code from Dimah Starter and Dimah Portfolio. See the [credits and upstream revisions](THIRD_PARTY_NOTICES.md). OpenStudio and EnergyPlus are separate installations. This is an independent community project.
 

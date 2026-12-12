@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to Greenhouse Lab are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). Only v0.3.0 was published as a GitHub
+release before 0.6.0; the 0.4.0 and 0.5.0 entries are reconstructed from the
+merge history.
+
+## [0.6.0] - 2026-12-12
+
+### Added
+- Thermal Mass and Shade measures: optional `winter_exchange`, a ZoneMixing pair
+  that moves air between the sunspace and the adjoining zone in winter (#14).
+- The 3D model shows the greenhouse glass roof, exterior roller shades, a
+  Winter/Summer switch with transfer openings and air-flow loops, true sun paths
+  for each season, and the BESTEST validation view joined to the same scene (#12).
+- Per-part switches with simulated numbers: an on/off scenario study of 16 annual
+  runs (pending, to be verified before release).
+- `CHANGELOG.md`, a test that keeps every version string in step, and
+  `tools/releases/build_release.py`, a reproducible build of all release assets.
+
+### Changed
+- Studio 01 is physically plausible: a glazed, south-sloping lean-to roof and a
+  realistic north window. All lesson numbers, the world-city data and the sample
+  reports were re-run (#11).
+- The Performance Report appears as "Greenhouse Lab Performance Report" in
+  OpenStudio's Results Summary (#13).
+
+## [0.5.0] - 2026-12-11
+
+### Added
+- The site moved to Next.js and Fumadocs with English and Persian pages, a world
+  city comparison, an illustrated OpenStudio tutorial and a downloads page (#10).
+- Measures v0.5.0 and security fixes (#10).
+
+## [0.4.0] - 2026-12-11
+
+### Added
+- One-command installer for the native measures into OpenStudio Application, with
+  backups of earlier releases, plus an OpenStudio setup helper (#8, #9).
+- Thermal review: compare greenhouse temperatures with room loads (#7).
+
+## [0.3.0] - 2026-12-11
+
+### Added
+- Greenhouse Lab for OpenStudio under the MIT license: the Performance Report,
+  Window Control and Persian Sunspace Retrofit measures, the Studio 01 teaching
+  kit, an illustrated bilingual course and the local CSV workspace (#1 to #6).
+- The optional Windows companion app with an embedded CPython 3.13 runtime.
+
+## [0.2.0] - 2026-12-11
+
+### Added
+- OpenStudio Toolkit: the first local analysis server, simulation bridge, charts
+  and offline reports (draft release, not published).
+
+[0.6.0]: https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/compare/v0.3.0...v0.6.0
+[0.3.0]: https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/tag/v0.3.0

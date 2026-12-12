@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 # Replaced at site build time. The pip package carries the same files as resources.
 BUNDLE = ""
 DIGEST = ""
