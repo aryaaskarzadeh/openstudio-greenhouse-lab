@@ -7,6 +7,7 @@
  */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, ViewerLabels } from "./model-types";
 
 type V = THREE.Vector3;
@@ -128,7 +129,12 @@ function makePalette(host: HTMLElement, dark: boolean) {
     glassAlpha: dark ? 0.34 : 0.3,
     frame: c(dark ? "#14161a" : "#3a3e43"),
     door: c(dark ? "#8b9097" : "#b9a98f"),
-    slat: c(dark ? "#e4dac4" : "#cbbd9a"),
+    screen: c(dark ? "#6b6760" : "#4a4743"),
+    cassette: c(dark ? "#8a867e" : "#57534d"),
+    rail: c(dark ? "#86827b" : "#4f4c48"),
+    hem: c(dark ? "#d2d2d0" : "#b4b6b8"),
+    wood: c(dark ? "#9a7b57" : "#a98660"),
+    soil: c(dark ? "#4a3a2c" : "#4d3b2b"),
     barrel: cool.clone().lerp(c("#ffffff"), 0.35),
     water: cool.clone(),
     sun: c("#ffb938"),
@@ -165,6 +171,65 @@ function glowTexture() {
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Seeded pseudo-random numbers, so the plants look the same on every load. */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A plain-weave solar-screen fabric: 8 x 8 threads per tile, tinted by the material colour. */
+const WEAVE_TILE_M = 0.04;
+function weaveTexture(maxAniso: number) {
+  const N = 64;
+  const P = 8;
+  const c = document.createElement("canvas");
+  c.width = N;
+  c.height = N;
+  const g = c.getContext("2d");
+  if (g) {
+    const rnd = rng(7);
+    g.fillStyle = "#9c9c9c";
+    g.fillRect(0, 0, N, N);
+    for (let iy = 0; iy < N / P; iy++) {
+      for (let ix = 0; ix < N / P; ix++) {
+        const horizontalOver = (ix + iy) % 2 === 0;
+        const x = ix * P;
+        const y = iy * P;
+        const grad = horizontalOver ? g.createLinearGradient(x, y, x, y + P) : g.createLinearGradient(x, y, x + P, y);
+        const lo = 196 + Math.floor(rnd() * 14);
+        const hi = 244 + Math.floor(rnd() * 11);
+        grad.addColorStop(0, `rgb(${lo},${lo},${lo})`);
+        grad.addColorStop(0.5, `rgb(${hi},${hi},${hi})`);
+        grad.addColorStop(1, `rgb(${lo},${lo},${lo})`);
+        g.fillStyle = grad;
+        if (horizontalOver) g.fillRect(x, y + 1, P, P - 2);
+        else g.fillRect(x + 1, y, P - 2, P);
+      }
+    }
+    const img = g.getImageData(0, 0, N, N);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const d = (rnd() - 0.5) * 14;
+      img.data[i] = Math.min(255, Math.max(0, (img.data[i] ?? 0) + d));
+      img.data[i + 1] = Math.min(255, Math.max(0, (img.data[i + 1] ?? 0) + d));
+      img.data[i + 2] = Math.min(255, Math.max(0, (img.data[i + 2] ?? 0) + d));
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = maxAniso;
   return t;
 }
 
@@ -285,7 +350,14 @@ export function createScene(o: Opts): SceneHandle {
   const frameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
   const ventFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
   const doorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide, ...poly });
-  const slatMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, transparent: true, opacity: 0.62, depthWrite: false });
+  const weave = weaveTexture(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  const screenMat = new THREE.MeshStandardMaterial({ map: weave, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
+  const cassetteMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.35 });
+  const railMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.3 });
+  const hemMat = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.7 });
+  const woodMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+  const soilMat = new THREE.MeshStandardMaterial({ roughness: 1 });
+  const plantMat = new THREE.MeshStandardMaterial({ roughness: 0.8, flatShading: true });
   const shellMat = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.2 });
   const ribMat = new THREE.MeshStandardMaterial({ roughness: 0.35 });
   const waterMat = new THREE.MeshPhysicalMaterial({ roughness: 0.12, transparent: true, opacity: 0.92, envMapIntensity: 1 });
@@ -457,6 +529,20 @@ export function createScene(o: Opts): SceneHandle {
     bar((lx0 + lx1) / 2, ly0 + t / 2, fw, t);
     bar(lx0 + t / 2, (ly0 + ly1) / 2, t, fh);
     bar(lx1 - t / 2, (ly0 + ly1) / 2, t, fh);
+    if (!isDoor && !isVent) {
+      // Mullions so that no pane is wider than about 1.35 m.
+      const nMul = Math.max(0, Math.ceil(fw / 1.35) - 1);
+      for (let k = 1; k <= nMul; k++) bar(lx0 + (fw * k) / (nMul + 1), (ly0 + ly1) / 2, 0.04, fh - 2 * t);
+      if (!w.s.kind.includes("Door")) {
+        // A slim sill ledge that sticks out about 6 cm.
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(fw + 0.1, 0.03, 0.085), frameMat);
+        sill.position.set((lx0 + lx1) / 2, ly0 - 0.015, 0.0175);
+        sill.castShadow = true;
+        sill.receiveShadow = true;
+        tag(sill, "glass");
+        hinge.add(sill);
+      }
+    }
     if (isVent) {
       vents.push({ hinge, n: w.n, centre: c });
       anchors.set("vent", c.clone().addScaledVector(w.n, 0.1));
@@ -466,10 +552,23 @@ export function createScene(o: Opts): SceneHandle {
   }
   if (firstGlass) anchors.set("glass", centroid((firstGlass as Win).pts).addScaledVector((firstGlass as Win).n, 0.1));
 
-  // Exterior shade (a lowering slatted blind) over the sunspace's fixed glass.
-  type Shade = { group: THREE.Group; slats: THREE.Mesh[]; ys: number[]; top: number; rails: THREE.Mesh[]; h: number; n: V; c: V };
+  // Exterior roller solar screen over each of the sunspace's fixed windows: a head cassette, two
+  // side guide rails, a woven fabric that unrolls from the cassette and a weighted hem bar.
+  type Shade = {
+    group: THREE.Group;
+    cassette: THREE.Group;
+    rails: THREE.Mesh[];
+    fabric: THREE.Mesh;
+    hem: THREE.Mesh;
+    uv: THREE.BufferAttribute;
+    w: number;
+    top: number;
+    len: number;
+    n: V;
+    c: V;
+  };
   const shades: Shade[] = [];
-  const slatGeos: THREE.BufferGeometry[] = [];
+  const FAB_Z = 0.09;
   for (const w of wins.filter((q) => q.s.kind === "FixedWindow" && q.s.zone === sunZone)) {
     const b = basis(w.n);
     const u = new V3().setFromMatrixColumn(b, 0);
@@ -478,41 +577,57 @@ export function createScene(o: Opts): SceneHandle {
     const W = Math.max(...ws) - Math.min(...ws);
     const hs = w.pts.map((p) => p.y);
     const H = Math.max(...hs) - Math.min(...hs);
-    const count = Math.max(4, Math.floor(H / 0.15));
     const group = new THREE.Group();
-    group.position.copy(c).addScaledVector(w.n, 0.2);
+    group.position.copy(c);
     group.quaternion.setFromRotationMatrix(b);
     group.visible = false;
-    const slatGeo = new THREE.BoxGeometry(W + 0.06, 0.008, 0.06);
-    slatGeos.push(slatGeo);
-    const slats: THREE.Mesh[] = [];
-    const ys: number[] = [];
-    for (let i = 0; i < count; i++) {
-      const m = new THREE.Mesh(slatGeo, slatMat);
-      m.castShadow = true;
-      m.receiveShadow = true;
+    const top = H / 2;
+    const len = H + 0.03;
+    const mkPart = (geo: THREE.BufferGeometry, mat: THREE.Material, cast = true) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = cast;
       tag(m, "shade");
-      group.add(m);
-      slats.push(m);
-      ys.push(H / 2 - ((i + 0.5) * H) / count);
+      return m;
+    };
+    // Head cassette with a lighter end cap on each side.
+    const cassette = new THREE.Group();
+    cassette.position.set(0, top + 0.06, 0.085);
+    const capT = 0.012;
+    const box = mkPart(new RoundedBoxGeometry(W + 0.18 - 2 * capT, 0.12, 0.13, 3, 0.03), cassetteMat);
+    cassette.add(box);
+    for (const sx of [-1, 1]) {
+      const cap = mkPart(new RoundedBoxGeometry(capT, 0.124, 0.134, 2, 0.005), hemMat, false);
+      cap.position.x = (sx * (W + 0.18 - capT)) / 2;
+      cassette.add(cap);
     }
+    group.add(cassette);
+    // Zip guide rails, from the cassette to just below the sill.
+    const railLen = len + 0.04;
     const rails: THREE.Mesh[] = [];
     for (const sx of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(0.025, H, 0.03), frameMat);
-      r.position.x = sx * (W / 2 + 0.02);
-      r.castShadow = true;
+      const geo = new THREE.BoxGeometry(0.035, railLen, 0.045);
+      geo.translate(0, -railLen / 2, 0);
+      const r = mkPart(geo, railMat);
+      r.position.set(sx * (W / 2 + 0.02), top, FAB_Z - 0.005);
       group.add(r);
       rails.push(r);
     }
-    const head = new THREE.Mesh(new THREE.BoxGeometry(W + 0.12, 0.06, 0.09), frameMat);
-    head.position.set(0, H / 2 + 0.03, 0);
-    head.castShadow = true;
-    tag(head, "shade");
-    group.add(head);
+    // Fabric: a unit plane scaled to its unrolled length; its UVs keep the weave undistorted.
+    const fabGeo = new THREE.PlaneGeometry(1, 1);
+    const fabric = mkPart(fabGeo, screenMat);
+    fabric.renderOrder = 5;
+    fabric.castShadow = true;
+    fabric.position.z = FAB_Z;
+    group.add(fabric);
+    const hem = mkPart(new THREE.BoxGeometry(W + 0.04, 0.035, 0.03), hemMat);
+    hem.position.z = FAB_Z;
+    group.add(hem);
     labGroup.add(group);
-    shades.push({ group, slats, ys, top: H / 2 - 0.02, rails, h: H, n: w.n, c });
-    if (!anchors.has("shade")) anchors.set("shade", c.clone().addScaledVector(w.n, 0.3));
+    shades.push({ group, cassette, rails, fabric, hem, uv: fabGeo.attributes.uv as THREE.BufferAttribute, w: W + 0.04, top, len, n: w.n, c });
   }
+  // The label sits on the widest screen, which is the one facing the camera by default.
+  const widest = shades.reduce<Shade | null>((a, q) => (!a || q.w > a.w ? q : a), null);
+  if (widest) anchors.set("shade", widest.c.clone().addScaledVector(widest.n, FAB_Z + 0.02));
 
   // Four water barrels, 200 L each, along the sunspace's back wall.
   type Barrel = { group: THREE.Group; h: number };
@@ -540,7 +655,14 @@ export function createScene(o: Opts): SceneHandle {
       const base2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.99, r * 0.99, 0.02, 40), ribMat);
       base2.position.y = 0.01;
       base2.castShadow = true;
-      g.add(shell, water, base2);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 0.97, 0.025, 40), ribMat);
+      lid.position.y = h - 0.0125;
+      lid.castShadow = true;
+      tag(lid, "barrels");
+      const bung = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 16), ribMat);
+      bung.position.set(r * 0.5, h + 0.015, 0);
+      tag(bung, "barrels");
+      g.add(shell, water, base2, lid, bung);
       for (const f of [0, 0.5, 1]) {
         const rib = new THREE.Mesh(new THREE.TorusGeometry(r * 1.004, 0.011, 8, 56), ribMat);
         rib.rotation.x = Math.PI / 2;
@@ -553,6 +675,102 @@ export function createScene(o: Opts): SceneHandle {
       barrels.push({ group: g, h });
     }
     anchors.set("barrels", new V3((bx0 + bx1) / 2, h + 0.3, -(by1 - r - 0.1)));
+  }
+
+  // Low raised planters along the inside of the south glass, so the sunspace reads as a greenhouse.
+  const instanced: THREE.InstancedMesh[] = [];
+  if (sunFloors.length) {
+    const fp = sunFloors.flatMap((s) => s.points);
+    const px0 = Math.min(...fp.map((p) => p[0]));
+    const px1 = Math.max(...fp.map((p) => p[0]));
+    const py0 = Math.min(...fp.map((p) => p[1]));
+    const py1 = Math.max(...fp.map((p) => p[1]));
+    if (py1 - py0 >= 1.2 && px1 - px0 >= 2) {
+      const rand = rng(20240611);
+      const D = 0.35;
+      const Hh = 0.38;
+      const count = px1 - px0 >= 5 ? 3 : 2;
+      const slot = (px1 - px0) / count;
+      const L = Math.min(2.2, slot - 0.5);
+      const leafGeo = new THREE.IcosahedronGeometry(0.1, 0);
+      const shootGeo = new THREE.ConeGeometry(0.05, 0.3, 5);
+      shootGeo.translate(0, 0.15, 0);
+      const greens = [new THREE.Color("#4f9a4b"), new THREE.Color("#6fb35a"), new THREE.Color("#3c7f45")];
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < count; i++) {
+        const pcx = px0 + slot * (i + 0.5);
+        const pcz = -(py0 + 0.1 + D / 2);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(L, Hh, D), woodMat);
+        body.position.set(pcx, Hh / 2, pcz);
+        body.castShadow = true;
+        body.receiveShadow = true;
+        const soil = new THREE.Mesh(new THREE.BoxGeometry(L - 0.06, 0.02, D - 0.06), soilMat);
+        soil.position.set(pcx, Hh - 0.01, pcz);
+        soil.receiveShadow = true;
+        const nLeaf = Math.round(L * 9);
+        const nShoot = Math.round(L * 7);
+        const leaves = new THREE.InstancedMesh(leafGeo, plantMat, nLeaf);
+        const shoots = new THREE.InstancedMesh(shootGeo, plantMat, nShoot);
+        for (let k = 0; k < nLeaf; k++) {
+          const sc = 0.65 + rand() * 0.75;
+          dummy.position.set(pcx + (rand() - 0.5) * (L - 0.2), Hh + 0.07 + rand() * 0.2, pcz + (rand() - 0.5) * (D - 0.14));
+          dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+          dummy.scale.set(sc, sc * (0.8 + rand() * 0.4), sc);
+          dummy.updateMatrix();
+          leaves.setMatrixAt(k, dummy.matrix);
+          leaves.setColorAt(k, greens[Math.floor(rand() * greens.length)] as THREE.Color);
+        }
+        for (let k = 0; k < nShoot; k++) {
+          const sc = 0.55 + rand() * 0.95;
+          dummy.position.set(pcx + (rand() - 0.5) * (L - 0.2), Hh, pcz + (rand() - 0.5) * (D - 0.14));
+          dummy.rotation.set((rand() - 0.5) * 0.35, rand() * 6, (rand() - 0.5) * 0.35);
+          dummy.scale.set(sc, sc * 1.1, sc);
+          dummy.updateMatrix();
+          shoots.setMatrixAt(k, dummy.matrix);
+          shoots.setColorAt(k, greens[Math.floor(rand() * greens.length)] as THREE.Color);
+        }
+        for (const im of [leaves, shoots]) {
+          im.castShadow = true;
+          im.receiveShadow = true;
+          im.instanceMatrix.needsUpdate = true;
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
+          instanced.push(im);
+        }
+        world.add(body, soil, leaves, shoots);
+      }
+    }
+  }
+
+  // Airflow arrows that drift out of the open vent (With mode only).
+  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number; lat: number };
+  const flows: Flow[] = [];
+  const vent0 = vents[0];
+  const ventTop = vent0 ? Math.max(...wins.filter((q) => q.s.kind === "OperableWindow").flatMap((q) => q.pts.map((p) => p.y))) : 0;
+  const ventU = vent0 ? new V3().setFromMatrixColumn(basis(vent0.n), 0) : new V3();
+  const flowGroup = new THREE.Group();
+  flowGroup.visible = false;
+  if (vent0) {
+    const chev = new THREE.Shape([
+      new THREE.Vector2(0.1, 0),
+      new THREE.Vector2(-0.04, 0.12),
+      new THREE.Vector2(-0.11, 0.12),
+      new THREE.Vector2(0.03, 0),
+      new THREE.Vector2(-0.11, -0.12),
+      new THREE.Vector2(-0.04, -0.12),
+    ]);
+    const chevGeo = new THREE.ShapeGeometry(chev);
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(vent0.n, new V3().crossVectors(UP, vent0.n), UP));
+    const nFlow = 4;
+    for (let i = 0; i < nFlow; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(chevGeo, mat);
+      mesh.quaternion.copy(q);
+      mesh.scale.setScalar(1.7);
+      mesh.renderOrder = 7;
+      flowGroup.add(mesh);
+      flows.push({ mesh, mat, phase: (i * 0.37) % 1, lat: (i - (nFlow - 1) / 2) * 0.5 });
+    }
+    labGroup.add(flowGroup);
   }
 
   for (const z of model.zones) {
@@ -690,7 +908,13 @@ export function createScene(o: Opts): SceneHandle {
     frameMat.color.copy(pal.frame);
     ventFrameMat.color.copy(pal.primary);
     doorMat.color.copy(pal.door);
-    slatMat.color.copy(pal.slat);
+    screenMat.color.copy(pal.screen);
+    cassetteMat.color.copy(pal.cassette);
+    railMat.color.copy(pal.rail);
+    hemMat.color.copy(pal.hem);
+    woodMat.color.copy(pal.wood);
+    soilMat.color.copy(pal.soil);
+    plantMat.color.set(0xffffff);
     shellMat.color.copy(pal.barrel);
     ribMat.color.copy(pal.barrel).multiplyScalar(0.75);
     waterMat.color.copy(pal.water);
@@ -733,9 +957,8 @@ export function createScene(o: Opts): SceneHandle {
   const ventAnchor = anchors.get("vent");
   const ventN = vents[0]?.n;
   if (ventAnchor && ventN) addLabel(labels.vent, LABEL_TAG, () => ventAnchor.clone().addScaledVector(ventN, 0.45), { normal: ventN });
-  const shade0 = shades[0];
   const shadeAnchor = anchors.get("shade");
-  if (shade0 && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(shade0.n, 0.35), { normal: shade0.n, lab: true });
+  if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, lab: true });
   const barrelAnchor = anchors.get("barrels");
   if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
   addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, -1.15, 0)), { occlude: false, keepTop: 40 });
@@ -806,7 +1029,7 @@ export function createScene(o: Opts): SceneHandle {
   function setHighlight(part: PartId | null) {
     if (part === highlight) return;
     highlight = part;
-    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, slatMat, shellMat, waterMat];
+    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, screenMat, cassetteMat, railMat, hemMat, shellMat, waterMat];
     for (const m of mats) m.emissive.setScalar(0);
     for (const z of zoneMats.values()) for (const m of [z.wall, z.floor, z.roof]) m.emissive.setScalar(0);
     const on = (list: THREE.MeshStandardMaterial[], k = 0.32) => {
@@ -818,7 +1041,7 @@ export function createScene(o: Opts): SceneHandle {
     if (part === "glass") on([glassMat, frameMat], 0.4);
     else if (part === "vent") on([ventMat, ventFrameMat], 0.4);
     else if (part === "barrels") on([shellMat, waterMat], 0.35);
-    else if (part === "shade") on([slatMat, frameMat], 0.4);
+    else if (part === "shade") on([screenMat, cassetteMat, railMat, hemMat], 0.4);
     else if (part?.startsWith("zone:")) {
       const z = zoneMats.get(part.slice(5));
       if (z) on([z.floor, z.wall, z.roof], 0.22);
@@ -953,7 +1176,9 @@ export function createScene(o: Opts): SceneHandle {
   let labP = o.lab ? 1 : 0;
   let labTarget = labP;
   const hingeMax = THREE.MathUtils.degToRad(35);
-  const tilt = THREE.MathUtils.degToRad(32);
+  let flowT = 0;
+  let flowAcc = 0;
+  const tmp2 = new V3();
 
   function applyAnimation() {
     barrels.forEach((b, i) => {
@@ -962,20 +1187,41 @@ export function createScene(o: Opts): SceneHandle {
       b.group.position.y = -b.h * (1 - e);
     });
     const se = easeInOutCubic(clamp01((labP - 0.22) / 0.55));
+    const hw = easeOutCubic(clamp01(se / 0.25));
+    const fe = easeInOutCubic(clamp01((se - 0.2) / 0.8));
     for (const s of shades) {
       s.group.visible = se > 0.002;
-      const tl = tilt * clamp01(se * 1.5 - 0.35);
-      s.slats.forEach((m, i) => {
-        m.position.y = lerp(s.top, s.ys[i] ?? 0, se);
-        m.rotation.x = -tl;
-      });
-      for (const r of s.rails) {
-        r.scale.y = Math.max(0.001, se);
-        r.position.y = s.h / 2 - (s.h * se) / 2;
-      }
+      s.cassette.scale.setScalar(Math.max(0.001, hw));
+      for (const r of s.rails) r.scale.y = Math.max(0.001, hw);
+      const fl = s.len * fe;
+      s.fabric.visible = fe > 0.002;
+      s.hem.visible = fe > 0.002;
+      s.fabric.scale.set(s.w, Math.max(0.001, fl), 1);
+      s.fabric.position.y = s.top - fl / 2;
+      s.hem.position.y = s.top - fl;
+      const uRep = s.w / WEAVE_TILE_M;
+      const vRep = fl / WEAVE_TILE_M;
+      s.uv.setXY(0, 0, vRep);
+      s.uv.setXY(1, uRep, vRep);
+      s.uv.setXY(2, 0, 0);
+      s.uv.setXY(3, uRep, 0);
+      s.uv.needsUpdate = true;
     }
     const ve = easeInOutCubic(clamp01((labP - 0.45) / 0.5));
     for (const v of vents) v.hinge.rotation.x = -hingeMax * ve;
+    // Airflow arrows: only once the vent is fully open.
+    const fa = clamp01((labP - 0.95) / 0.05);
+    flowGroup.visible = fa > 0.01;
+    if (flowGroup.visible && vent0) {
+      const t0 = reduced ? 0 : flowT;
+      for (const f of flows) {
+        const t = (t0 * 0.22 + f.phase) % 1;
+        tmp2.copy(vent0.centre).addScaledVector(vent0.n, 0.18 + t * 1.5).addScaledVector(ventU, f.lat);
+        tmp2.y = ventTop - 0.35 + t * 0.3;
+        f.mesh.position.copy(tmp2);
+        f.mat.opacity = fa * 0.7 * Math.sin(Math.PI * t) ** 1.5;
+      }
+    }
     // Roof: lifts off and fades.
     const re = easeInOutCubic(roofP);
     roofGroup.visible = roofP > 0.003;
@@ -1064,6 +1310,15 @@ export function createScene(o: Opts): SceneHandle {
       roofP = reduced ? roofTarget : roofTarget > roofP ? Math.min(roofTarget, roofP + dt / 0.8) : Math.max(roofTarget, roofP - dt / 0.8);
       dirty = true;
     }
+    // Airflow arrows need continuous rendering, but only in With mode, at about 30 fps.
+    if (flows.length && !reduced && labP === 1 && labTarget === 1) {
+      flowAcc += dt;
+      if (flowAcc >= 0.03) {
+        flowT += flowAcc;
+        flowAcc = 0;
+        dirty = true;
+      }
+    } else flowAcc = 0;
     if (!dirty) return;
     dirty = false;
     applyAnimation();
@@ -1135,7 +1390,7 @@ export function createScene(o: Opts): SceneHandle {
         if (Array.isArray(mt)) for (const x of mt) mats.add(x);
         else if (mt) mats.add(mt);
       });
-      for (const g of slatGeos) g.dispose();
+      for (const im of instanced) im.dispose();
       for (const m of mats) {
         (m as THREE.MeshBasicMaterial).map?.dispose();
         m.dispose();

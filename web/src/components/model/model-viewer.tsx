@@ -67,10 +67,23 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
         list.push({
           key: `${s.name}-shade`,
           pts: s.points.map(([x, y, z]) => [x + n[0] * 0.2, y + n[1] * 0.2, z] as Vec),
-          style: { fill: "url(#ph-slats)", stroke: mix(40, FG, "transparent") },
+          style: { fill: "url(#ph-screen)", stroke: mix(40, FG, "transparent") },
           opacity: 0.95,
           bias: -0.05,
         });
+        const zTop = Math.max(...s.points.map((p) => p[2]));
+        const head = s.points.filter((p) => Math.abs(p[2] - zTop) < 1e-6);
+        if (head.length >= 2) {
+          const [h0, h1] = head as [Vec, Vec];
+          const up = (p: Vec, dz: number) => [p[0] + n[0] * 0.2, p[1] + n[1] * 0.2, p[2] + dz] as Vec;
+          list.push({
+            key: `${s.name}-cassette`,
+            pts: [up(h0, 0), up(h1, 0), up(h1, 0.13), up(h0, 0.13)],
+            style: { fill: mix(70, FG, "transparent"), stroke: mix(50, FG, "transparent") },
+            opacity: 1,
+            bias: -0.06,
+          });
+        }
       }
     }
     if (lab) {
@@ -118,9 +131,10 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <pattern id="ph-slats" width="6" height="5" patternUnits="userSpaceOnUse">
-          <rect width="6" height="5" style={{ fill: mix(25, FG, "transparent") }} />
-          <rect width="6" height="2" style={{ fill: mix(70, FG, "transparent") }} />
+        <pattern id="ph-screen" width="3" height="3" patternUnits="userSpaceOnUse">
+          <rect width="3" height="3" style={{ fill: mix(78, "#4a4743", "transparent") }} />
+          <rect width="1.5" height="1.5" style={{ fill: mix(40, "#000", "transparent") }} />
+          <rect x="1.5" y="1.5" width="1.5" height="1.5" style={{ fill: mix(40, "#000", "transparent") }} />
         </pattern>
       </defs>
       <ellipse cx={W / 2} cy={H / 2 + 70} rx={W * 0.4} ry={H * 0.2} style={{ fill: mix(7, FG, "transparent") }} />
@@ -137,8 +151,8 @@ type Tip = { part: PartId };
  * The model as an interactive 3D figure. A static SVG fills the frame at once;
  * the three.js scene (a separate chunk) loads when the figure nears the
  * viewport, and takes over if WebGL is available. "With Greenhouse Lab" adds
- * what the measures add: barrels rise, a slatted shade lowers over the fixed
- * glass and the vent swings open.
+ * what the measures add: barrels rise, an exterior roller screen unrolls over the
+ * fixed glass and the vent swings open.
  */
 export function ModelViewer({ model, labels, product = true }: { model: ModelData; labels: ViewerLabels; product?: boolean }) {
   const [withLab, setWithLab] = useState(product);
