@@ -295,7 +295,7 @@ def main():
                        "without": r["without"]["annual"], "with": r["with"]["annual"],
                        "source": sources[key]["file"]}
     index = {
-        "model": "Studio 01 (20 m² unconditioned sunspace, 40 m² studio with ideal loads at 21/27 °C)",
+        "model": "Studio 01 (20 m² unconditioned sunspace with a glazed lean-to roof, 40 m² studio with ideal loads at 21/27 °C)",
         "assumptions": {"room_ach": ROOM_ACH, "sunspace_ach": SUN_ACH, "floor": "100 mm concrete over the slab resistance",
                         "mass": MASS, "vent": VENT,
                         "vent_month_mean_c": VENT_MEAN_C, "shade_month_mean_c": SHADE_MEAN_C,

@@ -41,18 +41,18 @@ OS:RunPeriod,
 
 OS:Site:GroundTemperature:BuildingSurface,
   {36b80513-b5bd-45bf-b037-f016906a1c4d}, !- Handle
-  ,                                       !- January Ground Temperature {C}
-  ,                                       !- February Ground Temperature {C}
-  ,                                       !- March Ground Temperature {C}
-  ,                                       !- April Ground Temperature {C}
-  ,                                       !- May Ground Temperature {C}
-  ,                                       !- June Ground Temperature {C}
-  ,                                       !- July Ground Temperature {C}
-  ,                                       !- August Ground Temperature {C}
-  ,                                       !- September Ground Temperature {C}
-  ,                                       !- October Ground Temperature {C}
-  ,                                       !- November Ground Temperature {C}
-  ;                                       !- December Ground Temperature {C}
+  16,                                     !- January Ground Temperature {C}
+  16,                                     !- February Ground Temperature {C}
+  16,                                     !- March Ground Temperature {C}
+  16,                                     !- April Ground Temperature {C}
+  16,                                     !- May Ground Temperature {C}
+  16,                                     !- June Ground Temperature {C}
+  16,                                     !- July Ground Temperature {C}
+  16,                                     !- August Ground Temperature {C}
+  16,                                     !- September Ground Temperature {C}
+  16,                                     !- October Ground Temperature {C}
+  16,                                     !- November Ground Temperature {C}
+  16;                                     !- December Ground Temperature {C}
 
 OS:Material:NoMass,
   {10fa8491-5c0d-4c2b-adec-5da2882ca338}, !- Handle
@@ -88,7 +88,8 @@ OS:Construction,
   {63df3dc2-0472-40b6-b182-d5b2531a41a2}, !- Handle
   Slab,                                   !- Name
   ,                                       !- Surface Rendering Name
-  {81bef6d5-d10c-4d52-842e-7688418a4dd6}; !- Layer 1
+  {81bef6d5-d10c-4d52-842e-7688418a4dd6}, !- Layer 1
+  {ac499e4f-2f81-43ed-95b3-5c02c537a22f}; !- Layer 2
 
 OS:Material:NoMass,
   {bca552a1-9f01-414e-b260-15f329670c26}, !- Handle
@@ -157,7 +158,7 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  0, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  0, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
   0, 2.5, 3,                              !- X,Y,Z Vertex 2 {m}
   0, 2.5, 0,                              !- X,Y,Z Vertex 3 {m}
   0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
@@ -192,7 +193,7 @@ OS:Surface,
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
   8, 2.5, 3,                              !- X,Y,Z Vertex 1 {m}
-  8, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 2 {m}
   8, 0, 0,                                !- X,Y,Z Vertex 3 {m}
   8, 2.5, 0;                              !- X,Y,Z Vertex 4 {m}
 
@@ -208,8 +209,8 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
-  0, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
+  0, 0, 2.4,                              !- X,Y,Z Vertex 2 {m}
   0, 0, 0,                                !- X,Y,Z Vertex 3 {m}
   8, 0, 0;                                !- X,Y,Z Vertex 4 {m}
 
@@ -225,10 +226,10 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
   8, 2.5, 3,                              !- X,Y,Z Vertex 2 {m}
   0, 2.5, 3,                              !- X,Y,Z Vertex 3 {m}
-  0, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+  0, 0, 2.4;                              !- X,Y,Z Vertex 4 {m}
 
 OS:ThermalZone,
   {644bf047-a723-471c-b599-721c72e7fcf2}, !- Handle
@@ -576,10 +577,10 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  0, 2.4746, 2.33733463988241,            !- X,Y,Z Vertex 1 {m}
-  0, 2.4746, 0.5,                         !- X,Y,Z Vertex 2 {m}
-  0, 0.0254000000000003, 0.5,             !- X,Y,Z Vertex 3 {m}
-  0, 0.0254000000000003, 2.33733463988241; !- X,Y,Z Vertex 4 {m}
+  0, 2.47, 2.2,                           !- X,Y,Z Vertex 1 {m}
+  0, 2.47, 0.5,                           !- X,Y,Z Vertex 2 {m}
+  0, 0.03, 0.5,                           !- X,Y,Z Vertex 3 {m}
+  0, 0.03, 2.2;                           !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
   {b17f64ac-9574-4327-be95-6e6562e84404}, !- Handle
@@ -608,10 +609,10 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  0.0254, 0, 2.3115030443315,             !- X,Y,Z Vertex 1 {m}
+  0.0254, 0, 2.2,                         !- X,Y,Z Vertex 1 {m}
   0.0254, 0, 0.5,                         !- X,Y,Z Vertex 2 {m}
   7.9746, 0, 0.5,                         !- X,Y,Z Vertex 3 {m}
-  7.9746, 0, 2.3115030443315;             !- X,Y,Z Vertex 4 {m}
+  7.9746, 0, 2.2;                         !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
   {02b1a05e-cf8e-408b-8c66-307918005a33}, !- Handle
@@ -624,8 +625,65 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  7.9746, 7.5, 1.16421778292155,          !- X,Y,Z Vertex 1 {m}
-  7.9746, 7.5, 0.5,                       !- X,Y,Z Vertex 2 {m}
-  0.0253999999999994, 7.5, 0.5,           !- X,Y,Z Vertex 3 {m}
-  0.0253999999999994, 7.5, 1.16421778292155; !- X,Y,Z Vertex 4 {m}
+  6.2, 7.5, 2.1,                          !- X,Y,Z Vertex 1 {m}
+  6.2, 7.5, 0.9,                          !- X,Y,Z Vertex 2 {m}
+  1.8, 7.5, 0.9,                          !- X,Y,Z Vertex 3 {m}
+  1.8, 7.5, 2.1;                          !- X,Y,Z Vertex 4 {m}
+
+OS:SpaceInfiltration:DesignFlowRate,
+  {802ce2cb-ba3d-494c-bd95-bacf980ca9fc}, !- Handle
+  Studio floor infiltration,              !- Name
+  {585977eb-b69f-4b49-ba9f-95b545929dd3}, !- Space or SpaceType Name
+  ,                                       !- Schedule Name
+  AirChanges/Hour,                        !- Design Flow Rate Calculation Method
+  ,                                       !- Design Flow Rate {m3/s}
+  ,                                       !- Flow per Space Floor Area {m3/s-m2}
+  ,                                       !- Flow per Exterior Surface Area {m3/s-m2}
+  0.5,                                    !- Air Changes per Hour {1/hr}
+  ,                                       !- Constant Term Coefficient
+  ,                                       !- Temperature Term Coefficient
+  ,                                       !- Velocity Term Coefficient
+  ,                                       !- Velocity Squared Term Coefficient
+  Outdoor;                                !- Density Basis
+
+OS:SpaceInfiltration:DesignFlowRate,
+  {3e27af6a-b6e7-4977-827b-08821b67715e}, !- Handle
+  Sunspace floor infiltration,            !- Name
+  {8b18b8c1-6c50-401b-8d0f-8375c8f8081f}, !- Space or SpaceType Name
+  ,                                       !- Schedule Name
+  AirChanges/Hour,                        !- Design Flow Rate Calculation Method
+  ,                                       !- Design Flow Rate {m3/s}
+  ,                                       !- Flow per Space Floor Area {m3/s-m2}
+  ,                                       !- Flow per Exterior Surface Area {m3/s-m2}
+  1.5,                                    !- Air Changes per Hour {1/hr}
+  ,                                       !- Constant Term Coefficient
+  ,                                       !- Temperature Term Coefficient
+  ,                                       !- Velocity Term Coefficient
+  ,                                       !- Velocity Squared Term Coefficient
+  Outdoor;                                !- Density Basis
+
+OS:Material,
+  {ac499e4f-2f81-43ed-95b3-5c02c537a22f}, !- Handle
+  Concrete topping 100 mm,                !- Name
+  MediumRough,                            !- Roughness
+  0.1,                                    !- Thickness {m}
+  1.4,                                    !- Conductivity {W/m-K}
+  2100,                                   !- Density {kg/m3}
+  900;                                    !- Specific Heat {J/kg-K}
+
+OS:SubSurface,
+  {ac411c00-121b-45a0-a5f2-2d6c84cd39e4}, !- Handle
+  Roof Glass,                             !- Name
+  Skylight,                               !- Sub Surface Type
+  {82c34f8f-a59c-41b2-b363-1271e2ffd99a}, !- Construction Name
+  {ed9cf764-b2be-429e-977f-334e4e7d54a1}, !- Surface Name
+  ,                                       !- Outside Boundary Condition Object
+  ,                                       !- View Factor to Ground
+  ,                                       !- Frame and Divider Name
+  ,                                       !- Multiplier
+  ,                                       !- Number of Vertices
+  7.9, 0.0972, 2.4233,                    !- X,Y,Z Vertex 1 {m}
+  7.9, 2.4028, 2.9767,                    !- X,Y,Z Vertex 2 {m}
+  0.1, 2.4028, 2.9767,                    !- X,Y,Z Vertex 3 {m}
+  0.1, 0.0972, 2.4233;                    !- X,Y,Z Vertex 4 {m}
 

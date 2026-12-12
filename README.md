@@ -141,14 +141,14 @@ These are integration checks on newly drawn plans. Ground temperatures used the 
 
 ## Studio 01 lesson validation
 
-EnergyPlus 25.2, Rasht TMY2, 8,760 hours per run. See site/studio-settings.json. Unconditioned Sunspace, ideal loads in Studio. The site uses the March 5–7 excerpt from the fourth run. The fifth run changes only the ventilation start date from June 1 to March 1.
+OpenStudio 1.12 (SDK 3.11), EnergyPlus 25.2, Rasht TMYx 2011–2025 (Rasht.Intl.AP, WMO 407190), 8,760 hours per run. See site/studio-settings.json. Studio 01 includes infiltration (0.5 ACH in the Studio, 1.5 ACH in the Sunspace), a 100 mm concrete floor topping and a constant 16 °C ground-temperature placeholder. Unconditioned Sunspace with a glazed, south-sloping lean-to roof, ideal loads in Studio. The site uses the March 17–19 excerpt from the fourth run. The fifth run changes only the ventilation start date from June 1 to March 1.
 
 | Case | Sunspace >35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 |---|---:|---:|---:|---:|
-| Report only | 3446 | 66.17 | 2493.66 | 2655.99 |
-| Two 200 L equivalent water units | 3400 | 60.94 | 2213.78 | 2374.02 |
-| Add scheduled shade | 2827 | 55.13 | 2266.76 | 1739.56 |
-| Add summer vent | 1647 | 55.13 | 2282.55 | 1472.35 |
-| Start ventilation in March | 1225 | 54.30 | 2310.32 | 1331.76 |
+| Report only | 2998 | 66.96 | 2039.44 | 1545.35 |
+| Two 200 L equivalent water units | 3044 | 65.84 | 2018.38 | 1529.47 |
+| Add scheduled shade | 1473 | 58.67 | 2241.45 | 663.95 |
+| Add summer vent | 735 | 58.67 | 2242.35 | 537.41 |
+| Start ventilation in March | 531 | 56.87 | 2299.96 | 515.85 |
 
-The peak hour of the fourth case dropped to 36.30 °C in the fifth case. The annual maximum was still 54.30 °C. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.
+The sample's hottest hour, March 18 at 14:00, is also the fourth case's annual maximum; it dropped from 58.67 °C to 35.15 °C in the fifth case. The fifth case's annual maximum, 56.87 °C on February 7, falls before either ventilation season. Two water units lower the peak but give more hours above 35 °C than the report-only run, because the mass holds warmth into the evening. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.

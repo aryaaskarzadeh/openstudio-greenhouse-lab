@@ -117,8 +117,8 @@ def build_review(root, output, footer):
         other = 'review' if annual else 'annual'
         data = json.loads((root/'site'/('annual.json' if annual else 'study.json')).read_text(encoding='utf-8'))
         payload = json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
-        title = 'Studio 01 · Rasht · Annual simulation · 8,760 hours' if annual else 'Studio 01 · Rasht · March 5–7 · 72 simulated hours'
-        title_fa = 'استودیو ۰۱ · رشت · شبیه‌سازی سالانه · ۸۷۶۰ ساعت' if annual else 'استودیو ۰۱ · رشت · ۵ تا ۷ مارس · ۷۲ ساعت شبیه‌سازی'
+        title = 'Studio 01 · Rasht · Annual simulation · 8,760 hours' if annual else 'Studio 01 · Rasht · March 17–19 · 72 simulated hours'
+        title_fa = 'استودیو ۰۱ · رشت · شبیه‌سازی سالانه · ۸۷۶۰ ساعت' if annual else 'استودیو ۰۱ · رشت · ۱۷ تا ۱۹ مارس · ۷۲ ساعت شبیه‌سازی'
         action = 'View 72 hours' if annual else 'View full year'
         action_fa = 'نمای ۷۲ ساعته' if annual else 'نمای کل سال'
         context = (f'<div class="row context"><span data-fa="{title_fa}">{title}</span>'
@@ -143,7 +143,7 @@ def build_review(root, output, footer):
         add(z, output/'START.txt', 'START.txt')
         add(z, output/'measures.json', 'measures.json')
 
-STUDIO_HASH = "4d472223ae66b562915f9f4e765d115223b39f11166907659e61c4433fc9c939"
+STUDIO_HASH = "3bf2115d575e492ef61249483b42ced01da0def1f074e7215f15562257899c9f"
 
 def local_metadata(path):
     """Read bounded UTF-8 measure metadata without DTDs or entity declarations."""
