@@ -36,6 +36,8 @@ These are integration checks of the measures on new geometry, not predictions fo
 
 To check the measures on a building we did not draw, they were run on the geometry of ASHRAE 140 **Case 960**, the standard attached-sunspace test case, from [BESTEST-GSR](https://github.com/NatLabRockies/BESTEST-GSR) (BSD-style licence). A script gives it Case 960-like constructions (a lightweight back zone, a concrete sunspace and common wall), ideal loads in the back zone at 20/27 °C, light air leakage, and makes one sunspace window operable. Weather: Denver, the case's own climate (TMYx 2011–2025).
 
+The 3D view below joins the sunspace to the back zone at their common wall, as ASHRAE 140 describes, while the source geometry draws the two zones 2 m apart; this is a display step only and does not change the energy results, which use surface areas and constructions for interzone heat transfer.
+
 <ModelView model="bestest-960" lang="en" />
 
 | Denver, full year | Without | With Greenhouse Lab |
