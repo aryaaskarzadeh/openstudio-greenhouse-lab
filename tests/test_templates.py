@@ -138,6 +138,16 @@ class DataTest(unittest.TestCase):
         for m in mats['materials']:
             self.assertIn(m['source'], mats['sources'])
 
+    def test_measure_choices_follow_the_data(self):
+        data = load(ROOT / 'measures' / 'greenhouse_preset' / 'resources' / 'greenhouse_data.json')
+        for folder, extra in (('greenhouse_geometry', []), ('greenhouse_preset', ['keep'])):
+            args = measure_arguments(folder)
+            self.assertEqual(args['cover'][1], extra + list(data['covers']), folder)
+            self.assertEqual(args['infiltration'][1], extra + list(data['infiltration']), folder)
+            crops = args['crop'][1]
+            self.assertEqual([c for c in crops if c not in ('keep', 'none')], list(data['crops']), folder)
+            self.assertEqual([c for c in args['screen'][1] if c not in ('keep', 'none')], list(data['screens']), folder)
+
     def test_measure_copies_are_current(self):
         self.assertEqual(sync_data.main(check=True), 0, 'run python templates/tools/sync_data.py')
         for name in ('greenhouse_data.json', 'greenhouse_presets.rb'):

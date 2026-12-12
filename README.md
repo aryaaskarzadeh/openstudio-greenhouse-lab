@@ -78,6 +78,10 @@ The model measures can also be applied to a copy via **Components & Measures →
 
 The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The optional local companion below handles batch comparisons. You do not need Python, a separate app or an account to use the native measures.
 
+## Start from a template
+
+`templates/` holds eleven ready models: a sunspace on a studio, a home conservatory, high tunnels, gothic and gable houses, gutter-connected and Venlo glasshouses, a passive solar greenhouse and a traditional Iranian house. Each is saved at OpenStudio 3.10, with a `workflow.osw` whose measures are already set and its annual results. Covers, crop setpoints, screens and air leakage come from sourced tables in `templates/data/`. The [template library](https://openstudio-greenhouse-lab.vercel.app/docs/templates) has one ZIP per template, and the [modelling guide](https://openstudio-greenhouse-lab.vercel.app/docs/modelling-guide) explains the choices. Two measures build the same models for your own project: **Greenhouse Geometry** draws lean-to, gable, Quonset, gothic and Venlo houses from their dimensions, and **Greenhouse Preset** applies a cover, crop, air leakage class and night screen to your own geometry. `python templates/tools/build_templates.py build|run` regenerates and simulates the library.
+
 ## Choose a model
 
 | Project | Choose | How designs are ranked |

@@ -6,6 +6,21 @@ All notable changes to Greenhouse Lab are listed here. The format follows
 release before 0.6.0; the 0.4.0 and 0.5.0 entries are reconstructed from the
 merge history.
 
+## [Unreleased]
+
+### Added
+- Template library in `templates/`: eleven greenhouse and sunspace models saved at
+  OpenStudio 3.10, each with a preconfigured `workflow.osw`, bilingual READMEs, a
+  preview and annual results checked on OpenStudio 3.11 and 3.10. Sourced tables
+  of covers, crop setpoints, screens, infiltration, materials and form dimensions
+  in `templates/data/`.
+- Greenhouse Geometry measure: lean-to, gable, Quonset, gothic and Venlo houses
+  from their dimensions, one convex zone per span, Kiva floors and vents.
+- Greenhouse Preset measure: cover, crop setpoints, infiltration class, night
+  screen and solar distribution for your own geometry.
+- Docs: a template gallery with one ZIP per template, and a greenhouse modelling
+  guide mapped to open Unmet Hours questions, in English and Persian.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

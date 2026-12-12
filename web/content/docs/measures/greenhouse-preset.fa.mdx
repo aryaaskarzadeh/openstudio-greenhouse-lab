@@ -1,0 +1,76 @@
+---
+title: Greenhouse Preset
+description: گذاشتن پوشش، دمای محصول، ردهٔ نشت هوا و پردهٔ شبانهٔ مستند روی زون‌های گلخانه در مدلی که خودتان کشیده‌اید، و تنظیم درست توزیع تابش.
+icon: Wand
+---
+
+`OpenStudio Measures → Greenhouse Lab - Greenhouse Preset` · پوشهٔ `greenhouse_preset`
+
+مژری برای هندسهٔ خود شما، چه از اسکچاپ آمده باشد، چه از FloorspaceJS یا هر OSM دیگری. زونی را که انتخاب می‌کنید، یا همهٔ زون‌ها را، تغییر می‌دهد. همهٔ الگوها آن را در قدم اول اجرا می‌کنند، پس می‌توانید محصول یا پوشش یک الگو را در زبانهٔ Measures عوض کنید و دوباره اجرا بگیرید.
+
+- **پوشش.** سازهٔ همهٔ پنجره‌ها، نورگیرها و درهای شیشه‌ای بیرونی را تنظیم می‌کند (یا با `cover_scope` برابر `roof_only` فقط شیشه‌های سقف را). فیلم‌ها طوری وارد می‌شوند که انرژی‌پلاس اتلاف موج بلندشان را حساب کند ([چرا](/fa/docs/modelling-guide#covers)).
+- **محصول.** دمای گرمایش را از `day_start_hour` تا `day_end_hour` برابر مقدار روز محصول و در بقیهٔ ساعت‌ها برابر مقدار شب می‌گذارد. `ideal_heating` سامانهٔ بار ایدئال با سرمایش خاموش اضافه می‌کند تا پنجره‌ها خنک کنند. `ideal_heating_cooling` تا سقف دمای محصول هم خنک می‌کند. `free_running` ترموستات‌ها و سامانهٔ ایدئال را برمی‌دارد.
+- **نشت هوا.** نفوذ هوای فضاهای زون را با یک نرخ ثابت تعویض هوا جایگزین می‌کند.
+- **پردهٔ شبانه.** سایه‌بانی داخلی روی پنجره‌های ثابت سقف می‌گذارد که بیرون از ساعت‌های روز بسته است. دریچه‌های بازشو آزاد می‌مانند.
+- **توزیع تابش.** با `auto` فقط وقتی همهٔ زون‌ها محدب‌اند و مرز هوایی در کار نیست `FullInteriorAndExterior` می‌گذارد.
+
+اجرای دوباره آنچه قبلاً ساخته را جایگزین می‌کند و چیزی را روی هم انباشته نمی‌کند.
+
+## گزینه‌ها [#choices]
+
+هر مقدار با منبعش از پوشهٔ `templates/data/` می‌آید.
+
+| پوشش | چیست |
+| --- | --- |
+| `single_glass` | شیشهٔ سادهٔ ۳ میلی‌متری (دادهٔ انرژی‌پلاس) |
+| `low_iron_glass` | شیشهٔ کم‌آهن گلخانه‌ای ۴ میلی‌متری (دادهٔ انرژی‌پلاس) |
+| `double_glass` | شیشهٔ دوجداره، ۳ میلی‌متر با ۱۳ میلی‌متر هوا |
+| `single_pe` | فیلم پلی‌اتیلن تک‌لایهٔ ۰٫۱۵ میلی‌متری |
+| `double_pe` | فیلم پلی‌اتیلن دولایهٔ بادشده، ۰٫۱۵ و ۰٫۱۰ میلی‌متر با ۷۵ میلی‌متر هوا |
+| `pc_twinwall_8mm` | پلی‌کربنات دوجدارهٔ ۸ میلی‌متری (Palram: U ۳٫۳، SHGC ۰٫۸۱، عبور نور ۸۰ درصد) |
+| `pc_triplewall_16mm` | پلی‌کربنات سه‌جدارهٔ ۱۶ میلی‌متری (Palram: U ۲٫۳، SHGC ۰٫۷۷، عبور نور ۷۶ درصد) |
+
+| محصول | گرمایش روز / شب (°C) | منبع |
+| --- | --- | --- |
+| `tomato` گوجه‌فرنگی | 23.9 / 16.7 | [New England Vegetable Management Guide](https://nevegetable.org/crops/tomato-greenhouse-and-high-tunnel) |
+| `cucumber` خیار | 23.9 / 15.6 | [University of Alaska Fairbanks Cooperative Extension](https://www.uaf.edu/ces/publications/database/gardening/growing-cucumbers-greenhouses.php) |
+| `cucumber_high_tunnel` خیار در تونل بلند | 25.0 / 17.8 | [Purdue Extension ID-521](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/id-521-w.html) |
+| `lettuce` کاهو (حداقل گرمایش) | 15.0 / 10.0 | [University of Kentucky CCD-CP-63](https://ccd.uky.edu/sites/default/files/2026-02/ccd-cp-63_hydrolettuce-updated_accessible.pdf) |
+| `lettuce_cornell` کاهوی هیدروپونیک (دمای پژوهشی کرنل) | 24.0 / 19.0 | [Both, A. J. (2003) Ten years of hydroponic lettuce research (Cornell CEA)](https://www.haifa-group.com/sites/default/files/2024-03/AJBothTenYearsofHydroponicLettuceResearch2003.pdf) |
+| `leafy_greens_cool` سبزی‌های برگی فصل سرد (اسفناج، چغندر برگی) | 10.0 / 7.2 | [Colorado State University Extension](https://extension.colostate.edu/resource/growing-vegetables-in-a-hobby-greenhouse/) |
+| `strawberry` توت‌فرنگی | 20.0 / 10.0 | [Ohio State University Controlled Environment Berry Production](https://u.osu.edu/indoorberry/environment/) |
+| `bedding_flowers` گل‌های فصلی و گلدان‌های آویز | 18.3 / 15.6 | [Purdue CEA](https://www.purdue.edu/hla/sites/cea/article/temperature-effects-on-plant-quality/) |
+| `poinsettia` بنت قنسول (رژیم معمول) | 23.9 / 19.4 | [Purdue HLA](https://www.purdue.edu/hla/sites/hla-happenings/article/poinsettias-cultivars-can-take-cooler-temperatures-save-growers/) |
+| `home_cool` گلخانهٔ خانگی، خنک (بدون یخ‌زدگی) | 5.0 / 5.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+| `home_intermediate` گلخانهٔ خانگی، معتدل | 10.0 / 10.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+| `home_warm` گلخانهٔ خانگی، گرم | 15.0 / 10.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+
+گرمایش حد پایین بازه‌های روز و شب منبع را به کار می‌برد. الگوها دریچه را در بیشترِ دو دما باز می‌کنند: حد بالای دمای روز محصول، یا دمای گرمایش روز به‌علاوهٔ ۴ درجه (ASAE EP406).
+
+| نشت هوا | ACH | بازهٔ EP406 |
+| --- | --- | --- |
+| `new_double_film` فیلم پلاستیکی دولایهٔ نو | 1.125 | 0.75–1.5 |
+| `new_glass` شیشه یا فایبرگلاس نو | 0.75 | 0.5–1.0 |
+| `old_glass_good` شیشهٔ قدیمی، با نگهداری خوب | 1.5 | 1.0–2.0 |
+| `old_glass_poor` شیشه یا سازهٔ قدیمی، با نگهداری ضعیف | 3.0 | 2.0–4.0 |
+| `sunspace_reference` گلخانهٔ چسبیده به خانه (فرض طراحی مرجع) | 0.5 | 0.5–0.5 |
+
+| پرده | عبور خورشیدی | بازتاب خورشیدی |
+| --- | --- | --- |
+| `energy_screen` پردهٔ انرژی، بازتاب و عبور متوسط | 0.4 | 0.5 |
+| `blackout_screen` پردهٔ سنگین، بازتاب زیاد و عبور کم | 0.1 | 0.8 |
+
+## ورودی‌ها
+
+| ورودی | پیش‌فرض | توضیح |
+| --- | --- | --- |
+| `zone`<br/>Thermal zone | `*All zones*` | زونی که تغییر می‌کند، یا همهٔ زون‌های حرارتی مدل. |
+| `cover`<br/>Glazing cover | `keep` | پوشش شیشه یا فیلم. در Preset، keep پوشش فعلی را نگه می‌دارد. |
+| `cover_scope`<br/>Cover scope | `all_glazing` | all_glazing همهٔ پنجره‌ها، نورگیرها و درهای شیشه‌ای بیرونی زون را عوض می‌کند؛ roof_only فقط شیشه‌های روی سقف را. گزینه‌ها: `all_glazing`, `roof_only` |
+| `crop`<br/>Crop | `keep` | محصولی که دمای گرمایش روز و شبش به کار می‌رود. none فقط با گزینهٔ بدون گرمایش. در Preset، keep دماها را تغییر نمی‌دهد. |
+| `hvac`<br/>Heating and cooling | `keep` | free_running بدون گرمایش و سرمایش. ideal_heating فقط گرمایش ایدئال. ideal_heating_cooling گرمایش و سرمایش ایدئال. حالت‌های ایدئال محصول لازم دارند. در Preset، keep سامانه را نگه می‌دارد و فقط ترموستات موجود را به‌روز می‌کند. گزینه‌ها: `keep`, `free_running`, `ideal_heating`, `ideal_heating_cooling` |
+| `day_start_hour`<br/>Day starts at hour (0-23) | `6` | نخستین ساعت دمای روز و باز بودن پرده، ۰ تا ۲۳. |
+| `day_end_hour`<br/>Day ends at hour (1-24) | `18` | ساعت پایان روز، ۱ تا ۲۴؛ باید بعد از ساعت شروع باشد. |
+| `infiltration`<br/>Infiltration class | `keep` | نرخ ثابت تعویض هوا بر اساس وضعیت سازه (وسط بازهٔ جدول ۲ استاندارد EP406). در Preset، keep نشت فعلی را نگه می‌دارد. |
+| `screen`<br/>Night energy screen | `keep` | پردهٔ داخلی روی پنجره‌های سقف که بیرون از ساعت‌های روز بسته است. none پرده نمی‌گذارد (یا پرده‌های ساخت این ابزار را برمی‌دارد). |
+| `solar_distribution`<br/>Solar distribution | `auto` | auto اگر همهٔ زون‌ها محدب باشند و مرز هوایی نباشد FullInteriorAndExterior و در غیر این صورت FullExterior می‌گذارد. keep به این تنظیم دست نمی‌زند. گزینه‌ها: `keep`, `auto` |
