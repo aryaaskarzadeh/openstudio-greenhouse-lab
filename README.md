@@ -10,7 +10,7 @@ With [uv](https://docs.astral.sh/uv/), run one command from your terminal.
 uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 ```
 
-Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python install.py` with Python 3.10+. The script contains the seven measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **3/3** message. Search **My Measures** for **Greenhouse Lab**.
+Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the nine measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **4/4** message. Search **My Measures** for **Greenhouse Lab**.
 
 No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
 
@@ -40,7 +40,7 @@ The measures ZIP includes a purpose-built, weather-free Studio-01.osm for SDK 3.
 
 ### Start with the OpenStudio measures
 
-[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all three measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all four measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 Run Performance Report on a baseline first. Test Thermal Mass and Shade and Summer Window on a copy. Compare hot and cold degree-hours, peak temperature and sensible loads at the same limits and weather. Select an episode to see the hourly evidence and the next setting to test. The guidance is rule-based and cannot establish causation.
 
@@ -122,7 +122,7 @@ pnpm build    # static export in web/out
 
 ### Tests
 
-Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb` and `openstudio tests/native_measures.rb`. Build every release asset with `python tools/releases/build_release.py --out DIR --python-embed python-3.13.17-embed-amd64.zip`; the Windows bundle needs the .NET Framework `csc.exe`. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
+Run `python -m unittest discover -s tests`, `node tests/test_web.js`, and, with the SDK installed, `openstudio tests/sdk_acceptance.rb`, `openstudio tests/native_measures.rb` and `openstudio tests/doctor_measure.rb`. Build every release asset with `python tools/releases/build_release.py --out DIR --python-embed python-3.13.17-embed-amd64.zip`; the Windows bundle needs the .NET Framework `csc.exe`. The site compares six previously simulated Rasht designs. Its interactive chart demo uses synthetic data. The local simulation service must stay on loopback.
 
 License MIT. The localization layer adapts code from Dimah Starter and Dimah Portfolio. See the [credits and upstream revisions](THIRD_PARTY_NOTICES.md). OpenStudio and EnergyPlus are separate installations. This is an independent community project.
 

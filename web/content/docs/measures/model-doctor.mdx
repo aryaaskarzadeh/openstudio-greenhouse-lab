@@ -1,0 +1,57 @@
+---
+title: Model Doctor
+description: Check a greenhouse model before you run it. It finds the weather, geometry, ground, glazing, airflow and EMS problems that make a run fail or give meaningless results.
+icon: Stethoscope
+---
+
+`OpenStudio Measures → Greenhouse Lab - Model Doctor` · folder `greenhouse_doctor`
+
+Most OpenStudio problems appear before any physics: the weather file is missing, the zone shape breaks the solar calculation, or the air change rate is a hundred times too high. The Model Doctor is a model measure that looks for these problems and explains each one in plain English and Persian. Each finding comes with a concrete fix, such as the tab and field to change or the measure input to set.
+
+It **only reports**. It never changes the model, and by default it never stops the run.
+
+## Use it
+
+1. Add **Greenhouse Lab - Model Doctor** as the **last OpenStudio measure** in the workflow, after Thermal Mass and Shade and Summer Window, so it also checks what they added.
+2. Leave `check_zone` on `auto`. It picks the zone with the most exterior glazing per floor area. Choose a zone yourself if auto picks the wrong one.
+3. Run. Read the messages in the run log, or open `report.html` (English and Persian) and `doctor.json` in the doctor's folder under `run`.
+
+Each finding is an **error** (the run will fail or the results mean nothing), a **warning** (the results are probably wrong) or **info** (worth knowing, or a check that passed). By default errors are logged as warnings that start with `ERROR:`, so the run goes on. Set `stop_on_errors` to stop instead.
+
+## What it checks
+
+| Area | Checks |
+| --- | --- |
+| Weather | An EPW is attached and exists. The Site location is within 50 km of the EPW, with the same time zone. Design days are present when HVAC needs sizing, and come from the same city. |
+| Geometry | Each zone is convex when Solar Distribution traces the sun inside zones (`FullInteriorAndExterior`). Multi-span roofs and L-shaped plans are the usual cause. The fix is `FullExterior` or convex zones. |
+| Ground | Greenhouse floors on `Ground` have ground temperatures (otherwise EnergyPlus uses 18 °C all year), and the floor is not adiabatic. |
+| Free running | The greenhouse zone has no thermostat, ideal loads or conditioning equipment, unless you set `expect_free_running` to false. |
+| Glazing | Film covers (polyethylene, ETFE and others) are not modelled with Simple Glazing, which treats them as opaque to long-wave radiation. |
+| Air change rates | Infiltration above 4 ACH is a warning and above 20 ACH an error. Natural ventilation is estimated at a 2 m/s wind and a 10 K difference: above 100 ACH is a warning, above 300 ACH an error. Zone mixing above 30 ACH is a warning. |
+| Our measures | The shade is on exterior fixed glazing only. The vent is in a zone with an exterior operable window and is not larger than it. The winter exchange runs both ways between adjacent zones. The inputs of our measures in the workflow name zones and windows that exist. |
+| EMS | The automatic shade and the vent guard are complete. Their sensors point to zones that exist; a zone renamed after the measure ran is the usual cause. |
+
+The air change rates are for orientation only. The ventilation figure is the flow EnergyPlus would compute at the reference wind and temperature difference, not a forecast.
+
+## Check this computer
+
+Problems with installation and versions come even earlier. The setup helper has a read-only doctor:
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor
+```
+
+It lists:
+
+- the OpenStudio Application and SDK installs, and the EnergyPlus version each one bundles, with any mismatch;
+- the Greenhouse Lab measures in My Measures, and whether they are the published version;
+- the SketchUp plug-in for each SketchUp version, compared with the compatibility matrix;
+- known startup problems, such as missing library files behind the "Loading Library Files" hang (OpenStudio Application issues [#687](https://github.com/openstudiocoalition/OpenStudioApplication/issues/687) and [#898](https://github.com/openstudiocoalition/OpenStudioApplication/issues/898)), and how to get a debug log.
+
+Without uv, save [openstudio.py](/openstudio.py) and run `python -I openstudio.py doctor`. It changes nothing, downloads nothing, and runs none of the programs it finds. Add `--online` to compare with the newest releases on GitHub, and `--json` for machine-readable output.
+
+After a run, the [Error explainer](/docs/tools/error-explainer) reads `eplusout.err`.
+
+## Inputs
+
+<MeasureArguments measure="greenhouse_doctor" lang="en" />

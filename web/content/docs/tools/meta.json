@@ -1,4 +1,4 @@
 {
   "title": "Tools",
-  "pages": ["sample-reports", "csv-viewer", "companion-app"]
+  "pages": ["sample-reports", "csv-viewer", "companion-app", "error-explainer"]
 }

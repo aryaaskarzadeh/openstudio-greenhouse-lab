@@ -1,0 +1,1178 @@
+{
+  "schema": 1,
+  "name": "Greenhouse Lab EnergyPlus error rules",
+  "about": "Common eplusout.err messages with a plain explanation and a fix, in English and Persian. A rule matches when its pattern (a regular expression, case-insensitive, without named groups or look-behind so Python and Ruby read it the same) is found in the message text: the first line and its '~~~' continuation lines, joined by newlines, without the '** Warning **' prefix. Every quantifier is bounded (no .* or .+), so a long line cannot make matching slow. Rules are tried in order and the first match wins. 'levels' lists the message levels a rule applies to. 'benign' marks messages that are usually harmless in a Greenhouse Lab model. Every rule's 'examples' are err lines (with continuations) that must match it; the tests check this. Sources: EnergyPlus Input Output Reference and Output Details (bigladdersoftware.com, version 25.2), Unmet Hours threads, and eplusout.err files from Greenhouse Lab runs.",
+  "docs": "https://bigladdersoftware.com/epx/docs/25-2/",
+  "search": "https://unmethours.com/questions/scope:all/sort:votes-desc/page:1/query:",
+  "rules": [
+    {
+      "id": "weather-file-missing",
+      "levels": [
+        "fatal",
+        "severe"
+      ],
+      "pattern": "Weather Environment\\(s\\) requested, but no weather file found",
+      "benign": false,
+      "title": {
+        "en": "No weather file",
+        "fa": "فایل آب‌وهوا وجود ندارد"
+      },
+      "explain": {
+        "en": "The run asks for the weather-file run period, but no EPW file reached EnergyPlus.",
+        "fa": "شبیه‌سازی دورهٔ سالانهٔ فایل آب‌وهوا را می‌خواهد، اما هیچ فایل EPW به EnergyPlus نرسیده است."
+      },
+      "fix": {
+        "en": "In OpenStudio Application open Site > Weather File and choose the EPW, then run again. In a workflow (.osw) set \"weather_file\" to a path that exists.",
+        "fa": "در OpenStudio Application به Site > Weather File بروید و فایل EPW را انتخاب کنید، سپس دوباره اجرا کنید. در فایل workflow (.osw) مقدار \"weather_file\" را مسیری بگذارید که واقعاً وجود دارد."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Location, climate and weather file access",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-location-climate-weather-file-access.html"
+        },
+        {
+          "title": "Unmet Hours: Climatic Data Summary blank even with an EPW",
+          "url": "https://unmethours.com/question/101713/"
+        }
+      ],
+      "examples": [
+        "   **  Fatal  ** GetNextEnvironment: Weather Environment(s) requested, but no weather file found"
+      ]
+    },
+    {
+      "id": "nothing-to-simulate",
+      "levels": [
+        "fatal",
+        "severe"
+      ],
+      "pattern": "No Design Days or Run Period\\(s\\) specified",
+      "benign": false,
+      "title": {
+        "en": "Nothing to simulate",
+        "fa": "چیزی برای شبیه‌سازی نیست"
+      },
+      "explain": {
+        "en": "The run has neither design days nor a weather-file run period switched on, so EnergyPlus has no period to simulate.",
+        "fa": "در این اجرا نه روز طراحی هست و نه دورهٔ اجرای فایل آب‌وهوا روشن است، پس EnergyPlus دوره‌ای برای شبیه‌سازی ندارد."
+      },
+      "fix": {
+        "en": "In Simulation Settings turn on Run Simulation for Weather File Run Periods and attach an EPW in Site > Weather File, or import design days.",
+        "fa": "در Simulation Settings گزینهٔ Run Simulation for Weather File Run Periods را روشن کنید و در Site > Weather File یک EPW وصل کنید، یا روزهای طراحی را وارد کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Simulation parameters",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-simulation-parameters.html"
+        }
+      ],
+      "examples": [
+        "   **  Fatal  ** GetNextEnvironment: No Design Days or Run Period(s) specified, program will terminate."
+      ]
+    },
+    {
+      "id": "input-schema",
+      "levels": [
+        "severe"
+      ],
+      "pattern": "<root>\\[|Missing required property|not permitted by 'type' constraint",
+      "benign": false,
+      "title": {
+        "en": "An input field is invalid",
+        "fa": "یکی از فیلدهای ورودی نامعتبر است"
+      },
+      "explain": {
+        "en": "EnergyPlus checked the input against its data dictionary and one field is missing, of the wrong type or out of range; the brackets name the object type, the object and the field.",
+        "fa": "EnergyPlus ورودی را با دیکشنری دادهٔ خودش سنجیده و یک فیلد یا جا افتاده، یا نوعش غلط است، یا از بازهٔ مجاز بیرون است؛ داخل کروشه‌ها نوع شیء، نام شیء و نام فیلد آمده است."
+      },
+      "fix": {
+        "en": "Find the object named in the brackets (in OpenStudio Application, or with the Inspector), correct that field, and run again. If a measure created it, check that measure's inputs.",
+        "fa": "شیئی را که نامش در کروشه آمده پیدا کنید (در OpenStudio Application یا با Inspector)، همان فیلد را درست کنید و دوباره اجرا کنید. اگر آن شیء را یک مژر ساخته، ورودی‌های همان مژر را بررسی کنید."
+      },
+      "links": [
+        {
+          "title": "Unmet Hours: Errors occurred on processing IDF file",
+          "url": "https://unmethours.com/question/2271/"
+        },
+        {
+          "title": "EnergyPlus: the eplusout.err file",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/output-details-and-examples/eplusout-err.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** <root>[Construction][Roof Glass] - Missing required property 'outside_layer'."
+      ]
+    },
+    {
+      "id": "input-processing-failed",
+      "levels": [
+        "fatal",
+        "severe"
+      ],
+      "pattern": "Errors occurred on processing (input|IDF) file",
+      "benign": false,
+      "title": {
+        "en": "The input file could not be read",
+        "fa": "فایل ورودی خوانده نشد"
+      },
+      "explain": {
+        "en": "EnergyPlus stopped before simulating because the input has errors; this line is only the summary, the cause is in the Severe lines above it.",
+        "fa": "EnergyPlus پیش از شروع شبیه‌سازی متوقف شد چون ورودی خطا دارد؛ این خط فقط جمع‌بندی است و علت اصلی در خطاهای Severe بالای آن آمده است."
+      },
+      "fix": {
+        "en": "Read the first Severe message above this one and fix that object; the rest often disappear with it.",
+        "fa": "اولین پیام Severe بالای این خط را بخوانید و همان شیء را اصلاح کنید؛ معمولاً بقیهٔ خطاها هم با آن برطرف می‌شوند."
+      },
+      "links": [
+        {
+          "title": "Unmet Hours: Errors occurred on processing IDF file",
+          "url": "https://unmethours.com/question/2271/"
+        }
+      ],
+      "examples": [
+        "   **  Fatal  ** Errors occurred on processing input file. Preceding condition(s) cause termination."
+      ]
+    },
+    {
+      "id": "idf-version-mismatch",
+      "levels": [
+        "severe",
+        "fatal"
+      ],
+      "pattern": "Version: in IDF=[^\\n]{0,60}not the same as expected",
+      "benign": false,
+      "title": {
+        "en": "Input file from another EnergyPlus version",
+        "fa": "فایل ورودی برای نسخهٔ دیگری از EnergyPlus است"
+      },
+      "explain": {
+        "en": "The IDF was written for a different EnergyPlus version than the one running it, which happens when an old IDF is run directly or two OpenStudio installs are mixed.",
+        "fa": "فایل IDF برای نسخه‌ای از EnergyPlus نوشته شده که با نسخهٔ اجراکننده فرق دارد؛ این وقتی پیش می‌آید که یک IDF قدیمی مستقیم اجرا شود یا دو نصب OpenStudio با هم قاطی شوند."
+      },
+      "fix": {
+        "en": "Run the model from the .osm with one OpenStudio version (OpenStudio translates it to the right IDF), or update the IDF with EnergyPlus's IDFVersionUpdater. 'uv run openstudio.py doctor' lists the installed versions.",
+        "fa": "مدل را از فایل .osm و فقط با یک نسخهٔ OpenStudio اجرا کنید (OpenStudio خودش IDF درست را می‌سازد)، یا IDF را با IDFVersionUpdater خود EnergyPlus به‌روز کنید. دستور 'uv run openstudio.py doctor' نسخه‌های نصب‌شده را نشان می‌دهد."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: the eplusout.err file",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/output-details-and-examples/eplusout-err.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Version: in IDF=\"9.6\" not the same as expected=\"25.2\""
+      ]
+    },
+    {
+      "id": "ground-temperatures-missing",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "interface to Ground found but no",
+      "benign": false,
+      "title": {
+        "en": "No ground temperatures: 18 °C is used all year",
+        "fa": "دمای زمین تعریف نشده: ۱۸ درجه برای کل سال فرض می‌شود"
+      },
+      "explain": {
+        "en": "Some floors touch the ground but the model has no Site:GroundTemperature:BuildingSurface, so EnergyPlus assumes 18 °C under them every month; a greenhouse floor is a large heat store, so this can shift night temperatures noticeably.",
+        "fa": "بعضی کف‌ها با زمین در تماس‌اند اما مدل Site:GroundTemperature:BuildingSurface ندارد، پس EnergyPlus زیر آن‌ها در همهٔ ماه‌ها ۱۸ درجه فرض می‌کند؛ کف گلخانه انبار گرمایی بزرگی است و این فرض می‌تواند دمای شب را محسوس جابه‌جا کند."
+      },
+      "fix": {
+        "en": "Add monthly ground temperatures (OpenStudio Application: Site > Ground temperature, or a measure), taken from a ground model or local measurements rather than the deep values in the EPW header; or model the floor with Kiva (Foundation).",
+        "fa": "دمای ماهانهٔ زمین را اضافه کنید (در OpenStudio Application از Site یا با یک مژر)، با مقادیری از یک مدل زمین یا اندازه‌گیری محلی، نه مقادیر عمیق سرِ فایل EPW؛ یا کف را با Kiva (Foundation) مدل کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Site:GroundTemperature:BuildingSurface",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-location-climate-weather-file-access.html"
+        },
+        {
+          "title": "Unmet Hours: Modelling the ground layer in a greenhouse",
+          "url": "https://unmethours.com/question/86559/"
+        },
+        {
+          "title": "Unmet Hours: Glassed zone temperature (ground sensitivity)",
+          "url": "https://unmethours.com/question/35439/"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** GetSurfaceData: Surfaces with interface to Ground found but no \"Ground Temperatures\" were input.\n   **   ~~~   ** Found first in surface=SUNSPACE FLOOR\n   **   ~~~   ** Defaults, constant throughout the year of (18.0) will be used."
+      ]
+    },
+    {
+      "id": "ground-temperatures-range",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "GroundTemperature:BuildingSurface: Some values fall outside the range",
+      "benign": true,
+      "title": {
+        "en": "Ground temperatures outside 15–25 °C",
+        "fa": "دمای زمین بیرون از بازهٔ ۱۵ تا ۲۵ درجه"
+      },
+      "explain": {
+        "en": "EnergyPlus expects the ground under a heated building to stay near 15–25 °C and warns otherwise; under an unheated greenhouse or sunspace lower winter values can be right.",
+        "fa": "EnergyPlus انتظار دارد زمینِ زیر یک ساختمان گرمایش‌دار نزدیک ۱۵ تا ۲۵ درجه بماند و در غیر این صورت هشدار می‌دهد؛ زیر یک گلخانه یا گلخانهٔ چسبیده بدون گرمایش، مقادیر پایین‌تر زمستانی می‌تواند درست باشد."
+      },
+      "fix": {
+        "en": "No change is needed if the values come from a ground model or measurements for this site; otherwise replace them.",
+        "fa": "اگر مقادیر از یک مدل زمین یا اندازه‌گیری همین محل آمده‌اند تغییری لازم نیست؛ وگرنه آن‌ها را جایگزین کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Site:GroundTemperature:BuildingSurface",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-location-climate-weather-file-access.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Site:GroundTemperature:BuildingSurface: Some values fall outside the range of 15-25C.\n   **   ~~~   ** These values may be inappropriate.  Please consult the Input Output Reference for more details."
+      ]
+    },
+    {
+      "id": "nonconvex-shading-surfaces",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "(casting|receiving) surfaces? and (are|is) non-?convex|CheckConvexity: Zone=|is used as Receiving Surface in calculations and is non-?convex",
+      "benign": false,
+      "title": {
+        "en": "Non-convex surfaces in the shading calculation",
+        "fa": "سطوح غیرمحدب در محاسبهٔ سایه"
+      },
+      "explain": {
+        "en": "Some surfaces are concave polygons (an L or U shape), and EnergyPlus's shadow overlap method is only exact for convex ones, so sun patches and shading on them can be wrong.",
+        "fa": "برخی سطوح چندضلعی‌های مقعرند (شکل L یا U) و روش هم‌پوشانی سایهٔ EnergyPlus فقط برای سطوح محدب دقیق است، پس لکهٔ آفتاب و سایه روی آن‌ها ممکن است نادرست باشد."
+      },
+      "fix": {
+        "en": "Split each concave surface into convex parts (rectangles or trapezoids) in SketchUp or FloorspaceJS; add Output:Diagnostics, DisplayExtraWarnings to list them by name.",
+        "fa": "هر سطح مقعر را در SketchUp یا FloorspaceJS به چند تکهٔ محدب (مستطیل یا ذوزنقه) بشکنید؛ برای دیدن نام آن‌ها Output:Diagnostics, DisplayExtraWarnings را اضافه کنید."
+      },
+      "links": [
+        {
+          "title": "Unmet Hours: Non-convex surfaces in EnergyPlus",
+          "url": "https://unmethours.com/question/1326/"
+        },
+        {
+          "title": "Unmet Hours: Interior solar distribution, multiple roof peaks and casting surfaces",
+          "url": "https://unmethours.com/question/57025/"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** DetermineShadowingCombinations: There are 2 surfaces which are casting surfaces and are non-convex.\n   **   ~~~   ** ...Shadowing values may be inaccurate. Check .shd report file for more surface shading details",
+        "   ** Warning ** CheckConvexity: Zone=\"SUNSPACE\", Surface=\"SUNSPACE ROOF\" is non-convex."
+      ]
+    },
+    {
+      "id": "nonconvex-zone",
+      "levels": [
+        "severe",
+        "warning",
+        "fatal"
+      ],
+      "pattern": "CHKBKS|FullInteriorExterior will not work in Zone",
+      "benign": false,
+      "title": {
+        "en": "Interior solar distribution fails in a non-convex zone",
+        "fa": "توزیع تابش داخلی در یک زون غیرمحدب کار نمی‌کند"
+      },
+      "explain": {
+        "en": "With Solar Distribution FullInteriorExterior EnergyPlus traces where the sun lands inside each zone, which only works in convex zones; multi-span roofs, L-shaped plans and lean-tos joined to a room break it, and EnergyPlus does not switch that zone to another method for you.",
+        "fa": "وقتی Solar Distribution برابر FullInteriorExterior است، EnergyPlus دنبال می‌کند آفتاب داخل هر زون کجا می‌افتد، و این فقط در زون‌های محدب کار می‌کند؛ سقف چنددهانه، پلان L شکل و گلخانهٔ یک‌طرفه‌ای که با اتاق یکی شده آن را به هم می‌زنند، و EnergyPlus خودش روش آن زون را عوض نمی‌کند."
+      },
+      "fix": {
+        "en": "Set Solar Distribution to FullExterior in Simulation Settings (it applies to the whole model, and all beam sun entering a zone then falls on its floor), or split the zone into convex zones; the Greenhouse Lab Model Doctor names non-convex zones before the run.",
+        "fa": "در Simulation Settings گزینهٔ Solar Distribution را FullExterior بگذارید (برای کل مدل اعمال می‌شود و آن‌گاه همهٔ تابش مستقیمی که وارد زون می‌شود روی کف آن می‌افتد)، یا زون را به چند زون محدب تقسیم کنید؛ Model Doctor در Greenhouse Lab نام زون‌های غیرمحدب را پیش از اجرا می‌گوید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Building, Solar Distribution",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-simulation-parameters.html"
+        },
+        {
+          "title": "Unmet Hours: Interior solar distribution, multiple roof peaks and casting surfaces",
+          "url": "https://unmethours.com/question/57025/"
+        },
+        {
+          "title": "Unmet Hours: Modelling an atrium",
+          "url": "https://unmethours.com/question/42/"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Problem in interior solar distribution calculation (CHKBKS)\n   **   ~~~   **    Solar Distribution = FullInteriorExterior will not work in Zone=SUNSPACE\n   **   ~~~   **    because one or more of vertices, such as Vertex 3 of back surface=SUNSPACE ROOF, is in front of receiving surface=SUNSPACE FLOOR\n   **   ~~~   **    Check surface geometry; if OK, use Solar Distribution = FullExterior instead. Use Output:Diagnostics, DisplayExtraWarnings; for more details."
+      ]
+    },
+    {
+      "id": "zone-not-enclosed",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "not fully enclosed",
+      "benign": false,
+      "title": {
+        "en": "A zone is not fully enclosed",
+        "fa": "یک زون کاملاً بسته نیست"
+      },
+      "explain": {
+        "en": "The zone's surfaces leave a gap, so EnergyPlus estimates its air volume instead of computing it, and the air volume drives temperature swings and air change rates.",
+        "fa": "سطوح زون جایی را باز گذاشته‌اند، پس EnergyPlus حجم هوای آن را تخمین می‌زند نه اینکه محاسبه کند؛ و همین حجم است که نوسان دما و نرخ تعویض هوا را تعیین می‌کند."
+      },
+      "fix": {
+        "en": "Close the gap in SketchUp (Intersect and Surface Matching help), or enter the zone volume in the Thermal Zones tab; add Output:Diagnostics, DisplayExtraWarnings to see which zone.",
+        "fa": "شکاف را در SketchUp ببندید (Intersect و Surface Matching کمک می‌کنند)، یا حجم زون را در زبانهٔ Thermal Zones وارد کنید؛ برای دیدن نام زون Output:Diagnostics, DisplayExtraWarnings را اضافه کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Thermal zone description and geometry",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-thermal-zone-description-geometry.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** CalculateZoneVolume: 1 zone is not fully enclosed. For more details use:  Output:Diagnostics,DisplayExtrawarnings; "
+      ]
+    },
+    {
+      "id": "surface-upside-down",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "upside down",
+      "benign": false,
+      "title": {
+        "en": "A floor or roof faces the wrong way",
+        "fa": "یک کف یا سقف رو به جهت اشتباه است"
+      },
+      "explain": {
+        "en": "A floor's outward normal points up or a roof's points down, so sun and sky hit the wrong side of it.",
+        "fa": "بردار رو به بیرونِ یک کف به بالا یا بردار یک سقف به پایین است، پس آفتاب و آسمان به طرف اشتباهِ آن می‌خورد."
+      },
+      "fix": {
+        "en": "Reverse the surface in SketchUp (Reverse Faces) or set its type correctly in the Spaces tab, then run again.",
+        "fa": "سطح را در SketchUp برگردانید (Reverse Faces) یا نوعش را در زبانهٔ Spaces درست کنید و دوباره اجرا کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Thermal zone description and geometry",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-thermal-zone-description-geometry.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** GetVertices: Floor is upside down! Tilt angle=[0.0], should be near 180, Surface=\"SUNSPACE FLOOR\", in Zone=\"SUNSPACE\"."
+      ]
+    },
+    {
+      "id": "subsurface-outside-base",
+      "levels": [
+        "severe",
+        "warning"
+      ],
+      "pattern": "does not surround subsurface",
+      "benign": false,
+      "title": {
+        "en": "A window sticks out of its wall",
+        "fa": "یک پنجره از دیوارش بیرون زده است"
+      },
+      "explain": {
+        "en": "A window, door or skylight is not completely inside its parent surface, which breaks the area and shading calculation of both.",
+        "fa": "یک پنجره، در یا نورگیر کاملاً داخل سطح مادرش نیست و این، محاسبهٔ مساحت و سایهٔ هر دو را خراب می‌کند."
+      },
+      "fix": {
+        "en": "Move or shrink the sub-surface so it sits inside its wall or roof with a small margin (a few centimetres), in SketchUp or with the window-to-wall ratio tools.",
+        "fa": "زیرسطح را در SketchUp یا با ابزار نسبت پنجره به دیوار جابه‌جا یا کوچک کنید تا با کمی فاصله (چند سانتی‌متر) داخل دیوار یا سقف بنشیند."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Thermal zone description and geometry",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-thermal-zone-description-geometry.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Base surface does not surround subsurface (CHKSBS), Overlap Status=No-Overlap\n   **   ~~~   **   The base surround errors occurred 1 times."
+      ]
+    },
+    {
+      "id": "surface-not-planar",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "not planar|non-?planar",
+      "benign": false,
+      "title": {
+        "en": "A surface is not flat",
+        "fa": "یک سطح تخت نیست"
+      },
+      "explain": {
+        "en": "The corners of a surface do not lie in one plane, which happens with curved or arched greenhouse roofs drawn as single faces.",
+        "fa": "گوشه‌های یک سطح در یک صفحه نیستند؛ این در سقف‌های قوسی یا منحنی گلخانه که یک‌تکه کشیده شده‌اند پیش می‌آید."
+      },
+      "fix": {
+        "en": "Approximate the curve with flat strips (each strip a separate surface).",
+        "fa": "انحنا را با چند نوار تخت تقریب بزنید (هر نوار یک سطح جدا)."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Thermal zone description and geometry",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-thermal-zone-description-geometry.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** GetSurfaceData: Suspected non-planar surface:\"ARCH ROOF\", Max \"out of line\"=0.04210 at Vertex # 3"
+      ]
+    },
+    {
+      "id": "interzone-reverse-construction",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "same materials in the reverse order",
+      "benign": false,
+      "title": {
+        "en": "The two sides of a shared wall differ",
+        "fa": "دو طرف دیوار مشترک با هم فرق دارند"
+      },
+      "explain": {
+        "en": "A wall between two zones is described twice, once from each side, and the two constructions are not mirror images, so heat flow through it is ambiguous.",
+        "fa": "دیوار بین دو زون دو بار تعریف می‌شود، از هر طرف یک بار، و این دو سازه قرینهٔ هم نیستند؛ پس جریان گرما از آن مبهم است."
+      },
+      "fix": {
+        "en": "Give both sides the same construction set, or use Surface Matching again in SketchUp or the Geometry tab so OpenStudio writes the reversed construction.",
+        "fa": "به هر دو طرف یک مجموعه‌سازهٔ یکسان بدهید، یا دوباره Surface Matching را در SketchUp یا زبانهٔ Geometry اجرا کنید تا OpenStudio سازهٔ برعکس را خودش بنویسد."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Surface construction elements",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-surface-construction-elements.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Construction PARTITION of interzone surface SHARED WALL does not have the same materials in the reverse order as the construction GLASS PARTITION of adjacent surface SHARED WALL REVERSED"
+      ]
+    },
+    {
+      "id": "collinear-vertices",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "coincident/collinear vertices",
+      "benign": true,
+      "title": {
+        "en": "Extra corner points were removed",
+        "fa": "نقاط گوشهٔ اضافی حذف شدند"
+      },
+      "explain": {
+        "en": "Some surfaces had duplicate or in-line corner points and EnergyPlus removed them; the geometry is unchanged.",
+        "fa": "بعضی سطوح نقطهٔ گوشهٔ تکراری یا هم‌راستا داشتند و EnergyPlus آن‌ها را حذف کرد؛ هندسه عوض نشده است."
+      },
+      "fix": {
+        "en": "Nothing is required; to silence it, clean the faces in SketchUp.",
+        "fa": "کاری لازم نیست؛ اگر نمی‌خواهید دیده شود، وجه‌ها را در SketchUp تمیز کنید."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** GetSurfaceData: There are 3 coincident/collinear vertices; These have been deleted unless the deletion would bring the number of surface sides < 3.\n   **   ~~~   ** For explicit details on each problem surface, use Output:Diagnostics,DisplayExtraWarnings;"
+      ]
+    },
+    {
+      "id": "unused-constructions",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "nominally unused constructions",
+      "benign": true,
+      "title": {
+        "en": "Unused constructions",
+        "fa": "سازه‌های بی‌استفاده"
+      },
+      "explain": {
+        "en": "The model carries constructions that no surface uses, usually from a library or template; they do not affect results.",
+        "fa": "مدل سازه‌هایی دارد که هیچ سطحی از آن‌ها استفاده نمی‌کند، معمولاً از کتابخانه یا الگو آمده‌اند؛ روی نتایج اثری ندارند."
+      },
+      "fix": {
+        "en": "Nothing is required; Components & Measures > Apply Measure Now > Remove Orphan Objects tidies them.",
+        "fa": "کاری لازم نیست؛ برای مرتب کردن می‌توانید Remove Orphan Objects را از Apply Measure Now اجرا کنید."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** CheckUsedConstructions: There are 12 nominally unused constructions in input.\n   **   ~~~   ** For explicit details on each unused construction, use Output:Diagnostics,DisplayExtraWarnings;"
+      ]
+    },
+    {
+      "id": "no-thermal-mass",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "no thermal mass which can cause an unstable solution",
+      "benign": false,
+      "title": {
+        "en": "The building has no thermal mass",
+        "fa": "ساختمان جرم حرارتی ندارد"
+      },
+      "explain": {
+        "en": "Every construction is massless (NoMass or simple glazing), so zone temperatures can swing unrealistically fast and the heat balance may become unstable.",
+        "fa": "همهٔ سازه‌ها بی‌جرم‌اند (NoMass یا شیشهٔ ساده)، پس دمای زون می‌تواند به‌طور غیرواقعی تند نوسان کند و موازنهٔ گرما ناپایدار شود."
+      },
+      "fix": {
+        "en": "Give at least the floor a real layered construction (for example 100 mm concrete), or add thermal mass with the Thermal Mass and Shade measure.",
+        "fa": "دست‌کم کف را با یک سازهٔ لایه‌ای واقعی بسازید (مثلاً ۱۰۰ میلی‌متر بتن)، یا با مژر Thermal Mass and Shade جرم حرارتی اضافه کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Surface construction elements",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-surface-construction-elements.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** This building has no thermal mass which can cause an unstable solution.\n   **   ~~~   ** Use Material object for all opaque material definitions except very light insulation layers."
+      ]
+    },
+    {
+      "id": "surface-balance-not-converged",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Inside surface heat balance did not converge",
+      "benign": false,
+      "title": {
+        "en": "Surface temperatures did not settle",
+        "fa": "دمای سطوح به تعادل نرسید"
+      },
+      "explain": {
+        "en": "In some time steps the inside surface temperatures kept changing, which in greenhouses usually comes from light covers under strong sun, very little mass or very high air flow.",
+        "fa": "در بعضی گام‌های زمانی دمای سطح داخلی مدام تغییر کرد؛ در گلخانه علتش معمولاً پوشش سبک زیر آفتاب شدید، جرم خیلی کم یا جریان هوای خیلی زیاد است."
+      },
+      "fix": {
+        "en": "A few occurrences are harmless; if there are many, raise Timesteps per Hour (Simulation Settings) to 10–20 and check air change rates with the Model Doctor.",
+        "fa": "چند بار رخ دادن بی‌خطر است؛ اگر زیاد است، Timesteps per Hour را در Simulation Settings به ۱۰ تا ۲۰ برسانید و نرخ تعویض هوا را با Model Doctor بررسی کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Simulation parameters (Timestep, convergence limits)",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-simulation-parameters.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Inside surface heat balance did not converge with Max Temp Difference [C] =0.211 vs Max Allowed Temp Diff [C] =2.0E-003\n   **   ~~~   ** Environment=RUN PERIOD 1, at Simulation time=03/18 12:00 - 12:10"
+      ]
+    },
+    {
+      "id": "psychrometric-temperature-range",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "Temperature out of range[^\\n]{0,60}\\(Psy",
+      "benign": false,
+      "title": {
+        "en": "An impossible air temperature",
+        "fa": "دمای هوای ناممکن"
+      },
+      "explain": {
+        "en": "An air temperature left the −100 to 200 °C range, which means the zone heat balance blew up, typically from extreme ventilation or mixing flows, a tiny zone volume, no thermal mass or a faulty EMS program.",
+        "fa": "دمای هوا از بازهٔ ۱۰۰- تا ۲۰۰ درجه بیرون رفته است؛ یعنی موازنهٔ گرمای زون از هم پاشیده، معمولاً به‌خاطر جریان تهویه یا اختلاط بسیار زیاد، حجم خیلی کوچک زون، نبودِ جرم حرارتی یا یک برنامهٔ EMS معیوب."
+      },
+      "fix": {
+        "en": "Check air change rates first (the Model Doctor flags ventilation above 100 ACH), then zone volumes; raise Timesteps per Hour; the time in the message shows when it happened.",
+        "fa": "اول نرخ تعویض هوا را بررسی کنید (Model Doctor تهویهٔ بالای ۱۰۰ ACH را علامت می‌زند)، بعد حجم زون‌ها را؛ Timesteps per Hour را بالا ببرید؛ زمانِ داخل پیام نشان می‌دهد کی رخ داده است."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Airflow (infiltration, ventilation, mixing)",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-airflow.html"
+        },
+        {
+          "title": "Unmet Hours: Natural ventilation between zones with operable windows",
+          "url": "https://unmethours.com/question/51403/"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Temperature out of range [-100. to 200.] (PsyPsatFnTemp)\n   **   ~~~   **  Routine=PsyTwbFnTdbWPb, Environment=TEACHING YEAR, at Simulation time=04/06 04:20 - 04:30\n   **   ~~~   **  Input Temperature=-512.41"
+      ]
+    },
+    {
+      "id": "wetbulb-not-converged",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "WetBulb not converged",
+      "benign": false,
+      "title": {
+        "en": "Humidity calculation did not converge",
+        "fa": "محاسبهٔ رطوبت همگرا نشد"
+      },
+      "explain": {
+        "en": "The wet-bulb temperature could not be found, almost always because the air temperature was already unrealistic in that time step.",
+        "fa": "دمای حباب‌تر پیدا نشد؛ تقریباً همیشه به این دلیل که دمای هوا در همان گام زمانی از قبل غیرواقعی بوده است."
+      },
+      "fix": {
+        "en": "Treat it like the 'Temperature out of range' message: check ventilation and mixing flows and zone volumes.",
+        "fa": "مثل پیام 'Temperature out of range' با آن برخورد کنید: جریان تهویه و اختلاط و حجم زون‌ها را بررسی کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Airflow (infiltration, ventilation, mixing)",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-airflow.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** WetBulb not converged after 100 iterations(PsyTwbFnTdbWPb)\n   **   ~~~   **  Dry-bulb temperature=-512.41"
+      ]
+    },
+    {
+      "id": "vent-minimum-temperature-both",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Both Minimum Indoor Temperature Schedule Name and Minimum Indoor Temperature provided",
+      "benign": true,
+      "title": {
+        "en": "Vent minimum temperature given twice",
+        "fa": "حداقل دمای تهویه دو بار داده شده"
+      },
+      "explain": {
+        "en": "The ventilation object has both a fixed minimum indoor temperature and a schedule; EnergyPlus uses the schedule, which is what the Summer Window measure's room-heat guard relies on.",
+        "fa": "شیء تهویه هم یک حداقل دمای ثابت دارد و هم یک برنامهٔ زمانی؛ EnergyPlus برنامه را به کار می‌برد، و نگهبان گرمای اتاق در مژر Summer Window دقیقاً به همین تکیه دارد."
+      },
+      "fix": {
+        "en": "Nothing is required.",
+        "fa": "کاری لازم نیست."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: ZoneVentilation:WindandStackOpenArea",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-airflow.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** GetSimpleAirModelInputs: ZoneVentilation:WindandStackOpenArea = GREENHOUSE LAB NATURAL VENTILATION SUNSPACE\n   **   ~~~   ** Both Minimum Indoor Temperature Schedule Name and Minimum Indoor Temperature provided, Minimum Indoor Temperature Schedule Name will be used."
+      ]
+    },
+    {
+      "id": "meter-not-found",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Output:Meter[^\\n]{0,80}invalid Key Name=[^\\n]{0,300}not found",
+      "benign": true,
+      "title": {
+        "en": "A requested meter does not exist",
+        "fa": "کنتوری که خواسته شده وجود ندارد"
+      },
+      "explain": {
+        "en": "A report asked for a meter such as NaturalGas:Facility, but nothing in the model uses that fuel, so there is nothing to meter.",
+        "fa": "یک گزارش کنتوری مثل NaturalGas:Facility را خواسته، اما هیچ چیز در مدل از آن سوخت استفاده نمی‌کند، پس چیزی برای اندازه‌گیری نیست."
+      },
+      "fix": {
+        "en": "Nothing is required.",
+        "fa": "کاری لازم نیست."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Input for output",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/input-for-output.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Output:Meter: invalid Key Name=\"NATURALGAS:FACILITY\" - not found."
+      ]
+    },
+    {
+      "id": "meter-both-files",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "MeterFileOnly requested for [^\\n]{0,300} already on",
+      "benign": true,
+      "title": {
+        "en": "A meter is reported twice",
+        "fa": "یک کنتور دو بار گزارش می‌شود"
+      },
+      "explain": {
+        "en": "The same meter was requested by two output objects, so it is written to both result files.",
+        "fa": "یک کنتور را دو شیء خروجی خواسته‌اند، پس در هر دو فایل نتیجه نوشته می‌شود."
+      },
+      "fix": {
+        "en": "Nothing is required.",
+        "fa": "کاری لازم نیست."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** Output:Meter:MeterFileOnly requested for \"Electricity:Facility\" (TimeStep), already on \"Output:Meter\". Will report to both eplusout.eso and eplusout.mtr"
+      ]
+    },
+    {
+      "id": "life-cycle-cost-escalation",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "LifeCycleCost:UsePriceEscalation[^\\n]{0,300}has no energy cost",
+      "benign": true,
+      "title": {
+        "en": "Default price escalation data without tariffs",
+        "fa": "دادهٔ پیش‌فرض تورم قیمت بدون تعرفه"
+      },
+      "explain": {
+        "en": "OpenStudio adds default fuel price escalation rates, but the model has no utility tariffs, so EnergyPlus reports them as unused.",
+        "fa": "OpenStudio نرخ‌های پیش‌فرض افزایش قیمت سوخت را اضافه می‌کند، اما مدل تعرفهٔ انرژی ندارد، پس EnergyPlus آن‌ها را بی‌استفاده گزارش می‌کند."
+      },
+      "fix": {
+        "en": "Nothing is required.",
+        "fa": "کاری لازم نیست."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** The resource referenced by LifeCycleCost:UsePriceEscalation= \"U.S. AVG  COMMERCIAL-ELECTRICITY\" has no energy cost. \n   **   ~~~   ** ... It is likely that the wrong resource is used. The resource should match the meter used in Utility:Tariff."
+      ]
+    },
+    {
+      "id": "monthly-report-variables",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Monthly Tabular Reports: Variable names not valid",
+      "benign": true,
+      "title": {
+        "en": "Some monthly report columns are empty",
+        "fa": "بعضی ستون‌های گزارش ماهانه خالی‌اند"
+      },
+      "explain": {
+        "en": "A standard monthly table asks for variables of equipment the model does not have, such as fans or coils in a free-running greenhouse.",
+        "fa": "یک جدول ماهانهٔ استاندارد متغیرهای تجهیزاتی را می‌خواهد که در مدل نیستند، مثلاً فن یا کویل در گلخانه‌ای که بدون تأسیسات کار می‌کند."
+      },
+      "fix": {
+        "en": "Nothing is required.",
+        "fa": "کاری لازم نیست."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** Processing Monthly Tabular Reports: Variable names not valid for this simulation\n   **   ~~~   ** ...use Output:Diagnostics,DisplayExtraWarnings; to show more details on individual variables."
+      ]
+    },
+    {
+      "id": "variables-not-generated",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Report Variables were requested but not generated",
+      "benign": true,
+      "title": {
+        "en": "Some requested outputs were not produced",
+        "fa": "بعضی خروجی‌های درخواستی تولید نشدند"
+      },
+      "explain": {
+        "en": "An Output:Variable names a variable that no object in this model produces, often because the name is misspelled or the object does not exist.",
+        "fa": "یک Output:Variable متغیری را خواسته که هیچ شیئی در این مدل تولیدش نمی‌کند؛ اغلب چون نام غلط نوشته شده یا آن شیء وجود ندارد."
+      },
+      "fix": {
+        "en": "Compare the names with the list in eplusout.rdd (in the run folder) and correct or remove the request.",
+        "fa": "نام‌ها را با فهرست فایل eplusout.rdd (در پوشهٔ run) مقایسه کنید و درخواست را اصلاح یا حذف کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Input for output",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/input-for-output.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** The following Report Variables were requested but not generated -- check.rdd file\n   **   ~~~   ** Either the IDF did not contain these elements, the variable name is misspelled,"
+      ]
+    },
+    {
+      "id": "weather-location-used",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Weather file location will be used rather than entered",
+      "benign": false,
+      "title": {
+        "en": "Site location differs from the weather file",
+        "fa": "موقعیت سایت با فایل آب‌وهوا فرق دارد"
+      },
+      "explain": {
+        "en": "The model's Site location (latitude, longitude, time zone or elevation) is not the EPW's, so EnergyPlus used the EPW location; design days or schedules made for the other place may no longer fit.",
+        "fa": "موقعیت Site در مدل (عرض، طول، منطقهٔ زمانی یا ارتفاع) با EPW یکی نیست، پس EnergyPlus موقعیت EPW را به کار برد؛ روزهای طراحی یا برنامه‌هایی که برای جای دیگری ساخته شده‌اند ممکن است دیگر جور نباشند."
+      },
+      "fix": {
+        "en": "Re-select the EPW in Site > Weather File (it updates the location), then import the design days (.ddy) of the same station.",
+        "fa": "فایل EPW را دوباره در Site > Weather File انتخاب کنید (موقعیت را به‌روز می‌کند)، سپس روزهای طراحی (.ddy) همان ایستگاه را وارد کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Location, climate and weather file access",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-location-climate-weather-file-access.html"
+        },
+        {
+          "title": "Unmet Hours: Simulation fail with ddy file",
+          "url": "https://unmethours.com/question/12533/"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Weather file location will be used rather than entered (IDF) Location object.\n   **   ~~~   ** ..Location object=GOLDEN\n   **   ~~~   ** ..Weather File Location=RASHT IRN TMYx WMO#=407190"
+      ]
+    },
+    {
+      "id": "design-day-pressure",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Barometric Pressure[^\\n]{0,80}differs by more than",
+      "benign": false,
+      "title": {
+        "en": "Design day from a different altitude",
+        "fa": "روز طراحی از ارتفاعی دیگر"
+      },
+      "explain": {
+        "en": "A design day's barometric pressure does not fit the site elevation, a sign that the design days come from another station.",
+        "fa": "فشار هوای یک روز طراحی با ارتفاع سایت جور نیست؛ نشانه‌ای است که روزهای طراحی از ایستگاه دیگری آمده‌اند."
+      },
+      "fix": {
+        "en": "Import the .ddy that comes with the same EPW (Site > Design Days > Import From DDY) and delete the old design days.",
+        "fa": "فایل .ddy همراهِ همان EPW را وارد کنید (Site > Design Days > Import From DDY) و روزهای طراحی قبلی را پاک کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: SizingPeriod:DesignDay",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-location-climate-weather-file-access.html"
+        },
+        {
+          "title": "Unmet Hours: Simulation fail with ddy file",
+          "url": "https://unmethours.com/question/12533/"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** SetUpDesignDay: Entered DesignDay Barometric Pressure=81198 differs by more than 10% from Standard Barometric Pressure=101634.\n   **   ~~~   ** ...occurs in DesignDay=RASHT ANN HTG 99.6% CONDNS DB, Standard Pressure (based on elevation) will be used."
+      ]
+    },
+    {
+      "id": "sizing-run-needed",
+      "levels": [
+        "severe",
+        "fatal",
+        "warning"
+      ],
+      "pattern": "(zone|system|plant) sizing (run|calculation) must be done|there must be at least 1 Sizing:Zone",
+      "benign": false,
+      "title": {
+        "en": "Autosizing needs design days",
+        "fa": "اندازه‌گذاری خودکار به روز طراحی نیاز دارد"
+      },
+      "explain": {
+        "en": "Some equipment is autosized, but EnergyPlus has no design days or zone sizing objects to size it from.",
+        "fa": "بعضی تجهیزات اندازهٔ خودکار (autosize) دارند، اما EnergyPlus روز طراحی یا شیء Sizing:Zone ندارد که از روی آن اندازه بگیرد."
+      },
+      "fix": {
+        "en": "Import the design days (.ddy) of your EPW station in Site > Design Days, or give the equipment fixed capacities; a free-running greenhouse with ideal loads off needs neither.",
+        "fa": "روزهای طراحی (.ddy) ایستگاه EPW خود را در Site > Design Days وارد کنید، یا به تجهیزات ظرفیت ثابت بدهید؛ گلخانهٔ بدون تأسیسات که ideal loads ندارد به هیچ‌کدام نیاز ندارد."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Design objects (Sizing:Zone)",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-design-objects.html"
+        },
+        {
+          "title": "Unmet Hours: Simulation fail with ddy file",
+          "url": "https://unmethours.com/question/12533/"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** For autosizing of ZoneHVAC:IdealLoadsAirSystem STUDIO IDEAL LOADS AIR, a zone sizing run must be done.\n   **   ~~~   ** The \"SimulationControl\" object did not have the field \"Do Zone Sizing Calculation\" set to Yes.",
+        "   ** Warning ** ManageSizing: For a zone sizing run, there must be at least 1 Sizing:Zone input object. SimulationControl Zone Sizing option ignored."
+      ]
+    },
+    {
+      "id": "design-load-zero",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "Calculated design (heating|cooling) load for zone=[^\\n]{0,300}is zero",
+      "benign": true,
+      "title": {
+        "en": "A zone needs no heating or cooling on the design day",
+        "fa": "یک زون در روز طراحی گرمایش یا سرمایش لازم ندارد"
+      },
+      "explain": {
+        "en": "On the design day this zone needed no heating or no cooling, which is normal for a free-running sunspace or an unconditioned zone.",
+        "fa": "این زون در روز طراحی گرمایش یا سرمایش لازم نداشته است؛ برای گلخانهٔ چسبیدهٔ بدون تأسیسات یا زونِ بدون کنترل دما طبیعی است."
+      },
+      "fix": {
+        "en": "Nothing is required unless the zone should be conditioned; then check its thermostat.",
+        "fa": "کاری لازم نیست، مگر اینکه زون باید کنترل دما داشته باشد؛ در آن صورت ترموستاتش را بررسی کنید."
+      },
+      "links": [],
+      "examples": [
+        "   ** Warning ** Calculated design cooling load for zone=SUNSPACE is zero.\n   **   ~~~   ** Check Sizing:Zone and ZoneControl:Thermostat inputs."
+      ]
+    },
+    {
+      "id": "timestep-low",
+      "levels": [
+        "warning"
+      ],
+      "pattern": "less than the suggested minimum",
+      "benign": false,
+      "title": {
+        "en": "Time step too long",
+        "fa": "گام زمانی خیلی بلند است"
+      },
+      "explain": {
+        "en": "Fewer than four time steps per hour is too coarse for glazed spaces whose temperature changes quickly.",
+        "fa": "کمتر از چهار گام زمانی در ساعت برای فضاهای شیشه‌ای که دمایشان تند عوض می‌شود خیلی درشت است."
+      },
+      "fix": {
+        "en": "Set Timesteps per Hour to 6 or more in Simulation Settings.",
+        "fa": "در Simulation Settings مقدار Timesteps per Hour را ۶ یا بیشتر بگذارید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Timestep",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-simulation-parameters.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Timestep: Requested number (1) is less than the suggested minimum of 4.\n   **   ~~~   ** Please see entry for Timestep in Input/Output Reference for discussion of considerations."
+      ]
+    },
+    {
+      "id": "too-many-figures",
+      "levels": [
+        "warning",
+        "severe"
+      ],
+      "pattern": "Too many figures",
+      "benign": false,
+      "title": {
+        "en": "Shadow calculation ran out of room",
+        "fa": "محاسبهٔ سایه جا کم آورد"
+      },
+      "explain": {
+        "en": "Overlapping shadows produced more polygons than the shadow calculation keeps, so some shading is approximate.",
+        "fa": "سایه‌های روی هم بیشتر از ظرفیت محاسبهٔ سایه چندضلعی ساختند، پس بخشی از سایه‌ها تقریبی است."
+      },
+      "fix": {
+        "en": "Raise Maximum Figures in Shadow Overlap Calculations in ShadowCalculation, or simplify shading surfaces.",
+        "fa": "در ShadowCalculation مقدار Maximum Figures in Shadow Overlap Calculations را بالا ببرید، یا سطوح سایه‌انداز را ساده کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: ShadowCalculation",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-simulation-parameters.html"
+        }
+      ],
+      "examples": [
+        "   ** Warning ** Too many figures [>15000] in shadow overlap computation."
+      ]
+    },
+    {
+      "id": "ems-runtime-language",
+      "levels": [
+        "severe",
+        "fatal",
+        "warning"
+      ],
+      "pattern": "EMS EnergyPlus Runtime Language|Erl program",
+      "benign": false,
+      "title": {
+        "en": "An EMS program failed",
+        "fa": "یک برنامهٔ EMS خطا داد"
+      },
+      "explain": {
+        "en": "An EnergyManagementSystem program (Erl) has a syntax error or uses a variable that is not defined; the continuation lines name the program and the line.",
+        "fa": "یک برنامهٔ EnergyManagementSystem (زبان Erl) خطای نگارشی دارد یا متغیری را به کار برده که تعریف نشده؛ خطوط ادامه، نام برنامه و شمارهٔ خط را می‌گویند."
+      },
+      "fix": {
+        "en": "If the program name starts with PTK_, re-run the Greenhouse Lab measure that made it (Thermal Mass and Shade or Summer Window) instead of editing it by hand; otherwise fix the named line.",
+        "fa": "اگر نام برنامه با PTK_ شروع می‌شود، به‌جای ویرایش دستی، مژری از Greenhouse Lab را که آن را ساخته (Thermal Mass and Shade یا Summer Window) دوباره اجرا کنید؛ وگرنه همان خطی را که نام برده شده اصلاح کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: EMS Application Guide",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/ems-application-guide/index.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Problem found in EMS EnergyPlus Runtime Language.\n   **   ~~~   ** Erl program name: PTK_AUTOSHADE_PROGRAM\n   **   ~~~   ** Erl program line number: 2\n   **   ~~~   ** Error message: *** Error: EvaluateExpression: Variable = 'PTK_AUTOSHADE_TROOM' used but not set."
+      ]
+    },
+    {
+      "id": "ems-sensor",
+      "levels": [
+        "severe",
+        "fatal",
+        "warning"
+      ],
+      "pattern": "EnergyManagementSystem:Sensor|Invalid Output:Variable or Output:Meter Index Key Name",
+      "benign": false,
+      "title": {
+        "en": "An EMS sensor points to nothing",
+        "fa": "یک حسگر EMS به چیزی اشاره نمی‌کند"
+      },
+      "explain": {
+        "en": "An EMS sensor reads a variable for a key (usually a zone name) that does not exist, most often because a zone was renamed after the measure that made the sensor ran.",
+        "fa": "یک حسگر EMS متغیری را برای کلیدی می‌خواند (معمولاً نام یک زون) که وجود ندارد؛ بیشتر وقت‌ها چون زون پس از اجرای مژری که حسگر را ساخته تغییر نام داده است."
+      },
+      "fix": {
+        "en": "Re-run the measure that created it (PTK_AutoShade: Thermal Mass and Shade; PTK_VentGuard: Summer Window) so the sensors follow the current zone names; the Model Doctor checks this before the run.",
+        "fa": "مژری را که حسگر را ساخته دوباره اجرا کنید (PTK_AutoShade: مژر Thermal Mass and Shade؛ PTK_VentGuard: مژر Summer Window) تا حسگرها نام فعلی زون‌ها را بگیرند؛ Model Doctor این را پیش از اجرا بررسی می‌کند."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: EMS Application Guide",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/ems-application-guide/index.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Invalid Output:Variable or Output:Meter Index Key Name =SUNSPACE OLD\n   **   ~~~   ** For Output:Variable or Output:Meter = Zone Mean Air Temperature\n   **   ~~~   ** Entered in EnergyManagementSystem:Sensor=PTK_AUTOSHADE_TSUN"
+      ]
+    },
+    {
+      "id": "ems-actuator",
+      "levels": [
+        "severe",
+        "fatal",
+        "warning"
+      ],
+      "pattern": "EnergyManagementSystem:Actuator|Actuated Component",
+      "benign": false,
+      "title": {
+        "en": "An EMS actuator controls nothing",
+        "fa": "یک محرک EMS چیزی را کنترل نمی‌کند"
+      },
+      "explain": {
+        "en": "An EMS actuator names a component or control type that is not in the model, for example a window that lost its shading control or was renamed.",
+        "fa": "یک محرک EMS نام قطعه یا نوع کنترلی را آورده که در مدل نیست، مثلاً پنجره‌ای که کنترل سایه‌بانش را از دست داده یا تغییر نام داده است."
+      },
+      "fix": {
+        "en": "Re-run Thermal Mass and Shade (for PTK_AutoShade) or Summer Window (for PTK_VentGuard) so the actuators are rebuilt for the current windows.",
+        "fa": "مژر Thermal Mass and Shade (برای PTK_AutoShade) یا Summer Window (برای PTK_VentGuard) را دوباره اجرا کنید تا محرک‌ها برای پنجره‌های فعلی از نو ساخته شوند."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: EMS Application Guide",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/ems-application-guide/index.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Invalid Actuated Component Unique Name =ROOF GLASS\n   **   ~~~   ** Entered in EnergyManagementSystem:Actuator=PTK_AUTOSHADE_WINDOW3"
+      ]
+    },
+    {
+      "id": "simple-glazing-limits",
+      "levels": [
+        "severe",
+        "warning"
+      ],
+      "pattern": "SimpleGlazingSystem",
+      "benign": false,
+      "title": {
+        "en": "Simple glazing U-factor is too high",
+        "fa": "U-factor شیشهٔ ساده بیش از حد بالاست"
+      },
+      "explain": {
+        "en": "The U-factor of a WindowMaterial:SimpleGlazingSystem is higher than the surface air films alone allow, so EnergyPlus cannot build an equivalent glass layer from it; very high values usually come from describing a thin film cover with simple glazing.",
+        "fa": "U-factor یک WindowMaterial:SimpleGlazingSystem از آنچه لایه‌های هوای دو طرف سطح به‌تنهایی اجازه می‌دهند بیشتر است، پس EnergyPlus نمی‌تواند از آن یک لایهٔ شیشهٔ معادل بسازد؛ مقدارهای خیلی بالا معمولاً از توصیف یک پوشش فیلمی نازک با شیشهٔ ساده می‌آیند."
+      },
+      "fix": {
+        "en": "Lower the U-factor to a realistic value for the cover (about 5.8 W/m²K or less for single glass); for polyethylene or other film use a layered construction with WindowMaterial:Glazing and its infrared transmittance instead of simple glazing.",
+        "fa": "U-factor را به مقدار واقعی پوشش برسانید (برای شیشهٔ یک‌جداره حدود ۵٫۸ W/m²K یا کمتر)؛ برای پلی‌اتیلن یا فیلم‌های دیگر به‌جای شیشهٔ ساده یک سازهٔ لایه‌ای با WindowMaterial:Glazing و ضریب عبور فروسرخ آن به کار ببرید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: WindowMaterial:SimpleGlazingSystem",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-surface-construction-elements.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** WindowMaterial:SimpleGlazingSystem: PE FILM has U-factor higher than that provided by surface film resistances, Check value of U-factor"
+      ]
+    },
+    {
+      "id": "node-connection",
+      "levels": [
+        "severe",
+        "fatal"
+      ],
+      "pattern": "Node Connection Error",
+      "benign": false,
+      "title": {
+        "en": "HVAC nodes are not connected",
+        "fa": "گره‌های تأسیسات به هم وصل نیستند"
+      },
+      "explain": {
+        "en": "An HVAC node is used on one side of a connection but not the other, so the air or water loop is broken.",
+        "fa": "یک گرهٔ تأسیسات در یک طرف اتصال به کار رفته اما در طرف دیگر نه، پس حلقهٔ هوا یا آب قطع است."
+      },
+      "fix": {
+        "en": "In the HVAC Systems tab, reconnect the named component or remove and re-add it; Greenhouse Lab models usually need only ideal loads.",
+        "fa": "در زبانهٔ HVAC Systems قطعه‌ای را که نام برده شده دوباره وصل کنید یا حذف و از نو اضافه کنید؛ مدل‌های Greenhouse Lab معمولاً فقط ideal loads لازم دارند."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: Node and branch management",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/input-output-reference/group-node-branch-management.html"
+        }
+      ],
+      "examples": [
+        "   ** Severe  ** Node Connection Error, Node=\"STUDIO SUPPLY INLET NODE\", Inlet node did not find an appropriate matching \"outlet\"."
+      ]
+    },
+    {
+      "id": "schedule-not-found",
+      "levels": [
+        "severe",
+        "fatal"
+      ],
+      "pattern": "schedule[^\\n]{0,80}not found|not found[^\\n]{0,40}schedule",
+      "benign": false,
+      "title": {
+        "en": "A schedule is missing",
+        "fa": "یک برنامهٔ زمانی پیدا نشد"
+      },
+      "explain": {
+        "en": "An object refers to a schedule by a name that is not in the model, often after a schedule was deleted or renamed.",
+        "fa": "یک شیء با نامی به یک برنامهٔ زمانی ارجاع داده که در مدل نیست؛ اغلب پس از پاک کردن یا تغییر نام آن برنامه."
+      },
+      "fix": {
+        "en": "Assign an existing schedule to the named object in OpenStudio Application, or re-run the measure that created it.",
+        "fa": "در OpenStudio Application یک برنامهٔ زمانی موجود را به آن شیء بدهید، یا مژری را که آن را ساخته دوباره اجرا کنید."
+      },
+      "links": [],
+      "examples": [
+        "   ** Severe  ** GetInternalHeatGains: People=\"STUDIO PEOPLE\", Number of People Schedule Name not found=STUDIO OCCUPANCY"
+      ]
+    },
+    {
+      "id": "program-terminates",
+      "levels": [
+        "fatal"
+      ],
+      "pattern": "Program terminates due to preceding condition|Errors discovered, program terminates|Preceding condition causes termination|errors found in getting",
+      "benign": false,
+      "title": {
+        "en": "EnergyPlus stopped",
+        "fa": "EnergyPlus متوقف شد"
+      },
+      "explain": {
+        "en": "This Fatal line only says the run stopped; the cause is the first Severe message before it.",
+        "fa": "این خط Fatal فقط می‌گوید اجرا متوقف شد؛ علت، اولین پیام Severe پیش از آن است."
+      },
+      "fix": {
+        "en": "Fix the first Severe message (shown above) and run again.",
+        "fa": "اولین پیام Severe (که بالاتر نشان داده شده) را برطرف کنید و دوباره اجرا کنید."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: the eplusout.err file",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/output-details-and-examples/eplusout-err.html"
+        }
+      ],
+      "examples": [
+        "   **  Fatal  ** GetSurfaceData: Errors discovered, program terminates.",
+        "   **  Fatal  ** Program terminates due to preceding condition(s)."
+      ]
+    }
+  ]
+}

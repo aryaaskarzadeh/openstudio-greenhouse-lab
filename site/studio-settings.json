@@ -24,5 +24,8 @@
     "room_minimum_c": 20,
     "room_maximum_c": 28,
     "report_language": "English"
+  },
+  {
+    "check_zone": "Sunspace"
   }
 ]

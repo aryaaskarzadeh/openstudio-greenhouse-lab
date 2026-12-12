@@ -1,0 +1,5 @@
+Program Version,EnergyPlus, Version 25.2.0-cf7368216c, YMD=2026.12.12 01:54,
+   ** Warning ** Frobnicator: Zone="SUNSPACE" widget 42 exceeds flux limit of 17.5 W.
+   ** Warning ** Frobnicator: Zone="STUDIO" widget 43 exceeds flux limit of 18.25 W.
+   ** Severe  ** Gizmo Controller=GIZMO 7 has a calibration offset of 3.5 that cannot be honoured.
+   ************* EnergyPlus Completed Successfully-- 2 Warning; 1 Severe Errors; Elapsed Time=00hr 00min  1.00sec

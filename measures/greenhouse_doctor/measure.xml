@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>greenhouse_doctor</name>
+  <uid>ecb16e48-ce4b-4b09-bcc5-4a2840b8f2f5</uid>
+  <version_id>61a3efd2-a46a-4d0e-aeb9-6ad627839c77</version_id>
+  <version_modified>2026-12-12T11:34:19Z</version_modified>
+  <xml_checksum>C9D588FA</xml_checksum>
+  <class_name>GreenhouseDoctor</class_name>
+  <display_name>Greenhouse Lab - Model Doctor</display_name>
+  <description>Check a greenhouse model for the mistakes that make an EnergyPlus run fail or give meaningless results, and say in plain words how to fix each one. It only reports and never changes the model.</description>
+  <modeler_description>Reads the model with optional getters only and writes doctor.json and report.html to the run folder. Checks the weather file and its location against the Site, design days, zone convexity against Solar Distribution, ground temperature and floor boundary, free-running state, glazing type for plastic films, infiltration, natural ventilation and zone mixing air changes per hour, the objects made by the other Greenhouse Lab measures, the arguments of those measures in the workflow, and the toolkit EMS objects (PTK_ prefix). Ventilation from ZoneVentilationWindandStackOpenArea is estimated at a reference 2 m/s wind and a 10 K indoor-outdoor difference. Error-level findings are reported as warnings prefixed ERROR: unless stop_on_errors is true, so a run is never blocked by default.</modeler_description>
+  <arguments>
+    <argument>
+      <name>check_zone</name>
+      <display_name>Greenhouse or sunspace zone to check</display_name>
+      <description>Zone for the greenhouse-specific checks. auto picks the zone with the most exterior glazing per floor area; if no zone has exterior glazing those checks are skipped.</description>
+      <type>Choice</type>
+      <required>false</required>
+      <model_dependent>true</model_dependent>
+      <default_value>auto</default_value>
+      <choices>
+        <choice>
+          <value>auto</value>
+          <display_name>auto</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>expect_free_running</name>
+      <display_name>Greenhouse should be free running</display_name>
+      <description>On (default), report a warning when the greenhouse zone has a thermostat or conditioning equipment, because a free-running greenhouse should have none.</description>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>true</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>stop_on_errors</name>
+      <display_name>Stop the run when an error is found</display_name>
+      <description>Off (default): errors are reported as warnings starting with ERROR: and the run continues. On: errors stop the run.</description>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>message_language</name>
+      <display_name>Language of the messages</display_name>
+      <description>Language of the messages shown in the run log. The JSON and HTML reports always carry both English and Persian.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>English</default_value>
+      <choices>
+        <choice>
+          <value>English</value>
+          <display_name>English</display_name>
+        </choice>
+        <choice>
+          <value>Persian</value>
+          <display_name>Persian</display_name>
+        </choice>
+      </choices>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>Reporting.QAQC</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ModelMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Measure Language</name>
+      <value>Ruby</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <version>
+        <software_program>OpenStudio</software_program>
+        <identifier>3.10.0</identifier>
+        <min_compatible>3.10.0</min_compatible>
+      </version>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>4A1E8C74</checksum>
+    </file>
+  </files>
+</measure>

@@ -1,0 +1,13 @@
+Program Version,EnergyPlus, Version 25.2.0-cf7368216c, YMD=2026.12.12 01:54,
+   ** Warning ** CheckConvexity: Zone="SUNSPACE", Surface="SUNSPACE ROOF" is non-convex.
+   ** Warning ** CheckConvexity: Zone="STUDIO", Surface="STUDIO ROOF" is non-convex.
+   ** Severe  ** Problem in interior solar distribution calculation (CHKBKS)
+   **   ~~~   **    Solar Distribution = FullInteriorExterior will not work in Zone=SUNSPACE
+   **   ~~~   **    because one or more of vertices, such as Vertex 3 of back surface=SUNSPACE ROOF, is in front of receiving surface=SUNSPACE FLOOR
+   **   ~~~   **    (Dot Product indicator=   0.5120)
+   **   ~~~   **    Check surface geometry; if OK, use Solar Distribution = FullExterior instead. Use Output:Diagnostics, DisplayExtraWarnings; for more details.
+   ** Severe  ** Invalid Output:Variable or Output:Meter Index Key Name =SUNSPACE OLD
+   **   ~~~   ** For Output:Variable or Output:Meter = Zone Mean Air Temperature
+   **   ~~~   ** Entered in EnergyManagementSystem:Sensor=PTK_AUTOSHADE_TSUN
+   **  Fatal  ** Program terminates due to preceding condition(s).
+   ************* EnergyPlus Terminated--Fatal Error Detected. 2 Warning; 2 Severe Errors; Elapsed Time=00hr 00min  0.10sec

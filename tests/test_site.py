@@ -47,7 +47,7 @@ class SiteTest(unittest.TestCase):
             page = (self.out/file).read_text(encoding='utf-8')
             self.assertIn('href="dimah.css"', page)
             entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
-            self.assertEqual(len(entries),53)
+            self.assertEqual(len(entries),57)
             for key, label, fa, help_text in entries:
                 self.assertIn('id="arg-'+key+'"',guide)
                 self.assertTrue(label and fa and help_text)
@@ -190,7 +190,7 @@ class SiteTest(unittest.TestCase):
 
     def test_zip_uses_only_public_measure_files(self):
         names = {'LICENSE', 'persian_sunspace_retrofit/resources/retrofit.rb'}
-        for folder in ('greenhouse_performance_report', 'greenhouse_window_control', 'persian_sunspace_retrofit'):
+        for folder in ('greenhouse_performance_report', 'greenhouse_window_control', 'persian_sunspace_retrofit', 'greenhouse_doctor'):
             names.update({folder + '/measure.rb', folder + '/measure.xml'})
         with ZipFile(self.out / 'Greenhouse-Lab-OpenStudio-Measures.zip') as archive:
             self.assertIsNone(archive.testzip())
@@ -202,13 +202,33 @@ class SiteTest(unittest.TestCase):
                 # The ZIP stores LF line endings whatever the checkout uses.
                 self.assertEqual(archive.read(name), (src / name).read_bytes().replace(b'\r\n', b'\n'))
 
+    def test_served_doctor_and_explainer(self):
+        from importlib.util import module_from_spec, spec_from_file_location
+        from persian_sunspace.installer import UIDS
+        loaded = {}
+        for name in ('openstudio.py', 'explain.py'):
+            body = (self.out / name).read_bytes()
+            self.assertEqual(hashlib.sha256(body).hexdigest(), (self.out / (name + '.sha256')).read_text().split()[0])
+            spec = spec_from_file_location('served_' + name[:-3], self.out / name)
+            loaded[name] = module_from_spec(spec)
+            spec.loader.exec_module(loaded[name])
+        shipped = loaded['openstudio.py'].MEASURES
+        self.assertEqual(set(shipped), set(UIDS))
+        for folder, info in shipped.items():
+            xml = local_metadata(ROOT / 'measures' / folder / 'measure.xml')
+            self.assertEqual((info['uid'], info['version_id']), (UIDS[folder], xml.findtext('version_id')))
+        rules = json.loads(loaded['explain.py'].RULES_JSON)
+        self.assertEqual(rules, json.loads((ROOT / 'persian_sunspace/eplus_err_rules.json').read_text(encoding='utf-8')))
+        result = loaded['explain.py'].explain(ROOT / 'tests/fixtures/err/fatal-weather.err')
+        self.assertEqual(result['first_problem']['rule'], 'weather-file-missing')
+
     def test_agent_reference_and_sample(self):
         meta = json.loads((self.out/'measures.json').read_text(encoding='utf-8'))
         ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
         guide = (self.out/'guide.html').read_text(encoding='utf-8')
         self.assertNotIn('<!-- INPUTS -->', guide)
-        self.assertEqual([len(x['arguments']) for x in meta['steps']], [28, 16, 9])
-        self.assertEqual(guide.count('class="field"'), 53)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [28, 16, 9, 4])
+        self.assertEqual(guide.count('class="field"'), 57)
         for step in meta['steps']:
             self.assertIn(step['measure_dir_name'], ref)
             for field in step['arguments']:

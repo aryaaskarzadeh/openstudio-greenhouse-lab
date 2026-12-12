@@ -1,0 +1,9 @@
+Program Version,EnergyPlus, Version 25.2.0-cf7368216c, YMD=2026.12.12 01:54,
+   ** Severe  ** <root>[Construction][Roof Glass] - Missing required property 'outside_layer'.
+   ** Severe  ** <root>[Construction][Wall] - Missing required property 'outside_layer'.
+   **  Fatal  ** Errors occurred on processing input file. Preceding condition(s) cause termination.
+   ...Summary of Errors that led to program termination:
+   ..... Reference severe error count=2
+   ..... Last severe error=<root>[Construction][Wall] - Missing required property 'outside_layer'.
+   **  Fatal  ** Program terminates due to preceding condition(s).
+   ************* EnergyPlus Terminated--Fatal Error Detected. 0 Warning; 2 Severe Errors; Elapsed Time=00hr 00min  0.02sec

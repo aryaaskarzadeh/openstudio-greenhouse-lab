@@ -134,7 +134,7 @@ def build_review(root, output, footer):
         info.external_attr = 0o644 << 16
         z.writestr(info, path.read_bytes().replace(b'\r\n', b'\n'))
     with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w') as z:
-        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit'):
+        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit','greenhouse_doctor'):
             for path in sorted((root/'measures'/folder).rglob('*')):
                 if path.is_file() and path.suffix in ('.rb','.xml') and not path.is_symlink():
                     add(z, path, path.relative_to(root/'measures').as_posix())
@@ -209,7 +209,7 @@ def build_reference(root, output, origin):
         raise ValueError('Unrecognized public training model')
     (output/'Studio-01.osm').write_bytes(osm)
     registry=[]
-    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report'):
+    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report','greenhouse_doctor'):
         xml=local_metadata(root/'measures'/folder/'measure.xml')
         entry={'measure_dir_name':folder,'name':xml.findtext('display_name'),'description':xml.findtext('description'),
                'version_id':xml.findtext('version_id'),'arguments':[]}
@@ -286,10 +286,25 @@ def build(source, windows, output):
     build_review(root,output,footer)
     build_installer(root,output)
     # The OpenStudio setup helper, served beside install.py on the same origin.
+    # Its doctor compares My Measures with the measures published here.
+    shipped = {}
+    for folder in UIDS:
+        xml = local_metadata(root/'measures'/folder/'measure.xml')
+        shipped[folder] = {'uid': xml.findtext('uid'), 'version_id': xml.findtext('version_id'), 'name': xml.findtext('display_name')}
     helper = (root/'persian_sunspace/openstudio_setup.py').read_text(encoding='utf-8').replace(DEFAULT_SITE_ORIGIN, origin)
-    (output/'openstudio.py').write_text(helper, encoding='utf-8', newline=chr(10))
-    digest = hashlib.sha256((output/'openstudio.py').read_bytes()).hexdigest()
-    (output/'openstudio.py.sha256').write_text(digest + '  openstudio.py' + chr(10), encoding='utf-8', newline=chr(10))
+    if helper.count(chr(10) + 'MEASURES = {}') != 1:
+        raise ValueError('Missing MEASURES placeholder in the setup helper')
+    helper = helper.replace(chr(10) + 'MEASURES = {}', chr(10) + 'MEASURES = ' + json.dumps(shipped, sort_keys=True), 1)
+    # The eplusout.err explainer, served as one file with its rules inside.
+    explainer = (root/'persian_sunspace/err_explain.py').read_text(encoding='utf-8')
+    rules = json.dumps(json.loads((root/'persian_sunspace/eplus_err_rules.json').read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
+    if explainer.count(chr(10) + 'RULES_JSON = None') != 1:
+        raise ValueError('Missing RULES_JSON placeholder in the explainer')
+    explainer = explainer.replace(chr(10) + 'RULES_JSON = None', chr(10) + 'RULES_JSON = ' + repr(rules), 1)
+    for name, text in (('openstudio.py', helper), ('explain.py', explainer)):
+        (output/name).write_text(text, encoding='utf-8', newline=chr(10))
+        digest = hashlib.sha256((output/name).read_bytes()).hexdigest()
+        (output/(name + '.sha256')).write_text(digest + '  ' + name + chr(10), encoding='utf-8', newline=chr(10))
     if source is None and windows is None:
         index=output/'index.html'
         page=index.read_text(encoding='utf-8')

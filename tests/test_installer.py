@@ -75,7 +75,7 @@ class InstallerTest(unittest.TestCase):
         self.root.mkdir(parents=True)
         other = self.root / "other.rb"
         other.write_bytes(b"unrelated measure")
-        self.assertIn("3/3", self.invoke("install"))
+        self.assertIn(f"{len(cli.UIDS)}/{len(cli.UIDS)}", self.invoke("install"))
         self.invoke("check")
         before = {k: (self.root / k).stat().st_mtime_ns for k in self.payload}
         self.invoke()
@@ -84,6 +84,36 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual((self.root / k).stat().st_mtime_ns, before[k])
         self.assertEqual(other.read_bytes(), b"unrelated measure")
         self.assertFalse((self.root.parent / "Greenhouse-Lab-Backups").exists())
+
+    def test_installs_the_doctor_too(self):
+        self.assertIn("greenhouse_doctor", cli.UIDS)
+        self.invoke()
+        installed = {p.name for p in self.root.iterdir() if p.is_dir()}
+        self.assertEqual(installed, set(cli.UIDS))
+        for f in cli.filenames("greenhouse_doctor"):
+            key = "greenhouse_doctor/" + f
+            self.assertEqual((self.root / key).read_bytes(), self.payload[key])
+
+    def test_three_measure_install_upgrades_without_update_flag(self):
+        # A v0.6.0 library: the three earlier measures, no Model Doctor.
+        for key, data in self.payload.items():
+            if not key.startswith("greenhouse_doctor/"):
+                (self.root / key).parent.mkdir(parents=True, exist_ok=True)
+                (self.root / key).write_bytes(data)
+        before = {k: (self.root / k).stat().st_mtime_ns for k in self.payload if not k.startswith("greenhouse_doctor/")}
+        result = self.invoke()
+        self.assertNotIn("Local changes", result)
+        self.assertIn(f"{len(cli.UIDS)}/{len(cli.UIDS)}", result)
+        for k, v in self.payload.items():
+            self.assertEqual((self.root / k).read_bytes(), v)
+        for k, mtime in before.items():
+            self.assertEqual((self.root / k).stat().st_mtime_ns, mtime)
+        self.assertFalse((self.root.parent / "Greenhouse-Lab-Backups").exists())
+        # The doctor has no earlier release, so an edited copy still needs --update.
+        (self.root / "greenhouse_doctor/measure.rb").write_bytes(b"my changes")
+        self.assertIn("Local changes", self.invoke(expected=1))
+        self.invoke("--update")
+        self.assertEqual((self.root / "greenhouse_doctor/measure.rb").read_bytes(), self.payload["greenhouse_doctor/measure.rb"])
 
     def test_edited_measure_requires_explicit_update_and_backup(self):
         self.invoke()
@@ -181,7 +211,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn("simulated failure", self.invoke("--update", expected=1))
         for name in cli.UIDS:
             self.assertEqual((self.root / name / "measure.rb").read_bytes(), name.encode())
-        self.assertEqual(len(list(self.root.iterdir())), 3)
+        self.assertEqual(len(list(self.root.iterdir())), len(cli.UIDS))
 
     def test_standalone_is_self_contained_and_detects_corruption(self):
         build_installer(Path(__file__).resolve().parents[1], self.base)

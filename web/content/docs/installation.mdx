@@ -1,10 +1,10 @@
 ---
 title: Installation
-description: Install the three measures into My Measures with one command, with Python, with pip, or by copying them from the ZIP.
+description: Install the four measures into My Measures with one command, with Python, with pip, or by copying them from the ZIP.
 icon: Download
 ---
 
-The installer puts the three measure folders into the **My Measures** directory of **OpenStudio Application**. It checks for the desktop app first and stops with an error if it cannot find it: the SDK alone is not enough. It never opens a project, runs Ruby, edits a model or sends data anywhere.
+The installer puts the four measure folders (Thermal Mass and Shade, Summer Window and Performance Report, which change or report on the model, plus the Model Doctor) into the **My Measures** directory of **OpenStudio Application**. It checks for the desktop app first and stops with an error if it cannot find it: the SDK alone is not enough. It never opens a project, runs Ruby, edits a model or sends data anywhere.
 
 ## With uv
 
@@ -12,14 +12,14 @@ With [uv](https://docs.astral.sh/uv/) installed, run this in a terminal:
 
 <InstallCommand />
 
-Look for **3/3 verified**. Reopen OpenStudio and search **My Measures** for **Greenhouse Lab**. Existing models stay unchanged.
+Look for **4/4 verified**. Reopen OpenStudio and search **My Measures** for **Greenhouse Lab**. Existing models stay unchanged.
 
 ## With Python
 
-With Python 3.10 or later, [download install.py](/install.py) and run it in your downloads folder. On Windows you can use `py` instead of `python`. The file contains all three measures, so it needs no network after the download.
+With Python 3.10 or later, [download install.py](/install.py) and run it in your downloads folder. On Windows you can use `py` instead of `python`. The file contains all four measures, so it needs no network after the download. Run it with `-I` (isolated mode), so a file in your downloads folder that shares a name with a Python module cannot be loaded in place of Python's own.
 
 ```bash
-python install.py
+python -I install.py
 ```
 
 Compare the file with its [SHA-256](/install.py.sha256) if you keep a copy.
@@ -35,7 +35,7 @@ greenhouse-lab install
 
 ## From the ZIP
 
-Without Python or uv, [download the ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip), extract it, and copy only the three measure folders into the My Measures directory configured in **Preferences**. Keep each `measure.xml` next to its `measure.rb` and keep the `resources` folder. The ZIP also contains `Studio-01.osm`, `START.txt` and the input reference `measures.json`.
+Without Python or uv, [download the ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip), extract it, and copy only the four measure folders into the My Measures directory configured in **Preferences**. Keep each `measure.xml` next to its `measure.rb` and keep the `resources` folder. The ZIP also contains `Studio-01.osm`, `START.txt` and the input reference `measures.json`.
 
 ## Check, preview and custom paths
 

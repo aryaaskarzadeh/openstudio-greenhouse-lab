@@ -18,6 +18,8 @@ Or say exactly what you want:
 
 <SetupCommand args="sketchup --sketchup 2024" />
 
+Without uv, [download openstudio.py](/openstudio.py), compare it with its [SHA-256](/openstudio.py.sha256), and run `python -I openstudio.py` with Python 3.10 or later. The `-I` (isolated mode) keeps a file in your downloads folder that shares a name with a Python module from being loaded in place of Python's own.
+
 <SetupCommand args="list app" />
 
 Nothing is installed silently: your system's installer opens, and administrator approval stays with you. `--download-only` saves the file without opening it, and `--dry-run` only shows what would happen. The SketchUp command copies the plug-in into the Plugins folder of the SketchUp version you name, after backing up an older copy when you add `--update`.
