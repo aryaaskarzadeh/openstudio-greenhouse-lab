@@ -134,10 +134,9 @@ def build_review(root, output, footer):
         info.external_attr = 0o644 << 16
         z.writestr(info, path.read_bytes().replace(b'\r\n', b'\n'))
     with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w') as z:
-        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit','greenhouse_doctor'):
-            for path in sorted((root/'measures'/folder).rglob('*')):
-                if path.is_file() and path.suffix in ('.rb','.xml') and not path.is_symlink():
-                    add(z, path, path.relative_to(root/'measures').as_posix())
+        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit','greenhouse_doctor','greenhouse_geometry','greenhouse_preset'):
+            for name in measure_files(root, folder):
+                add(z, root/'measures'/folder/name, folder+'/'+name)
         add(z, root/'LICENSE', 'LICENSE')
         add(z, output/'Studio-01.osm', 'Studio-01.osm')
         add(z, output/'START.txt', 'START.txt')
@@ -280,7 +279,7 @@ def build_reference(root, output, origin):
         raise ValueError('Unrecognized public training model')
     (output/'Studio-01.osm').write_bytes(osm)
     registry=[]
-    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report','greenhouse_doctor'):
+    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report','greenhouse_doctor','greenhouse_geometry','greenhouse_preset'):
         xml=local_metadata(root/'measures'/folder/'measure.xml')
         entry={'measure_dir_name':folder,'name':xml.findtext('display_name'),'description':xml.findtext('description'),
                'version_id':xml.findtext('version_id'),'arguments':[]}
@@ -305,6 +304,7 @@ def build_reference(root, output, origin):
     chapters = build_manual(output, origin)
     manual=[(output/'llms.txt').read_text(encoding='utf-8'),(output/'START.txt').read_text(encoding='utf-8'), chapters]
     index = []
+    seen = set()
     for m,example in zip(registry,settings):
         m['example_arguments']=example
         if not set(example).issubset({a['name'] for a in m['arguments']}):
@@ -318,9 +318,13 @@ def build_reference(root, output, origin):
             if not re.fullmatch(r'[a-z][a-z0-9_]{0,80}',name):
                 raise ValueError('Unsafe argument identifier')
             full=a['description']
-            index.append([name,a['display_name'],descriptions[name],full])
+            # Geometry and Preset share inputs (cover, crop...): one search entry and anchor per name.
+            anchor = name if name not in seen else m['measure_dir_name']+'-'+name
+            if name not in seen:
+                index.append([name,a['display_name'],descriptions[name],full])
+            seen.add(name)
             manual.append(f"- {name} ({a['type']}, default {a['default']}, Studio 01 {val}): {full}")
-            body.append('<div class="field" id="arg-'+name+'"><div dir="ltr"><strong>'+escape(a['display_name'])+'</strong> <code>'+escape(val)+'</code></div><p data-fa="'+escape(descriptions[name],quote=True)+'">'+escape(full)+'</p></div>')
+            body.append('<div class="field" id="arg-'+anchor+'"><div dir="ltr"><strong>'+escape(a['display_name'])+'</strong> <code>'+escape(val)+'</code></div><p data-fa="'+escape(descriptions[name],quote=True)+'">'+escape(full)+'</p></div>')
         body.append('</details>')
     (output/'measures.json').write_text(json.dumps({'model':'Studio-01.osm','sdk':'3.11.0','steps':registry},indent=2)+'\n',encoding='utf-8', newline='\n')
     (output/'llms-full.txt').write_text('\n'.join(manual)+'\n',encoding='utf-8', newline='\n')
