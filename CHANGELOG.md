@@ -9,13 +9,15 @@ merge history.
 ## [0.6.0] - 2026-12-12
 
 ### Added
-- Thermal Mass and Shade measures: optional `winter_exchange`, a ZoneMixing pair
+- Thermal Mass and Shade: optional `winter_exchange`, a ZoneMixing pair
   that moves air between the sunspace and the adjoining zone in winter (#14).
 - The 3D model shows the greenhouse glass roof, exterior roller shades, a
   Winter/Summer switch with transfer openings and air-flow loops, true sun paths
   for each season, and the BESTEST validation view joined to the same scene (#12).
-- Per-part switches with simulated numbers: an on/off scenario study of 16 annual
-  runs (pending, to be verified before release).
+- Studio 01 3D model: a switch for each part (water barrels, shade, summer vent,
+  winter exchange) and a panel with the simulated effect of every combination on
+  the sunspace and the Studio, for winter, summer and the whole year. The data come
+  from 16 annual runs, `tools/models/run_scenarios.py` (#15).
 - `CHANGELOG.md`, a test that keeps every version string in step, and
   `tools/releases/build_release.py`, a reproducible build of all release assets.
 
