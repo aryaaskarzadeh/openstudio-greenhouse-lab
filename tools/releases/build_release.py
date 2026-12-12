@@ -17,7 +17,7 @@ Outputs, all written to --out:
   OpenStudio-Greenhouse-Lab-Windows-x64.zip   companion app, compiled launcher and CPython runtime
   Greenhouse-Lab-SHA256.txt                   "sha256  name" for each of the above
 
-Archives are deterministic: sorted members, LF text as stored in git, timestamps from the
+Archives are deterministic (the launcher's build time and module ID are normalized): sorted members, LF text as stored in git, timestamps from the
 HEAD commit. The site export is built by Next.js; its bytes can differ between machines
 when Node or dependency versions differ, so pass the same --site-out to compare.
 """
@@ -141,6 +141,48 @@ def export_tree(dest):
     return tree, files
 
 
+def normalize_exe(data, source, when):
+    """The .NET Framework compiler stamps the build time and a random module ID (MVID) into the
+    file. Replace both with values derived from the source, so equal input gives an equal exe."""
+    data = bytearray(data)
+    pe = int.from_bytes(data[0x3C:0x40], "little")
+    if data[pe:pe + 4] != b"PE\0\0":
+        raise SystemExit("compiled launcher is not a PE file")
+    data[pe + 8:pe + 12] = when.to_bytes(4, "little")
+    sections = int.from_bytes(data[pe + 6:pe + 8], "little")
+    optional = pe + 24
+    magic = int.from_bytes(data[optional:optional + 2], "little")
+    directories = optional + (112 if magic == 0x20B else 96)
+    cli_rva = int.from_bytes(data[directories + 14 * 8:directories + 14 * 8 + 4], "little")
+    table = optional + int.from_bytes(data[pe + 20:pe + 22], "little")
+
+    def offset(rva):
+        for i in range(sections):
+            sec = table + 40 * i
+            virtual, size, raw = (int.from_bytes(data[sec + k:sec + k + 4], "little") for k in (8, 12, 20))
+            start = int.from_bytes(data[sec + 12:sec + 16], "little")
+            if start <= rva < start + max(virtual, size):
+                return rva - start + raw
+        raise SystemExit("bad RVA in compiled launcher")
+
+    meta = offset(int.from_bytes(data[offset(cli_rva) + 8:offset(cli_rva) + 12], "little"))
+    if data[meta:meta + 4] != b"BSJB":
+        raise SystemExit("compiled launcher has no .NET metadata")
+    pos = meta + 16 + int.from_bytes(data[meta + 12:meta + 16], "little")
+    pos += 2
+    streams = int.from_bytes(data[pos:pos + 2], "little")
+    pos += 2
+    for _ in range(streams):
+        start = int.from_bytes(data[pos:pos + 4], "little")
+        end = data.index(b"\0", pos + 8)
+        name = bytes(data[pos + 8:end])
+        pos = pos + 8 + ((len(name) + 1 + 3) & ~3)
+        if name == b"#GUID":
+            data[meta + start:meta + start + 16] = hashlib.sha256(source).digest()[:16]
+            return bytes(data)
+    raise SystemExit("compiled launcher has no #GUID stream")
+
+
 def build_measures(tree, out):
     """Reuse build_site.py, which also feeds web/public, so the site and the release ZIP are the same file."""
     env = dict(os.environ)
@@ -168,7 +210,7 @@ def build_site(tree, out, stamp, prebuilt):
     z.close()
 
 
-def build_bundle(tree, files, out, stamp, csc, embed):
+def build_bundle(tree, files, out, stamp, csc, embed, when):
     digest = sha256_file(embed)
     if digest != PYTHON_EMBED_SHA256:
         raise SystemExit(f"{embed}: SHA-256 {digest} is not the pinned {PYTHON_EMBED_SHA256} ({PYTHON_EMBED_NAME})")
@@ -179,13 +221,14 @@ def build_bundle(tree, files, out, stamp, csc, embed):
     if not csc.is_file():
         raise SystemExit(f"C# compiler not found: {csc} (pass --csc)")
     exe = tree.parent / "OpenStudioGreenhouseLab.exe"
-    run([csc, "/nologo", "/target:winexe", "/optimize+", "/deterministic+", "/debug-",
+    run([csc, "/nologo", "/target:winexe", "/optimize+", "/debug-",
          "/reference:System.Windows.Forms.dll", f"/out:{exe}", tree / "Launcher.cs"])
 
     z = Zipper(out / "OpenStudio-Greenhouse-Lab-Windows-x64.zip", stamp)
     items = [(name, data, mode) for name, data, mode in files
              if not name[len(PREFIX):].startswith(BUNDLE_EXCLUDE)]
-    items.append((PREFIX + "OpenStudioGreenhouseLab.exe", exe.read_bytes(), 0o755))
+    items.append((PREFIX + "OpenStudioGreenhouseLab.exe",
+                  normalize_exe(exe.read_bytes(), (tree / "Launcher.cs").read_bytes(), when), 0o755))
     with zipfile.ZipFile(embed) as runtime:
         for info in runtime.infolist():
             if info.is_dir():
@@ -235,7 +278,7 @@ def main():
 
         build_measures(tree, out)
         build_site(tree, out, stamp, args.site_out)
-        build_bundle(tree, files, out, stamp, args.csc, args.python_embed)
+        build_bundle(tree, files, out, stamp, args.csc, args.python_embed, when)
     finally:
         rmtree(work)
 
