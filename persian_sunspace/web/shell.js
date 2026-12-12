@@ -216,7 +216,7 @@ function renderFindings(){
 }
 $('st-continue').onchange=renderFindings;
 async function startCheck(){
-  const need=!W.weather&&!!W.model;$('st2-need-weather').hidden=!need;
+  const need=!W.weather&&!!W.model;$('st2-need-weather').hidden=!need;$('st-check-run').parentElement.hidden=need;
   if(need){$('st2-weather-text').textContent=L('The template does not include a weather file. Choose an EPW file'+(W.templateWeather?' (the workflow names '+W.templateWeather+')':'')+' to continue.','الگو فایل آب‌وهوا ندارد. برای ادامه یک فایل EPW انتخاب کنید'+(W.templateWeather?' (گردش‌کار '+W.templateWeather+' را نام برده است)':'')+'.');$('st2-next').disabled=true;return;}
   if(!validPair())return setStep(1);
   const key=[W.model.id,W.weather.id,$('st-sun').value].join('|');
