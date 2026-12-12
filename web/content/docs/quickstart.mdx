@@ -17,7 +17,7 @@ Drag the model to turn it; each switch adds one part (water barrels, shade, summ
 1. **OpenStudio Application 1.11 or 1.12**, from [openstudiocoalition.org](https://openstudiocoalition.org). The SDK alone is not enough.
 2. **The six measures** in My Measures: run `uv run https://openstudio-greenhouse-lab.vercel.app/install.py` ([other ways](/docs/installation)), then reopen OpenStudio.
 3. **Studio-01.osm**, from the [ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). Put it in its own folder, for example `C:\GreenhouseLab-Tutorial`.
-4. **An EPW weather file** for your city. [climate.onebuilding.org](https://climate.onebuilding.org) has free TMYx files: open your country, download the ZIP of the nearest station and extract the `.epw`.
+4. **An EPW weather file** for your city. Find it on [Weather files](/docs/weather-files): search your city, download the free TMYx ZIP from climate.onebuilding.org and extract the `.epw`.
 
 </Callout>
 
@@ -42,7 +42,7 @@ Each one is marked **My**, because it comes from your own library. Drag the divi
 **Goal:** a reference run of the model as drawn, with nothing changed. Every later run is compared with it.
 
 1. **Open the model.** In OpenStudio, choose **File → Open** and pick `Studio-01.osm`.
-2. **Assign the weather.** In the **Site** tab (the globe icon, first in the left bar), click **Set Weather File** and choose your EPW. Name, latitude and longitude fill in.
+2. **Assign the weather.** In the **Site** tab (the globe icon, first in the left bar), click **Set Weather File** and choose your EPW. Name, latitude and longitude fill in. The weather link in this tab, energyplus.net/weather, no longer works: get the file from [Weather files](/docs/weather-files), which also shows where the DDY design days go.
 
    <Figure src="/tutorial/site-weather.png" alt="The Site tab after choosing the Rasht weather file" width={1586} height={953} />
 

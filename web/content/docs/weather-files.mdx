@@ -1,0 +1,82 @@
+---
+title: Weather files
+description: Free TMYx weather files (EPW, DDY, STAT) for Iran's provincial capitals and cities around the world, with search, filters and the nearest station, plus which file goes where in OpenStudio.
+icon: CloudSun
+---
+
+Every simulation needs a weather file for the place you are building in. Find your city below and download the ZIP: the files come straight from [Climate.OneBuilding.Org](https://climate.onebuilding.org), where they are free. Use **EPW** for the simulation and **DDY** for design days.
+
+<WeatherFiles lang="en" />
+
+Can't find your town? Type its latitude and longitude, for example `36.3, 59.6`, or press **Near me**, then read [how to pick a station](#pick-a-station). The full list, more than 100 stations for Iran alone, is on [climate.onebuilding.org](https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html).
+
+## What is in the ZIP [#files]
+
+| File | What it is | Where it goes |
+| --- | --- | --- |
+| `.epw` | EnergyPlus Weather: one typical year, hour by hour (8,760 rows): temperature, humidity, wind, sun and sky. | **Site** tab → **Weather File**. Every run uses it. |
+| `.ddy` | Design days: ASHRAE's extreme winter and summer days for the station. | **Site** tab → **Design Days** → **Import From DDY**. Only for sizing heating and cooling. |
+| `.stat` | A readable summary: monthly temperatures, degree-days, climate zone, typical and extreme weeks. | Open it in a text editor to see the climate at a glance. |
+| `.clm` | The same year for ESP-r. | Not needed for OpenStudio. |
+| `.wea` | Sun and sky for Daysim and Radiance. | Daylight studies. |
+| `.pvsyst` | The same year for PVsyst. | Solar panel studies. |
+| `.rain` | Hourly rain, where the station records it. | Not used by OpenStudio. |
+
+## Which file goes where in OpenStudio Application [#openstudio]
+
+<Steps>
+<Step>
+
+**Unzip.** Extract the ZIP into a folder that stays put, for example next to your model.
+
+</Step>
+<Step>
+
+**Weather file.** Open the **Site** tab (the globe icon, first in the left bar) → **Weather File & Design Days**, click **Set Weather File** (**Change Weather File** once one is set) and choose the `.epw`. Name, latitude, longitude, time zone and elevation fill in from the file. The link under it, *www.energyplus.net/weather*, no longer answers: use this page instead. The [tutorial](/docs/quickstart#step1) shows this step with a screenshot.
+
+</Step>
+<Step>
+
+**Design days (optional).** On the same page, click **Import From DDY** under **Design Days** and choose the `.ddy` from the same ZIP. Keep the **99.6% heating** and the **0.4% cooling** days and delete the rest. Design days are only for autosizing heaters and coolers; an unheated greenhouse or sunspace does not need them. Under **Measure Tags** you can also pick the **ASHRAE Climate Zone** shown on the card.
+
+</Step>
+<Step>
+
+**Run period.** In **Simulation Settings**, keep January 1 to December 31 for a full typical year, or shorten it to the season you are studying.
+
+</Step>
+</Steps>
+
+<Callout title="Moved the model or the EPW?">
+If a run fails with a missing weather file, set the weather file again. `run/eplusout.err` names the file EnergyPlus could not find.
+</Callout>
+
+## TMY, TMYx and AMY [#tmy-amy]
+
+- **TMY (typical meteorological year).** Twelve real months, each picked as the most typical of its month over many years, joined into one year. Use it to design and compare options: it shows the usual climate, not one odd year.
+- **TMYx.** The TMY files of Climate.OneBuilding: built from hourly records of the NOAA Integrated Surface Database (ISD), with solar data from ERA5. `TMYx 2011–2025` uses the 15 years from 2011 to 2025; `2009–2023`, `2007–2021` and `2004–2018` use earlier windows, and *all years* uses every year on record. Prefer the newest period: it reflects today's warmer climate.
+- **AMY (actual meteorological year).** The weather of one real year, for example 2024. Use it to compare a model with temperatures measured in a real greenhouse in that year. Climate.OneBuilding does not publish AMY files; you need data from your local weather service or a commercial supplier, converted to EPW. With an AMY file, set **Select Year by → Calendar Year** on the Site tab to that year, so weekdays and holidays fall on the right dates.
+
+Neither kind is a forecast. A TMY also leaves out heat waves and cold snaps that happen once in ten years: for those, look at the extreme weeks in the `.stat` file, or run a hotter year as well.
+
+## How to pick the nearest station [#pick-a-station]
+
+Distance is not everything. Pick the station whose **climate** is closest to your site:
+
+1. **Same side of the mountains.** Rasht and Tehran are 250 km apart but have nothing in common. Stay on the same side of a range, the same coast, the same plain.
+2. **Similar elevation.** Air cools by about 0.6 °C for every 100 m of height. Compare the elevation on the card with your site's.
+3. **Coast or inland.** A coastal station is milder and more humid than a town 30 km inland. Bandar Abbas is not Kahnooj.
+4. **Airports are fine.** Most stations are at airports, with long and well-kept records. A city centre is a little warmer at night.
+5. **When in doubt, run two.** Run the model with two nearby stations. If the results are close, the choice doesn't matter; if they differ, the difference is your uncertainty.
+
+## Source, licence and attribution [#licence]
+
+The weather files are **TMYx** by **Linda K. Lawrie and Drury B. Crawley**, published at [Climate.OneBuilding.Org](https://climate.onebuilding.org). The site publishes the files free of charge but gives no licence to copy or re-host them ("Copyright Climate.OneBuilding. All Rights Reserved"). Greenhouse Lab therefore **links to the official files and does not host copies**: every download button on this page goes to climate.onebuilding.org, and the [list of stations](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/web/data/weather/stations.json) is built and checked by [`tools/weather/build_index.py`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/tools/weather/build_index.py).
+
+When you publish results, cite the weather data:
+
+> Lawrie, Linda K, Drury B Crawley. 2026. Development of Global Typical Meteorological Years (TMYx). https://climate.onebuilding.org
+
+The hourly observations behind TMYx come from NOAA's Integrated Surface Database, the solar data from ECMWF's ERA5 reanalysis, and the ASHRAE climate zones and design conditions on the cards from the ASHRAE Handbook data in each file. The weather page of energyplus.net, which OpenStudio Application and many tutorials still link to, returned *404 Not Found* when we checked in December 2026.
+
+The [climate explorer](/#climate) on the home page uses the same TMYx 2011–2025 files for its 21 cities.

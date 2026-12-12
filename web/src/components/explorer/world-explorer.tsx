@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, ArrowUp, Loader2, MapPin, Minus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CloudSun, Loader2, MapPin, Minus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
 import type { Dictionary } from "@/lib/dictionary";
@@ -155,6 +155,13 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
     setKey(k);
     if (cacheRef.current[k]) setShown(k);
   };
+
+  // A link such as /?city=tabriz#climate (from the Weather files page) opens that city.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("city");
+    if (wanted && wanted !== initial.key && cities.some((c) => c.key === wanted)) choose(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (cacheRef.current[key]) return;
@@ -313,6 +320,14 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
               </p>
               <p className="text-xs text-fd-muted-foreground">
                 {t.annualMean}: <bdi dir="ltr" className="font-medium tabular-nums text-fd-foreground/80">{fmt(lang, city.outdoor.annual_mean, 1)} °C</bdi>
+                <span aria-hidden className="mx-1.5">·</span>
+                <Link
+                  href={localePath(lang, `/docs/weather-files#${shown}`)}
+                  className="inline-flex items-center gap-1 font-medium text-fd-foreground/85 underline decoration-fd-border underline-offset-2 hover:text-fd-primary hover:decoration-fd-primary"
+                >
+                  <CloudSun aria-hidden className="size-3.5" strokeWidth={1.75} />
+                  {t.weatherFile}
+                </Link>
               </p>
               {failed ? (
                 <p role="status" className="mt-1 text-xs text-fd-muted-foreground">

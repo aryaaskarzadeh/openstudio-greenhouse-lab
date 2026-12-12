@@ -13,6 +13,7 @@ import { OpenStudioDiagram } from "@/components/docs/openstudio-diagram";
 import { WorldTable } from "@/components/docs/world-table";
 import { ModelView } from "@/components/model/model-view";
 import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
+import { WeatherFiles } from "@/components/docs/weather-files";
 import { GreenhouseLabDownloads, ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
 
 /** Components available in every docs page, as in dimah-s3's `mdx.tsx`. */
@@ -33,6 +34,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ReleaseTable,
     SetupCommand,
     ToolCards,
+    WeatherFiles,
     TemplateGallery,
     TemplateResultsTable,
     ...AccordionComponents,

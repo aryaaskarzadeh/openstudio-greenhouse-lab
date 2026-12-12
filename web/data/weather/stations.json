@@ -1,0 +1,3836 @@
+{
+ "schema": 1,
+ "checked": "2026-12-12",
+ "dataset": "TMYx",
+ "source": {
+  "name": "Climate.OneBuilding.Org",
+  "url": "https://climate.onebuilding.org/",
+  "authors": "Linda K. Lawrie and Drury B. Crawley",
+  "citation": "Lawrie, Linda K, Drury B Crawley. 2026. Development of Global Typical Meteorological Years (TMYx). https://climate.onebuilding.org",
+  "terms": "No reuse licence is published (Copyright Climate.OneBuilding, all rights reserved). Greenhouse Lab links to the official files and hosts no copies."
+ },
+ "stations": [
+  {
+   "id": "tehran",
+   "name": {
+    "en": "Tehran (Mehrabad)",
+    "fa": "تهران (مهرآباد)"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Tehran",
+    "fa": "تهران"
+   },
+   "region": "asia",
+   "explorer": "tehran",
+   "station": "Tehran-Mehrabad.Intl.AP",
+   "wmo": "407540",
+   "lat": 35.689,
+   "lon": 51.313,
+   "tz": 3.5,
+   "elevation": 1207.6,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600895,
+   "climate_zone": "2B",
+   "koppen": "BSh",
+   "hdd18": 1970,
+   "cdd18": 1646,
+   "heating_db": -3.2,
+   "cooling_db": 39.0,
+   "zip_bytes": 421424,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "tehran-ika",
+   "name": {
+    "en": "Tehran (Imam Khomeini Airport)",
+    "fa": "تهران (فرودگاه امام خمینی)"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Tehran",
+    "fa": "تهران"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Tehran-Khomeini.Intl.AP",
+   "wmo": "407300",
+   "lat": 35.416,
+   "lon": 51.152,
+   "tz": 3.5,
+   "elevation": 1007.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602493,
+   "climate_zone": "3B",
+   "koppen": "BSh",
+   "hdd18": 1566,
+   "cdd18": 1735,
+   "heating_db": -6.3,
+   "cooling_db": 40.9,
+   "zip_bytes": 401486,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Khomeini.Intl.AP.407300_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Khomeini.Intl.AP.407300_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Khomeini.Intl.AP.407300_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Khomeini.Intl.AP.407300_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Khomeini.Intl.AP.407300_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "karaj",
+   "name": {
+    "en": "Karaj (Payam Airport)",
+    "fa": "کرج (فرودگاه پیام)"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Alborz",
+    "fa": "البرز"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Payam.Intl.AP",
+   "wmo": "407807",
+   "lat": 35.776,
+   "lon": 50.827,
+   "tz": 3.5,
+   "elevation": 1271.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1599348,
+   "climate_zone": null,
+   "koppen": "BSk",
+   "hdd18": 2083,
+   "cdd18": 1134,
+   "heating_db": null,
+   "cooling_db": null,
+   "zip_bytes": 415473,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AL_Alborz/IRN_AL_Payam.Intl.AP.407807_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AL_Alborz/IRN_AL_Payam.Intl.AP.407807_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AL_Alborz/IRN_AL_Payam.Intl.AP.407807_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AL_Alborz/IRN_AL_Payam.Intl.AP.407807_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AL_Alborz/IRN_AL_Payam.Intl.AP.407807_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "rasht",
+   "name": {
+    "en": "Rasht",
+    "fa": "رشت"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Gilan",
+    "fa": "گیلان"
+   },
+   "region": "asia",
+   "explorer": "rasht",
+   "station": "Rasht.Intl.AP",
+   "wmo": "407190",
+   "lat": 37.325,
+   "lon": 49.606,
+   "tz": 3.5,
+   "elevation": -12.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1611297,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1363,
+   "cdd18": 993,
+   "heating_db": -0.7,
+   "cooling_db": 33.7,
+   "zip_bytes": 423845,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "bandar-anzali",
+   "name": {
+    "en": "Bandar Anzali",
+    "fa": "بندر انزلی"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Gilan",
+    "fa": "گیلان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Bandar.Anzali",
+   "wmo": "407180",
+   "lat": 37.4797,
+   "lon": 49.4579,
+   "tz": 3.5,
+   "elevation": -26.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1608011,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1243,
+   "cdd18": 1122,
+   "heating_db": 1.4,
+   "cooling_db": 32.3,
+   "zip_bytes": 453710,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Bandar.Anzali.407180_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Bandar.Anzali.407180_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Bandar.Anzali.407180_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Bandar.Anzali.407180_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Bandar.Anzali.407180_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "tabriz",
+   "name": {
+    "en": "Tabriz",
+    "fa": "تبریز"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "East Azerbaijan",
+    "fa": "آذربایجان شرقی"
+   },
+   "region": "asia",
+   "explorer": "tabriz",
+   "station": "Tabriz.Intl.AP",
+   "wmo": "407060",
+   "lat": 38.134,
+   "lon": 46.235,
+   "tz": 3.5,
+   "elevation": 1359.1,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1597292,
+   "climate_zone": "4B",
+   "koppen": "BSk",
+   "hdd18": 2722,
+   "cdd18": 753,
+   "heating_db": -11.5,
+   "cooling_db": 36.5,
+   "zip_bytes": 425549,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "urmia",
+   "name": {
+    "en": "Urmia",
+    "fa": "ارومیه"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "West Azerbaijan",
+    "fa": "آذربایجان غربی"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Urmia.Intl.AP",
+   "wmo": "407120",
+   "lat": 37.6581,
+   "lon": 45.056,
+   "tz": 3.5,
+   "elevation": 1324.1,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600982,
+   "climate_zone": "4B",
+   "koppen": "BSk",
+   "hdd18": 2617,
+   "cdd18": 681,
+   "heating_db": -12.1,
+   "cooling_db": 34.7,
+   "zip_bytes": 413238,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/WA_West_Azarbaijan/IRN_WA_Urmia.Intl.AP.407120_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/WA_West_Azarbaijan/IRN_WA_Urmia.Intl.AP.407120_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/WA_West_Azarbaijan/IRN_WA_Urmia.Intl.AP.407120_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/WA_West_Azarbaijan/IRN_WA_Urmia.Intl.AP.407120_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/WA_West_Azarbaijan/IRN_WA_Urmia.Intl.AP.407120_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "ardabil",
+   "name": {
+    "en": "Ardabil",
+    "fa": "اردبیل"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Ardabil",
+    "fa": "اردبیل"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Ardabil",
+   "wmo": "407080",
+   "lat": 38.2187,
+   "lon": 48.3289,
+   "tz": 3.5,
+   "elevation": 1332.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1597319,
+   "climate_zone": "5C",
+   "koppen": "BSk",
+   "hdd18": 3116,
+   "cdd18": 164,
+   "heating_db": -17.5,
+   "cooling_db": 30.5,
+   "zip_bytes": 443843,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AR_Ardebil/IRN_AR_Ardabil.407080_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AR_Ardebil/IRN_AR_Ardabil.407080_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AR_Ardebil/IRN_AR_Ardabil.407080_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AR_Ardebil/IRN_AR_Ardabil.407080_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/AR_Ardebil/IRN_AR_Ardabil.407080_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "zanjan",
+   "name": {
+    "en": "Zanjan",
+    "fa": "زنجان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Zanjan",
+    "fa": "زنجان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Zanjan",
+   "wmo": "407290",
+   "lat": 36.6598,
+   "lon": 48.5218,
+   "tz": 3.5,
+   "elevation": 1640.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1596255,
+   "climate_zone": "4B",
+   "koppen": "BSk",
+   "hdd18": 2752,
+   "cdd18": 485,
+   "heating_db": -13.2,
+   "cooling_db": 35.4,
+   "zip_bytes": 449194,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ZA_Zanjan/IRN_ZA_Zanjan.407290_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ZA_Zanjan/IRN_ZA_Zanjan.407290_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ZA_Zanjan/IRN_ZA_Zanjan.407290_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ZA_Zanjan/IRN_ZA_Zanjan.407290_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ZA_Zanjan/IRN_ZA_Zanjan.407290_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "qazvin",
+   "name": {
+    "en": "Qazvin",
+    "fa": "قزوین"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Qazvin",
+    "fa": "قزوین"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Qazvin.AP",
+   "wmo": "407310",
+   "lat": 36.24,
+   "lon": 50.047,
+   "tz": 3.5,
+   "elevation": 1275.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600082,
+   "climate_zone": "4A",
+   "koppen": "Csa",
+   "hdd18": 2182,
+   "cdd18": 1016,
+   "heating_db": -9.1,
+   "cooling_db": 38.0,
+   "zip_bytes": 430530,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QZ_Qazvin/IRN_QZ_Qazvin.AP.407310_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QZ_Qazvin/IRN_QZ_Qazvin.AP.407310_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QZ_Qazvin/IRN_QZ_Qazvin.AP.407310_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QZ_Qazvin/IRN_QZ_Qazvin.AP.407310_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QZ_Qazvin/IRN_QZ_Qazvin.AP.407310_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "mashhad",
+   "name": {
+    "en": "Mashhad",
+    "fa": "مشهد"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Razavi Khorasan",
+    "fa": "خراسان رضوی"
+   },
+   "region": "asia",
+   "explorer": "mashhad",
+   "station": "Mashhad.Intl.AP",
+   "wmo": "407450",
+   "lat": 36.2366,
+   "lon": 59.6317,
+   "tz": 3.5,
+   "elevation": 994.6,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1601431,
+   "climate_zone": "3B",
+   "koppen": "BSk",
+   "hdd18": 2013,
+   "cdd18": 1218,
+   "heating_db": -9.0,
+   "cooling_db": 38.0,
+   "zip_bytes": 416915,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KV_Razavi_Khorasan/IRN_KV_Mashhad.Intl.AP.407450_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KV_Razavi_Khorasan/IRN_KV_Mashhad.Intl.AP.407450_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KV_Razavi_Khorasan/IRN_KV_Mashhad.Intl.AP.407450_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KV_Razavi_Khorasan/IRN_KV_Mashhad.Intl.AP.407450_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KV_Razavi_Khorasan/IRN_KV_Mashhad.Intl.AP.407450_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "bojnord",
+   "name": {
+    "en": "Bojnord",
+    "fa": "بجنورد"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "North Khorasan",
+    "fa": "خراسان شمالی"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Bojnord.Intl.AP",
+   "wmo": "407230",
+   "lat": 37.493,
+   "lon": 57.308,
+   "tz": 3.5,
+   "elevation": 1079.9,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600230,
+   "climate_zone": "4B",
+   "koppen": "BSk",
+   "hdd18": 2285,
+   "cdd18": 804,
+   "heating_db": -11.1,
+   "cooling_db": 36.2,
+   "zip_bytes": 434906,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KS_North_Khorasan/IRN_KS_Bojnord.Intl.AP.407230_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KS_North_Khorasan/IRN_KS_Bojnord.Intl.AP.407230_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KS_North_Khorasan/IRN_KS_Bojnord.Intl.AP.407230_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KS_North_Khorasan/IRN_KS_Bojnord.Intl.AP.407230_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KS_North_Khorasan/IRN_KS_Bojnord.Intl.AP.407230_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "birjand",
+   "name": {
+    "en": "Birjand",
+    "fa": "بیرجند"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "South Khorasan",
+    "fa": "خراسان جنوبی"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Birjand.Intl.AP",
+   "wmo": "408090",
+   "lat": 32.8907,
+   "lon": 59.2839,
+   "tz": 3.5,
+   "elevation": 1509.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1598975,
+   "climate_zone": "3B",
+   "koppen": "BWk",
+   "hdd18": 1712,
+   "cdd18": 1340,
+   "heating_db": -8.4,
+   "cooling_db": 38.8,
+   "zip_bytes": 411144,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KJ_South_Khorasan/IRN_KJ_Birjand.Intl.AP.408090_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KJ_South_Khorasan/IRN_KJ_Birjand.Intl.AP.408090_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KJ_South_Khorasan/IRN_KJ_Birjand.Intl.AP.408090_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KJ_South_Khorasan/IRN_KJ_Birjand.Intl.AP.408090_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KJ_South_Khorasan/IRN_KJ_Birjand.Intl.AP.408090_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "isfahan",
+   "name": {
+    "en": "Isfahan",
+    "fa": "اصفهان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Isfahan",
+    "fa": "اصفهان"
+   },
+   "region": "asia",
+   "explorer": "isfahan",
+   "station": "Isfahan-Shahid.Beheshti.Intl.AP",
+   "wmo": "408000",
+   "lat": 32.751,
+   "lon": 51.862,
+   "tz": 3.5,
+   "elevation": 1545.9,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1603075,
+   "climate_zone": "4B",
+   "koppen": "BWk",
+   "hdd18": 1609,
+   "cdd18": 1434,
+   "heating_db": -8.4,
+   "cooling_db": 39.3,
+   "zip_bytes": 419786,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kashan",
+   "name": {
+    "en": "Kashan",
+    "fa": "کاشان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Isfahan",
+    "fa": "اصفهان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Kashan",
+   "wmo": "407850",
+   "lat": 33.9667,
+   "lon": 51.4801,
+   "tz": 3.5,
+   "elevation": 1056.1,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600578,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 1345,
+   "cdd18": 2142,
+   "heating_db": -4.0,
+   "cooling_db": 42.5,
+   "zip_bytes": 430711,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Kashan.407850_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Kashan.407850_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Kashan.407850_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Kashan.407850_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/ES_Esfahan/IRN_ES_Kashan.407850_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "shiraz",
+   "name": {
+    "en": "Shiraz",
+    "fa": "شیراز"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Fars",
+    "fa": "فارس"
+   },
+   "region": "asia",
+   "explorer": "shiraz",
+   "station": "Shiraz-Dastgheyb.Intl.AP",
+   "wmo": "408480",
+   "lat": 29.539,
+   "lon": 52.589,
+   "tz": 3.5,
+   "elevation": 1499.6,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1603034,
+   "climate_zone": "3B",
+   "koppen": "BSh",
+   "hdd18": 1421,
+   "cdd18": 1759,
+   "heating_db": -2.3,
+   "cooling_db": 39.5,
+   "zip_bytes": 415582,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/FA_Fars/IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/FA_Fars/IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/FA_Fars/IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/FA_Fars/IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/FA_Fars/IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "yazd",
+   "name": {
+    "en": "Yazd",
+    "fa": "یزد"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Yazd",
+    "fa": "یزد"
+   },
+   "region": "asia",
+   "explorer": "yazd",
+   "station": "Yazd.Sadooghi.Intl.AP",
+   "wmo": "408210",
+   "lat": 31.9036,
+   "lon": 54.289,
+   "tz": 3.5,
+   "elevation": 1235.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1603608,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 1192,
+   "cdd18": 2183,
+   "heating_db": -3.0,
+   "cooling_db": 42.0,
+   "zip_bytes": 404278,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/YA_Yazd/IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/YA_Yazd/IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/YA_Yazd/IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/YA_Yazd/IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/YA_Yazd/IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "bandar-abbas",
+   "name": {
+    "en": "Bandar Abbas",
+    "fa": "بندرعباس"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Hormozgan",
+    "fa": "هرمزگان"
+   },
+   "region": "asia",
+   "explorer": "bandar-abbas",
+   "station": "Bandar.Abass.Intl.AP",
+   "wmo": "408750",
+   "lat": 27.2154,
+   "lon": 56.3732,
+   "tz": 3.5,
+   "elevation": 6.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1622352,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 27,
+   "cdd18": 3548,
+   "heating_db": 9.1,
+   "cooling_db": 42.1,
+   "zip_bytes": 397842,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kish",
+   "name": {
+    "en": "Kish Island",
+    "fa": "جزیره کیش"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Hormozgan",
+    "fa": "هرمزگان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Kish.Island.Intl.AP",
+   "wmo": "408820",
+   "lat": 26.5316,
+   "lon": 53.9603,
+   "tz": 3.5,
+   "elevation": 30.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1626191,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 2,
+   "cdd18": 3577,
+   "heating_db": 14.7,
+   "cooling_db": 39.6,
+   "zip_bytes": 389644,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Kish.Island.Intl.AP.408820_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Kish.Island.Intl.AP.408820_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Kish.Island.Intl.AP.408820_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Kish.Island.Intl.AP.408820_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HG_Hormozgan/IRN_HG_Kish.Island.Intl.AP.408820_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "bushehr",
+   "name": {
+    "en": "Bushehr",
+    "fa": "بوشهر"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Bushehr",
+    "fa": "بوشهر"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Bandar-Bushehr.Intl.AP",
+   "wmo": "408580",
+   "lat": 28.9625,
+   "lon": 50.8194,
+   "tz": 3.5,
+   "elevation": 20.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1623409,
+   "climate_zone": "1B",
+   "koppen": "BWh",
+   "hdd18": 126,
+   "cdd18": 3078,
+   "heating_db": 8.8,
+   "cooling_db": 39.5,
+   "zip_bytes": 407058,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BS_Bushehr/IRN_BS_Bandar-Bushehr.Intl.AP.408580_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BS_Bushehr/IRN_BS_Bandar-Bushehr.Intl.AP.408580_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BS_Bushehr/IRN_BS_Bandar-Bushehr.Intl.AP.408580_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BS_Bushehr/IRN_BS_Bandar-Bushehr.Intl.AP.408580_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BS_Bushehr/IRN_BS_Bandar-Bushehr.Intl.AP.408580_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "ahvaz",
+   "name": {
+    "en": "Ahvaz",
+    "fa": "اهواز"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Khuzestan",
+    "fa": "خوزستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Ahwaz.Intl.AP",
+   "wmo": "408110",
+   "lat": 31.3443,
+   "lon": 48.744,
+   "tz": 3.5,
+   "elevation": 20.1,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1616919,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 367,
+   "cdd18": 3635,
+   "heating_db": 4.9,
+   "cooling_db": 48.4,
+   "zip_bytes": 409313,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Ahwaz.Intl.AP.408110_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Ahwaz.Intl.AP.408110_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Ahwaz.Intl.AP.408110_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Ahwaz.Intl.AP.408110_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Ahwaz.Intl.AP.408110_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "dezful",
+   "name": {
+    "en": "Dezful",
+    "fa": "دزفول"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Khuzestan",
+    "fa": "خوزستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Dezful",
+   "wmo": "407950",
+   "lat": 32.4,
+   "lon": 48.383,
+   "tz": 3.5,
+   "elevation": 152.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600594,
+   "climate_zone": null,
+   "koppen": "BWh",
+   "hdd18": 537,
+   "cdd18": 3178,
+   "heating_db": null,
+   "cooling_db": null,
+   "zip_bytes": 415341,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Dezful.407950_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Dezful.407950_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Dezful.407950_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KZ_Khuzestan/IRN_KZ_Dezful.407950_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kermanshah",
+   "name": {
+    "en": "Kermanshah",
+    "fa": "کرمانشاه"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Kermanshah",
+    "fa": "کرمانشاه"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Kermanshah",
+   "wmo": "407720",
+   "lat": 34.317,
+   "lon": 47.083,
+   "tz": 3.5,
+   "elevation": 1295.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1596968,
+   "climate_zone": null,
+   "koppen": "BSk",
+   "hdd18": 2108,
+   "cdd18": 970,
+   "heating_db": null,
+   "cooling_db": null,
+   "zip_bytes": 426227,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BK_Kermanshah/IRN_BK_Kermanshah.407720_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BK_Kermanshah/IRN_BK_Kermanshah.407720_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BK_Kermanshah/IRN_BK_Kermanshah.407720_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BK_Kermanshah/IRN_BK_Kermanshah.407720_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/BK_Kermanshah/IRN_BK_Kermanshah.407720_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "hamedan",
+   "name": {
+    "en": "Hamedan",
+    "fa": "همدان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Hamadan",
+    "fa": "همدان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Hamedan.AP",
+   "wmo": "407680",
+   "lat": 34.8688,
+   "lon": 48.5344,
+   "tz": 3.5,
+   "elevation": 1749.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600611,
+   "climate_zone": "4A",
+   "koppen": "Dsa",
+   "hdd18": 2470,
+   "cdd18": 770,
+   "heating_db": -16.9,
+   "cooling_db": 36.4,
+   "zip_bytes": 431195,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HD_Hamadan/IRN_HD_Hamedan.AP.407680_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HD_Hamadan/IRN_HD_Hamedan.AP.407680_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HD_Hamadan/IRN_HD_Hamedan.AP.407680_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HD_Hamadan/IRN_HD_Hamedan.AP.407680_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/HD_Hamadan/IRN_HD_Hamedan.AP.407680_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "sanandaj",
+   "name": {
+    "en": "Sanandaj",
+    "fa": "سنندج"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Kurdistan",
+    "fa": "کردستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Sanandaj.AP",
+   "wmo": "407470",
+   "lat": 35.247,
+   "lon": 47.009,
+   "tz": 3.5,
+   "elevation": 1378.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1599155,
+   "climate_zone": "4A",
+   "koppen": "Csa",
+   "hdd18": 2470,
+   "cdd18": 1008,
+   "heating_db": -9.8,
+   "cooling_db": 39.3,
+   "zip_bytes": 431325,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KD_Kordestan/IRN_KD_Sanandaj.AP.407470_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KD_Kordestan/IRN_KD_Sanandaj.AP.407470_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KD_Kordestan/IRN_KD_Sanandaj.AP.407470_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KD_Kordestan/IRN_KD_Sanandaj.AP.407470_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KD_Kordestan/IRN_KD_Sanandaj.AP.407470_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "ilam",
+   "name": {
+    "en": "Ilam",
+    "fa": "ایلام"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Ilam",
+    "fa": "ایلام"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Ilam",
+   "wmo": "407800",
+   "lat": 33.5884,
+   "lon": 46.3972,
+   "tz": 3.5,
+   "elevation": 1337.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1601175,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1580,
+   "cdd18": 1417,
+   "heating_db": -4.4,
+   "cooling_db": 39.1,
+   "zip_bytes": 411758,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/IL_Ilam/IRN_IL_Ilam.407800_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/IL_Ilam/IRN_IL_Ilam.407800_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/IL_Ilam/IRN_IL_Ilam.407800_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/IL_Ilam/IRN_IL_Ilam.407800_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/IL_Ilam/IRN_IL_Ilam.407800_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "khorramabad",
+   "name": {
+    "en": "Khorramabad",
+    "fa": "خرم‌آباد"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Lorestan",
+    "fa": "لرستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Khorramabad.AP",
+   "wmo": "407805",
+   "lat": 33.433,
+   "lon": 48.283,
+   "tz": 3.5,
+   "elevation": 1184.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600522,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1882,
+   "cdd18": 1375,
+   "heating_db": -3.8,
+   "cooling_db": 41.5,
+   "zip_bytes": 421787,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/LO_Lorestan/IRN_LO_Khorramabad.AP.407805_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/LO_Lorestan/IRN_LO_Khorramabad.AP.407805_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/LO_Lorestan/IRN_LO_Khorramabad.AP.407805_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/LO_Lorestan/IRN_LO_Khorramabad.AP.407805_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/LO_Lorestan/IRN_LO_Khorramabad.AP.407805_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "arak",
+   "name": {
+    "en": "Arak",
+    "fa": "اراک"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Markazi",
+    "fa": "مرکزی"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Arak",
+   "wmo": "407690",
+   "lat": 34.0716,
+   "lon": 49.7837,
+   "tz": 3.5,
+   "elevation": 1703.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1599263,
+   "climate_zone": "4A",
+   "koppen": "Csa",
+   "hdd18": 2209,
+   "cdd18": 1080,
+   "heating_db": -13.3,
+   "cooling_db": 36.8,
+   "zip_bytes": 451302,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MK_Markazi/IRN_MK_Arak.407690_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MK_Markazi/IRN_MK_Arak.407690_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MK_Markazi/IRN_MK_Arak.407690_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MK_Markazi/IRN_MK_Arak.407690_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MK_Markazi/IRN_MK_Arak.407690_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "qom",
+   "name": {
+    "en": "Qom",
+    "fa": "قم"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Qom",
+    "fa": "قم"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Qom",
+   "wmo": "407700",
+   "lat": 34.65,
+   "lon": 50.9,
+   "tz": 3.5,
+   "elevation": 928.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1590796,
+   "climate_zone": null,
+   "koppen": "BWh",
+   "hdd18": 1263,
+   "cdd18": 2087,
+   "heating_db": null,
+   "cooling_db": null,
+   "zip_bytes": 433930,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QM_Qom/IRN_QM_Qom.407700_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QM_Qom/IRN_QM_Qom.407700_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QM_Qom/IRN_QM_Qom.407700_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/QM_Qom/IRN_QM_Qom.407700_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "semnan",
+   "name": {
+    "en": "Semnan",
+    "fa": "سمنان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Semnan",
+    "fa": "سمنان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Semnan",
+   "wmo": "407570",
+   "lat": 35.5878,
+   "lon": 53.4216,
+   "tz": 3.5,
+   "elevation": 1117.1,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1598191,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 1894,
+   "cdd18": 1520,
+   "heating_db": -3.8,
+   "cooling_db": 40.1,
+   "zip_bytes": 440150,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SM_Semnan/IRN_SM_Semnan.407570_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SM_Semnan/IRN_SM_Semnan.407570_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SM_Semnan/IRN_SM_Semnan.407570_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SM_Semnan/IRN_SM_Semnan.407570_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SM_Semnan/IRN_SM_Semnan.407570_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "sari",
+   "name": {
+    "en": "Sari",
+    "fa": "ساری"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Mazandaran",
+    "fa": "مازندران"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Sari.Intl.AP",
+   "wmo": "407826",
+   "lat": 36.636,
+   "lon": 53.194,
+   "tz": 3.5,
+   "elevation": 10.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1613541,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1288,
+   "cdd18": 1234,
+   "heating_db": -0.5,
+   "cooling_db": 35.3,
+   "zip_bytes": 397995,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Sari.Intl.AP.407826_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Sari.Intl.AP.407826_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Sari.Intl.AP.407826_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Sari.Intl.AP.407826_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Sari.Intl.AP.407826_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "ramsar",
+   "name": {
+    "en": "Ramsar",
+    "fa": "رامسر"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Mazandaran",
+    "fa": "مازندران"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Ramsar.AP",
+   "wmo": "407320",
+   "lat": 36.9046,
+   "lon": 50.684,
+   "tz": 3.5,
+   "elevation": -21.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1610089,
+   "climate_zone": "3A",
+   "koppen": "Cfa",
+   "hdd18": 1584,
+   "cdd18": 993,
+   "heating_db": 1.5,
+   "cooling_db": 31.9,
+   "zip_bytes": 421690,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Ramsar.AP.407320_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Ramsar.AP.407320_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Ramsar.AP.407320_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Ramsar.AP.407320_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/MN_Mazandaran/IRN_MN_Ramsar.AP.407320_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "gorgan",
+   "name": {
+    "en": "Gorgan",
+    "fa": "گرگان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Golestan",
+    "fa": "گلستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Gorgan.AP",
+   "wmo": "407380",
+   "lat": 36.9049,
+   "lon": 54.4131,
+   "tz": 3.5,
+   "elevation": -7.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1614375,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 1459,
+   "cdd18": 1356,
+   "heating_db": -2.1,
+   "cooling_db": 37.6,
+   "zip_bytes": 425382,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GO_Golestan/IRN_GO_Gorgan.AP.407380_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GO_Golestan/IRN_GO_Gorgan.AP.407380_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GO_Golestan/IRN_GO_Gorgan.AP.407380_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GO_Golestan/IRN_GO_Gorgan.AP.407380_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GO_Golestan/IRN_GO_Gorgan.AP.407380_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kerman",
+   "name": {
+    "en": "Kerman",
+    "fa": "کرمان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Kerman",
+    "fa": "کرمان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Kerman.Intl.AP",
+   "wmo": "408410",
+   "lat": 30.2496,
+   "lon": 56.9657,
+   "tz": 3.5,
+   "elevation": 1748.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602067,
+   "climate_zone": "3B",
+   "koppen": "BWk",
+   "hdd18": 1452,
+   "cdd18": 1346,
+   "heating_db": -7.0,
+   "cooling_db": 38.2,
+   "zip_bytes": 408432,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kerman.Intl.AP.408410_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kerman.Intl.AP.408410_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kerman.Intl.AP.408410_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kerman.Intl.AP.408410_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kerman.Intl.AP.408410_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kahnooj",
+   "name": {
+    "en": "Kahnooj (near Jiroft)",
+    "fa": "کهنوج (نزدیک جیرفت)"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Kerman",
+    "fa": "کرمان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Kahnooj",
+   "wmo": "408770",
+   "lat": 27.9939,
+   "lon": 57.7129,
+   "tz": 3.5,
+   "elevation": 470.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1608928,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 180,
+   "cdd18": 3642,
+   "heating_db": 4.1,
+   "cooling_db": 45.9,
+   "zip_bytes": 443872,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kahnooj.408770_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kahnooj.408770_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kahnooj.408770_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kahnooj.408770_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KE_Kerman/IRN_KE_Kahnooj.408770_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "zahedan",
+   "name": {
+    "en": "Zahedan",
+    "fa": "زاهدان"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Sistan and Baluchestan",
+    "fa": "سیستان و بلوچستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Zahedan.Intl.AP",
+   "wmo": "408560",
+   "lat": 29.472,
+   "lon": 60.9006,
+   "tz": 3.5,
+   "elevation": 1377.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602823,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 1022,
+   "cdd18": 1842,
+   "heating_db": -5.2,
+   "cooling_db": 39.5,
+   "zip_bytes": 401875,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Zahedan.Intl.AP.408560_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Zahedan.Intl.AP.408560_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Zahedan.Intl.AP.408560_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Zahedan.Intl.AP.408560_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Zahedan.Intl.AP.408560_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "chabahar",
+   "name": {
+    "en": "Chabahar",
+    "fa": "چابهار"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Sistan and Baluchestan",
+    "fa": "سیستان و بلوچستان"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Chabahar",
+   "wmo": "408980",
+   "lat": 25.2807,
+   "lon": 60.6509,
+   "tz": 3.5,
+   "elevation": 8.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1624364,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 0,
+   "cdd18": 3335,
+   "heating_db": 11.2,
+   "cooling_db": 39.8,
+   "zip_bytes": 431673,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Chabahar.408980_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Chabahar.408980_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Chabahar.408980_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Chabahar.408980_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/SB_Sistan_and_Baluchestan/IRN_SB_Chabahar.408980_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "shahrekord",
+   "name": {
+    "en": "Shahrekord",
+    "fa": "شهرکرد"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Chaharmahal and Bakhtiari",
+    "fa": "چهارمحال و بختیاری"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Shahrekord.AP",
+   "wmo": "407980",
+   "lat": 32.2927,
+   "lon": 50.8396,
+   "tz": 3.5,
+   "elevation": 2049.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602376,
+   "climate_zone": "4A",
+   "koppen": "Dsa",
+   "hdd18": 2732,
+   "cdd18": 675,
+   "heating_db": -18.1,
+   "cooling_db": 35.1,
+   "zip_bytes": 421683,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/CM_Chahar_Mahall_and_Bakhtiari/IRN_CM_Shahrekord.AP.407980_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/CM_Chahar_Mahall_and_Bakhtiari/IRN_CM_Shahrekord.AP.407980_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/CM_Chahar_Mahall_and_Bakhtiari/IRN_CM_Shahrekord.AP.407980_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/CM_Chahar_Mahall_and_Bakhtiari/IRN_CM_Shahrekord.AP.407980_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/CM_Chahar_Mahall_and_Bakhtiari/IRN_CM_Shahrekord.AP.407980_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "yasuj",
+   "name": {
+    "en": "Yasuj",
+    "fa": "یاسوج"
+   },
+   "country": "IRN",
+   "country_name": {
+    "en": "Iran",
+    "fa": "ایران"
+   },
+   "province": {
+    "en": "Kohgiluyeh and Boyer-Ahmad",
+    "fa": "کهگیلویه و بویراحمد"
+   },
+   "region": "asia",
+   "explorer": null,
+   "station": "Yasuj",
+   "wmo": "408360",
+   "lat": 30.6979,
+   "lon": 51.5545,
+   "tz": 3.5,
+   "elevation": 1837.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1599852,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 2405,
+   "cdd18": 873,
+   "heating_db": -5.6,
+   "cooling_db": 36.5,
+   "zip_bytes": 420687,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KB_Kohgiluyeh_and_Buyer_Ahmad/IRN_KB_Yasuj.408360_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KB_Kohgiluyeh_and_Buyer_Ahmad/IRN_KB_Yasuj.408360_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KB_Kohgiluyeh_and_Buyer_Ahmad/IRN_KB_Yasuj.408360_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KB_Kohgiluyeh_and_Buyer_Ahmad/IRN_KB_Yasuj.408360_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/KB_Kohgiluyeh_and_Buyer_Ahmad/IRN_KB_Yasuj.408360_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "kabul",
+   "name": {
+    "en": "Kabul",
+    "fa": "کابل"
+   },
+   "country": "AFG",
+   "country_name": {
+    "en": "Afghanistan",
+    "fa": "افغانستان"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Kabul-Karzai.Intl.AP",
+   "wmo": "409480",
+   "lat": 34.5552,
+   "lon": 69.2142,
+   "tz": 4.5,
+   "elevation": 1791.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602828,
+   "climate_zone": "4B",
+   "koppen": "BSk",
+   "hdd18": 2655,
+   "cdd18": 698,
+   "heating_db": -9.3,
+   "cooling_db": 35.4,
+   "zip_bytes": 420863,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_KAB_Kabul-Karzai.Intl.AP.409480_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_KAB_Kabul-Karzai.Intl.AP.409480_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_KAB_Kabul-Karzai.Intl.AP.409480_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_KAB_Kabul-Karzai.Intl.AP.409480_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_KAB_Kabul-Karzai.Intl.AP.409480_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "herat",
+   "name": {
+    "en": "Herat",
+    "fa": "هرات"
+   },
+   "country": "AFG",
+   "country_name": {
+    "en": "Afghanistan",
+    "fa": "افغانستان"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Herat.Intl.AP",
+   "wmo": "409380",
+   "lat": 34.21,
+   "lon": 62.228,
+   "tz": 4.5,
+   "elevation": 977.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600094,
+   "climate_zone": "3B",
+   "koppen": "BSh",
+   "hdd18": 1690,
+   "cdd18": 1536,
+   "heating_db": -6.8,
+   "cooling_db": 40.2,
+   "zip_bytes": 417721,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_HER_Herat.Intl.AP.409380_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_HER_Herat.Intl.AP.409380_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_HER_Herat.Intl.AP.409380_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_HER_Herat.Intl.AP.409380_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_HER_Herat.Intl.AP.409380_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "mazar-i-sharif",
+   "name": {
+    "en": "Mazar-i-Sharif",
+    "fa": "مزار شریف"
+   },
+   "country": "AFG",
+   "country_name": {
+    "en": "Afghanistan",
+    "fa": "افغانستان"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Mazar-i-Sharif.AP",
+   "wmo": "409110",
+   "lat": 36.7055,
+   "lon": 67.2185,
+   "tz": 4.5,
+   "elevation": 391.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602408,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 1639,
+   "cdd18": 1888,
+   "heating_db": -9.0,
+   "cooling_db": 41.7,
+   "zip_bytes": 412976,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_BAL_Mazar-i-Sharif.AP.409110_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_BAL_Mazar-i-Sharif.AP.409110_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_BAL_Mazar-i-Sharif.AP.409110_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_BAL_Mazar-i-Sharif.AP.409110_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AFG_Afghanistan/AFG_BAL_Mazar-i-Sharif.AP.409110_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "dushanbe",
+   "name": {
+    "en": "Dushanbe",
+    "fa": "دوشنبه"
+   },
+   "country": "TJK",
+   "country_name": {
+    "en": "Tajikistan",
+    "fa": "تاجیکستان"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Dushanbe",
+   "wmo": "388360",
+   "lat": 38.583,
+   "lon": 68.733,
+   "tz": 5.0,
+   "elevation": 784.9,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600617,
+   "climate_zone": "3A",
+   "koppen": "Csa",
+   "hdd18": 2464,
+   "cdd18": 619,
+   "heating_db": -9.2,
+   "cooling_db": 38.7,
+   "zip_bytes": 434525,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/DU_Dushanbe_City/TJK_DU_Dushanbe.388360_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/DU_Dushanbe_City/TJK_DU_Dushanbe.388360_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/DU_Dushanbe_City/TJK_DU_Dushanbe.388360_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/DU_Dushanbe_City/TJK_DU_Dushanbe.388360_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/TJK_Tajikistan/DU_Dushanbe_City/TJK_DU_Dushanbe.388360_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "baku",
+   "name": {
+    "en": "Baku",
+    "fa": "باکو"
+   },
+   "country": "AZE",
+   "country_name": {
+    "en": "Azerbaijan",
+    "fa": "جمهوری آذربایجان"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Baku-Bina-Aliyev.Intl.AP",
+   "wmo": "378640",
+   "lat": 40.468,
+   "lon": 50.047,
+   "tz": 4.0,
+   "elevation": 3.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1612121,
+   "climate_zone": "3B",
+   "koppen": "BSk",
+   "hdd18": 1740,
+   "cdd18": 950,
+   "heating_db": -2.0,
+   "cooling_db": 35.7,
+   "zip_bytes": 418411,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/ABS_Absheron/AZE_ABS_Baku-Bina-Aliyev.Intl.AP.378640_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/ABS_Absheron/AZE_ABS_Baku-Bina-Aliyev.Intl.AP.378640_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/ABS_Absheron/AZE_ABS_Baku-Bina-Aliyev.Intl.AP.378640_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/ABS_Absheron/AZE_ABS_Baku-Bina-Aliyev.Intl.AP.378640_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/AZE_Azerbaijan/ABS_Absheron/AZE_ABS_Baku-Bina-Aliyev.Intl.AP.378640_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "baghdad",
+   "name": {
+    "en": "Baghdad",
+    "fa": "بغداد"
+   },
+   "country": "IRQ",
+   "country_name": {
+    "en": "Iraq",
+    "fa": "عراق"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Baghdad.Intl.AP",
+   "wmo": "406500",
+   "lat": 33.267,
+   "lon": 44.233,
+   "tz": 3.0,
+   "elevation": 34.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1613751,
+   "climate_zone": "1B",
+   "koppen": "BWh",
+   "hdd18": 558,
+   "cdd18": 3066,
+   "heating_db": 1.8,
+   "cooling_db": 47.6,
+   "zip_bytes": 415205,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/BG_Baghdad/IRQ_BG_Baghdad.Intl.AP.406500_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/BG_Baghdad/IRQ_BG_Baghdad.Intl.AP.406500_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/BG_Baghdad/IRQ_BG_Baghdad.Intl.AP.406500_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/BG_Baghdad/IRQ_BG_Baghdad.Intl.AP.406500_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/BG_Baghdad/IRQ_BG_Baghdad.Intl.AP.406500_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "erbil",
+   "name": {
+    "en": "Erbil",
+    "fa": "اربیل"
+   },
+   "country": "IRQ",
+   "country_name": {
+    "en": "Iraq",
+    "fa": "عراق"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": null,
+   "station": "Erbil.Intl.AP",
+   "wmo": "406356",
+   "lat": 36.233,
+   "lon": 43.967,
+   "tz": 3.0,
+   "elevation": 408.7,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1600719,
+   "climate_zone": "2B",
+   "koppen": "BSh",
+   "hdd18": 1075,
+   "cdd18": 2322,
+   "heating_db": -0.4,
+   "cooling_db": 45.0,
+   "zip_bytes": 420891,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/AR_Arbil/IRQ_AR_Erbil.Intl.AP.406356_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/AR_Arbil/IRQ_AR_Erbil.Intl.AP.406356_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/AR_Arbil/IRQ_AR_Erbil.Intl.AP.406356_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/AR_Arbil/IRQ_AR_Erbil.Intl.AP.406356_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRQ_Iraq/AR_Arbil/IRQ_AR_Erbil.Intl.AP.406356_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "dubai",
+   "name": {
+    "en": "Dubai",
+    "fa": "دبی"
+   },
+   "country": "ARE",
+   "country_name": {
+    "en": "United Arab Emirates",
+    "fa": "امارات"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": "dubai",
+   "station": "Dubai.Intl.AP",
+   "wmo": "411940",
+   "lat": 25.255,
+   "lon": 55.364,
+   "tz": 4.0,
+   "elevation": 10.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1624077,
+   "climate_zone": "0B",
+   "koppen": "BWh",
+   "hdd18": 0,
+   "cdd18": 4287,
+   "heating_db": 14.1,
+   "cooling_db": 43.5,
+   "zip_bytes": 404770,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/ARE_DU_Dubai.Intl.AP.411940_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/ARE_DU_Dubai.Intl.AP.411940_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/ARE_DU_Dubai.Intl.AP.411940_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/ARE_DU_Dubai.Intl.AP.411940_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/ARE_United_Arab_Emirates/ARE_DU_Dubai.Intl.AP.411940_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "antalya",
+   "name": {
+    "en": "Antalya",
+    "fa": "آنتالیا"
+   },
+   "country": "TUR",
+   "country_name": {
+    "en": "Türkiye",
+    "fa": "ترکیه"
+   },
+   "province": null,
+   "region": "europe",
+   "explorer": null,
+   "station": "Antalya-Bolge",
+   "wmo": "173020",
+   "lat": 36.885,
+   "lon": 30.6829,
+   "tz": 3.0,
+   "elevation": 47.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1602055,
+   "climate_zone": "2A",
+   "koppen": "Csa",
+   "hdd18": 880,
+   "cdd18": 1439,
+   "heating_db": 4.2,
+   "cooling_db": 38.0,
+   "zip_bytes": 421438,
+   "page": "https://climate.onebuilding.org/WMO_Region_6_Europe/TUR_Turkiye/index.html",
+   "downloads": [
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/TUR_Turkiye/AL_Antalya/TUR_AL_Antalya-Bolge.173020_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/TUR_Turkiye/AL_Antalya/TUR_AL_Antalya-Bolge.173020_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/TUR_Turkiye/AL_Antalya/TUR_AL_Antalya-Bolge.173020_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/TUR_Turkiye/AL_Antalya/TUR_AL_Antalya-Bolge.173020_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "almeria",
+   "name": {
+    "en": "Almería",
+    "fa": "آلمریا"
+   },
+   "country": "ESP",
+   "country_name": {
+    "en": "Spain",
+    "fa": "اسپانیا"
+   },
+   "province": null,
+   "region": "europe",
+   "explorer": "almeria",
+   "station": "Almeria.AP",
+   "wmo": "084870",
+   "lat": 36.8464,
+   "lon": -2.3569,
+   "tz": 1.0,
+   "elevation": 21.0,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1605060,
+   "climate_zone": "3B",
+   "koppen": "BSh",
+   "hdd18": 616,
+   "cdd18": 1120,
+   "heating_db": 6.5,
+   "cooling_db": 34.7,
+   "zip_bytes": 435843,
+   "page": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "amsterdam",
+   "name": {
+    "en": "Amsterdam (Schiphol)",
+    "fa": "آمستردام (اسخیپول)"
+   },
+   "country": "NLD",
+   "country_name": {
+    "en": "Netherlands",
+    "fa": "هلند"
+   },
+   "province": null,
+   "region": "europe",
+   "explorer": "amsterdam",
+   "station": "Amsterdam-Schipol.AP",
+   "wmo": "062400",
+   "lat": 52.3172,
+   "lon": 4.7897,
+   "tz": 1.0,
+   "elevation": -3.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1588246,
+   "climate_zone": "4A",
+   "koppen": "Cfb",
+   "hdd18": 2511,
+   "cdd18": 79,
+   "heating_db": -4.9,
+   "cooling_db": 28.3,
+   "zip_bytes": 426307,
+   "page": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "london",
+   "name": {
+    "en": "London (Heathrow)",
+    "fa": "لندن (هیترو)"
+   },
+   "country": "GBR",
+   "country_name": {
+    "en": "United Kingdom",
+    "fa": "بریتانیا"
+   },
+   "province": null,
+   "region": "europe",
+   "explorer": "london",
+   "station": "London-Heathrow.Intl.AP",
+   "wmo": "037720",
+   "lat": 51.4792,
+   "lon": -0.4506,
+   "tz": 0.0,
+   "elevation": 25.3,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1588420,
+   "climate_zone": "4A",
+   "koppen": "Cfb",
+   "hdd18": 2304,
+   "cdd18": 106,
+   "heating_db": -2.2,
+   "cooling_db": 28.9,
+   "zip_bytes": 431751,
+   "page": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "moscow",
+   "name": {
+    "en": "Moscow (Sheremetyevo)",
+    "fa": "مسکو (شرمتیوو)"
+   },
+   "country": "RUS",
+   "country_name": {
+    "en": "Russia",
+    "fa": "روسیه"
+   },
+   "province": null,
+   "region": "europe",
+   "explorer": "moscow",
+   "station": "Moscow-Sheremetyevo.AP",
+   "wmo": "275155",
+   "lat": 55.973,
+   "lon": 37.415,
+   "tz": 3.0,
+   "elevation": 189.6,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1582782,
+   "climate_zone": "6A",
+   "koppen": "Dfb",
+   "hdd18": 4266,
+   "cdd18": 162,
+   "heating_db": -23.0,
+   "cooling_db": 30.2,
+   "zip_bytes": 378232,
+   "page": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/MOS_Moscow/RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/MOS_Moscow/RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/MOS_Moscow/RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/MOS_Moscow/RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/RUS_Russian_Federation/MOS_Moscow/RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "beijing",
+   "name": {
+    "en": "Beijing",
+    "fa": "پکن"
+   },
+   "country": "CHN",
+   "country_name": {
+    "en": "China",
+    "fa": "چین"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": "beijing",
+   "station": "Beijing-Capital.Intl.AP",
+   "wmo": "545110",
+   "lat": 40.08,
+   "lon": 116.585,
+   "tz": 8.0,
+   "elevation": 35.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1610448,
+   "climate_zone": "4A",
+   "koppen": "Dwa",
+   "hdd18": 2792,
+   "cdd18": 997,
+   "heating_db": -12.1,
+   "cooling_db": 35.8,
+   "zip_bytes": 425696,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/BJ_Beijing/CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/BJ_Beijing/CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/BJ_Beijing/CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/BJ_Beijing/CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/CHN_China/BJ_Beijing/CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "new-delhi",
+   "name": {
+    "en": "New Delhi",
+    "fa": "دهلی نو"
+   },
+   "country": "IND",
+   "country_name": {
+    "en": "India",
+    "fa": "هند"
+   },
+   "province": null,
+   "region": "asia",
+   "explorer": "new-delhi",
+   "station": "New.Delhi-Safdarjung.AP",
+   "wmo": "421820",
+   "lat": 28.5886,
+   "lon": 77.2222,
+   "tz": 5.5,
+   "elevation": 214.9,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1610424,
+   "climate_zone": "1B",
+   "koppen": "BSh",
+   "hdd18": 305,
+   "cdd18": 2896,
+   "heating_db": 6.0,
+   "cooling_db": 42.1,
+   "zip_bytes": 446158,
+   "page": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/DL_Delhi/IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/DL_Delhi/IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/DL_Delhi/IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/DL_Delhi/IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IND_India/DL_Delhi/IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "cairo",
+   "name": {
+    "en": "Cairo",
+    "fa": "قاهره"
+   },
+   "country": "EGY",
+   "country_name": {
+    "en": "Egypt",
+    "fa": "مصر"
+   },
+   "province": null,
+   "region": "africa",
+   "explorer": "cairo",
+   "station": "Cairo.Intl.AP",
+   "wmo": "623660",
+   "lat": 30.122,
+   "lon": 31.406,
+   "tz": 2.0,
+   "elevation": 116.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1601240,
+   "climate_zone": "2B",
+   "koppen": "BWh",
+   "hdd18": 232,
+   "cdd18": 2155,
+   "heating_db": 8.3,
+   "cooling_db": 38.7,
+   "zip_bytes": 400377,
+   "page": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/QH_Al_Qahirah_Cairo/EGY_QH_Cairo.Intl.AP.623660_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/QH_Al_Qahirah_Cairo/EGY_QH_Cairo.Intl.AP.623660_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/QH_Al_Qahirah_Cairo/EGY_QH_Cairo.Intl.AP.623660_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/QH_Al_Qahirah_Cairo/EGY_QH_Cairo.Intl.AP.623660_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/EGY_Egypt/QH_Al_Qahirah_Cairo/EGY_QH_Cairo.Intl.AP.623660_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "agadir",
+   "name": {
+    "en": "Agadir",
+    "fa": "آگادیر"
+   },
+   "country": "MAR",
+   "country_name": {
+    "en": "Morocco",
+    "fa": "مراکش"
+   },
+   "province": null,
+   "region": "africa",
+   "explorer": null,
+   "station": "Agadir-Massira.Intl.AP",
+   "wmo": "602520",
+   "lat": 30.325,
+   "lon": -9.413,
+   "tz": 1.0,
+   "elevation": 76.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1607015,
+   "climate_zone": "2B",
+   "koppen": "BSh",
+   "hdd18": 367,
+   "cdd18": 949,
+   "heating_db": 4.9,
+   "cooling_db": 39.3,
+   "zip_bytes": 419202,
+   "page": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/SS_Souss-Massa/MAR_SS_Agadir-Massira.Intl.AP.602520_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/SS_Souss-Massa/MAR_SS_Agadir-Massira.Intl.AP.602520_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/SS_Souss-Massa/MAR_SS_Agadir-Massira.Intl.AP.602520_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/SS_Souss-Massa/MAR_SS_Agadir-Massira.Intl.AP.602520_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/MAR_Morocco/SS_Souss-Massa/MAR_SS_Agadir-Massira.Intl.AP.602520_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "nairobi",
+   "name": {
+    "en": "Nairobi",
+    "fa": "نایروبی"
+   },
+   "country": "KEN",
+   "country_name": {
+    "en": "Kenya",
+    "fa": "کنیا"
+   },
+   "province": null,
+   "region": "africa",
+   "explorer": "nairobi",
+   "station": "Nairobi-Wilson.AP",
+   "wmo": "637420",
+   "lat": -1.322,
+   "lon": 36.815,
+   "tz": 3.0,
+   "elevation": 1687.4,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1589564,
+   "climate_zone": "2A",
+   "koppen": "Aw",
+   "hdd18": 41,
+   "cdd18": 689,
+   "heating_db": 11.2,
+   "cooling_db": 29.1,
+   "zip_bytes": 400106,
+   "page": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/NB_Nairobi/KEN_NB_Nairobi-Wilson.AP.637420_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/NB_Nairobi/KEN_NB_Nairobi-Wilson.AP.637420_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/NB_Nairobi/KEN_NB_Nairobi-Wilson.AP.637420_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/NB_Nairobi/KEN_NB_Nairobi-Wilson.AP.637420_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_1_Africa/KEN_Kenya/NB_Nairobi/KEN_NB_Nairobi-Wilson.AP.637420_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "denver",
+   "name": {
+    "en": "Denver",
+    "fa": "دنور"
+   },
+   "country": "USA",
+   "country_name": {
+    "en": "United States",
+    "fa": "آمریکا"
+   },
+   "province": null,
+   "region": "north-america",
+   "explorer": "denver",
+   "station": "Denver.Intl.AP",
+   "wmo": "725650",
+   "lat": 39.833,
+   "lon": -104.658,
+   "tz": -7.0,
+   "elevation": 1650.2,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1591425,
+   "climate_zone": "5B",
+   "koppen": "BSk",
+   "hdd18": 2979,
+   "cdd18": 558,
+   "heating_db": -17.5,
+   "cooling_db": 35.2,
+   "zip_bytes": 407105,
+   "page": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "toronto",
+   "name": {
+    "en": "Toronto (Billy Bishop)",
+    "fa": "تورنتو (بیلی بیشاپ)"
+   },
+   "country": "CAN",
+   "country_name": {
+    "en": "Canada",
+    "fa": "کانادا"
+   },
+   "province": null,
+   "region": "north-america",
+   "explorer": "toronto",
+   "station": "Bishop-Toronto.City.AP",
+   "wmo": "712650",
+   "lat": 43.6275,
+   "lon": -79.3966,
+   "tz": -5.0,
+   "elevation": 76.5,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1595526,
+   "climate_zone": "5A",
+   "koppen": "Dfb",
+   "hdd18": 3467,
+   "cdd18": 299,
+   "heating_db": -15.9,
+   "cooling_db": 28.4,
+   "zip_bytes": 425679,
+   "page": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "sao-paulo",
+   "name": {
+    "en": "São Paulo",
+    "fa": "سائوپائولو"
+   },
+   "country": "BRA",
+   "country_name": {
+    "en": "Brazil",
+    "fa": "برزیل"
+   },
+   "province": null,
+   "region": "south-america",
+   "explorer": "sao-paulo",
+   "station": "Sao.Paulo",
+   "wmo": "869100",
+   "lat": -23.496,
+   "lon": -46.62,
+   "tz": -3.0,
+   "elevation": 793.6,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1579608,
+   "climate_zone": "2A",
+   "koppen": "Aw",
+   "hdd18": 173,
+   "cdd18": 1034,
+   "heating_db": 9.3,
+   "cooling_db": 32.6,
+   "zip_bytes": 448553,
+   "page": "https://climate.onebuilding.org/WMO_Region_3_South_America/BRA_Brazil/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/BRA_Brazil/SP_Sao_Paulo/BRA_SP_Sao.Paulo.869100_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/BRA_Brazil/SP_Sao_Paulo/BRA_SP_Sao.Paulo.869100_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/BRA_Brazil/SP_Sao_Paulo/BRA_SP_Sao.Paulo.869100_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_3_South_America/BRA_Brazil/SP_Sao_Paulo/BRA_SP_Sao.Paulo.869100_TMYx.zip"
+    }
+   ]
+  },
+  {
+   "id": "sydney",
+   "name": {
+    "en": "Sydney (Bankstown)",
+    "fa": "سیدنی (بنکستاون)"
+   },
+   "country": "AUS",
+   "country_name": {
+    "en": "Australia",
+    "fa": "استرالیا"
+   },
+   "province": null,
+   "region": "pacific",
+   "explorer": "sydney",
+   "station": "Sydney-Bankstown.AP",
+   "wmo": "947650",
+   "lat": -33.9181,
+   "lon": 150.9864,
+   "tz": 10.0,
+   "elevation": 8.8,
+   "files": [
+    "epw",
+    "ddy",
+    "stat",
+    "clm",
+    "wea",
+    "pvsyst",
+    "rain"
+   ],
+   "epw_bytes": 1599266,
+   "climate_zone": "3A",
+   "koppen": "Cfa",
+   "hdd18": 774,
+   "cdd18": 721,
+   "heating_db": 3.4,
+   "cooling_db": 34.7,
+   "zip_bytes": 570929,
+   "page": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/index.html",
+   "downloads": [
+    {
+     "period": "2011-2025",
+     "url": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/NSW_New_South_Wales/AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.2011-2025.zip"
+    },
+    {
+     "period": "2009-2023",
+     "url": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/NSW_New_South_Wales/AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.2009-2023.zip"
+    },
+    {
+     "period": "2007-2021",
+     "url": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/NSW_New_South_Wales/AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.2007-2021.zip"
+    },
+    {
+     "period": "2004-2018",
+     "url": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/NSW_New_South_Wales/AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.2004-2018.zip"
+    },
+    {
+     "period": "all",
+     "url": "https://climate.onebuilding.org/WMO_Region_5_Southwest_Pacific/AUS_Australia/NSW_New_South_Wales/AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.zip"
+    }
+   ]
+  }
+ ]
+}
