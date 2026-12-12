@@ -62,7 +62,7 @@ Extract the **three subfolders inside measures/** into your **My Measures** dire
 
 | During design | Measure | What you control |
 | --- | --- | --- |
-| Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. |
+| Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. Optionally turn on winter air exchange with the adjoining zone (off by default). |
 | Model a summer opening | Greenhouse Lab - Summer Window | Pick a real exterior operable window, effective opening fraction, indoor threshold, indoor–outdoor difference, stack height, wind cutoff and dates. Skip this step if ventilation is already modeled. |
 | Review a simulation | Greenhouse Lab - Performance Report | Add under Reporting Measures and run the model. Select a period, zone, month and temperature band in the report. Print or switch languages without rerunning. |
 

@@ -41,6 +41,70 @@ module PersianRetrofit
     end
     s
   end
+  EXCHANGE_NAME='Winter Exchange '
+  def self.date_ok(value,label)
+    raise "Use MM-DD #{label} dates." unless value.to_s.match?(/\A\d{2}-\d{2}\z/)
+    require 'date'
+    begin
+      Date.strptime('2001-'+value.to_s,'%Y-%m-%d')
+    rescue ArgumentError
+      raise "Use MM-DD #{label} dates."
+    end
+  end
+  def self.conditioned?(z)
+    z.thermostatSetpointDualSetpoint.is_initialized || !z.equipment.empty? || z.airLoopHVAC.is_initialized
+  end
+  # Conditioned zone sharing the most interior surface area (Surface boundary) with the sunspace.
+  def self.adjoining_zone(model,sun)
+    areas=Hash.new(0.0);zones={}
+    sun.spaces.flat_map{|sp|sp.surfaces.to_a}.each do |f|
+      next unless f.outsideBoundaryCondition=='Surface' && f.adjacentSurface.is_initialized
+      other=f.adjacentSurface.get.space
+      next unless other.is_initialized && other.get.thermalZone.is_initialized
+      z=other.get.thermalZone.get
+      next if z.handle==sun.handle || !conditioned?(z)
+      areas[z.nameString]+=f.grossArea;zones[z.nameString]=z
+    end
+    raise 'No conditioned zone shares an interior wall with the sunspace. Name the receiving zone in exchange_zone.' if areas.empty?
+    zones[areas.sort_by{|n,a|[-a,n]}.first[0]]
+  end
+  def self.remove_exchange(model,sun)
+    model.getZoneMixings.select{|x|x.nameString.start_with?(PREFIX+EXCHANGE_NAME) && ((x.zone.is_initialized && x.zone.get.handle==sun.handle) || (x.sourceZone.is_initialized && x.sourceZone.get.handle==sun.handle))}.each(&:remove)
+    # A schedule's use count includes its own rules and day schedules, so test for remaining mixing users instead.
+    used=model.getZoneMixings.flat_map{|x|[x.schedule,x.maximumReceivingTemperatureSchedule,x.maximumSourceTemperatureSchedule]}.map{|o|o.respond_to?(:is_initialized) ? (o.is_initialized ? o.get : nil) : o}.compact.map{|o|o.handle.to_s}
+    (model.getScheduleRulesets.to_a+model.getScheduleConstants.to_a).select{|x|x.nameString.start_with?(PREFIX+EXCHANGE_NAME) && !used.include?(x.handle.to_s)}.each(&:remove)
+    model.getScheduleTypeLimitss.select{|x|x.nameString.start_with?(PREFIX+EXCHANGE_NAME) && x.directUseCount==0}.each(&:remove)
+  end
+  def self.add_exchange(model,sun,ex)
+    flow=Float(ex.fetch('flow_m3s',0.15));delta=Float(ex.fetch('delta_c',2.0));cap=Float(ex.fetch('max_c',24.0))
+    raise 'Exchange flow must be above 0 and at most 5 m3/s.' unless flow>0 && flow<=5
+    raise 'Exchange temperature difference must be 0..10 C.' unless delta.between?(0,10)
+    raise 'Exchange maximum room temperature must be 15..35 C.' unless cap.between?(15,35)
+    start=ex.fetch('start','11-01');stop=ex.fetch('end','03-15')
+    date_ok(start,'winter');date_ok(stop,'winter')
+    name=ex.fetch('zone','').to_s.strip
+    if name.empty?
+      room=adjoining_zone(model,sun)
+    else
+      room=model.getThermalZoneByName(name)
+      raise "Exchange zone not found: #{name}" unless room.is_initialized
+      room=room.get
+      raise 'Exchange zone must differ from the sunspace.' if room.handle==sun.handle
+    end
+    label=PREFIX+EXCHANGE_NAME+sun.nameString
+    season=season(model,start,stop,label+' Season')
+    limit=OpenStudio::Model::ScheduleConstant.new(model);limit.setName(label+' Room Maximum Temperature');limit.setValue(cap)
+    [['Up',room,sun,delta,:setMaximumReceivingTemperatureSchedule],['Down',sun,room,-delta,:setMaximumSourceTemperatureSchedule]].each do |dir,receiving,source,d,cap_setter|
+      x=OpenStudio::Model::ZoneMixing.new(receiving)
+      x.setName(label+(dir=='Up' ? ' Warm Air To Room' : ' Cool Air Return'))
+      raise 'Exchange source zone failed.' unless x.setSourceZone(source)
+      raise 'Exchange flow failed.' unless x.setDesignFlowRate(flow)
+      raise 'Exchange schedule failed.' unless x.setSchedule(season)
+      raise 'Exchange temperature difference failed.' unless x.setDeltaTemperature(d)
+      raise 'Exchange maximum temperature failed.' unless x.send(cap_setter,limit)
+    end
+    {to_zone:room.nameString,flow_m3s:flow,delta_c:delta,room_max_c:cap,start:start,end:stop}
+  end
   def self.apply(model,cfg)
     sun=zone(model,cfg.fetch('sunspace_zone'))
     summary={zone:sun.nameString,assumptions:[]}
@@ -99,6 +163,14 @@ module PersianRetrofit
         windows.each{|s|raise 'Shade assignment failed.' unless control.addSubSurface(s)}
         summary[:shade]={fixed_glazing_count:windows.size,start:shade.fetch('start','03-23'),end:shade.fetch('end','10-31'),solar_transmittance:trans,solar_reflectance:reflect}
         summary[:assumptions]<<'Seasonal retractable exterior screen. Operable windows are deliberately not covered. No frame or structural design.'
+      end
+    end
+    if cfg.key?('exchange')
+      ex=cfg['exchange']||{}
+      remove_exchange(model,sun)
+      if ex.fetch('enabled',false)
+        summary[:exchange]=add_exchange(model,sun,ex)
+        summary[:assumptions]<<'Winter exchange uses ZoneMixing as a lumped stand-in for buoyant flow through openings; the flow rate is fixed, not computed from opening size and temperature difference.'
       end
     end
     summary
