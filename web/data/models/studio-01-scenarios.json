@@ -1,0 +1,629 @@
+{
+  "model": "studio-01",
+  "weather": "TMYx 2011-2025 Rasht.Intl.AP 407190",
+  "engine": "OpenStudio 3.11 / EnergyPlus 25.2",
+  "limits": {
+    "high_c": 35.0,
+    "low_c": 5.0,
+    "band_c": [
+      10.0,
+      30.0
+    ]
+  },
+  "seasons": {
+    "winter": [
+      "12",
+      "01",
+      "02"
+    ],
+    "summer": [
+      "06",
+      "07",
+      "08"
+    ]
+  },
+  "parts": {
+    "barrels": {
+      "count": 2,
+      "liters_each": 200.0,
+      "diameter_m": 0.58,
+      "material": "water",
+      "water_mixing": "solid"
+    },
+    "shade": {
+      "glass_m2": 36.2,
+      "transmittance": 0.1,
+      "reflectance": 0.5,
+      "start": "03-23",
+      "end": "10-31",
+      "hours": [
+        9,
+        17
+      ]
+    },
+    "vent": {
+      "window": "East Vent",
+      "area_m2": 1.125,
+      "open_fraction": 0.25,
+      "threshold_c": 26.0,
+      "delta_c": 1.0,
+      "height_m": 1.0,
+      "wind_limit_ms": 12.0,
+      "start": "06-01",
+      "end": "09-30",
+      "hours": [
+        8,
+        20
+      ]
+    },
+    "exchange": {
+      "flow_m3s": 0.15,
+      "delta_c": 2.0,
+      "max_c": 24.0,
+      "start": "11-01",
+      "end": "03-15"
+    }
+  },
+  "scenarios": {
+    "b0s0v0x0": {
+      "year": {
+        "hot_h": 2998,
+        "cold_h": 12,
+        "band_h": 4280,
+        "peak_c": 67.0,
+        "min_c": -0.4,
+        "mean_c": 30.9,
+        "heat_kwh": 2039.4,
+        "cool_kwh": 1545.4,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 309,
+        "cold_h": 12,
+        "band_h": 1519,
+        "peak_c": 58.2,
+        "min_c": -0.4,
+        "mean_c": 22.0,
+        "heat_kwh": 1334.6,
+        "cool_kwh": 3.7,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 1314,
+        "cold_h": 0,
+        "band_h": 374,
+        "peak_c": 67.0,
+        "min_c": 21.2,
+        "mean_c": 40.1,
+        "heat_kwh": 0.0,
+        "cool_kwh": 1098.3,
+        "exchange_h": 0
+      }
+    },
+    "b0s0v0x1": {
+      "year": {
+        "hot_h": 3007,
+        "cold_h": 12,
+        "band_h": 4274,
+        "peak_c": 67.0,
+        "min_c": -0.4,
+        "mean_c": 31.0,
+        "heat_kwh": 1767.7,
+        "cool_kwh": 1547.4,
+        "exchange_h": 1145
+      },
+      "winter": {
+        "hot_h": 315,
+        "cold_h": 12,
+        "band_h": 1516,
+        "peak_c": 58.3,
+        "min_c": -0.4,
+        "mean_c": 22.1,
+        "heat_kwh": 1142.8,
+        "cool_kwh": 4.9,
+        "exchange_h": 742
+      },
+      "summer": {
+        "hot_h": 1314,
+        "cold_h": 0,
+        "band_h": 374,
+        "peak_c": 67.0,
+        "min_c": 21.2,
+        "mean_c": 40.1,
+        "heat_kwh": 0.0,
+        "cool_kwh": 1098.3,
+        "exchange_h": 0
+      }
+    },
+    "b0s0v1x0": {
+      "year": {
+        "hot_h": 1935,
+        "cold_h": 12,
+        "band_h": 4991,
+        "peak_c": 61.7,
+        "min_c": -0.4,
+        "mean_c": 28.1,
+        "heat_kwh": 2040.4,
+        "cool_kwh": 1100.1,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 309,
+        "cold_h": 12,
+        "band_h": 1519,
+        "peak_c": 58.2,
+        "min_c": -0.4,
+        "mean_c": 22.0,
+        "heat_kwh": 1334.6,
+        "cool_kwh": 3.7,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 481,
+        "cold_h": 0,
+        "band_h": 877,
+        "peak_c": 44.0,
+        "min_c": 20.9,
+        "mean_c": 31.4,
+        "heat_kwh": 0.0,
+        "cool_kwh": 734.0,
+        "exchange_h": 0
+      }
+    },
+    "b0s0v1x1": {
+      "year": {
+        "hot_h": 1944,
+        "cold_h": 12,
+        "band_h": 4985,
+        "peak_c": 61.7,
+        "min_c": -0.4,
+        "mean_c": 28.1,
+        "heat_kwh": 1768.6,
+        "cool_kwh": 1102.1,
+        "exchange_h": 1145
+      },
+      "winter": {
+        "hot_h": 315,
+        "cold_h": 12,
+        "band_h": 1516,
+        "peak_c": 58.3,
+        "min_c": -0.4,
+        "mean_c": 22.1,
+        "heat_kwh": 1142.8,
+        "cool_kwh": 4.9,
+        "exchange_h": 742
+      },
+      "summer": {
+        "hot_h": 481,
+        "cold_h": 0,
+        "band_h": 877,
+        "peak_c": 44.0,
+        "min_c": 20.9,
+        "mean_c": 31.4,
+        "heat_kwh": 0.0,
+        "cool_kwh": 734.0,
+        "exchange_h": 0
+      }
+    },
+    "b0s1v0x0": {
+      "year": {
+        "hot_h": 1554,
+        "cold_h": 12,
+        "band_h": 5894,
+        "peak_c": 60.3,
+        "min_c": -0.4,
+        "mean_c": 25.8,
+        "heat_kwh": 2259.9,
+        "cool_kwh": 676.2,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 309,
+        "cold_h": 12,
+        "band_h": 1519,
+        "peak_c": 58.2,
+        "min_c": -0.4,
+        "mean_c": 22.0,
+        "heat_kwh": 1334.6,
+        "cool_kwh": 3.7,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 712,
+        "cold_h": 0,
+        "band_h": 1090,
+        "peak_c": 45.8,
+        "min_c": 19.9,
+        "mean_c": 31.5,
+        "heat_kwh": 1.2,
+        "cool_kwh": 549.4,
+        "exchange_h": 0
+      }
+    },
+    "b0s1v0x1": {
+      "year": {
+        "hot_h": 1563,
+        "cold_h": 12,
+        "band_h": 5888,
+        "peak_c": 60.3,
+        "min_c": -0.4,
+        "mean_c": 25.8,
+        "heat_kwh": 1988.5,
+        "cool_kwh": 678.2,
+        "exchange_h": 1142
+      },
+      "winter": {
+        "hot_h": 315,
+        "cold_h": 12,
+        "band_h": 1516,
+        "peak_c": 58.3,
+        "min_c": -0.4,
+        "mean_c": 22.1,
+        "heat_kwh": 1142.8,
+        "cool_kwh": 4.9,
+        "exchange_h": 742
+      },
+      "summer": {
+        "hot_h": 712,
+        "cold_h": 0,
+        "band_h": 1090,
+        "peak_c": 45.8,
+        "min_c": 19.9,
+        "mean_c": 31.5,
+        "heat_kwh": 1.2,
+        "cool_kwh": 549.4,
+        "exchange_h": 0
+      }
+    },
+    "b0s1v1x0": {
+      "year": {
+        "hot_h": 803,
+        "cold_h": 12,
+        "band_h": 6400,
+        "peak_c": 60.3,
+        "min_c": -0.4,
+        "mean_c": 24.7,
+        "heat_kwh": 2260.8,
+        "cool_kwh": 544.8,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 309,
+        "cold_h": 12,
+        "band_h": 1519,
+        "peak_c": 58.2,
+        "min_c": -0.4,
+        "mean_c": 22.0,
+        "heat_kwh": 1334.6,
+        "cool_kwh": 3.7,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 99,
+        "cold_h": 0,
+        "band_h": 1487,
+        "peak_c": 38.6,
+        "min_c": 19.1,
+        "mean_c": 28.2,
+        "heat_kwh": 1.2,
+        "cool_kwh": 437.8,
+        "exchange_h": 0
+      }
+    },
+    "b0s1v1x1": {
+      "year": {
+        "hot_h": 812,
+        "cold_h": 12,
+        "band_h": 6394,
+        "peak_c": 60.3,
+        "min_c": -0.4,
+        "mean_c": 24.8,
+        "heat_kwh": 1989.4,
+        "cool_kwh": 546.8,
+        "exchange_h": 1142
+      },
+      "winter": {
+        "hot_h": 315,
+        "cold_h": 12,
+        "band_h": 1516,
+        "peak_c": 58.3,
+        "min_c": -0.4,
+        "mean_c": 22.1,
+        "heat_kwh": 1142.8,
+        "cool_kwh": 4.9,
+        "exchange_h": 742
+      },
+      "summer": {
+        "hot_h": 99,
+        "cold_h": 0,
+        "band_h": 1487,
+        "peak_c": 38.6,
+        "min_c": 19.1,
+        "mean_c": 28.2,
+        "heat_kwh": 1.2,
+        "cool_kwh": 437.8,
+        "exchange_h": 0
+      }
+    },
+    "b1s0v0x0": {
+      "year": {
+        "hot_h": 3044,
+        "cold_h": 10,
+        "band_h": 4230,
+        "peak_c": 65.8,
+        "min_c": 0.2,
+        "mean_c": 31.1,
+        "heat_kwh": 2018.4,
+        "cool_kwh": 1529.5,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 290,
+        "cold_h": 10,
+        "band_h": 1558,
+        "peak_c": 56.9,
+        "min_c": 0.2,
+        "mean_c": 22.2,
+        "heat_kwh": 1326.8,
+        "cool_kwh": 3.1,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 1375,
+        "cold_h": 0,
+        "band_h": 326,
+        "peak_c": 65.8,
+        "min_c": 21.6,
+        "mean_c": 40.3,
+        "heat_kwh": 0.0,
+        "cool_kwh": 1095.0,
+        "exchange_h": 0
+      }
+    },
+    "b1s0v0x1": {
+      "year": {
+        "hot_h": 3051,
+        "cold_h": 10,
+        "band_h": 4218,
+        "peak_c": 65.8,
+        "min_c": 0.2,
+        "mean_c": 31.1,
+        "heat_kwh": 1730.1,
+        "cool_kwh": 1531.2,
+        "exchange_h": 1191
+      },
+      "winter": {
+        "hot_h": 294,
+        "cold_h": 10,
+        "band_h": 1550,
+        "peak_c": 57.0,
+        "min_c": 0.2,
+        "mean_c": 22.3,
+        "heat_kwh": 1124.4,
+        "cool_kwh": 4.3,
+        "exchange_h": 771
+      },
+      "summer": {
+        "hot_h": 1375,
+        "cold_h": 0,
+        "band_h": 326,
+        "peak_c": 65.8,
+        "min_c": 21.6,
+        "mean_c": 40.3,
+        "heat_kwh": 0.0,
+        "cool_kwh": 1095.0,
+        "exchange_h": 0
+      }
+    },
+    "b1s0v1x0": {
+      "year": {
+        "hot_h": 1926,
+        "cold_h": 10,
+        "band_h": 4913,
+        "peak_c": 60.5,
+        "min_c": 0.2,
+        "mean_c": 28.3,
+        "heat_kwh": 2019.3,
+        "cool_kwh": 1086.9,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 290,
+        "cold_h": 10,
+        "band_h": 1558,
+        "peak_c": 56.9,
+        "min_c": 0.2,
+        "mean_c": 22.2,
+        "heat_kwh": 1326.8,
+        "cool_kwh": 3.1,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 494,
+        "cold_h": 0,
+        "band_h": 796,
+        "peak_c": 43.8,
+        "min_c": 21.2,
+        "mean_c": 31.6,
+        "heat_kwh": 0.0,
+        "cool_kwh": 732.4,
+        "exchange_h": 0
+      }
+    },
+    "b1s0v1x1": {
+      "year": {
+        "hot_h": 1933,
+        "cold_h": 10,
+        "band_h": 4901,
+        "peak_c": 60.5,
+        "min_c": 0.2,
+        "mean_c": 28.3,
+        "heat_kwh": 1731.0,
+        "cool_kwh": 1088.7,
+        "exchange_h": 1191
+      },
+      "winter": {
+        "hot_h": 294,
+        "cold_h": 10,
+        "band_h": 1550,
+        "peak_c": 57.0,
+        "min_c": 0.2,
+        "mean_c": 22.3,
+        "heat_kwh": 1124.4,
+        "cool_kwh": 4.3,
+        "exchange_h": 771
+      },
+      "summer": {
+        "hot_h": 494,
+        "cold_h": 0,
+        "band_h": 796,
+        "peak_c": 43.8,
+        "min_c": 21.2,
+        "mean_c": 31.6,
+        "heat_kwh": 0.0,
+        "cool_kwh": 732.4,
+        "exchange_h": 0
+      }
+    },
+    "b1s1v0x0": {
+      "year": {
+        "hot_h": 1473,
+        "cold_h": 10,
+        "band_h": 5938,
+        "peak_c": 58.7,
+        "min_c": 0.2,
+        "mean_c": 25.9,
+        "heat_kwh": 2241.4,
+        "cool_kwh": 664.0,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 290,
+        "cold_h": 10,
+        "band_h": 1558,
+        "peak_c": 56.9,
+        "min_c": 0.2,
+        "mean_c": 22.2,
+        "heat_kwh": 1326.8,
+        "cool_kwh": 3.1,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 695,
+        "cold_h": 0,
+        "band_h": 1058,
+        "peak_c": 45.2,
+        "min_c": 20.1,
+        "mean_c": 31.6,
+        "heat_kwh": 1.1,
+        "cool_kwh": 543.0,
+        "exchange_h": 0
+      }
+    },
+    "b1s1v0x1": {
+      "year": {
+        "hot_h": 1479,
+        "cold_h": 10,
+        "band_h": 5926,
+        "peak_c": 58.7,
+        "min_c": 0.2,
+        "mean_c": 25.9,
+        "heat_kwh": 1953.4,
+        "cool_kwh": 665.7,
+        "exchange_h": 1189
+      },
+      "winter": {
+        "hot_h": 294,
+        "cold_h": 10,
+        "band_h": 1550,
+        "peak_c": 57.0,
+        "min_c": 0.2,
+        "mean_c": 22.3,
+        "heat_kwh": 1124.4,
+        "cool_kwh": 4.3,
+        "exchange_h": 771
+      },
+      "summer": {
+        "hot_h": 695,
+        "cold_h": 0,
+        "band_h": 1058,
+        "peak_c": 45.2,
+        "min_c": 20.1,
+        "mean_c": 31.6,
+        "heat_kwh": 1.1,
+        "cool_kwh": 543.0,
+        "exchange_h": 0
+      }
+    },
+    "b1s1v1x0": {
+      "year": {
+        "hot_h": 735,
+        "cold_h": 10,
+        "band_h": 6471,
+        "peak_c": 58.7,
+        "min_c": 0.2,
+        "mean_c": 24.8,
+        "heat_kwh": 2242.3,
+        "cool_kwh": 537.4,
+        "exchange_h": 0
+      },
+      "winter": {
+        "hot_h": 290,
+        "cold_h": 10,
+        "band_h": 1558,
+        "peak_c": 56.9,
+        "min_c": 0.2,
+        "mean_c": 22.2,
+        "heat_kwh": 1326.8,
+        "cool_kwh": 3.1,
+        "exchange_h": 0
+      },
+      "summer": {
+        "hot_h": 94,
+        "cold_h": 0,
+        "band_h": 1479,
+        "peak_c": 38.5,
+        "min_c": 19.7,
+        "mean_c": 28.3,
+        "heat_kwh": 1.1,
+        "cool_kwh": 435.3,
+        "exchange_h": 0
+      }
+    },
+    "b1s1v1x1": {
+      "year": {
+        "hot_h": 741,
+        "cold_h": 10,
+        "band_h": 6459,
+        "peak_c": 58.7,
+        "min_c": 0.2,
+        "mean_c": 24.9,
+        "heat_kwh": 1954.3,
+        "cool_kwh": 539.2,
+        "exchange_h": 1189
+      },
+      "winter": {
+        "hot_h": 294,
+        "cold_h": 10,
+        "band_h": 1550,
+        "peak_c": 57.0,
+        "min_c": 0.2,
+        "mean_c": 22.3,
+        "heat_kwh": 1124.4,
+        "cool_kwh": 4.3,
+        "exchange_h": 771
+      },
+      "summer": {
+        "hot_h": 94,
+        "cold_h": 0,
+        "band_h": 1479,
+        "peak_c": 38.5,
+        "min_c": 19.7,
+        "mean_c": 28.3,
+        "heat_kwh": 1.1,
+        "cool_kwh": 435.3,
+        "exchange_h": 0
+      }
+    }
+  }
+}
