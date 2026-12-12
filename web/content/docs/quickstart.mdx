@@ -4,11 +4,11 @@ description: Six steps on a small included model, from a baseline run to compari
 icon: GraduationCap
 ---
 
-**Studio 01** is a purpose-built, weather-free model for OpenStudio SDK 3.11: an unconditioned 20 m² **Sunspace** with an operable **East Vent** (4.5 m²), and a 40 m² **Studio** with ideal heating and cooling at 21/27 °C. It includes typical air leakage, a 100 mm concrete floor topping and a constant 16 °C ground-temperature placeholder, but its envelope and loads are still simplified. It ships in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip) with `START.txt`.
+**Studio 01** is a purpose-built, weather-free model for OpenStudio SDK 3.11: an unconditioned 20 m² **Sunspace** with a glazed, south-sloping lean-to roof and an operable **East Vent** (4.5 m²), and a 40 m² **Studio** with ideal heating and cooling at 21/27 °C. It includes typical air leakage, a 100 mm concrete floor topping and a constant 16 °C ground-temperature placeholder, but its envelope and loads are still simplified. It ships in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip) with `START.txt`.
 
 <ModelView model="studio-01" lang="en" />
 
-Drag the model to turn it. **With Greenhouse Lab** shows what the tutorial adds: four water barrels against the back wall, a shade outside the fixed glass, and East Vent open.
+Drag the model to turn it. **With Greenhouse Lab** shows what the tutorial adds: four water barrels against the back wall, a shade outside the fixed and roof glass, and East Vent open.
 
 ## Before you start [#before]
 
@@ -80,13 +80,13 @@ Water stores heat; a screen reduces solar gains. Use separate runs to tell the e
 2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers. *Water mixing* stays `solid`; `mixed` is a sensitivity test for barrels that are stirred or circulated, and only applies to water.
 3. Enable seasonal shade. Use March 23 to October 31, from 09:00 until 17:00. Check the effect on winter heating as well as summer peaks.
 
-In this model only the fixed panes receive shade. East Vent stays uncovered.
+In this model the shade covers the fixed windows and the roof glass. East Vent stays uncovered.
 
 <Figure src="/tutorial/thermal-mass-inputs.png" alt="Thermal Mass and Shade in OpenStudio Measures with Sunspace, water, 2 units of 200 litres and 0.58 m" caption={<>Sunspace, <code>water</code>, two units of 200 L, 0.58 m. The warning triangle disappears once the zone is chosen.</>} width={1586} height={953} />
 
 <Accordions>
   <Accordion title="Why is some glass unshaded?">
-    The measure shades fixed exterior windows. Confirm the parent surface faces outdoors and check for existing shading controls before allowing their replacement. The operable vent is kept clear.
+    The measure shades fixed exterior windows and skylights. Confirm the parent surface faces outdoors and check for existing shading controls before allowing their replacement. The operable vent is kept clear.
   </Accordion>
 </Accordions>
 
@@ -139,17 +139,17 @@ Switch between Sunspace and Studio: each keeps its own temperature band.
 
 1. Choose the report, sometimes listed as **Custom Report 1**. You can also open `reports/greenhouse_performance_report_report.html` in the project's run folder.
 
-   <Figure src="/tutorial/results-summary.png" alt="The Greenhouse Lab report inside OpenStudio Results Summary" caption="The report inside OpenStudio. This screenshot was taken with the earlier airtight version of Studio 01 (83.8 °C maximum, 2,899 h above 35 °C); the current model gives a 48.6 °C peak and 1,402 h with the same TMYx Rasht file. Your numbers depend on your EPW." width={1586} height={953} />
+   <Figure src="/tutorial/results-summary.png" alt="The Greenhouse Lab report inside OpenStudio Results Summary" caption="The report inside OpenStudio. This screenshot was taken with the earlier airtight version of Studio 01 and without the glazed roof (83.8 °C maximum, 2,899 h above 35 °C); the current model gives a 67.0 °C peak and 2,998 h with the same TMYx Rasht file. Your numbers depend on your EPW." width={1586} height={953} />
 2. Choose `SUNSPACE` and select March 18 at 14:00. Compare the green zone trace with the grey outdoor line. The window schedule was zero even though outdoors was cooler.
 3. Heating is red and cooling blue; a dash means missing data. Compare annual totals in the full run: the [72-hour sample](/review.html) is an excerpt.
 
-Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 14.93 kWh of heating and 0.46 kWh of cooling. The selected hour shows 43.3 °C indoors, 25.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
+Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 9.34 kWh of heating and 4.02 kWh of cooling. The selected hour shows 58.7 °C indoors, 25.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
 
 Start at the top: **At a glance** sums up the focus zone (hours above and below the limits, peak and minimum, degree-hours, hours in the plant band), the room and all zones.
 
-<Figure src="/tutorial/report-overview.png" alt="At a glance summary and filters of the sample report" caption="At a glance in the 72-hour sample: 16 hours above 35 °C, a 43.3 °C peak, 46 of 72 hours in the plant band." width={2240} height={1773} />
+<Figure src="/tutorial/report-overview.png" alt="At a glance summary and filters of the sample report" caption="At a glance in the 72-hour sample: 30 hours above 35 °C, a 58.7 °C peak, 31 of 72 hours in the plant band." width={2240} height={1773} />
 
-<Figure src="/tutorial/report-chart.png" alt="The hourly temperature chart with March 18, 14:00 selected" caption="March 18 at 14:00: 43.3 °C in the sunspace, 25.9 °C outdoors." width={2240} height={1019} />
+<Figure src="/tutorial/report-chart.png" alt="The hourly temperature chart with March 18, 14:00 selected" caption="March 18 at 14:00: 58.7 °C in the sunspace, 25.9 °C outdoors." width={2240} height={1019} />
 
 <Accordions>
   <Accordion title="Why is the room temperature flat?">
@@ -163,9 +163,9 @@ Start at the top: **At a glance** sums up the focus zone (hours above and below 
 
 Change only the start date from June 1 to March 1. Keep the end date, flow controls and weather fixed.
 
-1. Run the model again. At the same hour in our test the sunspace fell from 43.3 to 31.5 °C. This is a point comparison, not the annual maximum.
-2. Over 8,760 hours the number above 35 °C fell from 263 to 236. The annual peak still reached 47.4 °C, in February, before either ventilation season. Check the remaining episodes.
-3. Room cooling fell by 4.7 thermal kWh, while heating rose by 22.0 kWh. Compare both loads and room comfort before keeping the change.
+1. Run the model again. At the same hour in our test the sunspace fell from 58.7 to 35.2 °C. This hour was also the annual peak of the previous run, but it is a point comparison, not a result for the whole year.
+2. Over 8,760 hours the number above 35 °C fell from 735 to 531. The annual peak fell from 58.7 to 56.9 °C and moved to February 7, before either ventilation season. Check the remaining episodes.
+3. Room cooling fell by 21.6 thermal kWh, while heating rose by 57.8 kWh. Compare both loads and room comfort before keeping the change.
 
 <Figure src="/tutorial/start-date.png" alt="Summer Window inputs with the start date changed to 03-01" caption={<>Only <b>Start (MM-DD)</b> changes, to <code>03-01</code>. Everything else stays as in step 3.</>} width={1586} height={953} />
 

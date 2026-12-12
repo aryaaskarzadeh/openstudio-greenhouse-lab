@@ -143,7 +143,7 @@ def build_review(root, output, footer):
         add(z, output/'START.txt', 'START.txt')
         add(z, output/'measures.json', 'measures.json')
 
-STUDIO_HASH = "42af17310912794384707dc953bd345a74b7eee4930dfd0c11805019cfaa636e"
+STUDIO_HASH = "3bf2115d575e492ef61249483b42ced01da0def1f074e7215f15562257899c9f"
 
 def local_metadata(path):
     """Read bounded UTF-8 measure metadata without DTDs or entity declarations."""

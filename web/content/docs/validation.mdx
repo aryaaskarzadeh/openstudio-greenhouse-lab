@@ -12,13 +12,13 @@ Unconditioned Sunspace, ideal loads in Studio. The site's 72-hour sample is Marc
 
 | Case | Sunspace above 35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 | --- | ---: | ---: | ---: | ---: |
-| Report only | 1402 | 48.57 | 2341.31 | 706.10 |
-| Two 200 L equivalent water units | 1313 | 47.38 | 2329.91 | 694.91 |
-| Add scheduled shade | 550 | 47.38 | 2475.01 | 457.54 |
-| Add summer vent | 263 | 47.38 | 2475.51 | 400.23 |
-| Start ventilation in March | 236 | 47.38 | 2497.54 | 395.54 |
+| Report only | 2998 | 66.96 | 2050.12 | 1546.79 |
+| Two 200 L equivalent water units | 3044 | 65.84 | 2029.04 | 1530.88 |
+| Add scheduled shade | 1473 | 58.67 | 2252.98 | 665.14 |
+| Add summer vent | 735 | 58.67 | 2253.88 | 538.53 |
+| Start ventilation in March | 531 | 56.87 | 2311.68 | 516.97 |
 
-The 72-hour sample's hottest hour, March 18 at 14:00, dropped from 43.32 °C in the fourth case to 31.50 °C in the fifth. The annual maximum, 47.38 °C on February 7, falls before either ventilation season and did not change. These simplified simulations do not establish an optimum.
+The 72-hour sample's hottest hour, March 18 at 14:00, is also the fourth case's annual maximum; it dropped from 58.67 °C to 35.15 °C in the fifth. The fifth case's annual maximum, 56.87 °C, falls on February 7, before either ventilation season. Two water units lower the peak but give more hours above 35 °C than the report-only run, because the mass holds warmth into the evening. These simplified simulations do not establish an optimum.
 
 ## Layout checks
 
@@ -52,7 +52,7 @@ See also [Around the world](/docs/world-comparison) for the same comparison on S
 
 ## Simplifications to keep in mind
 
-- **Teaching models.** Studio 01 and the layout plans are simplified. Studio 01 has typical air leakage and a concrete floor, but its envelope and internal loads are not those of a real project: compare **relative** changes between runs, and do not quote absolute loads or temperatures as building performance.
+- **Teaching models.** Studio 01 and the layout plans are simplified. Studio 01 has typical air leakage, a concrete floor and a glazed lean-to roof on the sunspace, but its envelope and internal loads are not those of a real project: compare **relative** changes between runs, and do not quote absolute loads or temperatures as building performance.
 - **Ground temperature.** Studio 01 uses a constant 16 °C placeholder; the layout checks used EnergyPlus's 18 °C fallback. Set ground temperatures for your site.
 - **Thermal mass.** Water and solids are equivalent internal mass, without tank geometry, stratification, circulation or evaporation.
 - **Ventilation.** One equivalent opening per zone. Measure the real free area and check the airflow in the report.

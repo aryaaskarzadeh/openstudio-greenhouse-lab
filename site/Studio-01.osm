@@ -158,7 +158,7 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  0, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  0, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
   0, 2.5, 3,                              !- X,Y,Z Vertex 2 {m}
   0, 2.5, 0,                              !- X,Y,Z Vertex 3 {m}
   0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
@@ -193,7 +193,7 @@ OS:Surface,
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
   8, 2.5, 3,                              !- X,Y,Z Vertex 1 {m}
-  8, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 2 {m}
   8, 0, 0,                                !- X,Y,Z Vertex 3 {m}
   8, 2.5, 0;                              !- X,Y,Z Vertex 4 {m}
 
@@ -209,8 +209,8 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
-  0, 0, 3,                                !- X,Y,Z Vertex 2 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
+  0, 0, 2.4,                              !- X,Y,Z Vertex 2 {m}
   0, 0, 0,                                !- X,Y,Z Vertex 3 {m}
   8, 0, 0;                                !- X,Y,Z Vertex 4 {m}
 
@@ -226,10 +226,10 @@ OS:Surface,
   WindExposed,                            !- Wind Exposure
   ,                                       !- View Factor to Ground
   ,                                       !- Number of Vertices
-  8, 0, 3,                                !- X,Y,Z Vertex 1 {m}
+  8, 0, 2.4,                              !- X,Y,Z Vertex 1 {m}
   8, 2.5, 3,                              !- X,Y,Z Vertex 2 {m}
   0, 2.5, 3,                              !- X,Y,Z Vertex 3 {m}
-  0, 0, 3;                                !- X,Y,Z Vertex 4 {m}
+  0, 0, 2.4;                              !- X,Y,Z Vertex 4 {m}
 
 OS:ThermalZone,
   {644bf047-a723-471c-b599-721c72e7fcf2}, !- Handle
@@ -577,10 +577,10 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  0, 2.4746, 2.33733463988241,            !- X,Y,Z Vertex 1 {m}
-  0, 2.4746, 0.5,                         !- X,Y,Z Vertex 2 {m}
-  0, 0.0254000000000003, 0.5,             !- X,Y,Z Vertex 3 {m}
-  0, 0.0254000000000003, 2.33733463988241; !- X,Y,Z Vertex 4 {m}
+  0, 2.47, 2.2,                           !- X,Y,Z Vertex 1 {m}
+  0, 2.47, 0.5,                           !- X,Y,Z Vertex 2 {m}
+  0, 0.03, 0.5,                           !- X,Y,Z Vertex 3 {m}
+  0, 0.03, 2.2;                           !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
   {b17f64ac-9574-4327-be95-6e6562e84404}, !- Handle
@@ -609,10 +609,10 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  0.0254, 0, 2.3115030443315,             !- X,Y,Z Vertex 1 {m}
+  0.0254, 0, 2.2,                         !- X,Y,Z Vertex 1 {m}
   0.0254, 0, 0.5,                         !- X,Y,Z Vertex 2 {m}
   7.9746, 0, 0.5,                         !- X,Y,Z Vertex 3 {m}
-  7.9746, 0, 2.3115030443315;             !- X,Y,Z Vertex 4 {m}
+  7.9746, 0, 2.2;                         !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
   {02b1a05e-cf8e-408b-8c66-307918005a33}, !- Handle
@@ -625,10 +625,10 @@ OS:SubSurface,
   ,                                       !- Frame and Divider Name
   ,                                       !- Multiplier
   ,                                       !- Number of Vertices
-  7.9746, 7.5, 1.16421778292155,          !- X,Y,Z Vertex 1 {m}
-  7.9746, 7.5, 0.5,                       !- X,Y,Z Vertex 2 {m}
-  0.0253999999999994, 7.5, 0.5,           !- X,Y,Z Vertex 3 {m}
-  0.0253999999999994, 7.5, 1.16421778292155; !- X,Y,Z Vertex 4 {m}
+  6.2, 7.5, 2.1,                          !- X,Y,Z Vertex 1 {m}
+  6.2, 7.5, 0.9,                          !- X,Y,Z Vertex 2 {m}
+  1.8, 7.5, 0.9,                          !- X,Y,Z Vertex 3 {m}
+  1.8, 7.5, 2.1;                          !- X,Y,Z Vertex 4 {m}
 
 OS:SpaceInfiltration:DesignFlowRate,
   {802ce2cb-ba3d-494c-bd95-bacf980ca9fc}, !- Handle
@@ -670,4 +670,20 @@ OS:Material,
   1.4,                                    !- Conductivity {W/m-K}
   2100,                                   !- Density {kg/m3}
   900;                                    !- Specific Heat {J/kg-K}
+
+OS:SubSurface,
+  {ac411c00-121b-45a0-a5f2-2d6c84cd39e4}, !- Handle
+  Roof Glass,                             !- Name
+  Skylight,                               !- Sub Surface Type
+  {82c34f8f-a59c-41b2-b363-1271e2ffd99a}, !- Construction Name
+  {ed9cf764-b2be-429e-977f-334e4e7d54a1}, !- Surface Name
+  ,                                       !- Outside Boundary Condition Object
+  ,                                       !- View Factor to Ground
+  ,                                       !- Frame and Divider Name
+  ,                                       !- Multiplier
+  ,                                       !- Number of Vertices
+  7.9, 0.0972, 2.4233,                    !- X,Y,Z Vertex 1 {m}
+  7.9, 2.4028, 2.9767,                    !- X,Y,Z Vertex 2 {m}
+  0.1, 2.4028, 2.9767,                    !- X,Y,Z Vertex 3 {m}
+  0.1, 0.0972, 2.4233;                    !- X,Y,Z Vertex 4 {m}
 

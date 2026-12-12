@@ -43,7 +43,7 @@ const en = {
     latitude: "Latitude",
     settings: "Greenhouse Lab settings for this climate",
     vent: "Summer window",
-    shade: "Shade on fixed glass",
+    shade: "Shade on fixed and roof glass",
     mass: "Water",
     off: "not needed",
     barrels: "barrels",
@@ -128,9 +128,9 @@ const en = {
     items: [
       {
         name: "Thermal Mass and Shade",
-        benefit: "Test water mass and shade on fixed glass.",
+        benefit: "Test water mass and shade on fixed glass and skylights.",
         chips: ["Water barrels", "Mixed water", "Shade dates and hours"],
-        body: "Choose the glazed zone, test water barrels (optionally stirred, so the water is mixed), and set shade dates and hours for fixed glass.",
+        body: "Choose the glazed zone, test water barrels (optionally stirred, so the water is mixed), and set shade dates and hours for fixed glass and skylights.",
         href: "/docs/measures/thermal-mass-and-shade",
       },
       {
@@ -274,7 +274,7 @@ const fa: Dictionary = {
     latitude: "عرض جغرافیایی",
     settings: "تنظیمات Greenhouse Lab برای این اقلیم",
     vent: "پنجرهٔ تابستانی",
-    shade: "سایه‌بان شیشهٔ ثابت",
+    shade: "سایه‌بان شیشهٔ ثابت و بام",
     mass: "آب",
     off: "لازم نیست",
     barrels: "بشکه",
@@ -359,9 +359,9 @@ const fa: Dictionary = {
     items: [
       {
         name: "Thermal Mass and Shade",
-        benefit: "جرم آب و سایه‌بان شیشهٔ ثابت را بسنجید.",
+        benefit: "جرم آب و سایه‌بان شیشهٔ ثابت و نورگیر را بسنجید.",
         chips: ["بشکه‌های آب", "آب هم‌زده", "تاریخ و ساعت سایه"],
-        body: "زون شیشه‌ای و بشکه‌های آب را انتخاب کنید (در صورت نیاز با گزینهٔ آب هم‌زده برای بشکه‌های همزن‌دار) و تاریخ و ساعت سایه‌اندازی روی شیشهٔ ثابت را بسنجید.",
+        body: "زون شیشه‌ای و بشکه‌های آب را انتخاب کنید (در صورت نیاز با گزینهٔ آب هم‌زده برای بشکه‌های همزن‌دار) و تاریخ و ساعت سایه‌اندازی روی شیشهٔ ثابت و نورگیر را بسنجید.",
         href: "/docs/measures/thermal-mass-and-shade",
       },
       {
