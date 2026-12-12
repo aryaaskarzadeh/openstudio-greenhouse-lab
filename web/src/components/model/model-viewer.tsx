@@ -3,7 +3,8 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import type { HoverInfo, ModelData, PartId, SceneHandle, ViewerLabels } from "./model-types";
+import type { HoverInfo, ModelData, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
+import { transferPlan } from "./model-xfer";
 
 export type { ModelData, ModelSurface, ViewerLabels, PartId } from "./model-types";
 
@@ -36,7 +37,7 @@ function normal(pts: Vec[]): Vec {
  * south-east. It fills the frame until the 3D chunk has loaded, and stays as the
  * fallback when WebGL is not available.
  */
-function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roof: boolean }) {
+function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: boolean; roof: boolean; exchange: boolean }) {
   const sunZone = model.zones.find((z) => !z.conditioned)?.name ?? model.zones[0]?.name;
   const faces = useMemo(() => {
     const list: Face[] = [];
@@ -67,9 +68,36 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
         list.push({
           key: `${s.name}-shade`,
           pts: s.points.map(([x, y, z]) => [x + n[0] * 0.2, y + n[1] * 0.2, z] as Vec),
-          style: { fill: "url(#ph-slats)", stroke: mix(40, FG, "transparent") },
+          style: { fill: "url(#ph-screen)", stroke: mix(40, FG, "transparent") },
           opacity: 0.95,
           bias: -0.05,
+        });
+        const zTop = Math.max(...s.points.map((p) => p[2]));
+        const head = s.points.filter((p) => Math.abs(p[2] - zTop) < 1e-6);
+        if (head.length >= 2) {
+          const [h0, h1] = head as [Vec, Vec];
+          const up = (p: Vec, dz: number) => [p[0] + n[0] * 0.2, p[1] + n[1] * 0.2, p[2] + dz] as Vec;
+          list.push({
+            key: `${s.name}-cassette`,
+            pts: [up(h0, 0), up(h1, 0), up(h1, 0.13), up(h0, 0.13)],
+            style: { fill: mix(70, FG, "transparent"), stroke: mix(50, FG, "transparent") },
+            opacity: 1,
+            bias: -0.06,
+          });
+        }
+      }
+    }
+    const plan = lab && exchange ? transferPlan(model) : null;
+    if (plan) {
+      for (const [i, q] of plan.openings.entries()) {
+        const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
+        const [z0, z1] = [q.zc - plan.oh / 2, q.zc + plan.oh / 2];
+        list.push({
+          key: `xfer-${i}`,
+          pts: [plan.at(a0, z0, 0.02), plan.at(a0, z1, 0.02), plan.at(a1, z1, 0.02), plan.at(a1, z0, 0.02)],
+          style: { fill: mix(78, FG, "transparent"), stroke: mix(50, FG, "transparent") },
+          opacity: 0.9,
+          bias: -0.08,
         });
       }
     }
@@ -94,7 +122,7 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
       }
     }
     return list;
-  }, [model, lab, roof, sunZone]);
+  }, [model, lab, roof, sunZone, exchange]);
 
   const all = model.surfaces.flatMap((s) => s.points);
   const range = (i: number) => [Math.min(...all.map((p) => p[i] as number)), Math.max(...all.map((p) => p[i] as number))] as const;
@@ -118,9 +146,10 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <pattern id="ph-slats" width="6" height="5" patternUnits="userSpaceOnUse">
-          <rect width="6" height="5" style={{ fill: mix(25, FG, "transparent") }} />
-          <rect width="6" height="2" style={{ fill: mix(70, FG, "transparent") }} />
+        <pattern id="ph-screen" width="3" height="3" patternUnits="userSpaceOnUse">
+          <rect width="3" height="3" style={{ fill: mix(78, "#4a4743", "transparent") }} />
+          <rect width="1.5" height="1.5" style={{ fill: mix(40, "#000", "transparent") }} />
+          <rect x="1.5" y="1.5" width="1.5" height="1.5" style={{ fill: mix(40, "#000", "transparent") }} />
         </pattern>
       </defs>
       <ellipse cx={W / 2} cy={H / 2 + 70} rx={W * 0.4} ry={H * 0.2} style={{ fill: mix(7, FG, "transparent") }} />
@@ -137,12 +166,13 @@ type Tip = { part: PartId };
  * The model as an interactive 3D figure. A static SVG fills the frame at once;
  * the three.js scene (a separate chunk) loads when the figure nears the
  * viewport, and takes over if WebGL is available. "With Greenhouse Lab" adds
- * what the measures add: barrels rise, a slatted shade lowers over the fixed
- * glass and the vent swings open.
+ * what the measures add: barrels rise, an exterior roller screen unrolls over the
+ * fixed glass and the vent swings open.
  */
-export function ModelViewer({ model, labels, product = true }: { model: ModelData; labels: ViewerLabels; product?: boolean }) {
+export function ModelViewer({ model, labels, product = true, exchange = false }: { model: ModelData; labels: ViewerLabels; product?: boolean; exchange?: boolean }) {
   const [withLab, setWithLab] = useState(product);
   const [roof, setRoof] = useState(false);
+  const [season, setSeason] = useState<Season>("winter");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -151,8 +181,8 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
   const tipEl = useRef<HTMLDivElement>(null);
   const tipPos = useRef({ x: 0, y: 0 });
   const handle = useRef<SceneHandle | null>(null);
-  const latest = useRef({ withLab, roof });
-  latest.current = { withLab, roof };
+  const latest = useRef({ withLab, roof, season });
+  latest.current = { withLab, roof, season };
 
   const placeTip = useCallback(() => {
     const el = tipEl.current;
@@ -189,6 +219,8 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
           labels,
           lab: latest.current.withLab,
           roof: latest.current.roof,
+          season: latest.current.season,
+          exchange,
           onContextLost: () => {
             handle.current?.dispose();
             handle.current = null;
@@ -228,10 +260,11 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
       handle.current = null;
       setReady(false);
     };
-  }, [model, labels, placeTip]);
+  }, [model, labels, placeTip, exchange]);
 
   useEffect(() => handle.current?.setLab(withLab), [withLab, ready]);
   useEffect(() => handle.current?.setRoof(roof), [roof, ready]);
+  useEffect(() => handle.current?.setSeason(season), [season, ready]);
   useLayoutEffect(() => {
     if (tip) placeTip();
   }, [tip, placeTip]);
@@ -240,7 +273,8 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
   const hasVent = model.surfaces.some((s) => s.kind === "OperableWindow");
   const hasGlass = model.surfaces.some((s) => s.kind.includes("Window") && s.kind !== "OperableWindow");
   const hasShade = model.surfaces.some((s) => s.kind === "FixedWindow" && s.zone === sunZone);
-  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
+  const hasTransfer = useMemo(() => exchange && transferPlan(model) !== null, [model, exchange]);
+  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, withLab && hasTransfer ? "transfer" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
 
   // Chips and zone cells drive the same highlight and tooltip as hovering the 3D parts.
   const show = (part: PartId) => {
@@ -270,8 +304,11 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
       const z = model.zones.find((q) => q.name === name);
       return { name: labels.zones[name] ?? name, desc: z ? `${z.floor_area_m2} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
     }
+    if (tip.part === "sun") return season === "summer" ? labels.parts.sunSummer : labels.parts.sun;
     return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
   })();
+
+  const caption = !withLab ? labels.captions.drawn : season === "summer" ? labels.captions.summer : hasTransfer ? labels.captions.winterExchange : labels.captions.winter;
 
   const seg = (active: boolean) =>
     cn(
@@ -293,6 +330,14 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
             {labels.with}
           </button>
         </div>
+        <div role="radiogroup" aria-label={labels.season.label} className="inline-flex rounded-lg bg-fd-muted/70 p-0.5">
+          <button type="button" role="radio" aria-checked={season === "winter"} className={seg(season === "winter")} onClick={() => setSeason("winter")}>
+            {labels.season.winter}
+          </button>
+          <button type="button" role="radio" aria-checked={season === "summer"} className={seg(season === "summer")} onClick={() => setSeason("summer")}>
+            {labels.season.summer}
+          </button>
+        </div>
         <button type="button" aria-pressed={roof} className={cn(seg(roof), "border border-fd-border")} onClick={() => setRoof((r) => !r)}>
           {labels.roof}
         </button>
@@ -308,7 +353,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
         className="relative h-[clamp(320px,56vw,540px)] w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset"
       >
         <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
-          <Placeholder model={model} lab={withLab} roof={roof} />
+          <Placeholder model={model} lab={withLab} roof={roof} exchange={exchange} />
         </div>
         <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
         {tip && tipText ? (
@@ -350,7 +395,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
                 className="rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none"
                 {...hoverProps(p)}
               >
-                {labels.parts[p as keyof ViewerLabels["parts"]].name}
+                {(p === "sun" && season === "summer" ? labels.parts.sunSummer : labels.parts[p as keyof ViewerLabels["parts"]]).name}
               </button>
             ))}
           </div>
@@ -364,10 +409,12 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
               </span>
             </div>
           ))}
-          <div className="bg-fd-card px-3 py-2 sm:col-span-2">
-            <span className="text-fd-muted-foreground">{withLab ? `${labels.barrels} · ${labels.shade} · ${labels.vent}` : labels.area}</span>
-          </div>
         </div>
+        {caption ? (
+          <p className="border-t border-fd-border px-3 py-2 leading-relaxed text-fd-muted-foreground" aria-live="polite">
+            {caption}
+          </p>
+        ) : null}
       </figcaption>
     </figure>
   );
