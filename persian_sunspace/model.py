@@ -8,19 +8,83 @@ import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
-from .data import InputError, load
+from . import safepath
+from .data import InputError, UserError, guard_sqlite, load
 
 HERE = Path(__file__).parent
 
 
-def find_cli():
-    configured = os.environ.get('OPENSTUDIO_CLI')
-    candidates = ([Path(configured)] if configured else [])
-    for root in [Path('C:/'), Path('C:/Program Files')]:
-        if root.exists():
-            candidates += list(root.glob('[Oo]pen[Ss]tudio*/bin/openstudio.exe'))
-    candidates += [Path('/usr/local/openstudio/bin/openstudio')]
-    return next((str(p.resolve()) for p in candidates if p.is_file()), shutil.which('openstudio'))
+def usable_cli(path):
+    """A path the user or an install gave us, if it is an existing openstudio executable.
+    On Windows only a real .exe counts: never a .bat, .cmd or script."""
+    try:
+        p = Path(path).expanduser()
+        if not safepath.is_local(p):
+            return None
+        if not p.is_file() or p.stem.lower() != 'openstudio':
+            return None
+        if os.name == 'nt' and p.suffix.lower() != '.exe':
+            return None
+        return str(p.resolve())
+    except (OSError, ValueError):
+        return None
+
+
+def detected_installs():
+    """OpenStudio installs found by the setup doctor, each with the CLI inside it. Program Files and the user's own
+    Programs folder come first; folders under the drive root count only when a trusted account owns them."""
+    from . import openstudio_setup as setup
+    found = []
+    try:
+        installs = setup.find_installs(setup.install_roots())
+    except OSError:
+        installs = []
+    for i in installs:
+        cli = i['folder'] / ('bin/openstudio.exe' if os.name == 'nt' else 'bin/openstudio')
+        if usable_cli(cli):
+            found.append({'kind': i['kind'], 'folder': str(i['folder']), 'version': i['version'], 'energyplus': i['energyplus'], 'cli': str(cli)})
+    return found
+
+
+def find_cli(configured=None):
+    """The CLI to use: the setting, OPENSTUDIO_CLI, an install the doctor finds (trusted ones only), then PATH.
+    Finding a program never runs it."""
+    for choice in (configured, os.environ.get('OPENSTUDIO_CLI')):
+        if choice and usable_cli(choice):
+            return usable_cli(choice)
+    try:
+        installs = detected_installs()
+    except Exception:  # detection must never stop the app from starting
+        installs = []
+    if installs:
+        return installs[0]['cli']
+    return shutil.which('openstudio') and usable_cli(shutil.which('openstudio'))
+
+
+def version_from_path(cli):
+    """The OpenStudio version named by the install folder (OpenStudioApplication-1.12.0-rc2, OpenStudio-3.11.0), without running anything."""
+    from . import openstudio_setup as setup
+    for folder in list(Path(cli).parents)[:4]:
+        found = setup.VERSION_RE.search(folder.name)
+        if found:
+            return found[1]
+    return ''
+
+
+_versions = {}
+
+
+def cli_version(cli):
+    """Text of `openstudio --version`, e.g. 3.11.0 (cached per path). This RUNS the program: call it only for a CLI
+    the user chose or confirmed, never for one that was merely found."""
+    if cli not in _versions:
+        flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+        try:
+            done = subprocess.run([cli, '--version'], capture_output=True, text=True, timeout=30, creationflags=flags, check=False)
+            _versions[cli] = (done.stdout or '').strip().splitlines()[0][:60] if done.returncode == 0 and done.stdout.strip() else ''
+        except (OSError, subprocess.SubprocessError):
+            _versions[cli] = ''
+    return _versions[cli]
 
 
 def execute(args, cwd, log, timeout=600):
@@ -30,9 +94,9 @@ def execute(args, cwd, log, timeout=600):
             done = subprocess.run([str(x) for x in args], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
                                   timeout=timeout, creationflags=flags, check=False)
         except subprocess.TimeoutExpired as e:
-            raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کن.') from e
+            raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کنید.') from e
     if done.returncode:
-        raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کن.')
+        raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کنید.')
 
 
 def bridge(cli, config, folder):
@@ -44,7 +108,7 @@ def bridge(cli, config, folder):
 def inspect_model(model, folder, cli=None):
     cli = cli or find_cli()
     if not cli:
-        raise InputError('OpenStudio نصب نیست یا پیدا نشد. متغیر OPENSTUDIO_CLI را به فایل اجرایی آن تنظیم کن.')
+        raise UserError('OpenStudio was not found. Set its path in Settings, or set OPENSTUDIO_CLI.', 'OpenStudio پیدا نشد. مسیر آن را در تنظیمات بگذارید یا OPENSTUDIO_CLI را تنظیم کنید.')
     folder = Path(folder).resolve(); folder.mkdir(parents=True, exist_ok=True)
     result = folder/'inspection.json'
     bridge(cli, {'action':'inspect','model':str(Path(model).resolve()),'result':str(result)}, folder)
@@ -54,6 +118,7 @@ def inspect_model(model, folder, cli=None):
 def evaluate(sql, room, sun, limits):
     """Use native timestep temperatures for constraints, never hourly averaged peaks."""
     c = sqlite3.connect(Path(sql).resolve().as_uri()+'?mode=ro', uri=True)
+    guard_sqlite(c)
     try:
         catalog=c.execute('SELECT ReportDataDictionaryIndex,Name,KeyValue,ReportingFrequency FROM ReportDataDictionary').fetchall()
         envs=c.execute('SELECT EnvironmentPeriodIndex FROM EnvironmentPeriods WHERE EnvironmentType=3').fetchall()
@@ -95,7 +160,7 @@ def validate_request(config):
     if standalone and (config.get('airflow') or config.get('room_zone')):
         raise InputError('Standalone mode cannot add a room or interzone transfer.')
     if not standalone and (not isinstance(config.get('room_zone'),str) or not config['room_zone'].strip() or config['room_zone'].casefold()==config['sunspace_zone'].casefold()):
-        raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کن.')
+        raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کنید.')
     limits=config.get('limits',{})
     for zone in (['sun'] if standalone else ['room','sun']):
         low,high=zone+'_min',zone+'_max'

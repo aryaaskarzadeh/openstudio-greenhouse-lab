@@ -20,6 +20,21 @@ merge history.
   screen and solar distribution for your own geometry.
 - Docs: a template gallery with one ZIP per template, and a greenhouse modelling
   guide mapped to open Unmet Hours questions, in English and Persian.
+- Companion app as a real application: it opens in its own Edge or Chrome app-mode
+  window (`--browser` for the normal browser) with a sidebar, status bar, light/dark
+  themes and English/Persian. Home with recent projects and optional templates, a
+  five-step study guide (model and weather, Model Doctor check, Recommended / Tutorial /
+  Custom settings, run with live log and error explanation, Performance Report inside
+  the app), Settings (OpenStudio path, results folder, language, theme, per-user
+  shortcuts) and About with a manual update check.
+- Companion app: Start from a template uses `templates/catalog.json` (hash-checked models); `templates/` ships in the Windows bundle and the wheel, and the wheel carries all six measures.
+- Windows launcher: random free port, ready file, Edge app window with its own profile,
+  single instance, clean shutdown, application icon and version information.
+- Security: a per-run session token (one-time URL, HttpOnly SameSite=Strict cookie),
+  per-kind upload limits, read-only user paths, a Content-Security-Policy and tests for
+  the token, Host, Origin and shutdown handling.
+- The release build also makes `greenhouse_lab-<version>-py3-none-any.whl`, so
+  `uvx --from <wheel> openstudio-greenhouse-lab` starts the app without the exe.
 
 ## [0.6.0] - 2026-12-12
 
