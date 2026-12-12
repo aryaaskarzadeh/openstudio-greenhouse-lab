@@ -33,6 +33,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
 import { homeNumbers, energy, type YearMetrics } from "@/lib/home-numbers";
+import { homeTemplates } from "@/lib/home-templates";
 import { fmtNum } from "@/components/model/model-scenarios";
 import { installCommand, releasesUrl, repoUrl, siteOrigin } from "@/lib/shared";
 
@@ -134,6 +135,8 @@ export function HomePage({ lang }: { lang: Locale }) {
   const fa = lang === "fa";
   const num = (n: number, d = 0) => fmtNum(n, d, fa);
   const n = homeNumbers();
+  const templates = homeTemplates();
+  const digits = (text: string) => (fa ? text.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d] as string) : text);
   const high = num(n.limits.high_c);
   const [bandLo, bandHi] = n.limits.band_c;
   const fill = (text: string, values: Record<string, string>) =>
@@ -158,7 +161,7 @@ export function HomePage({ lang }: { lang: Locale }) {
   ];
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
       <JsonLd data={siteJsonLd(lang)} />
       <Hero lang={lang} t={t} />
 
@@ -262,6 +265,31 @@ export function HomePage({ lang }: { lang: Locale }) {
         </ul>
 
         <div className="mt-12">
+          <h3 className="text-center text-sm font-semibold">{t.get.moreTitle}</h3>
+          <ul className="mt-5 grid gap-3 md:grid-cols-3">
+            {t.get.more.map((item) => (
+              <li
+                key={item.name}
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-fd-border bg-fd-card px-4 py-3.5"
+              >
+                <p className="text-sm leading-6 text-fd-muted-foreground">
+                  <span className="font-medium text-fd-foreground">{item.name}</span>
+                  {fa ? "؛ " : ": "}
+                  {item.body}
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  {item.links.map((link) => (
+                    <MoreLink key={link.href} href={path(link.href)}>
+                      {link.label}
+                    </MoreLink>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-12">
           <h3 className="text-center text-sm font-semibold">{t.get.toolsTitle}</h3>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {t.get.tools.map((tool) => (
@@ -354,6 +382,9 @@ export function HomePage({ lang }: { lang: Locale }) {
         <Reveal distance={32} className="mt-12 sm:mt-14">
           <ExplorerSection lang={lang} t={t.explorer} />
         </Reveal>
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-pretty text-fd-muted-foreground">
+          {t.climate.groundNote}
+        </p>
       </Section>
 
       <Section labelledBy="install-heading" id="install">
@@ -370,9 +401,9 @@ export function HomePage({ lang }: { lang: Locale }) {
                 >
                   <span
                     className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-xs font-semibold text-fd-primary tabular-nums"
-                    aria-label={`${t.install.stepLabel} ${index + 1}`}
+                    aria-label={`${t.install.stepLabel} ${num(index + 1)}`}
                   >
-                    {index + 1}
+                    {num(index + 1)}
                   </span>
                   <div>
                     <p className="text-sm font-medium">{step.title}</p>
@@ -458,6 +489,42 @@ export function HomePage({ lang }: { lang: Locale }) {
         </ul>
       </Section>
 
+      <Section labelledBy="templates-heading" id="templates">
+        <SectionHeading id="templates-heading" eyebrow={t.templates.eyebrow} title={t.templates.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.templates.body}</p>
+        </SectionHeading>
+        <ul className="mt-12 grid gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
+          {templates.map((tpl, index) => (
+            <li key={tpl.id}>
+              <Reveal delay={index * 0.08} distance={20} className="h-full">
+                <Link
+                  href={path(`/docs/templates#${tpl.id}`)}
+                  className={`group flex h-full flex-col rounded-2xl border border-fd-border bg-fd-card p-5 transition-colors hover:border-fd-primary/40 ${focusRing}`}
+                >
+                  <bdi className="w-fit rounded-md bg-fd-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-fd-muted-foreground">
+                    {tpl.id}
+                  </bdi>
+                  <h3 className="mt-3 font-semibold text-balance">{tpl.name[lang]}</h3>
+                  <dl className="mt-3 space-y-2 text-sm leading-6">
+                    <div>
+                      <dt className="text-xs text-fd-muted-foreground">{t.templates.crop}</dt>
+                      <dd>{tpl.crop[lang]}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-fd-muted-foreground">{t.templates.cover}</dt>
+                      <dd>{tpl.cover[lang]}</dd>
+                    </div>
+                  </dl>
+                </Link>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex justify-center">
+          <MoreLink href={path("/docs/templates")}>{t.templates.all}</MoreLink>
+        </div>
+      </Section>
+
       <Section labelledBy="open-heading" id="open-source">
         <SectionHeading id="open-heading" eyebrow={t.open.eyebrow} title={t.open.title}>
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.open.body}</p>
@@ -514,7 +581,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                   className={`group flex items-center gap-4 rounded-xl border border-fd-border bg-fd-card px-5 py-4 transition-colors hover:border-fd-primary/40 ${focusRing}`}
                 >
                   <span className="font-mono text-sm text-fd-primary tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
+                    {digits(String(index + 1).padStart(2, "0"))}
                   </span>
                   <span className="flex-1 font-medium">{lesson}</span>
                   <ArrowUpRight

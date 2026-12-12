@@ -211,3 +211,81 @@
   word-break: normal;
   white-space: nowrap;
 }
+
+/*
+ * Scroll reveals (`components/reveal.tsx`). Nothing is hidden in the static
+ * HTML: the script marks a part `hidden` only after JavaScript runs and the part
+ * is below the fold, then `shown` when it scrolls in. Under reduced motion a
+ * part only fades.
+ */
+[data-reveal-state="hidden"] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 24px));
+  filter: blur(6px);
+}
+[data-reveal-state="shown"] {
+  transition:
+    opacity 0.8s var(--ease-smooth),
+    transform 0.8s var(--ease-smooth),
+    filter 0.8s var(--ease-smooth);
+  transition-delay: var(--reveal-delay, 0s);
+}
+[data-reveal-state="hidden"] [data-reveal-item],
+[data-reveal-state="hidden"] [data-reveal-item=""] {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(6px);
+}
+[data-reveal-state="hidden"] [data-reveal-item="pop"] {
+  transform: scale(0.5);
+  filter: none;
+}
+[data-reveal-state="shown"] [data-reveal-item] {
+  transition:
+    opacity 0.8s var(--ease-smooth),
+    transform 0.8s var(--ease-smooth),
+    filter 0.8s var(--ease-smooth);
+  transition-delay: var(--reveal-delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-state="hidden"],
+  [data-reveal-state="hidden"] [data-reveal-item] {
+    transform: none;
+    filter: none;
+  }
+  [data-reveal-state="shown"],
+  [data-reveal-state="shown"] [data-reveal-item] {
+    transition-duration: 0.3s;
+    transition-delay: 0s;
+  }
+}
+
+/* Skip link: off screen until it takes focus. */
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: 0.5rem;
+  background: var(--color-fd-primary, #13694a);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-fd-primary-foreground, #fff);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* The 404 page under /fa: Persian first (see `global-not-found.tsx`). */
+[data-fa-first] .nf-fa {
+  order: -1;
+  border-top-width: 0;
+  padding-top: 0;
+}
+[data-fa-first] .nf-en {
+  border-top-width: 1px;
+  border-color: var(--border);
+  padding-top: 2.5rem;
+}

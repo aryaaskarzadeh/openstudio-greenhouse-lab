@@ -10,12 +10,12 @@ import { installCommand, sourceZipUrl } from "@/lib/shared";
 
 /**
  * The installer commands with a tab per way of running it, after dimah-s3's
- * `InstallTabs`. Every command installs the same three measures.
+ * `InstallTabs`. Every command installs the same six measures.
  */
 export function InstallTabs({ className }: { className?: string }) {
   const ways = [
     { name: "uv", command: installCommand() },
-    { name: "python", command: "python install.py" },
+    { name: "python", command: "python -I install.py" },
     {
       name: "pip",
       command: `python -m pip install --upgrade ${sourceZipUrl}\ngreenhouse-lab install`,

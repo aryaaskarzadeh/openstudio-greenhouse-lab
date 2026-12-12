@@ -4,7 +4,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 import { NumbersPanel, PartSwitches, ProfileSwitch } from "./model-panel";
-import { allOn, LAB, NONE, same, sceneProfile, type PartKey } from "./model-scenarios";
+import { allOn, fmtNum, LAB, NONE, same, sceneProfile, type PartKey } from "./model-scenarios";
 import type { HoverInfo, ModelData, PartId, PartsState, ProfileId, SceneHandle, ScenarioData, Season, ViewerLabels } from "./model-types";
 import { barrelSlots, transferPlan } from "./model-xfer";
 
@@ -345,7 +345,7 @@ export function ModelViewer({
     if (tip.part.startsWith("zone:")) {
       const name = tip.part.slice(5);
       const z = model.zones.find((q) => q.name === name);
-      return { name: labels.zones[name] ?? name, desc: z ? `${z.floor_area_m2} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
+      return { name: labels.zones[name] ?? name, desc: z ? `${fmtNum(z.floor_area_m2, 0, labels.dir === "rtl")} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
     }
     if (tip.part === "sun") return season === "summer" ? labels.parts.sunSummer : labels.parts.sun;
     if (tip.part === "barrels" && isOpt && labels.barrelsOptimized) return { name: labels.parts.barrels.name, desc: labels.barrelsOptimized.desc };
@@ -496,7 +496,7 @@ export function ModelViewer({
                   className="rounded-md px-1.5 py-0.5 text-fd-muted-foreground outline-none focus-visible:bg-fd-muted/60"
                   {...(ready ? hoverProps(`zone:${z.name}`) : {})}
                 >
-                  <span className="font-medium text-fd-foreground">{labels.zones[z.name] ?? z.name}</span> <bdi dir="ltr">{z.floor_area_m2} m²</bdi>
+                  <span className="font-medium text-fd-foreground">{labels.zones[z.name] ?? z.name}</span> <bdi dir="ltr">{fmtNum(z.floor_area_m2, 0, labels.dir === "rtl")} m²</bdi>
                 </span>
               ))}
             </div>
@@ -518,7 +518,7 @@ export function ModelViewer({
             <div key={z.name} tabIndex={ready ? 0 : undefined} className="bg-fd-card px-3 py-2 outline-none focus-visible:bg-fd-muted/60" {...(ready ? hoverProps(`zone:${z.name}`) : {})}>
               <span className="font-medium text-fd-foreground">{labels.zones[z.name] ?? z.name}</span>
               <span className="block text-fd-muted-foreground" dir="ltr">
-                {z.floor_area_m2} m² · {z.conditioned ? labels.conditioned : labels.free}
+                {fmtNum(z.floor_area_m2, 0, labels.dir === "rtl")} m² · {z.conditioned ? labels.conditioned : labels.free}
               </span>
             </div>
           ))}

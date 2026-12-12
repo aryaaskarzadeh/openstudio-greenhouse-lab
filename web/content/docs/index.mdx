@@ -4,11 +4,11 @@ description: Native OpenStudio measures for attached sunspaces and standalone gr
 icon: House
 ---
 
-import { GraduationCap, Layers, Rocket } from "lucide-react";
+import { GraduationCap, Layers, LayoutTemplate, Rocket } from "lucide-react";
 
-Greenhouse Lab is a set of three MIT-licensed measures for **OpenStudio Application**. They add thermal mass, seasonal shade and a controlled summer opening to a model, and report each zone's hourly temperature, airflow, schedules and loads side by side.
+Greenhouse Lab is a set of six MIT-licensed measures for **OpenStudio Application**. They draw a new greenhouse, set up your own model with a sourced cover and crop setpoints, add thermal mass, seasonal shade and a controlled summer opening, check a model before you run it, and report each zone's hourly temperature, airflow, schedules and loads side by side.
 
-It is built for architects and energy modellers who work with an attached sunspace or a standalone greenhouse, and who want to know **why** a zone overheated, not only **that** it did.
+It is built for architects designing attached sunspaces, greenhouse growers, and researchers and students, who want to know **why** a zone overheated, not only **that** it did.
 
 <Cards>
   <Card icon={<Layers />} title="What is OpenStudio?" href="/docs/openstudio">
@@ -20,6 +20,9 @@ It is built for architects and energy modellers who work with an attached sunspa
   <Card icon={<GraduationCap />} title="Studio 01 tutorial" href="/docs/quickstart">
     Six steps on a small included model, from baseline to a design comparison.
   </Card>
+  <Card icon={<LayoutTemplate />} title="Templates" href="/docs/templates">
+    Eleven ready greenhouse and sunspace models, each with its measures set up.
+  </Card>
 </Cards>
 
 ## Why Greenhouse Lab
@@ -28,20 +31,23 @@ A hot zone does not tell you whether ventilation was available or the window was
 
 **Performance Report** requests those series and aligns them by hour. Pick a peak and it shows the readings and settings of that hour, and suggests a check or a controlled rerun. It never claims that a correlation proves the cause.
 
-## The three measures
+## The measures
 
 | When you want to | Measure | What you control |
 | --- | --- | --- |
 | Test storage or solar protection | [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade) | Zone, water, concrete, brick or stone, equivalent dimensions, shade season, hours and optical properties |
 | Model a summer opening | [Summer Window](/docs/measures/summer-window) | A real exterior operable window, clear area, indoor threshold, indoor–outdoor difference, stack height, wind cutoff, season and hours |
 | Review a simulation | [Performance Report](/docs/measures/performance-report) | Temperature limits per zone, the zone to open on, a separate room and the report language |
+| Draw a new greenhouse | [Greenhouse Geometry](/docs/measures/greenhouse-geometry) | Form (lean-to, gable, Quonset, gothic, Venlo), dimensions, spans, vents, cover |
+| Set up your own model | [Greenhouse Preset](/docs/measures/greenhouse-preset) | Cover, crop setpoints, air leakage class, night screen |
+| Check a model before running | [Model Doctor](/docs/measures/model-doctor) | Report-only: weather, geometry, ground, glazing, airflow, EMS |
 
-Run **Performance Report** alone on a baseline first. Then test the two model measures on a copy, one at a time, and compare at the same weather and limits.
+Run **Model Doctor** and **Performance Report** alone on a baseline first. Then test the measures that change the model on a copy, one at a time, and compare at the same weather and limits. Or skip the drawing and start from one of the [eleven templates](/docs/templates).
 
 ## What it does not do
 
 - It does not simulate anything on this website or upload your files. Simulations run in your OpenStudio installation.
-- It does not create geometry, cut new openings, replace AirflowNetwork or add winter heat transfer.
+- It does not edit your existing geometry or cut new openings, and it does not replace AirflowNetwork. Greenhouse Geometry draws a new greenhouse model.
 - Water is modelled as equivalent internal mass, without circulation, stratification or evaporation.
 - Plant growth, transpiration, crop yield and structural loading are outside its scope.
 - Suggestions are rule-based. They point to the next test, not to a proven cause or a global optimum.
