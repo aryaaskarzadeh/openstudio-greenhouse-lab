@@ -61,9 +61,9 @@ export type ScenarioData = {
   seasons: { winter: string[]; summer: string[] };
   parts: {
     barrels: { count: number; liters_each: number; diameter_m: number };
-    shade: { glass_m2: number; transmittance: number; start: string; end: string; hours: [number, number]; control?: "schedule" | "temperature"; setpoint_c?: number };
-    vent: { window: string; area_m2: number; open_fraction: number; threshold_c: number; delta_c: number; start: string; end: string; hours: [number, number]; min_outdoor_c?: number };
-    exchange: { flow_m3s: number; delta_c: number; max_c: number; start: string; end: string };
+    shade: { glass_m2: number; transmittance: number; start: string; end: string; hours: [number, number]; control?: "schedule" | "temperature" | "automatic"; setpoint_c?: number; room_heat_need_c?: number; hard_limit_c?: number; year_round?: boolean };
+    vent: { window: string; area_m2: number; open_fraction: number; threshold_c: number; delta_c: number; start: string; end: string; hours: [number, number]; min_outdoor_c?: number; season_mode?: "dates" | "all_year"; keep_heat_for_room?: boolean; keep_heat_below_c?: number };
+    exchange: { flow_m3s: number; delta_c: number; max_c: number; start: string; end: string; season?: "dates" | "all_year" };
   };
   /** Keyed b{0|1}s{0|1}v{0|1}x{0|1}. */
   scenarios: Record<string, Record<Period, Metrics>>;
@@ -112,6 +112,9 @@ export type ViewerLabels = {
   barrels: string;
   /** The barrels' label and tooltip text when the optimized profile is active. */
   barrelsOptimized?: { label: string; desc: string };
+  /** The shade and vent tooltip text when the optimized profile is active (read from its JSON). */
+  shadeOptimized?: { desc: string };
+  ventOptimized?: { desc: string };
   shade: string;
   vent: string;
   north: string;
