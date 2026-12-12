@@ -307,7 +307,7 @@ def main() -> int:
     args = parser.parse_args()
     data = build(args.cache)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"Wrote {len(data['stations'])} stations to {args.out}")
     return 0
 
