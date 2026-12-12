@@ -514,9 +514,8 @@ class Handler(BaseHTTPRequestHandler):
         state.studies[job.id] = {'dir': folder, 'name': name}
 
         def work():
-            study.run_study(job, cli, folder, folder / 'model.osm', folder / 'weather.epw', steps, name)
-            if job.status == 'complete':
-                appdata.add_recent(folder, name, 'study')
+            study.run_study(job, cli, folder, folder / 'model.osm', folder / 'weather.epw', steps, name,
+                            on_success=lambda: appdata.add_recent(folder, name, 'study'))
         return self.start_job(state, job, work)
 
     def compare_run(self, body, state):

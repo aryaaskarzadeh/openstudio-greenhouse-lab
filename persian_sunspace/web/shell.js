@@ -244,7 +244,8 @@ async function waitJob(id,onUpdate){
 }
 
 /* step 3: settings */
-const PROFILES={recommended:null,tutorial:null};
+const PROFILE_LABELS={recommended:['Recommended (automatic)','پیشنهادی (خودکار)'],tutorial:['Tutorial','آموزشی'],custom:['Custom','سفارشی']};
+const profileLabel=k=>{const l=PROFILE_LABELS[k];return l?L(l[0],l[1]):k;};
 function profileSettings(){
   const p=document.querySelector('input[name=profile]:checked').value;
   const base=p==='tutorial'?W.rec.tutorial:W.rec.settings;
@@ -310,7 +311,7 @@ function prepareRun(){
   let c;try{c=collectConfig();}catch(e){return setStep(3);}
   W.config=c;
   const on=Object.entries(c.parts).filter(([,v])=>v).map(([k])=>({barrels:L('barrels','بشکه‌ها'),shade:L('shade','سایه‌بان'),vent:L('vent','دریچه'),exchange:L('exchange','تبادل هوا')}[k]));
-  $('st-run-summary').textContent=L(`${c.name}: ${c.profile} profile, parts: ${on.join(', ')}. The run takes a few seconds to a few minutes.`,`${c.name}: پروفایل ${c.profile}، بخش‌ها: ${on.join('، ')}. اجرا چند ثانیه تا چند دقیقه طول می‌کشد.`);
+  $('st-run-summary').textContent=L(`${c.name}: ${profileLabel(c.profile)} profile, parts: ${on.join(', ')}. The run takes a few seconds to a few minutes.`,`${c.name}: پروفایل ${profileLabel(c.profile)}، بخش‌ها: ${on.join('، ')}. اجرا چند ثانیه تا چند دقیقه طول می‌کشد.`);
   $('st-run-start').hidden=false;
   if(!info||!info.openstudio){$('st-run-start').disabled=true;$('st-run-message').textContent=L('OpenStudio was not found. Set its path in Settings.','OpenStudio پیدا نشد. مسیر آن را در تنظیمات بگذارید.');}
   else{$('st-run-start').disabled=false;if(W.job==null)$('st-run-message').textContent='';}

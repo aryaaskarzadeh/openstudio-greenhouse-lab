@@ -6,35 +6,90 @@ All notable changes to Greenhouse Lab are listed here. The format follows
 release before 0.6.0; the 0.4.0 and 0.5.0 entries are reconstructed from the
 merge history.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-12
 
 ### Added
-- Template library in `templates/`: eleven greenhouse and sunspace models saved at
-  OpenStudio 3.10, each with a preconfigured `workflow.osw`, bilingual READMEs, a
-  preview and annual results checked on OpenStudio 3.11 and 3.10. Sourced tables
-  of covers, crop setpoints, screens, infiltration, materials and form dimensions
-  in `templates/data/`.
-- Greenhouse Geometry measure: lean-to, gable, Quonset, gothic and Venlo houses
-  from their dimensions, one convex zone per span, Kiva floors and vents.
-- Greenhouse Preset measure: cover, crop setpoints, infiltration class, night
-  screen and solar distribution for your own geometry.
-- Docs: a template gallery with one ZIP per template, and a greenhouse modelling
-  guide mapped to open Unmet Hours questions, in English and Persian.
-- Companion app as a real application: it opens in its own Edge or Chrome app-mode
-  window (`--browser` for the normal browser) with a sidebar, status bar, light/dark
-  themes and English/Persian. Home with recent projects and optional templates, a
-  five-step study guide (model and weather, Model Doctor check, Recommended / Tutorial /
-  Custom settings, run with live log and error explanation, Performance Report inside
-  the app), Settings (OpenStudio path, results folder, language, theme, per-user
-  shortcuts) and About with a manual update check.
-- Companion app: Start from a template uses `templates/catalog.json` (hash-checked models); `templates/` ships in the Windows bundle and the wheel, and the wheel carries all six measures.
-- Windows launcher: random free port, ready file, Edge app window with its own profile,
-  single instance, clean shutdown, application icon and version information.
-- Security: a per-run session token (one-time URL, HttpOnly SameSite=Strict cookie),
-  per-kind upload limits, read-only user paths, a Content-Security-Policy and tests for
-  the token, Host, Origin and shutdown handling.
-- The release build also makes `greenhouse_lab-<version>-py3-none-any.whl`, so
-  `uvx --from <wheel> openstudio-greenhouse-lab` starts the app without the exe.
+- Home page built around the product: what you get, without and with Greenhouse Lab
+  (Studio 01 numbers read from the data at build time), and an open-source section,
+  in English and Persian (#20).
+- New logo (a section of an attached sunspace with the sun), favicon, Apple icon and
+  share image (#22), and a brand kit in `brand/` with logos, PNGs, wordmarks, a GitHub
+  social preview and usage rules; the READMEs and the companion app use it (#24).
+- Greenhouse Lab Model Doctor measure: a report-only check of weather, zone convexity,
+  ground temperatures, glazing, air change rates, our measures and the EMS wiring, with
+  English and Persian fixes in `doctor.json` and `report.html` (#21).
+- Error explainer (`explain.py`, 40 rules as data) that reads `eplusout.err` and says
+  what failed, why and what to do; and a read-only setup doctor
+  (`openstudio.py doctor`) for installs, measure versions, the SketchUp plug-in and the
+  "Loading Library Files" hang (#21).
+- Template library: 11 greenhouse and sunspace models saved at OpenStudio 3.10, each
+  with a preconfigured `workflow.osw`, bilingual READMEs, a preview and checked annual
+  results; sourced tables of covers, crops, screens, infiltration and forms (#23).
+- Greenhouse Geometry measure (lean-to, gable, Quonset, gothic and Venlo houses) and
+  Greenhouse Preset measure (cover, crop setpoints, infiltration, night screen, solar
+  distribution for your own geometry) (#23).
+- Docs: a template gallery, a greenhouse modelling guide mapped to open Unmet Hours
+  questions, and pages for Model Doctor and the error explainer, in English and
+  Persian (#21, #23).
+- Performance Report v2: a green design, a decisions summary with "what this means /
+  what to try", A/B run comparison, monthly breakdown with degree-hours, export of any
+  variable to CSV, and shade and vent figures for the automatic (EMS) controls (#25).
+- Downloads page: Greenhouse Lab is the first section, with the install command, size
+  and SHA-256 for each download, and release data in `web/data/releases.json` (#26).
+- One-screen dashboard for the interactive Studio 01 model, with the results beside the
+  model (#27).
+- Climate explorer as a one-screen dashboard; all 21 cities re-run with the recommended
+  automatic settings (#28).
+- Companion app v2 (#29): a real window (Edge or Chrome app mode, `--browser` for a
+  tab) with a sidebar, status bar, light and dark themes and English and Persian; a
+  five-step guided study (model and weather, Model Doctor check, Recommended / Tutorial
+  / Custom settings, run with live log and error explanation, Performance Report inside
+  the app); Start from a template with hash-checked models; Settings and About with an
+  update check; a Windows launcher with its own icon and version information.
+- `greenhouse_lab-<version>-py3-none-any.whl` in the release build, so
+  `uvx --from <wheel> openstudio-greenhouse-lab` runs the app without the exe (#29).
+- Release workflow on GitHub: builds every asset from the repository source on a tag,
+  signs the Windows launcher with SignPath once the project is approved, and leaves a
+  draft release for a person to publish (#30).
+- Code signing policy (`CODE_SIGNING_POLICY.md` and a docs page) (#30).
+- Companion app docs rewritten for the new app, with screenshots, in English and
+  Persian (#31).
+- A measure-contract test that snapshots the argument keys of all six measures, so they
+  cannot change unnoticed (#25).
+- Linux CI for the Ruby measure tests on the supported OpenStudio SDKs (#23).
+
+### Changed
+- The three measures' inputs were polished, and the Performance Report measure is green
+  itself; `build_site.py` no longer recolours it (#25).
+- The installer counts measures dynamically and installs Geometry and Preset with the
+  others (#23).
+- The climate explorer shows the automatic settings; the per-city calendar seasons and
+  the old shade penalty are gone (#28).
+- Download links on the home page and footer point to the Greenhouse Lab section (#26).
+- The Persian step 4 summary of the companion app names the settings profile in
+  Persian («پیشنهادی (خودکار)», «آموزشی», «سفارشی») instead of the raw profile key.
+
+### Fixed
+- Ruby tests aborting on Linux: the OSRunner streams are restored after every run (#25).
+- The doctor test loads Studio 01 saved at 3.10 on older SDKs, and CI runs every Ruby
+  test file (#23).
+- Regular expressions in the error explainer that could backtrack without limit (#21).
+- Windows-only tests (UNC paths, PowerShell) are skipped on other systems, and the icon
+  test compares pixels (#29).
+
+### Security
+- Companion app: a per-run session token (a one-time nonce URL sets an HttpOnly,
+  SameSite=Strict cookie), Host and Origin checks, binding to 127.0.0.1 only, a
+  Content-Security-Policy, a sandboxed report frame, upload limits and read-only user
+  files (#29).
+- UNC paths are refused, sockets have timeouts, and shutdown needs the token and is
+  refused while a job runs (#29).
+- The OpenStudio CLI is taken only from trusted install locations, which fixes a planted
+  CLI being run from the working folder (#29).
+- ReDoS fixes in the error explainer's rules and parser (#21).
+- Release safety checks: every GitHub Action is pinned to a commit SHA, permissions are
+  minimal, signing is conditional, the workflow only creates drafts, and the pinned
+  CPython download is checked against its SHA-256 (#30).
 
 ## [0.6.0] - 2026-12-12
 

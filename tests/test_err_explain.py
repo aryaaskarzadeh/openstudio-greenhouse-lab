@@ -421,7 +421,7 @@ class Embedding(unittest.TestCase):
         self.assertIn('requires-python = ">=3.10"', src)
         self.assertIn("dependencies = []", src)
         self.assertIn("RULES_JSON = None", src)
-        self.assertEqual(ee.VERSION, "0.6.0")
+        self.assertEqual(ee.VERSION, "0.7.0")
 
 
 if __name__ == "__main__":

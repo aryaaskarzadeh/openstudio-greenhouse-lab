@@ -445,7 +445,7 @@ def count_severity(findings):
     return counts
 
 
-def run_study(job, cli, folder, osm, epw, steps, name):
+def run_study(job, cli, folder, osm, epw, steps, name, on_success=None):
     """Run the whole study and fill job.result with the report, the step outcomes and, on failure, the explanation."""
     folder = Path(folder)
     job.update(message='Preparing the run', message_fa='آماده‌سازی اجرا', progress=0.05)
@@ -462,6 +462,8 @@ def run_study(job, cli, folder, osm, epw, steps, name):
     if job.cancelled:
         job.update(status='failed', message='Cancelled', message_fa='لغو شد', result=outcome)
     elif ok:
+        if on_success:
+            on_success()  # before the job reads as complete, so anything polling the job sees its effects
         job.update(status='complete', message='Finished', message_fa='تمام شد', progress=1.0, result=outcome)
     else:
         job.update(status='failed', message='The run did not finish', message_fa='اجرا کامل نشد', result=outcome)
