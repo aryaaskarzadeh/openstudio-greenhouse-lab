@@ -1,15 +1,179 @@
-<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenStudio Greenhouse Lab</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2313694a%22/%3E%3Ccircle cx=%2224.5%22 cy=%228%22 r=%223.4%22 fill=%22%23ffc857%22/%3E%3Cpath d=%22M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"><link rel="stylesheet" href="/style.css"></head><body>
-<header><div><span class="brand"><svg class="logo" width="28" height="28" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#13694a"/><circle cx="24.5" cy="8" r="3" fill="#ffc857"/><path d="M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>OpenStudio Greenhouse Lab</span></span><span class="badge"><span data-fa="متن‌باز · پردازش محلی">Open source · Local processing</span> </span><h1><span data-fa="از مدل و خروجی، به تصمیم قابل بررسی">Explore your building model</span> </h1><p><span data-fa="دمای ساختمان را ببین و جرم حرارتی و سایه‌بان را روی یک کپی از مدل آزمایش کن.">Read temperatures and loads, then test thermal mass and seasonal shading on a copy of your model.</span> </p></div><div class="language" dir="ltr"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div></header>
-<main><nav><button id="tab-data" class="active"><span data-fa="نمودار و تحلیل خروجی">Explore results</span> </button><button id="tab-model"><span data-fa="مدل و مقایسهٔ سناریوها">Compare designs</span> </button><button id="save-report" disabled><span data-fa="دریافت گزارش مستقل">Download offline report</span> </button></nav><div id="status" role="status" aria-live="polite"><span data-fa="فایل SQL یا CSV خروجی را انتخاب کن؛ برای اجرای مدل از بخش دوم استفاده کن.">Choose SQL or CSV to explore results. To run a simulation, select Compare designs.</span> </div>
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Greenhouse Lab</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2313694a%22/%3E%3Ccircle cx=%2224.5%22 cy=%228%22 r=%223.4%22 fill=%22%23ffc857%22/%3E%3Cpath d=%22M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E"><link rel="stylesheet" href="/style.css"></head><body>
+<div id="app">
+<aside id="sidebar">
+<div class="brand"><svg class="logo" width="32" height="32" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#13694a"/><circle cx="24.5" cy="8" r="3" fill="#ffc857"/><path d="M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Greenhouse Lab</span></div>
+<nav id="nav" aria-label="Main">
+<button data-view="home" class="active"><span data-fa="خانه">Home</span></button>
+<button data-view="study"><span data-fa="مطالعهٔ جدید">New study</span></button>
+<button id="tab-data" data-view="results"><span data-fa="نمودار و نتایج">Results and charts</span></button>
+<button id="tab-model" data-view="compare"><span data-fa="مقایسهٔ طرح‌ها">Compare designs</span></button>
+<button data-view="settings"><span data-fa="تنظیمات">Settings</span></button>
+<button data-view="about"><span data-fa="دربارهٔ برنامه">About</span></button>
+</nav>
+<div class="side-foot">
+<div class="language" dir="ltr"><button data-locale="en">EN</button><button data-locale="fa">فارسی</button></div>
+<div class="theme" role="group" aria-label="Theme"><button data-theme-set="light" title="Light"><span data-fa="روشن">Light</span></button><button data-theme-set="dark" title="Dark"><span data-fa="تیره">Dark</span></button></div>
+<button id="close-app" class="quiet"><span data-fa="بستن برنامه">Close app</span></button>
+</div>
+</aside>
+<div id="content">
+<div id="status" role="status" aria-live="polite"><span data-fa="یک فایل نتایج باز کن یا مطالعهٔ جدید را شروع کن.">Open a results file, or start a new study.</span></div>
+
+<section class="view" id="view-home">
+<h1><span data-fa="Greenhouse Lab" data-en="Greenhouse Lab">Greenhouse Lab</span></h1>
+<p class="lede"><span data-fa="دمای گلخانه را ببین، مدل خودت را بررسی کن و با OpenStudio گزارش عملکرد بساز؛ همه‌چیز روی همین رایانه می‌ماند.">See greenhouse temperatures, check your own model and build a performance report with OpenStudio. Everything stays on this computer.</span></p>
+<div class="cards home-cards">
+<article class="action"><h2><span data-fa="باز کردن نتایج (SQL/CSV)">Open results (SQL/CSV)</span></h2><p class="muted"><span data-fa="نمودار دما و بار گرمایش و سرمایش از یک فایل خروجی EnergyPlus.">Temperature and load charts from an EnergyPlus output file.</span></p><button class="primary" id="home-open-results"><span data-fa="انتخاب فایل نتایج">Choose a results file</span></button>
+<div class="pathrow"><input id="home-results-path" type="text" dir="ltr" spellcheck="false" data-ph-fa="یا مسیر فایل را بنویس" data-ph-en="or type a file path"><button id="home-results-path-go"><span data-fa="باز کن">Open</span></button></div></article>
+<article class="action"><h2><span data-fa="مطالعهٔ جدید از مدل من (OSM + EPW)">New study from my model (OSM + EPW)</span></h2><p class="muted"><span data-fa="راهنمای پنج‌مرحله‌ای: مدل، بررسی، تنظیمات، اجرا، نتایج.">A five-step guide: model, check, settings, run, results.</span></p><button class="primary" id="home-new-study"><span data-fa="شروع مطالعه">Start a study</span></button></article>
+<article class="action" id="home-templates" hidden><h2><span data-fa="شروع از یک الگو">Start from a template</span></h2><p class="muted"><span data-fa="یک مدل آماده را به‌عنوان پروژه باز کن.">Open a ready-made model as a project.</span></p><div id="template-list" class="list"></div></article>
+</div>
+<div class="row"><h2><span data-fa="پروژه‌های اخیر">Recent projects</span></h2><button id="recent-clear" class="quiet"><span data-fa="پاک کردن فهرست">Clear list</span></button></div>
+<div id="recent-list" class="list"></div>
+</section>
+
+<section class="view" id="view-study" hidden>
+<h1><span data-fa="مطالعهٔ جدید">New study</span></h1>
+<ol id="stepper" class="stepper"><li data-step="1"><span data-fa="مدل و آب‌وهوا">Model and weather</span></li><li data-step="2"><span data-fa="بررسی">Check</span></li><li data-step="3"><span data-fa="تنظیمات">Settings</span></li><li data-step="4"><span data-fa="اجرا">Run</span></li><li data-step="5"><span data-fa="نتایج">Results</span></li></ol>
+
+<div class="step" id="step-1"><article>
+<h2><span data-fa="۱ · مدل و آب‌وهوا">1 · Model and weather</span></h2>
+<div class="two">
+<div><label><span data-fa="فایل مدل (OSM)">Model file (OSM)</span><input id="st-model-file" type="file" accept=".osm"></label>
+<div class="pathrow"><input id="st-model-path" type="text" dir="ltr" spellcheck="false" data-ph-fa="یا مسیر فایل OSM" data-ph-en="or an OSM file path"><button id="st-model-path-go"><span data-fa="باز کن">Open</span></button></div><p id="st-model-info" class="note" hidden></p></div>
+<div><label><span data-fa="فایل آب‌وهوا (EPW)">Weather file (EPW)</span><input id="st-weather-file" type="file" accept=".epw"></label>
+<div class="pathrow"><input id="st-weather-path" type="text" dir="ltr" spellcheck="false" data-ph-fa="یا مسیر فایل EPW" data-ph-en="or an EPW file path"><button id="st-weather-path-go"><span data-fa="باز کن">Open</span></button></div><p id="st-weather-info" class="note" hidden></p></div>
+</div>
+<div id="st-zones" hidden>
+<div class="three"><label><span data-fa="نوع پروژه">Project type</span><select id="st-kind"><option value="attached" data-fa="گلخانهٔ متصل به اتاق">Attached sunspace</option><option value="standalone" data-fa="گلخانهٔ مستقل">Standalone greenhouse</option></select></label>
+<label id="st-room-field"><span data-fa="اتاق اصلی">Main room</span><select id="st-room"></select></label>
+<label><span data-fa="زون گلخانه">Greenhouse zone</span><select id="st-sun"></select></label></div>
+</div>
+<p class="muted"><span data-fa="فایل‌های تو فقط کپی می‌شوند؛ فایل اصلی هیچ‌وقت تغییر نمی‌کند.">Your files are only copied. The original is never changed.</span></p>
+<div class="nav-row"><span></span><button class="primary" id="st1-next" disabled><span data-fa="بعدی: بررسی">Next: check</span></button></div>
+</article></div>
+
+<div class="step" id="step-2" hidden><article>
+<h2><span data-fa="۲ · بررسی مدل">2 · Check the model</span></h2>
+<p class="muted" id="st-check-engine"></p>
+<div class="row"><button id="st-check-run"><span data-fa="اجرای دوبارهٔ بررسی">Run the check again</span></button><span id="st-check-summary" class="badge"></span></div>
+<div class="bar" id="st-check-bar" hidden><div></div></div>
+<div id="st-findings" class="findings"></div>
+<div class="row"><a id="st-doctor-report" href="#" hidden target="_blank" rel="noopener"><span data-fa="گزارش کامل بررسی مدل">Full Model Doctor report</span></a></div>
+<label id="st-continue-wrap" hidden><input type="checkbox" id="st-continue"><span data-fa="با وجود خطاها ادامه می‌دهم">Continue even though there are errors</span></label>
+<div class="nav-row"><button data-back="1"><span data-fa="قبلی">Back</span></button><button class="primary" id="st2-next" disabled><span data-fa="بعدی: تنظیمات">Next: settings</span></button></div>
+</article></div>
+
+<div class="step" id="step-3" hidden><article>
+<h2><span data-fa="۳ · تنظیمات">3 · Settings</span></h2>
+<fieldset class="profiles"><legend><span data-fa="پروفایل">Profile</span></legend>
+<label class="choice"><input type="radio" name="profile" value="recommended" checked><span><b data-fa="پیشنهادی (خودکار)">Recommended (automatic)</b><br><small id="profile-recommended-text"></small></span></label>
+<label class="choice"><input type="radio" name="profile" value="tutorial"><span><b data-fa="آموزشی">Tutorial</b><br><small data-fa="همان مقدارهای راهنمای آموزشی سایت؛ ساده و آهسته.">The values of the website tutorial: simple and slow-changing.</small></span></label>
+<label class="choice"><input type="radio" name="profile" value="custom"><span><b data-fa="سفارشی">Custom</b><br><small data-fa="از مقدارهای پیشنهادی شروع می‌کند و تو چند عدد را عوض می‌کنی.">Starts from the recommended values; you change a few numbers.</small></span></label>
+</fieldset>
+<h3><span data-fa="بخش‌های فعال">Parts to include</span></h3>
+<div class="parts">
+<label class="choice"><input type="checkbox" data-part="barrels" checked><span><b data-fa="بشکه‌های آب">Water barrels</b><br><small id="part-barrels"></small></span></label>
+<label class="choice"><input type="checkbox" data-part="shade" checked><span><b data-fa="سایه‌بان بیرونی">Exterior shade</b><br><small id="part-shade"></small></span></label>
+<label class="choice"><input type="checkbox" data-part="vent" checked><span><b data-fa="دریچهٔ تابستانی">Summer vent</b><br><small id="part-vent"></small></span></label>
+<label class="choice"><input type="checkbox" data-part="exchange" checked><span><b data-fa="تبادل هوای زمستانی">Winter air exchange</b><br><small id="part-exchange"></small></span></label>
+</div>
+<label id="st-vent-window-wrap"><span data-fa="پنجرهٔ دریچه">Vent window</span> <select id="st-vent-window"></select></label>
+<div id="custom-fields" class="three" hidden>
+<label><span data-fa="تعداد بشکه">Number of barrels</span><input type="number" data-custom="barrels_count" min="1" max="100" step="1"></label>
+<label><span data-fa="حجم هر بشکه (لیتر)">Litres per barrel</span><input type="number" data-custom="barrels_liters" min="1" max="2000"></label>
+<label><span data-fa="عبور تابش سایه‌بان (۰ تا ۱)">Shade transmittance (0-1)</span><input type="number" data-custom="shade_transmittance" min="0" max="1" step="0.05"></label>
+<label><span data-fa="سایه‌بان بسته می‌شود بالای (°C)">Shade closes above (°C)</span><input type="number" data-custom="shade_setpoint_c" min="5" max="50"></label>
+<label><span data-fa="آغاز فصل سایه‌بان (MM-DD)">Shade season starts (MM-DD)</span><input type="text" data-custom="shade_start" pattern="[0-9]{2}-[0-9]{2}" dir="ltr"></label>
+<label><span data-fa="پایان فصل سایه‌بان (MM-DD)">Shade season ends (MM-DD)</span><input type="text" data-custom="shade_end" pattern="[0-9]{2}-[0-9]{2}" dir="ltr"></label>
+<label><span data-fa="دریچه باز می‌شود بالای (°C)">Vent opens above (°C)</span><input type="number" data-custom="vent_threshold" min="-30" max="60"></label>
+<label><span data-fa="مساحت باز دریچه (m²)">Vent clear area (m²)</span><input type="number" data-custom="vent_area_m2" min="0" max="100" step="0.1"></label>
+<label><span data-fa="دبی تبادل هوا (m³/s)">Exchange flow (m³/s)</span><input type="number" data-custom="exchange_flow_m3s" min="0.001" max="5" step="0.05"></label>
+<label><span data-fa="تبادل وقتی گلخانه گرم‌تر است از (°C)">Exchange when warmer by (°C)</span><input type="number" data-custom="exchange_delta_c" min="0" max="30" step="0.5"></label>
+<label><span data-fa="توقف تبادل بالای (°C)">Stop exchange above (°C)</span><input type="number" data-custom="exchange_max_c" min="5" max="40"></label>
+</div>
+<h3><span data-fa="محدودهٔ دما">Temperature limits</span></h3>
+<div class="three">
+<label><span data-fa="کمینهٔ گلخانه °C">Greenhouse minimum °C</span><input id="lim-sun-min" type="number" value="5"></label>
+<label><span data-fa="بیشینهٔ گلخانه °C">Greenhouse maximum °C</span><input id="lim-sun-max" type="number" value="35"></label>
+<span></span>
+<label><span data-fa="کمینهٔ باند گیاه °C">Plant band minimum °C</span><input id="lim-plant-min" type="number" value="10"></label>
+<label><span data-fa="بیشینهٔ باند گیاه °C">Plant band maximum °C</span><input id="lim-plant-max" type="number" value="30"></label>
+<span></span>
+<label class="room-limit"><span data-fa="کمینهٔ اتاق °C">Room minimum °C</span><input id="lim-room-min" type="number" value="20"></label>
+<label class="room-limit"><span data-fa="بیشینهٔ اتاق °C">Room maximum °C</span><input id="lim-room-max" type="number" value="28"></label>
+</div>
+<p class="muted"><span data-fa="این محدوده‌ها فقط در گزارش شمرده می‌شوند و ترموستات مدل را تغییر نمی‌دهند.">These limits are only counted in the report. They do not change the model's thermostat.</span></p>
+<p id="st3-error" class="note bad" hidden></p>
+<div class="nav-row"><button data-back="2"><span data-fa="قبلی">Back</span></button><button class="primary" id="st3-next"><span data-fa="بعدی: اجرا">Next: run</span></button></div>
+</article></div>
+
+<div class="step" id="step-4" hidden><article>
+<h2><span data-fa="۴ · اجرا">4 · Run</span></h2>
+<p id="st-run-summary" class="muted"></p>
+<div class="row"><button class="primary" id="st-run-start"><span data-fa="شروع اجرا">Start the run</span></button><button id="st-run-cancel" hidden><span data-fa="لغو">Cancel</span></button></div>
+<p id="st-run-message" class="runmsg" aria-live="polite"></p>
+<div class="bar" id="st-run-bar" hidden><div></div></div>
+<pre id="st-run-log" class="log" tabindex="0" aria-label="Log" hidden></pre>
+<div id="st-run-failure" hidden></div>
+<div class="nav-row"><button data-back="3" id="st4-back"><span data-fa="قبلی">Back</span></button><button class="primary" id="st4-next" hidden><span data-fa="نتایج">Results</span></button></div>
+</article></div>
+
+<div class="step" id="step-5" hidden><article>
+<h2><span data-fa="۵ · نتایج">5 · Results</span></h2>
+<div id="st-result-summary"></div>
+<div class="row wrap"><button class="primary" id="st-show-report"><span data-fa="نمایش گزارش عملکرد در همین برنامه">Show the Performance Report here</span></button><button id="st-open-report-window"><span data-fa="باز کردن گزارش در پنجرهٔ جدا">Open the report in its own window</span></button><button id="st-show-charts"><span data-fa="نمودارهای دما">Temperature charts</span></button><button id="st-compare"><span data-fa="مقایسهٔ طرح‌ها">Compare designs</span></button></div>
+<iframe id="st-report-frame" class="report" title="Greenhouse Lab Performance Report" sandbox="allow-scripts allow-modals" hidden></iframe>
+<div class="nav-row"><button data-back="4"><span data-fa="قبلی">Back</span></button><button id="st-new"><span data-fa="مطالعهٔ تازه">Start another study</span></button></div>
+</article></div>
+</section>
+
+<section class="view" id="view-results" hidden>
 <section id="data-panel"><div class="drop" id="drop"><label for="output-file"><span data-fa="فایل خروجی را اینجا رها کن یا انتخاب کن">Drop your results here or choose a file</span> </label><input id="output-file" type="file" accept=".sql,.csv"><p><span data-fa="EnergyPlus SQL، خروجی CSV استاندارد یا CSV بومی DView · نام زون و طول دوره از فایل خوانده می‌شود.">EnergyPlus SQL, standard CSV or DView CSV. Zones and dates come from the file.</span> </p></div>
 <div id="charts" hidden><div class="row"><h2 id="source-title"><span data-fa="نمودار دما">Temperature</span> </h2><span id="coverage" class="badge"></span></div><div id="warnings"></div><div id="series-controls" class="chips"></div>
 <div class="toolbar"><button data-period="all"><span data-fa="کل دوره">Full period</span> </button><button data-period="winter"><span data-fa="هفتهٔ زمستان">January week</span> </button><button data-period="summer"><span data-fa="هفتهٔ تابستان">July week</span> </button><button data-period="monthly"><span data-fa="میانگین ماهانه">Monthly means</span> </button><label><span data-fa="از">From</span> <input type="datetime-local" id="from"></label><label><span data-fa="تا">To</span> <input type="datetime-local" id="to"></label><button id="apply-range"><span data-fa="اعمال بازه">Apply dates</span> </button><label><span data-fa="زمان">Hours</span> <select id="day-filter"><option value="all" data-fa="شب و روز">All hours</option><option value="day" data-fa="روز (۸ تا ۱۸)">Day (08–18)</option><option value="night" data-fa="شب (۱۸ تا ۸)">Night (18–08)</option></select></label></div>
 <div class="plot"><svg id="temperature" viewBox="0 0 1200 450" role="img" data-label-fa="نمودار فارسی دمای سلسیوس" aria-label="Temperature chart in degrees Celsius"></svg></div><p id="hover" class="hover"><span data-fa="برای خواندن مقدار، نشانگر را روی نمودار حرکت بده.">Move over the chart to read temperatures.</span> </p><h3><span data-fa="خلاصهٔ دما در کل فایل">Temperature summary · Full file</span> </h3><div id="summary" class="table-scroll"></div>
 <h2><span data-fa="بار گرمایش و سرمایش در بازهٔ انتخابی">Heating and cooling · Selected period</span> </h2><label><span data-fa="زون انرژی">Energy zone</span> <select id="energy-zone"></select></label><div class="plot"><svg id="energy" viewBox="0 0 1200 330" role="img" data-label-fa="بار ماهانهٔ گرمایش و سرمایش" aria-label="Monthly heating and cooling loads"></svg></div><p class="muted"><span data-fa="قرمز: گرمایش؛ آبی: سرمایش. این بار حرارتی است و بدون مدل تجهیزات، برق، هزینه یا توان فن محسوب نمی‌شود.">Red shows heating and blue shows cooling. Thermal loads exclude equipment efficiency, fan electricity and cost.</span> </p>
 <h2><span data-fa="چرا خط دما صاف است؟">Why does the temperature stay flat?</span> </h2><div id="diagnostics" class="cards"></div><p class="muted"><span data-fa="صاف بودن دمای اتاق می‌تواند حاصل کنترل ترموستات باشد. ابزار هم‌زمانی آن را با بار HVAC بررسی می‌کند؛ از شکل خط به‌تنهایی علت قطعی اعلام نمی‌کند. مقایسهٔ طرح‌ها باید انرژی و قیود دما را هم در نظر بگیرد.">A thermostat can hold a room at a fixed temperature. Check the HVAC load at the same time and compare temperature limits across designs.</span> </p></div></section>
+<p id="offline-note" class="muted"></p>
+<p><button id="save-report" disabled><span data-fa="دریافت گزارش مستقل">Download offline report</span></button></p>
+</section>
+
+<section class="view" id="view-compare" hidden>
+<h1><span data-fa="مقایسهٔ طرح‌ها">Compare designs</span></h1>
 <section id="model-panel" hidden><div class="cards"><article><h2><span data-fa="۱ · مدل و آب‌وهوا">1 · Model and weather</span> </h2><label><span data-fa="فایل مدل OSM">Model file (OSM)</span> <input id="model-file" type="file" accept=".osm"></label><label><span data-fa="فایل آب‌وهوا EPW">Weather file (EPW)</span> <input id="weather-file" type="file" accept=".epw"></label><p id="engine" class="muted"><span data-fa="در حال بررسی OpenStudio…">Checking OpenStudio…</span> </p><label><span data-fa="نوع پروژه">Project type</span><select id="project-kind"><option value="attached" data-fa="گلخانهٔ متصل به اتاق">Attached sunspace</option><option value="standalone" data-fa="گلخانهٔ مستقل">Standalone greenhouse</option></select></label><label id="room-field"><span data-fa="اتاق اصلی">Main room</span> <select id="room-zone"></select></label><label><span data-fa="گلخانه">Greenhouse zone</span> <select id="sun-zone"></select></label><p class="note" id="zone-info" aria-live="polite"></p><p class="muted"><span data-fa="OSM شامل مژرهای جداگانهٔ workflow نیست. این ابزار هندسه و سیستم‌های موجود در OSM را اجرا می‌کند؛ انتقال هوای مژری را در بخش زیر صریح انتخاب کن.">The OSM carries model geometry and systems. Separate workflow measures must be supplied separately. Use the winter transfer settings below for balanced mixing.</span> </p></article>
 <article><h2><span data-fa="۲ · جرم حرارتی">2 · Thermal mass</span> </h2><div class="chips" id="mass-presets"><button data-mass="water" class="active"><span data-fa="بشکهٔ آب">Water barrels</span> </button><button data-mass="concrete"><span data-fa="بتن">Concrete</span> </button><button data-mass="brick"><span data-fa="آجر">Brick</span> </button><button data-mass="stone"><span data-fa="سنگ">Stone</span> </button><button data-mass="none"><span data-fa="بدون افزودن">No addition</span> </button></div><label><span data-fa="تعداد واحد">Number of units</span> <input id="mass-count" type="number" min="1" max="100" value="4"></label><label><span data-fa="حجم هر واحد (لیتر)">Volume per unit (L)</span> <input id="mass-liters" type="number" min="1" max="2000" value="200"></label><label><span data-fa="قطر معادل هر واحد (متر)">Equivalent diameter (m)</span> <input id="mass-diameter" type="number" min="0.1" max="3" step="0.01" value="0.58"></label><p id="mass-capacity" class="note"></p><p class="muted"><span data-fa="جرم معادل حرارتی با سطح جانبی و بالایی؛ مدل مخزن لایه‌بندی‌شده، جریان آب یا تبخیر نیست. پیش‌تنظیم مصالح باید با محصول واقعی تطبیق داده شود.">Equivalent thermal mass uses the sides and top. Check the material properties against your product. Tank stratification, circulation and evaporation are excluded.</span> </p></article>
 <article><h2><span data-fa="۳ · سایه‌بان جمع‌شونده">3 · Retractable shade</span> </h2><label><span data-fa="حالت">Operation</span> <select id="shade-mode"><option value="keep" data-fa="حفظ کنترل موجود">Keep existing controls</option><option value="seasonal" data-fa="افزودن سایه‌بان فصلی">Add seasonal shade</option><option value="off" data-fa="برداشتن کنترل سایه از شیشه‌های ثابت">Remove fixed glazing shade</option></select></label><p id="weather-info" class="note"></p><button id="apply-season" type="button" hidden><span data-fa="استفاده از چهار ماه گرم‌تر فایل آب‌وهوا">Use the warmest four months in this weather file</span></button><div class="two"><label><span data-fa="آغاز فصل گرم (ماه-روز)">Warm season begins (MM-DD)</span> <input id="shade-start" value="03-23" pattern="[0-9]{2}-[0-9]{2}"></label><label><span data-fa="پایان فصل گرم">Warm season ends (MM-DD)</span> <input id="shade-end" value="10-31" pattern="[0-9]{2}-[0-9]{2}"></label></div><div class="two"><label><span data-fa="عبور تابش (۰ تا ۱)">Solar transmittance (0–1)</span> <input id="shade-trans" type="number" min="0" max="1" step="0.05" value="0.1"></label><label><span data-fa="بازتاب تابش">Solar reflectance</span> <input id="shade-reflect" type="number" min="0" max="1" step="0.05" value="0.5"></label></div><label><input id="replace-shade" type="checkbox"><span data-fa="جایگزینی کنترل قبلیِ شیشه‌های ثابت همین زون">Replace existing shade controls on fixed glazing in this zone</span> </label><p class="muted"><span data-fa="در فصل سرد جمع می‌شود. پنجره‌های بازشو زیر پوشش قرار نمی‌گیرند. تاریخ فصل گرم برای اقلیم خودت قابل تغییر است.">Choose dates for your climate. The screen retracts in winter and leaves operable windows clear.</span> </p></article></div>
 <details id="mixing-panel"><summary><span data-fa="انتقال هوای زمستانیِ صریح">Winter air transfer</span> </summary><label><input type="checkbox" id="transfer-enabled"><span data-fa="افزودن تبادل متعادل بین گلخانه و اتاق">Add balanced mixing between the sunspace and room</span> </label><label><span data-fa="اسکژول زمستانی موجود">Existing winter schedule</span> <select id="winter-schedule"></select></label><div class="two"><label><span data-fa="دبی (CFM)">Flow rate (CFM)</span> <input id="transfer-cfm" type="number" min="0" max="2000" value="318"></label><label><span data-fa="توقف بالاتر از دمای اتاق (°C)">Stop above room temperature (°C)</span> <input id="transfer-cutoff" type="number" value="21.5" step="0.5"></label></div><p class="muted"><span data-fa="فقط اسکژولی انتخاب کن که در تابستان صفر و در ساعت‌های انتقال زمستان فعال باشد. دبی بهینهٔ اقتصادی به برق فن، افت فشار و هزینه هم نیاز دارد.">Use a schedule that is off in summer and active during winter transfer hours. Economic sizing also needs fan power, pressure drop and costs.</span> </p></details>
 <article><h2><span data-fa="۴ · معیار انتخاب سناریو">4 · Design criteria</span> </h2><p><span data-fa="در حالت متصل، بار اتاق و در حالت مستقل، بار گلخانه ملاک است. اگر بارهای گلخانه برابر باشند، درجه‌ساعت کمتر خارج از محدوده اولویت دارد.">Compare the selected room load in attached mode or greenhouse load in standalone mode. For equal standalone loads, fewer degree-hours outside the limits wins.</span> </p><div class="three"><label><span data-fa="کمینهٔ اتاق °C">Room minimum °C</span> <input id="room-min" type="number" value="20"></label><label><span data-fa="بیشینهٔ اتاق °C">Room maximum °C</span> <input id="room-max" type="number" value="28"></label><label><span data-fa="ساعت مجاز خارج از محدوده">Allowed hours outside limits</span> <input id="room-hours" type="number" value="0" min="0"></label><label><span data-fa="کمینهٔ گلخانه °C">Greenhouse minimum °C</span> <input id="sun-min" type="number" value="5"></label><label><span data-fa="بیشینهٔ گلخانه °C">Greenhouse maximum °C</span> <input id="sun-max" type="number" value="35"></label><label><span data-fa="ساعت مجاز خارج از محدوده">Allowed hours outside limits</span> <input id="sun-hours" type="number" value="24" min="0"></label></div><label><input id="compare" type="checkbox" checked><span data-fa="مقایسهٔ خط پایه، حجم کمتر و انتخاب فعلی با/بدون سایه‌بان (حداکثر ۶ حالت)">Compare the baseline and smaller and full mass options under the selected shading modes (up to 6 cases)</span> </label><button id="run-model" class="primary" disabled><span data-fa="اجرای مدل و مقایسه">Run comparison</span> </button><p class="muted"><span data-fa="قیود با دادهٔ گام زمانی خام سنجیده می‌شوند. اگر همهٔ حالت‌ها مردود شوند، ابزار برندهٔ مجاز معرفی نمی‌کند. «بهترین» فقط در محدودهٔ حالت‌های آزموده‌شده است.">Limits use native simulation timesteps. Only feasible designs can win, and only the tested options are ranked.</span> </p></article><div class="table-scroll" id="job-result"></div></section>
-<footer><span data-fa="OpenStudio Greenhouse Lab · نسخهٔ ۰٫۳ · بارگذاری فایل و شبیه‌سازی روی همین رایانه انجام می‌شود.">OpenStudio Greenhouse Lab · 0.3 · Your files and simulations stay on this computer.</span> <span id="offline-note"></span> <button id="close-app"><span data-fa="بستن ابزار">Close toolkit</span> </button></footer></main><script src="/locale.js"></script><script src="/app.js"></script></body></html>
+</section>
+
+<section class="view" id="view-settings" hidden>
+<h1><span data-fa="تنظیمات">Settings</span></h1>
+<article><h2>OpenStudio</h2>
+<p id="set-cli-now" class="note"></p>
+<div id="set-installs" class="list"></div>
+<label><span data-fa="مسیر openstudio.exe (خالی = تشخیص خودکار)">Path of the openstudio program (empty = detect automatically)</span><input id="set-cli" type="text" dir="ltr" spellcheck="false"></label>
+<button id="set-cli-save"><span data-fa="ذخیره">Save</span></button></article>
+<article><h2><span data-fa="پوشهٔ نتایج">Results folder</span></h2><p class="muted"><span data-fa="همهٔ خروجی‌ها فقط در این پوشه نوشته می‌شوند.">Everything the app writes goes into this folder.</span></p>
+<label><input id="set-results" type="text" dir="ltr" spellcheck="false"></label><button id="set-results-save"><span data-fa="ذخیره">Save</span></button></article>
+<article><h2><span data-fa="زبان و ظاهر">Language and appearance</span></h2>
+<div class="row wrap"><label><span data-fa="زبان">Language</span><select id="set-lang"><option value="en">English</option><option value="fa">فارسی</option></select></label>
+<label><span data-fa="ظاهر">Theme</span><select id="set-theme"><option value="system" data-fa="مطابق سیستم">Match the system</option><option value="light" data-fa="روشن">Light</option><option value="dark" data-fa="تیره">Dark</option></select></label></div></article>
+<article id="set-shortcuts"><h2><span data-fa="میان‌بر">Shortcuts</span></h2><p class="muted"><span data-fa="برای همین کاربر ساخته می‌شود؛ مجوز مدیر لازم نیست.">Created for this user only. No administrator rights needed.</span></p>
+<div class="row wrap"><button id="set-startmenu"><span data-fa="افزودن به منوی شروع">Add to Start menu</span></button><button id="set-desktop"><span data-fa="ساخت میان‌بر روی دسکتاپ">Create desktop shortcut</span></button></div><p id="set-shortcut-msg" class="muted"></p></article>
+<p id="set-msg" class="note" hidden></p>
+</section>
+
+<section class="view" id="view-about" hidden>
+<h1><span data-fa="دربارهٔ Greenhouse Lab">About Greenhouse Lab</span></h1>
+<article><p><b><span data-fa="نسخه">Version</span></b> <span id="about-version"></span></p>
+<p><b><span data-fa="مجوز">Licence</span></b> MIT</p>
+<p class="links"><a href="https://openstudio-greenhouse-lab.vercel.app" target="_blank" rel="noopener"><span data-fa="مستندات">Documentation</span></a> · <a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span data-fa="فهرست تغییرات">Changelog</span></a></p>
+<p class="muted"><span data-fa="همهٔ فایل‌ها و شبیه‌سازی‌ها روی همین رایانه می‌مانند. برنامه فقط وقتی دکمهٔ زیر را بزنی به اینترنت وصل می‌شود.">Your files and simulations stay on this computer. The app connects to the internet only when you press the button below.</span></p>
+<button id="about-update"><span data-fa="بررسی نسخهٔ تازه">Check for updates</span></button><p id="about-update-result" class="muted" aria-live="polite"></p></article>
+</section>
+</div>
+<footer id="statusbar"><span id="sb-os"></span><span id="sb-folder" class="grow"></span><span id="sb-version"></span></footer>
+</div>
+<script src="/locale.js"></script><script src="/app.js"></script><script src="/shell.js"></script></body></html>

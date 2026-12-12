@@ -184,9 +184,9 @@ function empty(el){while(el.firstChild)el.removeChild(el.firstChild);}
 function textEl(tag,text,parent,className){let x=document.createElement(tag);x.textContent=text;if(className)x.className=className;parent.appendChild(x);return x;}
 function dateLabel(t){return intl.formatDate(t+'Z',intl.lang,{calendar:'gregory',month:'short',day:'numeric',timeZone:'UTC'});}
 function axes(svg,lo,hi,height,ticks,title){empty(svg);let L=92,R=1170,T=25,B=height-60;if(hi<=lo)hi=lo+1;for(let i=0;i<=5;i++){let y=B-(B-T)*i/5;svg.appendChild(node('line',{x1:L,x2:R,y1:y,y2:y,stroke:'#d7e3df'}));svg.appendChild(node('text',{x:L-15,y:y+5,'text-anchor':'end','font-size':15},fa.format(lo+(hi-lo)*i/5)));}for(const [v,t]of ticks)svg.appendChild(node('text',{x:L+(R-L)*v,y:height-27,'text-anchor':'middle','font-size':13},t));svg.appendChild(node('text',{x:23,y:height/2,transform:'rotate(-90 23 '+height/2+')','text-anchor':'middle','font-size':17},title));return {x:v=>L+(R-L)*v,y:v=>B-(v-lo)/(hi-lo)*(B-T)};}
-async function api(url,options){let r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(d.error||localize('خطای پردازش'));return d;}
+async function api(url,options){let r=await fetch(url,options),d=await r.json().catch(()=>({}));if(!r.ok)throw Error((intl.lang==='fa'&&d.error_fa)||d.error||localize('خطای پردازش'));return d;}
 async function upload(file,url){if(!file)return;return api(url,{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});}
-function setTab(tab){$('data-panel').hidden=tab!=='data';$('model-panel').hidden=tab!=='model';$('tab-data').classList.toggle('active',tab==='data');$('tab-model').classList.toggle('active',tab==='model');}
+function setTab(tab){$('data-panel').hidden=tab!=='data';$('model-panel').hidden=tab!=='model';$('tab-data').classList.toggle('active',tab==='data');$('tab-model').classList.toggle('active',tab==='model');if(root.showView&&!root.relocalizing)root.showView(tab==='data'?'results':'compare');}
 function loadData(data){dataset=data;period='all';$('day-filter').value='all';selected=new Set(data.series.filter(s=>s.kind==='temperature'&&!/Operative|Setpoint/.test(s.name)).map(s=>s.id));if(!selected.size)selected=new Set(data.series.filter(s=>s.kind==='temperature').map(s=>s.id));$('charts').hidden=false;$('source-title').textContent=localize('دمای مدل · ')+data.source;empty($('warnings'));for(const w of data.warnings||[])textEl('div',localize(w),$('warnings'),'alert');if(data.calendar==='reference')textEl('div',localize('سال محور، مرجع تقویمی است؛ سال واقعی در فایل ذخیره نشده است.'),$('warnings'),'alert');empty($('series-controls'));data.series.filter(s=>s.kind==='temperature').forEach((s,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=selected.has(s.id);c.onchange=()=>{c.checked?selected.add(s.id):selected.delete(s.id);drawTemperature();};l.appendChild(c);l.appendChild(document.createTextNode(' '+label(s)+' (°C)'));l.style.color=palette[i%palette.length];$('series-controls').appendChild(l);});const all=data.series.flatMap(s=>s.points.map(p=>p[0])).sort();$('from').value=all[0];$('to').value=all[all.length-1];$('coverage').textContent=fa.format(data.series.find(s=>s.kind==='temperature').points.length)+localize(' نمونهٔ ساعتی');empty($('energy-zone'));const zones=[...new Set(data.series.filter(s=>['heating','cooling'].includes(s.kind)).map(s=>s.zone))];for(const z of zones){const o=document.createElement('option');o.value=z;o.textContent=z||localize('کل خروجی');$('energy-zone').appendChild(o);}drawTemperature();drawEnergy();drawSummary();$('save-report').disabled=false;setTab('data');status(localize('فایل خوانده شد؛ واحدهای دما به سلسیوس تبدیل و زمان‌ها از خود فایل استخراج شدند.'));}
 function drawTemperature(){if(!dataset)return;const temps=dataset.series.filter(s=>s.kind==='temperature'),show=temps.filter(s=>selected.has(s.id));let sets=show.map(s=>{let p=filterPoints(s.points,$('from').value,$('to').value,$('day-filter').value);return {s,p:period==='monthly'?monthly(p):p};}).filter(x=>x.p.length);let flat=sets.flatMap(x=>x.p);$('temperature').onmousemove=null;$('hover').textContent=localize('برای خواندن مقدار، نشانگر را روی نمودار حرکت بده.');if(!flat.length){empty($('temperature'));$('temperature').appendChild(node('text',{x:400,y:200},localize('در بازه یا انتخاب فعلی داده‌ای موجود نیست.')));return;}let [min,max]=extent(flat);min=Math.floor((min-1)/5)*5;max=Math.ceil((max+1)/5)*5;let first=flat.reduce((a,p)=>p[0]<a?p[0]:a,flat[0][0]),last=flat.reduce((a,p)=>p[0]>a?p[0]:a,flat[0][0]),start=Date.parse(first+'Z'),end=Date.parse(last+'Z'),span=Math.max(3600000,end-start),ticks=[];for(let i=0;i<=6;i++)ticks.push([i/6,dateLabel(new Date(start+span*i/6).toISOString().slice(0,16))]);const ax=axes($('temperature'),min,max,450,ticks,localize('دمای هوا (°C)'));for(const {s,p}of sets){let path='',previous=null;for(const [t,v]of p){const dt=Date.parse(t+'Z'),gap=previous!==null&&dt-previous>(period==='monthly'?40*86400000:1.6*3600000);path+=(!path||gap?'M':'L')+ax.x((dt-start)/span).toFixed(2)+','+ax.y(v).toFixed(2)+' ';previous=dt;}const color=palette[temps.indexOf(s)%palette.length];if(p.length===1)$('temperature').appendChild(node('circle',{cx:ax.x((Date.parse(p[0][0]+'Z')-start)/span),cy:ax.y(p[0][1]),r:5,fill:color}));$('temperature').appendChild(node('path',{d:path,fill:'none',stroke:color,'stroke-width':/Setpoint/.test(s.name)?1:1.7,'stroke-dasharray':/Setpoint/.test(s.name)?'7 5':''}));}$('temperature').onmousemove=e=>{let r=$('temperature').getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((e.clientX-r.left)*1200/r.width-92)/1078)),at=start+ratio*span;const parts=sets.map(({s,p})=>{let a=0,b=p.length-1;while(a<b){let m=Math.floor((a+b)/2);Date.parse(p[m][0]+'Z')<at?a=m+1:b=m;}if(a>0&&Math.abs(Date.parse(p[a-1][0]+'Z')-at)<Math.abs(Date.parse(p[a][0]+'Z')-at))a--;if(period!=='monthly'&&Math.abs(Date.parse(p[a][0]+'Z')-at)>1800000)return label(s)+' —';return label(s)+': '+fa.format(p[a][1])+' °C';});$('hover').textContent=intl.formatDate(at,intl.lang,{calendar:'gregory',timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+parts.join(' | ');};}
 function drawEnergy(){if(!dataset)return;let s=dataset.series.filter(x=>['heating','cooling'].includes(x.kind)&&x.zone===$('energy-zone').value),maps=s.map(x=>({s:x,p:monthly(filterPoints(x.points,$('from').value,$('to').value,$('day-filter').value),true)}));let keys=[...new Set(maps.flatMap(x=>x.p.map(p=>p[0])))].sort();let max=1;maps.forEach(x=>x.p.forEach(p=>max=Math.max(max,p[1])));let ax=axes($('energy'),0,max<10?Math.ceil(max):Math.ceil(max/10)*10,330,keys.map((t,i)=>[(i+.5)/Math.max(1,keys.length),dateLabel(t)]),localize('بار حرارتی (kWh)'));if(!keys.length){$('energy').appendChild(node('text',{x:400,y:150},localize('متغیر انرژی در این فایل موجود نیست.')));return;}for(const {s,p}of maps){for(const [t,v]of p){let i=keys.indexOf(t),x=ax.x((i+.5+(s.kind==='heating'?-.18:.04))/keys.length),bar=node('rect',{x,y:ax.y(v),width:Math.min(20,360/keys.length),height:ax.y(0)-ax.y(v),fill:s.kind==='heating'?'#cd3636':'#2079ce'});bar.appendChild(node('title',{},(s.kind==='heating'?localize('گرمایش'):localize('سرمایش'))+' '+dateLabel(t)+': '+fa.format(v)+' kWh'));$('energy').appendChild(bar);}}}
@@ -242,6 +242,25 @@ function projectMode(){
 $('project-kind').onchange=projectMode;
 $('room-zone').onchange=canRun; $('sun-zone').onchange=()=>{ $('replace-shade').checked=false;describeInputs();canRun(); };
 let modelRequest=0;
+function applyModel(d){
+  const defaults=zoneDefaults(d.zones);
+  if(!defaults)throw Error(localize('مدل زون حرارتی ندارد.'));
+  for(const id of ['room-zone','sun-zone']){
+    empty($(id));
+    for(const z of d.zones){
+      let o=document.createElement('option');o.value=z.name;
+      o.textContent=z.name+' · '+fa.format(z.area_m2)+' m²';$(id).appendChild(o);
+    }
+  }
+  $('project-kind').value=defaults.kind;$('project-kind').disabled=d.zones.length===1;
+  $('room-zone').value=defaults.room;$('sun-zone').value=defaults.sun;
+  $('transfer-enabled').checked=false;empty($('winter-schedule'));
+  for(const name of d.schedules){let o=document.createElement('option');o.value=name;o.textContent=name;$('winter-schedule').appendChild(o);}
+  const winter=d.schedules.find(s=>/winter.*mix/i.test(s));
+  if(winter)$('winter-schedule').value=winter;
+  $('transfer-enabled').disabled=!d.schedules.length;
+  zoneData=d.zones;modelId=d.id;$('replace-shade').checked=false;$('shade-mode').value='keep';describeInputs();projectMode();status(localize('زون گلخانه و نوع پروژه را بررسی کنید.'));
+}
 $('model-file').onchange=async e=>{
   const seq=++modelRequest;
   clearComparison();
@@ -251,23 +270,7 @@ $('model-file').onchange=async e=>{
     status(localize('در حال خواندن زون‌های مدل…'));
     let d=await upload(e.target.files[0],'/api/model');
     if(seq!==modelRequest)return;
-    const defaults=zoneDefaults(d.zones);
-    if(!defaults)throw Error(localize('مدل زون حرارتی ندارد.'));
-    for(const id of ['room-zone','sun-zone']){
-      empty($(id));
-      for(const z of d.zones){
-        let o=document.createElement('option');o.value=z.name;
-        o.textContent=z.name+' · '+fa.format(z.area_m2)+' m²';$(id).appendChild(o);
-      }
-    }
-    $('project-kind').value=defaults.kind;$('project-kind').disabled=d.zones.length===1;
-    $('room-zone').value=defaults.room;$('sun-zone').value=defaults.sun;
-    $('transfer-enabled').checked=false;empty($('winter-schedule'));
-    for(const name of d.schedules){let o=document.createElement('option');o.value=name;o.textContent=name;$('winter-schedule').appendChild(o);}
-    const winter=d.schedules.find(s=>/winter.*mix/i.test(s));
-    if(winter)$('winter-schedule').value=winter;
-    $('transfer-enabled').disabled=!d.schedules.length;
-    zoneData=d.zones;modelId=d.id;$('replace-shade').checked=false;$('shade-mode').value='keep';describeInputs();projectMode();status(localize('زون گلخانه و نوع پروژه را بررسی کنید.'));
+    applyModel(d);
   }catch(e){if(seq===modelRequest){modelId=null;canRun();status(e.message,true);}}
 };
 $('weather-file').onchange=async e=>{
@@ -291,6 +294,9 @@ function results(id,report){const solo=report.project_type==='standalone';latest
 $('run-model').onclick=async()=>{clearComparison();running=true;canRun();try{let {id}=await api('/api/run',{method:'POST',body:JSON.stringify(runConfig())});let poll=async()=>{let j=await api('/api/job/'+id);status(j.message,j.status==='failed');if(j.status==='running'){setTimeout(()=>poll().catch(e=>{running=false;status(e.message,true);canRun();}),1200);}else{running=false;canRun();if(j.result)results(id,j.result);}};await poll();}catch(e){running=false;status(e.message,true);canRun();}};
 $('close-app').onclick=async()=>{try{await api('/api/shutdown',{method:'POST',body:'{}'});status(localize('ابزار بسته شد؛ می‌توانی این صفحه را ببندی.'));$('close-app').disabled=true;}catch(e){status(e.message,true);}};
 document.addEventListener('toolkit-language',()=>{
+  root.relocalizing=true;try{relocalize();}finally{root.relocalizing=false;}
+});
+function relocalize(){
   describeInputs();
   const modelActive=!$('model-panel').hidden;const savedStatus=lastStatus;
   capacity();
@@ -307,6 +313,9 @@ document.addEventListener('toolkit-language',()=>{
   if(savedStatus)status(...savedStatus);if(latestReport)results(...latestReport);
   if(modelActive)setTab('model');
   if(root.EMBEDDED_DATA){$('save-report').textContent=localize('چاپ / ذخیرهٔ PDF');$('offline-note').textContent=localize('گزارش مستقل؛ داده‌ها داخل همین فایل‌اند.');}
-});
-if(root.EMBEDDED_DATA){$('drop').hidden=true;$('tab-model').hidden=true;$('close-app').hidden=true;$('save-report').textContent=localize('چاپ / ذخیرهٔ PDF');$('offline-note').textContent=localize('گزارش مستقل؛ داده‌ها داخل همین فایل‌اند.');loadData(root.EMBEDDED_DATA);}else api('/api/status').then(d=>{engine=d.openstudio;$('engine').textContent=engine?localize('OpenStudio آمادهٔ اجراست.'):localize('OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.');canRun();}).catch(e=>status(e.message,true));
+}
+if(root.EMBEDDED_DATA){document.body.classList.add('embedded');$('view-results').hidden=false;$('drop').hidden=true;$('tab-model').hidden=true;$('close-app').hidden=true;$('save-report').textContent=localize('چاپ / ذخیرهٔ PDF');$('offline-note').textContent=localize('گزارش مستقل؛ داده‌ها داخل همین فایل‌اند.');loadData(root.EMBEDDED_DATA);}else api('/api/status').then(d=>{engine=d.openstudio;$('engine').textContent=engine?localize('OpenStudio آمادهٔ اجراست.'):localize('OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.');canRun();}).catch(e=>status(e.message,true));
+function applyWeather(d){weatherId=d.id;season=null;describeInputs();canRun();}
+function setEngine(on){engine=!!on;$('engine').textContent=engine?localize('OpenStudio آمادهٔ اجراست.'):localize('OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.');canRun();}
+root.GLApp={api,upload,loadData,status,setTab,fa,localize,applyModel,applyWeather,setEngine,zoneDefaults,textEl,empty,intl};
 })(typeof window==='undefined'?globalThis:window);
