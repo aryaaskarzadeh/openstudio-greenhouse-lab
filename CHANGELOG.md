@@ -23,8 +23,17 @@ merge history.
   is above the setpoint, inside its season and hours. The default is unchanged (#16).
 - Recommended settings: a 119-run optimization of all four parts on Studio 01 in
   Rasht (`tools/models/optimize.py`). Hours above 35 °C fall from 741 to 39 and the
-  peak from 58.7 to 36.7 °C, with less Studio heating plus cooling. A new docs page
+  peak from 58.7 to 36.7 °C, with less Studio heating plus cooling. Superseded by
+  the automatic profile below. A new docs page
   explains it, and the 3D model has an Optimized profile (#16).
+- Automatic control with no calendar dates (#17):
+  - Thermal Mass and Shade `shade_control = automatic`: an EMS controller closes
+    the shade when the sunspace is hot and the adjoining room doesn't need the heat,
+    with a deadband and a minimum hold.
+  - Summer Window `season_mode = all_year`, with an optional room-heat guard.
+  - `exchange_season = all_year`.
+- The Optimized profile is fully automatic: 40 h above 35 °C (tutorial 741 h) and
+  2,237 kWh of Studio heating plus cooling (tutorial 2,494 kWh) (#17).
 - `CHANGELOG.md`, a test that keeps every version string in step, and
   `tools/releases/build_release.py`, a reproducible build of all release assets.
 
@@ -34,6 +43,9 @@ merge history.
   reports were re-run (#11).
 - The Performance Report appears as "Greenhouse Lab Performance Report" in
   OpenStudio's Results Summary (#13).
+
+### Fixed
+- Docs pages no longer scroll sideways on phones: long inline code wraps.
 
 ## [0.5.0] - 2026-12-11
 
