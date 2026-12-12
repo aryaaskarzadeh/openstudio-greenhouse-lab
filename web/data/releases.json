@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "products": {
   "app": {
    "repo": "openstudiocoalition/OpenStudioApplication",
@@ -644,5 +644,50 @@
     }
    ]
   }
+ },
+ "greenhouse_lab": {
+  "repo": "aryaaskarzadeh/openstudio-greenhouse-lab",
+  "version": "0.6.0",
+  "tag": "v0.6.0",
+  "date": "2026-12-12",
+  "page": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/tag/v0.6.0",
+  "assets": [
+   {
+    "name": "Greenhouse-Lab-Full-Source.zip",
+    "size": 5240274,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-Full-Source.zip",
+    "sha256": "be88c9f60e59ba127310fc190c04b80f378118a3ea56c4410fda059aec6d2b5d"
+   },
+   {
+    "name": "Greenhouse-Lab-OpenStudio-Measures.zip",
+    "size": 58644,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-OpenStudio-Measures.zip",
+    "sha256": "58b986430feeff13f8f24fc4b9931056270caf59839d5135eea954413c161704"
+   },
+   {
+    "name": "Greenhouse-Lab-SHA256.txt",
+    "size": 514,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-SHA256.txt",
+    "sha256": "e8aa9061ac5c14957c6a5c4d7f4e6a19eb8601f0381ea969e940be8efe13a364"
+   },
+   {
+    "name": "openstudio-greenhouse-lab-site.zip",
+    "size": 8475123,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/openstudio-greenhouse-lab-site.zip",
+    "sha256": "17f08aeba760d491b7cad9f52609f10d950aca417224665b45d25580d2e7417d"
+   },
+   {
+    "name": "openstudio-greenhouse-lab-source.zip",
+    "size": 5240274,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/openstudio-greenhouse-lab-source.zip",
+    "sha256": "be88c9f60e59ba127310fc190c04b80f378118a3ea56c4410fda059aec6d2b5d"
+   },
+   {
+    "name": "OpenStudio-Greenhouse-Lab-Windows-x64.zip",
+    "size": 14765859,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/OpenStudio-Greenhouse-Lab-Windows-x64.zip",
+    "sha256": "8f2fdc258308dcd5021b40aef6a76d14c67a71adebf7245d5c57dd025328dcb8"
+   }
+  ]
  }
 }

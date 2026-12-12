@@ -391,7 +391,7 @@ export function HomePage({ lang }: { lang: Locale }) {
             <p>
               {t.install.needOs}{" "}
               <Link
-                href={path("/docs/downloads")}
+                href={path("/docs/downloads#openstudio-and-energyplus")}
                 className={`rounded-sm font-medium text-fd-foreground underline decoration-fd-primary/50 underline-offset-4 hover:decoration-fd-primary ${focusRing}`}
               >
                 {t.install.downloads}
@@ -569,7 +569,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                   />
                 </Link>
                 <Link
-                  href={path("/docs/downloads")}
+                  href={path("/docs/downloads#greenhouse-lab")}
                   className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-fd-border bg-fd-background/60 px-6 text-sm font-medium transition-colors hover:bg-fd-accent ${focusRing}`}
                 >
                   <Download aria-hidden strokeWidth={1.75} className="size-4" />

@@ -11,7 +11,7 @@ import { InstallCommand } from "@/components/docs/install-command";
 import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
 import { WorldTable } from "@/components/docs/world-table";
 import { ModelView } from "@/components/model/model-view";
-import { ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
+import { GreenhouseLabDownloads, ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
 
 /** Components available in every docs page, as in dimah-s3's `mdx.tsx`. */
 export function getMDXComponents(components?: MDXComponents) {
@@ -26,6 +26,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Kbd,
     UiPath,
     ModelView,
+    GreenhouseLabDownloads,
     ReleaseTable,
     SetupCommand,
     ToolCards,

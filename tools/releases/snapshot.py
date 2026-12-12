@@ -1,4 +1,4 @@
-"""Save the official OpenStudio, EnergyPlus and SketchUp plug-in releases for the
+"""Save our own latest release and the official OpenStudio, EnergyPlus and SketchUp plug-in releases for the
 site's downloads page (web/data/releases.json).
 
   python tools/releases/snapshot.py        (set GITHUB_TOKEN to avoid rate limits)
@@ -18,6 +18,7 @@ REPOS = {
     "sketchup": "openstudiocoalition/openstudio-sketchup-plugin",
     "energyplus": "NatLabRockies/EnergyPlus",
 }
+OWN_REPO = "aryaaskarzadeh/openstudio-greenhouse-lab"
 KEEP = {"app": 8, "sdk": 4, "sketchup": 4, "energyplus": 3}
 
 
@@ -49,8 +50,19 @@ def platform_of(name):
     return None
 
 
+def own_release():
+    """Our own latest release: tag, date, page and every asset with its SHA-256."""
+    r = get(f"https://api.github.com/repos/{OWN_REPO}/releases/latest")
+    return {"repo": OWN_REPO, "version": r["tag_name"].lstrip("v"), "tag": r["tag_name"], "date": r["published_at"][:10],
+            "page": r["html_url"],
+            "assets": [{"name": a["name"], "size": a["size"], "url": a["browser_download_url"],
+                        "sha256": (a.get("digest") or "").removeprefix("sha256:")} for a in r.get("assets", [])]}
+
+
 def main():
     out = {"updated": time.strftime("%Y-%m-%d"), "products": {}}
+    out["greenhouse_lab"] = own_release()
+    print("greenhouse_lab", out["greenhouse_lab"]["tag"], len(out["greenhouse_lab"]["assets"]))
     for kind, repo in REPOS.items():
         releases = [r for r in get(f"https://api.github.com/repos/{repo}/releases?per_page=40") if not r.get("draft")]
         if kind == "energyplus":

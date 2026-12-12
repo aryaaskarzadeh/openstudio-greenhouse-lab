@@ -1,15 +1,19 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
 import { cn } from "cn";
-import { Apple, ArrowUpRight, Box, ChevronDown, Download, Lock, Package, Sparkles, Terminal } from "lucide-react";
+import { Apple, AppWindow, ArrowUpRight, Box, ChevronDown, Download, FileArchive, FileCheck2, FileCode2, Globe, LayoutTemplate, Lock, Package, Sparkles, Terminal } from "lucide-react";
 import { CopyHash } from "@/components/docs/copy-hash";
-import type { Locale } from "@/lib/i18n";
-import { siteOrigin } from "@/lib/shared";
+import { InstallCommand } from "@/components/docs/install-command";
+import { Logo } from "@/components/logo";
+import { localePath, type Locale } from "@/lib/i18n";
+import { repoUrl, siteOrigin } from "@/lib/shared";
 
 type File = { platform: string; name: string; size: number; url: string; sha256: string };
 type Release = { version: string; prerelease: boolean; date: string; page: string; files: File[] };
-type Snapshot = { updated: string; products: Record<string, { repo: string; releases: Release[] }> };
+type Asset = { name: string; size: number; url: string; sha256: string };
+type OwnRelease = { repo: string; version: string; tag: string; date: string; page: string; assets: Asset[] };
+type Snapshot = { updated: string; products: Record<string, { repo: string; releases: Release[] }>; greenhouse_lab?: OwnRelease };
 
 function snapshot(): Snapshot {
   return JSON.parse(readFileSync(join(process.cwd(), "data", "releases.json"), "utf8")) as Snapshot;
@@ -330,5 +334,212 @@ export function ToolCards({ lang = "en" }: { lang?: Locale }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const own = {
+  en: {
+    tagline: "Our own product: the measures, the Windows app and the model for OpenStudio, free and open source.",
+    release: "Release",
+    released: "Released",
+    notes: "Release notes",
+    changelog: "CHANGELOG",
+    install: "Installation guide",
+    settings: "Recommended settings",
+    tutorial: "Studio 01 tutorial",
+    cmdTitle: "Install the measures with one command",
+    cmdBody: "With uv, this puts the Greenhouse Lab measures into My Measures of OpenStudio Application and checks each one.",
+    sums: "SHA-256 of install.py",
+    download: "Download",
+    sha: "Copy SHA-256",
+    copied: "Copied",
+    full: "Full SHA-256",
+    templatesTitle: "Templates",
+    templatesBody: "Ready-made greenhouse models you can open in OpenStudio and change: sunspace, high tunnel and more.",
+    templatesLink: "Open the template gallery",
+    mb: "MB",
+    kb: "KB",
+    cards: {
+      measures: ["Measures for OpenStudio (ZIP)", "The measures, the Studio 01 model (Studio-01.osm) and START.txt. For anyone using OpenStudio Application who prefers to copy files by hand."],
+      windows: ["Windows app (x64)", "The companion app with its own embedded Python, ready to run. For Windows users who want the viewers and tools without installing Python."],
+      source: ["Source code", "Every file of this release, for people who want to read, check or build it themselves. For developers and reviewers."],
+      site: ["Website (offline copy)", "This site as static files, to read the documentation and open the tools without a network."],
+      sums: ["Checksums (SHA256.txt)", "The SHA-256 of every file in this release, to check your download."],
+    } as Record<string, [string, string]>,
+  },
+  fa: {
+    tagline: "محصول خودمان: مژرها، برنامهٔ ویندوز و مدل برای OpenStudio، رایگان و متن‌باز.",
+    release: "انتشار",
+    released: "تاریخ انتشار",
+    notes: "یادداشت‌های انتشار",
+    changelog: "CHANGELOG",
+    install: "راهنمای نصب",
+    settings: "تنظیمات پیشنهادی",
+    tutorial: "آموزش استودیو ۰۱",
+    cmdTitle: "نصب مژرها با یک دستور",
+    cmdBody: "با uv، این دستور مژرهای Greenhouse Lab را در My Measures برنامهٔ OpenStudio Application می‌گذارد و هر کدام را بررسی می‌کند.",
+    sums: "SHA-256 فایل ⁦install.py⁩",
+    download: "دانلود",
+    sha: "کپی SHA-256",
+    copied: "کپی شد",
+    full: "مقدار کامل SHA-256",
+    templatesTitle: "قالب‌ها",
+    templatesBody: "مدل‌های آمادهٔ گلخانه که در OpenStudio باز می‌کنید و تغییر می‌دهید: گلخانهٔ چسبیده، تونل بلند و بیشتر.",
+    templatesLink: "باز کردن گالری قالب‌ها",
+    mb: "مگابایت",
+    kb: "کیلوبایت",
+    cards: {
+      measures: ["مژرها برای OpenStudio (ZIP)", "مژرها، مدل استودیو ۰۱ (⁦Studio-01.osm⁩) و ⁦START.txt⁩. برای کسانی که با OpenStudio Application کار می‌کنند و ترجیح می‌دهند فایل‌ها را خودشان کپی کنند."],
+      windows: ["برنامهٔ ویندوز (x64)", "برنامهٔ همراه با Python داخلی خودش، آمادهٔ اجرا. برای کاربران ویندوز که ابزارها و نمایشگرها را بدون نصب Python می‌خواهند."],
+      source: ["کد منبع", "همهٔ فایل‌های این انتشار، برای کسانی که می‌خواهند خودشان بخوانند، بررسی کنند یا بسازند. برای توسعه‌دهندگان و داوران."],
+      site: ["وب‌سایت (نسخهٔ آفلاین)", "همین سایت به‌صورت فایل‌های ایستا، برای خواندن مستندات و باز کردن ابزارها بدون اینترنت."],
+      sums: ["جمع‌های بررسی (⁦SHA256.txt⁩)", "SHA-256 همهٔ فایل‌های این انتشار، برای بررسی دانلود شما."],
+    } as Record<string, [string, string]>,
+  },
+};
+
+/** Which card an asset of our release belongs to; the second source ZIP has the same bytes as the first. */
+const CARD_OF: Record<string, { key: string; icon: typeof Package }> = {
+  "Greenhouse-Lab-OpenStudio-Measures.zip": { key: "measures", icon: FileArchive },
+  "OpenStudio-Greenhouse-Lab-Windows-x64.zip": { key: "windows", icon: AppWindow },
+  "Greenhouse-Lab-Full-Source.zip": { key: "source", icon: FileCode2 },
+  "openstudio-greenhouse-lab-site.zip": { key: "site", icon: Globe },
+  "Greenhouse-Lab-SHA256.txt": { key: "sums", icon: FileCheck2 },
+};
+const CARD_ORDER = ["measures", "windows", "source", "site", "sums"];
+
+function sizeText(bytes: number, lang: Locale): string {
+  const o = own[lang];
+  const nf = (n: number, d: number) => n.toLocaleString(lang === "fa" ? "fa-IR" : "en-US", { maximumFractionDigits: d });
+  return bytes >= 1e6 ? `${nf(bytes / 1e6, 1)} ${o.mb}` : `${nf(Math.max(1, bytes / 1e3), 0)} ${o.kb}`;
+}
+
+function dateText(iso: string, lang: Locale): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR-u-ca-gregory" : "en-US", { dateStyle: "long", timeZone: "UTC" }).format(d);
+}
+
+/** Whether the template library (`templates/catalog.json`) exists in the repository this site is built from. */
+function hasTemplates(): boolean {
+  return existsSync(join(process.cwd(), "..", "templates", "catalog.json"));
+}
+
+function PillLink({ href, children, external }: { href: string; children: React.ReactNode; external?: boolean }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="inline-flex items-center gap-1.5 rounded-full border border-fd-border bg-fd-background px-3 py-1.5 text-sm font-medium transition-colors hover:border-[#13694a]/50 hover:text-[#13694a] focus-visible:outline-2 focus-visible:outline-fd-primary dark:hover:text-[#7fd3a9]"
+    >
+      {children}
+      {external ? <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" /> : null}
+    </a>
+  );
+}
+
+/**
+ * Our own latest release, first on the Downloads page. Reads `greenhouse_lab`
+ * from the snapshot (tools/releases/snapshot.py); links use
+ * `releases/latest/download/<name>` so they never go stale.
+ */
+export function GreenhouseLabDownloads({ lang = "en" }: { lang?: Locale }) {
+  const gl = snapshot().greenhouse_lab;
+  if (!gl) return null;
+  const o = own[lang];
+  const byName = new Map(gl.assets.map((a) => [a.name, a]));
+  const cards = CARD_ORDER.flatMap((key) => {
+    const name = Object.keys(CARD_OF).find((n) => CARD_OF[n].key === key)!;
+    const asset = byName.get(name);
+    return asset ? [{ key, asset, Icon: CARD_OF[name].icon }] : [];
+  });
+  const templates = hasTemplates();
+
+  return (
+    <div className="not-prose my-6 overflow-hidden rounded-2xl border border-[#13694a]/30 bg-[#13694a]/[0.04] dark:border-[#13694a]/60 dark:bg-[#13694a]/10">
+      <div className="flex flex-wrap items-center gap-4 border-b border-[#13694a]/20 p-5 sm:p-6">
+        <Logo size="lg" title="Greenhouse Lab" className="size-14 sm:size-16" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xl font-semibold" dir="ltr">Greenhouse Lab</span>
+            <span dir="ltr" className="inline-flex items-center rounded-full bg-[#13694a] px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
+              {gl.tag}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-pretty text-fd-muted-foreground">{o.tagline}</p>
+          <p className="mt-1 text-xs text-fd-muted-foreground">
+            {o.released} <time dateTime={gl.date}>{dateText(gl.date, lang)}</time>
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3 border-b border-[#13694a]/20 p-5 sm:p-6">
+        <h3 className="text-base font-semibold">{o.cmdTitle}</h3>
+        <p className="text-sm text-pretty text-fd-muted-foreground">{o.cmdBody}</p>
+        <InstallCommand />
+        <a href="/install.py.sha256" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#13694a] underline-offset-4 hover:underline dark:text-[#7fd3a9]">
+          <FileCheck2 aria-hidden className="size-4" />
+          <span>{o.sums}</span>
+        </a>
+      </div>
+
+      <ul className="grid gap-3 p-5 sm:p-6 md:grid-cols-2">
+        {cards.map(({ key, asset, Icon }) => {
+          const [title, who] = o.cards[key];
+          return (
+            <li key={key} className="flex flex-col gap-3 rounded-xl border border-fd-border bg-fd-card p-4">
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#13694a]/10 text-[#13694a] dark:text-[#7fd3a9]">
+                  <Icon aria-hidden className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-pretty text-fd-muted-foreground">{who}</p>
+                </div>
+              </div>
+              <div className="mt-auto flex flex-wrap items-center gap-2">
+                <a
+                  href={`${repoUrl}/releases/latest/download/${asset.name}`}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#13694a] px-3.5 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13694a]"
+                >
+                  <Download aria-hidden className="size-4" />
+                  {o.download}
+                  <span className="text-xs font-normal opacity-90">{sizeText(asset.size, lang)}</span>
+                </a>
+                {asset.sha256 ? <CopyHash hash={asset.sha256} label={o.sha} copied={o.copied} /> : null}
+              </div>
+              <details className="text-xs text-fd-muted-foreground">
+                <summary className="cursor-pointer select-none hover:text-fd-foreground">{o.full}</summary>
+                <code dir="ltr" className="mt-1 block text-left font-mono break-all select-all">{asset.sha256}</code>
+                <span dir="ltr" className="mt-1 block text-left font-mono break-all opacity-80">{asset.name}</span>
+              </details>
+            </li>
+          );
+        })}
+        {templates ? (
+          <li className="flex flex-col gap-3 rounded-xl border border-fd-border bg-fd-card p-4">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#13694a]/10 text-[#13694a] dark:text-[#7fd3a9]">
+                <LayoutTemplate aria-hidden className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold">{o.templatesTitle}</h3>
+                <p className="mt-1 text-sm leading-6 text-pretty text-fd-muted-foreground">{o.templatesBody}</p>
+              </div>
+            </div>
+            <div className="mt-auto">
+              <PillLink href={localePath(lang, "/docs/templates")}>{o.templatesLink}</PillLink>
+            </div>
+          </li>
+        ) : null}
+      </ul>
+
+      <div className="flex flex-wrap gap-2 border-t border-[#13694a]/20 p-5 sm:p-6">
+        <PillLink href={gl.page} external>{o.notes} {gl.tag}</PillLink>
+        <PillLink href={`${repoUrl}/blob/main/CHANGELOG.md`} external>{o.changelog}</PillLink>
+        <PillLink href={localePath(lang, "/docs/installation")}>{o.install}</PillLink>
+        <PillLink href={localePath(lang, "/docs/recommended-settings")}>{o.settings}</PillLink>
+        <PillLink href={localePath(lang, "/docs/quickstart")}>{o.tutorial}</PillLink>
+      </div>
+    </div>
   );
 }
