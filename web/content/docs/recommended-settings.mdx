@@ -1,0 +1,106 @@
+---
+title: Recommended settings
+description: Studio 01 in Rasht with the four parts tuned together, the numbers before and after, what mattered most, and how to rerun the search for your own model.
+icon: SlidersHorizontal
+---
+
+The [tutorial](/docs/quickstart) uses round, easy-to-explain inputs. They work, but they were never tuned. This page shows what changes when the four parts, **water barrels**, the **seasonal shade**, the **summer vent** and the optional **winter exchange**, are tuned together for Studio 01 with the Rasht weather file.
+
+## The goal
+
+- **Goal.** As few hours in the year as possible when the Sunspace is outside the plant-safe range of 5 to 35 °C (hot hours plus cold hours).
+- **Constraint.** The Studio's heating plus cooling for the whole year must not be higher than in the As drawn model: 2039.4 + 1545.4 = **3584.8 kWh**. A better greenhouse must not cost the room more energy than the building you started with.
+- **Ties.** If two settings score the same, the one with more hours in the 10 to 30 °C band wins (a gap under 10 hours counts as equal), then the one with lower Studio heating plus cooling.
+
+## Recommended inputs
+
+| Part and input | Tutorial | Recommended |
+| --- | --- | --- |
+| Barrels: number of 200 L units | 2 | **8** |
+| Shade: control | `schedule` | **`temperature`** |
+| Shade: setpoint (`shade_setpoint_c`) | not used | **24 °C** |
+| Shade: season | 03-23 to 10-31 | 03-23 to 10-31 |
+| Shade: hours | 9 to 17 | **0 to 24** (still only while above the setpoint) |
+| Shade: solar transmittance, reflectance | 0.1, 0.5 | 0.1, 0.5 |
+| Vent: season | 06-01 to 09-30 | **01-01 to 12-31** |
+| Vent: opens above | 26 °C | **28 °C** |
+| Vent: clear area | 1.125 m² (fraction 0.25) | **3.375 m²** (fraction 0.75) |
+| Vent: shut below outdoor | no limit | no limit |
+| Exchange: flow each way | 0.15 m³/s | **0.5 m³/s** |
+| Exchange: sunspace warmer than room by | 2 °C | **1 °C** |
+| Exchange: stops when the room is above | 24 °C | **26 °C** |
+| Exchange: season | 11-01 to 03-15 | **10-15 to 04-15** |
+
+The vent window is East Vent, whose gross glass area is 4.5 m². The winter exchange is optional; the recommendation assumes you use it. Set `shade_control` to `temperature` in [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade#shade-control).
+
+## Before and after
+
+All four parts on, whole-year Sunspace hours and Studio energy. **Tutorial** is the tutorial's settings, with the winter exchange off and on. **Recommended** is the table above.
+
+| Whole year | As drawn | Tutorial | Tutorial + exchange | Recommended |
+| --- | ---: | ---: | ---: | ---: |
+| Hours above 35 °C | 2998 | 735 | 741 | **39** |
+| Hours below 5 °C | 12 | 10 | 10 | **9** |
+| Hours in the 10 to 30 °C band | 4280 | 6471 | 6459 | **8029** |
+| Annual peak | 67.0 °C (Aug 16) | 58.7 °C (Mar 18) | 58.7 °C (Mar 18) | **36.7 °C (Aug 4)** |
+| Annual minimum | −0.4 °C | 0.2 °C | 0.2 °C | 1.6 °C |
+| Studio heating | 2039.4 kWh | 2242.3 kWh | 1954.3 kWh | 1900.8 kWh |
+| Studio cooling | 1545.4 kWh | 537.4 kWh | 539.2 kWh | 434.9 kWh |
+| Studio heating + cooling | 3584.8 kWh | 2779.7 kWh | 2493.5 kWh | **2335.7 kWh** |
+
+| Winter (Dec to Feb) | As drawn | Tutorial | Tutorial + exchange | Recommended |
+| --- | ---: | ---: | ---: | ---: |
+| Hours above 35 °C | 309 | 290 | 294 | **0** |
+| Hours below 5 °C | 12 | 10 | 10 | 9 |
+| Studio heating | 1334.6 kWh | 1326.8 kWh | 1124.4 kWh | 1150.7 kWh |
+
+| Summer (Jun to Aug) | As drawn | Tutorial | Tutorial + exchange | Recommended |
+| --- | ---: | ---: | ---: | ---: |
+| Hours above 35 °C | 1314 | 94 | 94 | **37** |
+| Peak | 67.0 °C | 38.5 °C | 38.5 °C | 36.7 °C |
+| Studio cooling | 1098.3 kWh | 435.3 kWh | 435.3 kWh | 374.1 kWh |
+
+What this shows:
+
+- **The March peak is gone.** In the tutorial the year's hottest hour (58.7 °C, March 18) comes before both the shade and the vent seasons. With a year-round, temperature-driven vent the winter has no hot hours at all and the peak moves to August.
+- **The exchange no longer adds hot hours.** In the tutorial it adds 6 (741 against 735). With the recommended settings it adds none (39 with and without it), and it saves about 500 kWh of Studio heating.
+- **The shade's heating penalty is only partly fixed.** The shade alone still costs the Studio about 218 kWh of heating over the year, as in the tutorial (about 223 kWh), because it blocks sun while the Sunspace is warm. With the vent on, the penalty falls from about 223 kWh in the tutorial to about 133 kWh. A shorter season, 05-01 to 09-30, would save about 127 kWh more but cost 3 more plant-unsafe hours; the search follows the goal above, so it keeps the longer season.
+
+## What mattered most
+
+After the search, every input was changed one at a time from the recommended value, and the best alternative was compared. The numbers below are what happens to the year if you switch to that alternative instead.
+
+| Input | Recommended | Best alternative | Change in hot + cold hours | Change in Studio kWh |
+| --- | --- | --- | ---: | ---: |
+| Vent season | 01-01 to 12-31 | 02-01 to 11-30 | +142 | +69 |
+| Shade transmittance | 0.1 | 0.2 | +8 | +38 |
+| Shade hours | 0 to 24 | 9 to 17 | +4 | +36 |
+| Vent clear area | 3.375 m² | 2.25 m² | +3 | −13 |
+| Vent shut below outdoor | no limit | 5 °C | +3 | −3 |
+| Barrels | 8 | 6 | +2 | +32 |
+
+- **The vent season matters far more than anything else.** The tutorial's June to September vent leaves 459 more hot or cold hours than a year-round one. Hot sun comes much earlier than June in a glazed sunspace.
+- **Shade and barrels fine-tune.** A darker shade and a longer shade day each remove a handful of hours; more barrels remove a few more, and both lower the Studio's energy too.
+- **The exchange is about energy, not plant hours.** It changes hot and cold hours by none, but switching it off costs 499 kWh.
+- **The vent is temperature-controlled, so a year-round season is safe.** It opens only above 28 °C, so it does not chill the plants in winter: there are 9 hours below 5 °C, against 10 in the tutorial.
+
+The full ranking, with every input, is in `web/data/models/studio-01-optimized.json`.
+
+## How it was found
+
+A coordinate-descent search: start from the tutorial inputs, try every allowed value of one input while the others stay fixed, keep the best, and move on to the next input. That was repeated for 3 full rounds (the third changed nothing), then a small grid around the best point checked one step either side of the shade control, barrels, vent threshold and shade transmittance (24 points). Each point is one annual EnergyPlus run of the full model with the Performance Report. In all, **119 simulations** were run, each cached by a hash of its settings and logged in `tools/models/optimize-log.csv`.
+
+To search again, for another climate or another building:
+
+```
+python tools/models/optimize.py --openstudio PATH/openstudio.exe --epw YOUR.epw --out SCRATCH_DIR --json YOUR.json --log YOUR.csv
+```
+
+Use an empty scratch folder; a rerun with the same inputs costs nothing.
+
+## Honest limits
+
+- **One building, one weather year.** These numbers are for Studio 01 with a typical year (TMYx 2011 to 2025) for Rasht. Another climate, orientation or building will give other numbers; rerun the search rather than copying the table.
+- **Lumped models.** Barrels are equivalent internal mass, the exchange is a fixed flow, and the vent is an equivalent opening. See [Validation and limits](/docs/validation).
+- **The goal is a choice.** Counting only hours outside 5 to 35 °C says nothing about yield, humidity or the comfort of the Studio's occupants. The shade, vent and exchange values are limited to the lists in the search, so a better value between them may exist.
+- **More barrels need floor space and structure.** Eight 200 L barrels weigh 1.6 tonnes of water and use part of the Sunspace floor.

@@ -3,10 +3,12 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import type { HoverInfo, ModelData, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
-import { transferPlan } from "./model-xfer";
+import { NumbersPanel, PartSwitches, ProfileSwitch } from "./model-panel";
+import { allOn, LAB, NONE, same, sceneProfile, type PartKey } from "./model-scenarios";
+import type { HoverInfo, ModelData, PartId, PartsState, ProfileId, SceneHandle, ScenarioData, Season, ViewerLabels } from "./model-types";
+import { barrelSlots, transferPlan } from "./model-xfer";
 
-export type { ModelData, ModelSurface, ViewerLabels, PartId } from "./model-types";
+export type { ModelData, ModelSurface, ViewerLabels, PartId, ScenarioData, ScenarioLabels } from "./model-types";
 
 type Vec = [number, number, number];
 type Face = { key: string; pts: Vec[]; style: React.CSSProperties; opacity: number; bias: number };
@@ -37,7 +39,7 @@ function normal(pts: Vec[]): Vec {
  * south-east. It fills the frame until the 3D chunk has loaded, and stays as the
  * fallback when WebGL is not available.
  */
-function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: boolean; roof: boolean; exchange: boolean }) {
+function Placeholder({ model, parts, roof, season, barrels }: { model: ModelData; parts: PartsState; roof: boolean; season: Season; barrels: { count: number; diameterM: number; liters: number } }) {
   const sunZone = model.zones.find((z) => !z.conditioned)?.name ?? model.zones[0]?.name;
   const faces = useMemo(() => {
     const list: Face[] = [];
@@ -63,15 +65,17 @@ function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: bo
         opacity: glass ? 0.55 : 1,
         bias: sub ? -0.02 : 0,
       });
-      if (lab && s.kind === "FixedWindow" && sun) {
+      if (parts.shade && s.kind === "FixedWindow" && sun) {
         const n = normal(s.points);
-        list.push({
-          key: `${s.name}-shade`,
-          pts: s.points.map(([x, y, z]) => [x + n[0] * 0.2, y + n[1] * 0.2, z] as Vec),
-          style: { fill: "url(#ph-screen)", stroke: mix(40, FG, "transparent") },
-          opacity: 0.95,
-          bias: -0.05,
-        });
+        // The fabric is down in summer only; in winter just the cassette at the head shows.
+        if (season === "summer")
+          list.push({
+            key: `${s.name}-shade`,
+            pts: s.points.map(([x, y, z]) => [x + n[0] * 0.2, y + n[1] * 0.2, z] as Vec),
+            style: { fill: "url(#ph-screen)", stroke: mix(40, FG, "transparent") },
+            opacity: 0.95,
+            bias: -0.05,
+          });
         const zTop = Math.max(...s.points.map((p) => p[2]));
         const head = s.points.filter((p) => Math.abs(p[2] - zTop) < 1e-6);
         if (head.length >= 2) {
@@ -87,7 +91,7 @@ function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: bo
         }
       }
     }
-    const plan = lab && exchange ? transferPlan(model) : null;
+    const plan = parts.exchange ? transferPlan(model) : null;
     if (plan) {
       for (const [i, q] of plan.openings.entries()) {
         const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
@@ -101,17 +105,16 @@ function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: bo
         });
       }
     }
-    if (lab) {
+    if (parts.barrels) {
       const floor = model.surfaces.find((s) => s.kind === "Floor" && s.zone === sunZone);
       if (floor) {
         const xs = floor.points.map((p) => p[0]);
         const ys = floor.points.map((p) => p[1]);
         const [x0, x1, y1] = [Math.min(...xs), Math.max(...xs), Math.max(...ys)];
-        const r = 0.29;
-        const h = 0.2 / (Math.PI * r * r);
-        for (let i = 0; i < 4; i++) {
-          const cx = x0 + ((i + 1) * (x1 - x0)) / 5;
-          const cy = y1 - r - 0.1;
+        const r = barrels.diameterM / 2;
+        const h = barrels.liters / 1000 / (Math.PI * r * r);
+        const slots = barrelSlots(x0, x1, y1, barrels.count, barrels.diameterM, transferPlan(model));
+        for (const [i, [cx, cy]] of slots.entries()) {
           const n = 12;
           const ring = (z: number) => Array.from({ length: n }, (_, k) => [cx + r * Math.cos((2 * Math.PI * k) / n), cy + r * Math.sin((2 * Math.PI * k) / n), z] as Vec);
           const [bot, top] = [ring(0), ring(h)];
@@ -122,7 +125,7 @@ function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: bo
       }
     }
     return list;
-  }, [model, lab, roof, sunZone, exchange]);
+  }, [model, parts, roof, sunZone, season, barrels]);
 
   const all = model.surfaces.flatMap((s) => s.points);
   const range = (i: number) => [Math.min(...all.map((p) => p[i] as number)), Math.max(...all.map((p) => p[i] as number))] as const;
@@ -169,8 +172,42 @@ type Tip = { part: PartId };
  * what the measures add: barrels rise, an exterior roller screen unrolls over the
  * fixed glass and the vent swings open.
  */
-export function ModelViewer({ model, labels, product = true, exchange = false }: { model: ModelData; labels: ViewerLabels; product?: boolean; exchange?: boolean }) {
+export function ModelViewer({
+  model,
+  labels,
+  product = true,
+  exchange = false,
+  scenarios,
+  optimized,
+  compact = false,
+}: {
+  model: ModelData;
+  labels: ViewerLabels;
+  product?: boolean;
+  exchange?: boolean;
+  scenarios?: ScenarioData;
+  /** The same combinations at the tuned settings; adds the Optimized preset and the settings switch. */
+  optimized?: ScenarioData;
+  compact?: boolean;
+}) {
+  const sc = scenarios && labels.sc ? labels.sc : null;
+  const [profile, setProfile] = useState<ProfileId>("tutorial");
+  const opt = sc && optimized ? optimized : undefined;
+  const active = opt && profile === "optimized" ? opt : scenarios;
+  const isOpt = active === opt && !!opt;
   const [withLab, setWithLab] = useState(product);
+  const [switches, setSwitches] = useState<PartsState>(product ? LAB : NONE);
+  // With scenario data every part has its own switch; without it, one button turns them all on.
+  const parts = useMemo<PartsState>(() => (sc ? switches : { barrels: withLab, shade: withLab, vent: withLab, exchange: withLab && exchange }), [sc, switches, withLab, exchange]);
+  // The scene builds as many barrels as any profile shows; the profile decides how many stand.
+  const barrelMax = useMemo(() => {
+    const b = scenarios?.parts.barrels;
+    const most = Math.max(b?.count ?? 4, opt?.parts.barrels.count ?? 0);
+    return b ? { count: most, diameterM: b.diameter_m, liters: b.liters_each } : { count: 4, diameterM: 0.58, liters: 200 };
+  }, [scenarios, opt]);
+  const scene = useMemo(() => (active ? sceneProfile(active) : undefined), [active]);
+  const barrelSpec = useMemo(() => (scene ? { ...barrelMax, count: scene.barrels } : barrelMax), [barrelMax, scene]);
+  const barrelsText = isOpt ? (labels.barrelsOptimized?.label ?? labels.barrels) : labels.barrels;
   const [roof, setRoof] = useState(false);
   const [season, setSeason] = useState<Season>("winter");
   const [ready, setReady] = useState(false);
@@ -181,8 +218,8 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
   const tipEl = useRef<HTMLDivElement>(null);
   const tipPos = useRef({ x: 0, y: 0 });
   const handle = useRef<SceneHandle | null>(null);
-  const latest = useRef({ withLab, roof, season });
-  latest.current = { withLab, roof, season };
+  const latest = useRef({ parts, roof, season, scene, barrelsText });
+  latest.current = { parts, roof, season, scene, barrelsText };
 
   const placeTip = useCallback(() => {
     const el = tipEl.current;
@@ -217,7 +254,10 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
           labelLayer: lay,
           model,
           labels,
-          lab: latest.current.withLab,
+          parts: latest.current.parts,
+          barrels: barrelMax,
+          profile: latest.current.scene,
+          barrelsLabel: latest.current.barrelsText,
           roof: latest.current.roof,
           season: latest.current.season,
           exchange,
@@ -260,9 +300,12 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
       handle.current = null;
       setReady(false);
     };
-  }, [model, labels, placeTip, exchange]);
+  }, [model, labels, placeTip, exchange, barrelMax]);
 
-  useEffect(() => handle.current?.setLab(withLab), [withLab, ready]);
+  useEffect(() => handle.current?.setParts(parts), [parts, ready]);
+  useEffect(() => {
+    if (scene) handle.current?.setProfile(scene, barrelsText);
+  }, [scene, barrelsText, ready]);
   useEffect(() => handle.current?.setRoof(roof), [roof, ready]);
   useEffect(() => handle.current?.setSeason(season), [season, ready]);
   useLayoutEffect(() => {
@@ -274,7 +317,7 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
   const hasGlass = model.surfaces.some((s) => s.kind.includes("Window") && s.kind !== "OperableWindow");
   const hasShade = model.surfaces.some((s) => s.kind === "FixedWindow" && s.zone === sunZone);
   const hasTransfer = useMemo(() => exchange && transferPlan(model) !== null, [model, exchange]);
-  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, withLab && hasTransfer ? "transfer" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
+  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, parts.barrels ? "barrels" : null, parts.shade && hasShade ? "shade" : null, parts.exchange && hasTransfer ? "transfer" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
 
   // Chips and zone cells drive the same highlight and tooltip as hovering the 3D parts.
   const show = (part: PartId) => {
@@ -305,10 +348,16 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
       return { name: labels.zones[name] ?? name, desc: z ? `${z.floor_area_m2} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
     }
     if (tip.part === "sun") return season === "summer" ? labels.parts.sunSummer : labels.parts.sun;
+    if (tip.part === "barrels" && isOpt && labels.barrelsOptimized) return { name: labels.parts.barrels.name, desc: labels.barrelsOptimized.desc };
     return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
   })();
 
   const caption = !withLab ? labels.captions.drawn : season === "summer" ? labels.captions.summer : hasTransfer ? labels.captions.winterExchange : labels.captions.winter;
+  const isDrawn = same(parts, NONE);
+  const isLab = same(parts, LAB) && !isOpt;
+  const isBest = isOpt && same(parts, allOn(exchange));
+  const toggle = (k: PartKey) => setSwitches((p) => ({ ...p, [k]: !p[k] }));
+  const ventName = labels.parts.vent.name;
 
   const seg = (active: boolean) =>
     cn(
@@ -322,14 +371,39 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
     <figure className="not-prose overflow-hidden rounded-2xl border border-fd-border bg-fd-card" aria-label={labels.figure} dir={labels.dir}>
       <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
         <span className="text-sm font-medium">{labels.title}</span>
-        <div role="radiogroup" aria-label={labels.title} className="ms-auto inline-flex rounded-lg bg-fd-muted/70 p-0.5">
-          <button type="button" role="radio" aria-checked={!withLab} className={seg(!withLab)} onClick={() => setWithLab(false)}>
+        <div role="radiogroup" aria-label={labels.title} className="ms-auto inline-flex max-w-full flex-wrap rounded-lg bg-fd-muted/70 p-0.5">
+          <button type="button" role="radio" aria-checked={sc ? isDrawn : !withLab} className={seg(sc ? isDrawn : !withLab)} onClick={() => (sc ? setSwitches(NONE) : setWithLab(false))}>
             {labels.without}
           </button>
-          <button type="button" role="radio" aria-checked={withLab} className={seg(withLab)} onClick={() => setWithLab(true)}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={sc ? isLab : withLab}
+            className={seg(sc ? isLab : withLab)}
+            onClick={() => {
+              if (!sc) return setWithLab(true);
+              setProfile("tutorial");
+              setSwitches(LAB);
+            }}
+          >
             {labels.with}
           </button>
+          {opt && sc ? (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={isBest}
+              className={seg(isBest)}
+              onClick={() => {
+                setProfile("optimized");
+                setSwitches(allOn(exchange));
+              }}
+            >
+              {sc.presets.optimized}
+            </button>
+          ) : null}
         </div>
+        {sc && !isDrawn && !isLab && !isBest ? <span className="text-xs text-fd-muted-foreground">{sc.presets.custom}</span> : null}
         <div role="radiogroup" aria-label={labels.season.label} className="inline-flex rounded-lg bg-fd-muted/70 p-0.5">
           <button type="button" role="radio" aria-checked={season === "winter"} className={seg(season === "winter")} onClick={() => setSeason("winter")}>
             {labels.season.winter}
@@ -343,6 +417,9 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
         </button>
       </div>
 
+      {sc && opt && !compact ? <ProfileSwitch profile={profile} onChange={setProfile} labels={sc} /> : null}
+      {sc ? <PartSwitches parts={parts} onToggle={toggle} labels={sc} exchange={exchange} /> : null}
+
       <div
         ref={stage}
         dir="ltr"
@@ -353,7 +430,7 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
         className="relative h-[clamp(320px,56vw,540px)] w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset"
       >
         <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
-          <Placeholder model={model} lab={withLab} roof={roof} exchange={exchange} />
+          <Placeholder model={model} parts={parts} roof={roof} season={season} barrels={barrelSpec} />
         </div>
         <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
         {tip && tipText ? (
@@ -400,6 +477,11 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
             ))}
           </div>
         ) : null}
+        {sc && scenarios ? (
+          <div className="border-b border-fd-border">
+            <NumbersPanel data={active ?? scenarios} tutorial={isOpt ? scenarios : undefined} model={model} parts={parts} season={season} labels={sc} exchange={exchange} ventName={ventName} compact={compact} />
+          </div>
+        ) : null}
         <div className="grid grid-cols-2 gap-px bg-fd-border sm:grid-cols-4">
           {model.zones.map((z) => (
             <div key={z.name} tabIndex={ready ? 0 : undefined} className="bg-fd-card px-3 py-2 outline-none focus-visible:bg-fd-muted/60" {...(ready ? hoverProps(`zone:${z.name}`) : {})}>
@@ -410,7 +492,7 @@ export function ModelViewer({ model, labels, product = true, exchange = false }:
             </div>
           ))}
         </div>
-        {caption ? (
+        {caption && !sc ? (
           <p className="border-t border-fd-border px-3 py-2 leading-relaxed text-fd-muted-foreground" aria-live="polite">
             {caption}
           </p>
