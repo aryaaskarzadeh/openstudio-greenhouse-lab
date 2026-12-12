@@ -219,4 +219,55 @@ raise 'Vent guard twice' unless apply_measure(vent,xm,vopts.merge('keep_heat_for
 raise 'Vent guard not removed' unless apply_measure(vent,xm,vopts) && guard_count.call(xm)==[0,0,0,0] && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized && xm.getScheduleConstants.none?{|q|q.nameString.end_with?('Minimum Indoor Temperature')}
 raise 'Bad room need accepted' if apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>40.0))
 raise 'Argument count changed' unless retrofit.arguments(xm).size==28 && vent.arguments(xm).size==16
+# Automatic shade data in the report: hourly mean of the shade-on fraction, and the output request.
+shade_report=GreenhousePerformanceReport.new
+FakeSeries=Struct.new(:vals){def empty?; false; end; def get; self; end; def values; vals; end}
+class FakeSql
+  def initialize(series) @series=series end
+  def availableKeyValues(env,freq,name) name=='Surface Shading Device Is On Time Fraction' && freq=='Hourly' ? @series.keys : [] end
+  def timeSeries(env,freq,name,key) @series.key?(key) ? FakeSeries.new(@series[key]) : Struct.new(:x){def empty?; true; end}.new end
+end
+nan=Float::NAN
+fake=FakeSql.new('WIN A'=>[0.0,1.0,0.5,nan],'WIN B'=>[1.0,1.0,nan,nan],'WIN SHORT'=>[1.0,1.0])
+got=shade_report.shade_on(fake,'RUN',['win a','Win B'],4)
+raise "Shade average wrong: #{got}" unless got==[0.5,1.0,0.5,nil]
+raise 'Shade key match not case-insensitive' unless shade_report.shade_on(fake,'RUN',['WIN a'],4)==[0.0,1.0,0.5,nil]
+raise 'Wrong-length shade series used' unless shade_report.shade_on(fake,'RUN',['win short','win a'],4)==[0.0,1.0,0.5,nil] && shade_report.shade_on(fake,'RUN',['win short'],4).nil?
+raise 'Missing shade keys not nil' unless shade_report.shade_on(fake,'RUN',['nowhere'],4).nil? && shade_report.shade_on(fake,'RUN',[],4).nil? && shade_report.shade_on(FakeSql.new({}),'RUN',['win a'],4).nil?
+raise 'setLastOpenStudioModel missing' unless OpenStudio::Measure::OSRunner.instance_methods.include?(:setLastOpenStudioModel)
+shade_requests=lambda do |mm|
+  rr=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
+  rr.setLastOpenStudioModel(mm)
+  v=shade_report.energyPlusOutputRequests(rr,OpenStudio::Measure.convertOSArgumentVectorToMap(shade_report.arguments)).to_a
+  rr.reset # restore the captured streams in order, as apply_measure does
+  v.select{|o|o.to_s.include?('Surface Shading Device Is On Time Fraction')}
+end
+sm,_,s_sun,_=pair_model
+raise 'Shade output requested without the automatic shade' unless shade_requests.call(sm).empty?
+raise 'Schedule shade requested shade output' unless apply_measure(retrofit,sm,{'sunspace_zone'=>s_sun.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'schedule'}) && shade_requests.call(sm).empty?
+raise 'Automatic shade failed for report' unless apply_measure(retrofit,sm,{'sunspace_zone'=>s_sun.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic'})
+shade_out=shade_requests.call(sm)
+raise "Shade output request wrong: #{shade_out.size}" unless shade_out.size==1 && shade_out.first.iddObject.name=='Output:Variable' && shade_out.first.to_s.include?('Hourly')
 puts 'PASS: automatic EMS shade and vent guard, all-year seasons, winter exchange, dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'
+# Report limits: only finite and in order are required (saved workflows used 100 C to switch
+# the overheating count off); a value outside -50..80 C only warns. No SQL here, so the run
+# stops later with the missing-results error, after the limits were checked.
+def report_messages(values)
+  report=GreenhousePerformanceReport.new
+  runner=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
+  args=OpenStudio::Measure.convertOSArgumentVectorToMap(report.arguments)
+  values.each{|id,v| x=args[id].clone; raise "Cannot set #{id}" unless x.setValue(v); args[id]=x}
+  report.run(runner,args)
+  out=[runner.result.errors.map(&:logMessage),runner.result.warnings.map(&:logMessage)]
+  runner.reset # restore the captured streams in order, as apply_measure does
+  out
+end
+errors,warnings=report_messages('maximum_c'=>100.0)
+raise "High upper limit rejected: #{errors}" if errors.any?{|e|e.include?('Greenhouse limits')}
+raise "No range warning: #{warnings}" unless warnings.any?{|w|w.include?('outside the usual -50 to 80')}
+raise "Missing-results error expected: #{errors}" unless errors.any?{|e|e.include?('SQL results not found')}
+errors,=report_messages('minimum_c'=>40.0,'maximum_c'=>35.0)
+raise "Reversed limits accepted: #{errors}" unless errors.any?{|e|e.include?('Greenhouse limits: the lower limit (40.0 °C)')}
+errors,warnings=report_messages({})
+raise "Default limits warned: #{warnings}" if warnings.any?{|w|w.include?('outside the usual')}
+puts 'PASS: report limits keep the old rule (finite, in order) and only warn outside -50 to 80 C'
