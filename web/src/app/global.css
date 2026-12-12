@@ -197,3 +197,9 @@
     animation-delay: 0s !important;
   }
 }
+
+/* Let long inline code wrap on narrow screens; code blocks keep scrolling. */
+:not(pre) > code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

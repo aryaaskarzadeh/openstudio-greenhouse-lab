@@ -75,9 +75,9 @@ const typeTone: Record<string, string> = {
 
 function Chip({ label, children, tone = "muted" }: { label: string; children: React.ReactNode; tone?: "muted" | "primary" }) {
   return (
-    <span className="inline-flex items-center overflow-hidden rounded-md border border-fd-border text-xs">
+    <span className="inline-flex max-w-full items-center overflow-hidden rounded-md border border-fd-border text-xs">
       <span className="bg-fd-muted/60 px-1.5 py-0.5 text-fd-muted-foreground">{label}</span>
-      <span dir="ltr" className={cn("px-1.5 py-0.5 font-mono text-[0.8125rem]", tone === "primary" ? "bg-fd-primary/10 text-fd-primary" : "bg-fd-background text-fd-foreground")}>
+      <span dir="ltr" className={cn("min-w-0 px-1.5 py-0.5 font-mono text-[0.8125rem] [overflow-wrap:anywhere] [word-break:break-word]", tone === "primary" ? "bg-fd-primary/10 text-fd-primary" : "bg-fd-background text-fd-foreground")}>
         {children}
       </span>
     </span>
