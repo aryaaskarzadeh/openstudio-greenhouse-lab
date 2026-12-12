@@ -118,7 +118,7 @@ function Cell({ row, L, drawn }: { row: Row; L: ScenarioLabels; drawn: boolean }
           <>
             <Arrow aria-hidden className="size-3" />
             <span>
-              <bdi dir="ltr">{fmtNum(row.delta, def.decimals, fa, true)}</bdi> <bdi dir={def.unit === "h" ? undefined : "ltr"}>{unit}</bdi>
+              <bdi dir="ltr">{row.trivial ? "≈ " : ""}{fmtNum(row.delta, def.decimals, fa, true)}</bdi> <bdi dir={def.unit === "h" ? undefined : "ltr"}>{unit}</bdi>
             </span>
             <span className="sr-only">{L.panel.vsDrawn}</span>
           </>
@@ -192,8 +192,8 @@ export function NumbersPanel({
         </div>
         {defs.map((def) => (
           <Fragment3 key={def.id} label={label(def.id)}>
-            <Cell row={rowFor(def, seasonNow, base[season])} L={L} drawn={drawn} />
-            <Cell row={rowFor(def, yearNow, base.year)} L={L} drawn={drawn} />
+            <Cell row={rowFor(def, seasonNow, base[season], season)} L={L} drawn={drawn} />
+            <Cell row={rowFor(def, yearNow, base.year, "year")} L={L} drawn={drawn} />
           </Fragment3>
         ))}
       </div>
