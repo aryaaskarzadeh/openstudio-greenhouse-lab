@@ -41,11 +41,25 @@ class LauncherSource(unittest.TestCase):
 
 @unittest.skipUnless((ROOT / "tools/releases").is_dir(), "tools/ is not in this bundle")
 class IconAndVersion(unittest.TestCase):
+    @staticmethod
+    def entries(ico):
+        """[(size, decoded RGBA rows)] of an ICO that holds PNG images."""
+        make_icon = load("tools/releases/make_icon.py", "make_icon")
+        count = int.from_bytes(ico[4:6], "little")
+        out = []
+        for i in range(count):
+            e = ico[6 + 16 * i:22 + 16 * i]
+            size, offset = int.from_bytes(e[8:12], "little"), int.from_bytes(e[12:16], "little")
+            w, h, rows = make_icon.decode_png(ico[offset:offset + size])
+            out.append((e[0] or 256, w, h, [bytes(r) for r in rows]))
+        return out
+
     def test_committed_icon_is_what_the_script_makes(self):
+        # The pixels must match. The PNG bytes can differ between zlib builds (Linux and Windows), so they are not compared.
         make_icon = load("tools/releases/make_icon.py", "make_icon")
         width, height, rows = make_icon.decode_png((ROOT / "brand/logo-512.png").read_bytes())
         pngs = [(s, make_icon.encode_png(make_icon.resample(rows, width, height, s), s)) for s in make_icon.SIZES]
-        self.assertEqual((ROOT / "brand/greenhouse-lab.ico").read_bytes(), make_icon.build_ico(pngs))
+        self.assertEqual(self.entries((ROOT / "brand/greenhouse-lab.ico").read_bytes()), self.entries(make_icon.build_ico(pngs)))
 
     def test_icon_has_the_standard_sizes(self):
         data = (ROOT / "brand/greenhouse-lab.ico").read_bytes()

@@ -191,6 +191,7 @@ class NetworkPathTests(ApiBase):
                 "'" + BS * 2 + 'srv' + BS + 'share' + "'", '/' + BS + 'srv' + BS + 'share', BS + '/srv/share', '//srv/share/a.csv',
                 '  "  ' + BS * 2 + 'srv' + BS + 'x"  ', BS * 2 + '?' + BS + 'UNC' + BS + 'srv' + BS + 'share', BS * 2 + '.' + BS + 'pipe' + BS + 'x']
 
+    @unittest.skipUnless(os.name == 'nt', 'UNC syntax exists only on Windows')
     def test_every_variant_is_refused_by_open_path_and_settings(self):
         for raw in self.variants():
             for kind in ('results', 'model', 'weather', 'study'):
@@ -213,9 +214,20 @@ class NetworkPathTests(ApiBase):
             with self.assertRaises(UserError):
                 safepath.local_path(os.environ['SystemRoot'])
 
+    @unittest.skipUnless(os.name == 'nt', 'UNC syntax exists only on Windows')
     def test_results_dir_is_not_created_for_a_network_path(self):
         self.assertEqual(self.call('/api/settings', {'results_dir': self.variants()[0]})[0], 400)
         self.assertEqual(self.state.folder, (self.root / 'results').resolve())
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX rule')
+    def test_posix_double_slash_is_just_a_local_path(self):
+        # Decision: off Windows there is no UNC, so //srv/share is an ordinary (here missing) local path, not a network path.
+        self.assertFalse(safepath.looks_remote('//srv/share/a.csv'))
+        self.assertFalse(safepath.looks_remote(BS * 2 + 'srv' + BS + 'share'))
+        with self.assertRaises(UserError) as e:
+            safepath.local_path('//srv/share/a.csv')
+        self.assertNotIn('Network', str(e.exception))   # refused only because it does not exist
+        self.assertEqual(self.call('/api/open-path', {'kind': 'results', 'path': '//srv/share/a.csv'})[0], 400)
 
     def test_local_paths_with_quotes_and_spaces_still_work(self):
         f = self.root / 'a b.csv'
@@ -249,10 +261,11 @@ class SmallFixes(ApiBase):
         for bad in ('https://evil.example/x', 'http://github.com/aryaaskarzadeh/x', 'javascript:alert(1)', 'https://github.com.evil.example/aryaaskarzadeh/'):
             self.assertEqual(appwin.check_for_updates(lambda: {'tag_name': 'v9', 'html_url': bad})['url'], '')
 
+    @unittest.skipUnless(os.name == 'nt', 'Windows shortcuts')
     def test_powershell_is_called_by_absolute_path(self):
-        with mock.patch('subprocess.run') as run, mock.patch.object(appwin.os, 'name', 'nt'):
+        with mock.patch('subprocess.run') as run:
             run.return_value = mock.Mock(returncode=0, stdout='C:/x.lnk', stderr='')
-            with mock.patch.object(appwin, 'shortcut_target', return_value=('a', '', 'b', 'c')), mock.patch.object(appwin.subprocess, 'CREATE_NO_WINDOW', 0, create=True):
+            with mock.patch.object(appwin, 'shortcut_target', return_value=('a', '', 'b', 'c')):
                 appwin.create_shortcut('desktop')
             exe = run.call_args[0][0][0]
             self.assertTrue(Path(exe).is_absolute() and exe.lower().endswith('powershell.exe'))
