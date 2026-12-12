@@ -75,6 +75,21 @@ raise 'Invalid shading date accepted' if apply_measure(retrofit,m,opts.merge('su
 raise 'Day shade failed' unless apply_measure(retrofit,m,opts)
 profile=m.getShadingControls.first.schedule.get.to_ScheduleRuleset.get.scheduleRules.first.daySchedule
 raise 'Day shade profile incorrect' unless profile.values.to_a==[0,1,0] && profile.times.map(&:totalHours)==[9,17,24]
+# Temperature-controlled shade.
+raise 'Default shade control changed' unless m.getShadingControls.first.shadingControlType=='OnIfScheduleAllows' && !m.getShadingControls.first.setpoint.is_initialized
+raise 'Temperature shade failed' unless apply_measure(retrofit,m,opts.merge('shade_control'=>'temperature','shade_setpoint_c'=>28.0))
+tc=m.getShadingControls.first
+raise 'Temperature shade type wrong' unless tc.shadingControlType=='OnIfHighZoneAirTemperature'
+raise 'Temperature shade setpoint wrong' unless tc.setpoint.is_initialized && (tc.setpoint.get-28.0).abs<1e-9
+raise 'Temperature shade schedule missing' unless tc.schedule.is_initialized && tc.schedule.get.to_ScheduleRuleset.get.scheduleRules.first.daySchedule.values.to_a==[0,1,0]
+idf=OpenStudio::EnergyPlus::ForwardTranslator.new.translateModel(m)
+wsc=idf.getObjectsByType('WindowShadingControl'.to_IddObjectType).first
+raise 'IDF shading type wrong' unless wsc.getString(5).get=='OnIfHighZoneAirTemperature' && wsc.getString(8).get=='Yes' && (wsc.getString(7).get.to_f-28.0).abs<1e-9
+raise 'IDF shade schedule wrong' unless wsc.getString(6).get==tc.schedule.get.nameString
+raise 'Shade control reset failed' unless apply_measure(retrofit,m,opts) && m.getShadingControls.first.shadingControlType=='OnIfScheduleAllows' && !m.getShadingControls.first.setpoint.is_initialized
+raise 'Bad shade setpoint accepted' if apply_measure(retrofit,m,opts.merge('shade_control'=>'temperature','shade_setpoint_c'=>50.0))
+raise 'Low shade setpoint accepted' if apply_measure(retrofit,m,opts.merge('shade_control'=>'temperature','shade_setpoint_c'=>10.0))
+raise 'Bad shade control accepted' if (apply_measure(retrofit,m,opts.merge('shade_control'=>'sensor')) rescue false)
 # Winter air exchange between the sunspace and its adjoining zone.
 def pair_model
   mm=OpenStudio::Model::Model.new
@@ -126,5 +141,5 @@ solo=OpenStudio::Model::Model.new
 sp=OpenStudio::Model::Space.fromFloorPrint(OpenStudio::Point3dVector.new.tap{|v|[[0,0,0],[0,3,0],[3,3,0],[3,0,0]].each{|q|v<<OpenStudio::Point3d.new(*q)}},3,solo).get
 sz=OpenStudio::Model::ThermalZone.new(solo);sz.setName('Lonely');sp.setThermalZone(sz)
 raise 'Auto zone with no neighbour accepted' if apply_measure(retrofit,solo,{'sunspace_zone'=>'Lonely','mass_type'=>'none','winter_exchange'=>true})
-raise 'Argument count changed' unless retrofit.arguments(xm).size==21
+raise 'Argument count changed' unless retrofit.arguments(xm).size==23
 puts 'PASS: winter exchange, dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'

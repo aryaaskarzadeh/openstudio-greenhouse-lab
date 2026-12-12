@@ -53,30 +53,37 @@ REPORT = {"minimum_c": 5.0, "maximum_c": 35.0, "focus_zone": "Sunspace",
           "plant_minimum_c": 10.0, "plant_maximum_c": 30.0, "report_language": "English"}
 
 
+# The four parts' arguments together. optimize.py passes its own settings dict of the same shape.
+TUTORIAL = {"barrels": MASS, "shade": SHADE, "vent": VENT, "exchange": EXCHANGE}
+
+
 def keys():
     return ["b%ds%dv%dx%d" % c for c in itertools.product((0, 1), repeat=4)]
 
 
-def steps(key):
+def steps(key, settings=None):
+    """Measure steps for one on/off key. `settings` (default: the tutorial) holds the
+    measure arguments of each part; a part that is off in `key` is simply left out."""
+    cfg = settings or TUTORIAL
     b, s, v, x = (int(key[i]) for i in (1, 3, 5, 7))
     out = []
     if b or s or x:
         args = {"sunspace_zone": "Sunspace", "replace_existing": False}
-        args.update(MASS)
+        args.update(cfg["barrels"])
         if not b:
             args["mass_type"] = "none"  # the measure adds no toolkit mass at all
-        args.update(SHADE)
+        args.update(cfg["shade"])
         args["seasonal_shade"] = bool(s)
-        args.update(EXCHANGE)
+        args.update(cfg["exchange"])
         args["winter_exchange"] = bool(x)
         out.append({"measure_dir_name": "persian_sunspace_retrofit", "arguments": args})
     if v:
-        out.append({"measure_dir_name": "greenhouse_window_control", "arguments": dict(VENT)})
+        out.append({"measure_dir_name": "greenhouse_window_control", "arguments": dict(cfg["vent"])})
     out.append({"measure_dir_name": "greenhouse_performance_report", "arguments": dict(REPORT)})
     return out
 
 
-def run_one(cli, epw, folder, key, reuse):
+def run_one(cli, epw, folder, key, reuse, settings=None):
     folder.mkdir(parents=True, exist_ok=True)
     osw = folder / "workflow.osw"
     sql = folder / "run" / "eplusout.sql"
@@ -84,7 +91,7 @@ def run_one(cli, epw, folder, key, reuse):
         return key, sql
     osw.write_text(json.dumps({"seed_file": str(SEED), "weather_file": str(epw),
                                "measure_paths": [str(ROOT / "measures")],
-                               "steps": steps(key)}, indent=2), encoding="utf-8")
+                               "steps": steps(key, settings)}, indent=2), encoding="utf-8")
     with open(folder / "run.log", "w", encoding="utf-8") as log:
         done = subprocess.run([str(cli), "run", "-w", str(osw)], stdout=log,
                               stderr=subprocess.STDOUT, timeout=3600, check=False)
@@ -161,6 +168,27 @@ def rounded(block):
     return out
 
 
+def parts_block(cfg, glass_m2):
+    """The `parts` object of the scenario JSON files, from a settings dict."""
+    m, sh, v, e = cfg["barrels"], cfg["shade"], cfg["vent"], cfg["exchange"]
+    shade = {"glass_m2": round(glass_m2 + 1e-6, 1), "transmittance": sh["solar_transmittance"],
+             "reflectance": sh["solar_reflectance"], "start": sh["summer_start"], "end": sh["summer_end"],
+             "hours": [sh["shade_start_hour"], sh["shade_end_hour"]]}
+    if sh.get("shade_control", "schedule") != "schedule":
+        shade.update(control=sh["shade_control"], setpoint_c=sh["shade_setpoint_c"])
+    return {
+        "barrels": {"count": m["count"], "liters_each": m["liters_each"], "diameter_m": m["diameter_m"],
+                    "material": m["mass_type"], "water_mixing": m["water_mixing"]},
+        "shade": shade,
+        "vent": {"window": v["window"], "area_m2": v["clear_area_m2"], "open_fraction": v["fraction"],
+                 "threshold_c": v["threshold"], "delta_c": v["delta"], "height_m": v["height"],
+                 "wind_limit_ms": v["wind_limit"], "start": v["start_date"], "end": v["end_date"],
+                 "hours": [v["vent_start_hour"], v["vent_end_hour"]]},
+        "exchange": {"flow_m3s": e["exchange_flow_m3s"], "delta_c": e["exchange_delta_c"],
+                     "max_c": e["exchange_max_c"], "start": e["winter_start"], "end": e["winter_end"]},
+    }
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--openstudio", required=True)
@@ -199,24 +227,7 @@ def main():
         "engine": "OpenStudio 3.11 / EnergyPlus 25.2",
         "limits": {"high_c": HIGH_C, "low_c": LOW_C, "band_c": list(BAND_C)},
         "seasons": SEASONS,
-        "parts": {
-            "barrels": {"count": MASS["count"], "liters_each": MASS["liters_each"],
-                        "diameter_m": MASS["diameter_m"], "material": MASS["mass_type"],
-                        "water_mixing": MASS["water_mixing"]},
-            "shade": {"glass_m2": round(glass.pop() + 1e-6, 1), "transmittance": SHADE["solar_transmittance"],
-                      "reflectance": SHADE["solar_reflectance"], "start": SHADE["summer_start"],
-                      "end": SHADE["summer_end"],
-                      "hours": [SHADE["shade_start_hour"], SHADE["shade_end_hour"]]},
-            "vent": {"window": VENT["window"], "area_m2": VENT["clear_area_m2"],
-                     "open_fraction": VENT["fraction"], "threshold_c": VENT["threshold"],
-                     "delta_c": VENT["delta"], "height_m": VENT["height"],
-                     "wind_limit_ms": VENT["wind_limit"], "start": VENT["start_date"],
-                     "end": VENT["end_date"],
-                     "hours": [VENT["vent_start_hour"], VENT["vent_end_hour"]]},
-            "exchange": {"flow_m3s": EXCHANGE["exchange_flow_m3s"], "delta_c": EXCHANGE["exchange_delta_c"],
-                         "max_c": EXCHANGE["exchange_max_c"], "start": EXCHANGE["winter_start"],
-                         "end": EXCHANGE["winter_end"]},
-        },
+        "parts": parts_block(TUTORIAL, glass.pop()),
         "scenarios": {k: {s: rounded(b) for s, b in v.items()} for k, v in scenarios.items()},
     }
     path = Path(a.json)

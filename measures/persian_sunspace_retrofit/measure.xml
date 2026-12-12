@@ -3,13 +3,13 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>1bb7f4d0-03b2-4320-b8b3-eace6a72cb94</version_id>
-  <version_modified>2026-12-12T04:34:52Z</version_modified>
+  <version_id>69900074-3871-4e31-a595-e7e112a2316c</version_id>
+  <version_modified>2026-12-12T05:55:19Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
   <description>Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.</description>
-  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active only in the winter window and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.</modeler_description>
+  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. The seasonal shade can follow its season and hours only (default) or, with shade_control=temperature, also deploy only while the sunspace zone air is above shade_setpoint_c (EnergyPlus OnIfHighZoneAirTemperature, with the season and hours schedule as its availability). Fixed exterior glazing only; operable windows remain uncovered. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active only in the winter window and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.</modeler_description>
   <arguments>
     <argument>
       <name>sunspace_zone</name>
@@ -195,6 +195,34 @@
       <default_value>24</default_value>
     </argument>
     <argument>
+      <name>shade_control</name>
+      <display_name>Shade control</display_name>
+      <description>schedule (default) keeps the shade down on every hour of the season and hours set above. temperature lowers it only while the sunspace zone air is above the setpoint, and only inside that season and those hours.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>schedule</default_value>
+      <choices>
+        <choice>
+          <value>schedule</value>
+          <display_name>schedule</display_name>
+        </choice>
+        <choice>
+          <value>temperature</value>
+          <display_name>temperature</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>shade_setpoint_c</name>
+      <display_name>Shade deploys above zone air temperature (C)</display_name>
+      <description>Used only when shade control is temperature. The shade deploys while the sunspace zone air temperature is above this value, 15 to 45 C.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>27</default_value>
+    </argument>
+    <argument>
       <name>winter_exchange</name>
       <display_name>Exchange air with the adjoining zone in winter</display_name>
       <description>Off by default. On winter days, warm sunspace air flows to the adjoining zone through high openings and cooler room air returns through low openings. Modelled as two balanced ZoneMixing objects with a fixed flow.</description>
@@ -300,13 +328,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>5138AE1F</checksum>
+      <checksum>F64CF752</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>F5A468DE</checksum>
+      <checksum>DBCC3CDF</checksum>
     </file>
   </files>
 </measure>

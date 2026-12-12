@@ -9,8 +9,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { HoverInfo, ModelData, ModelSurface, PartId, PartsState, SceneHandle, Season, ViewerLabels } from "./model-types";
-import { surfaceKey, transferPlan } from "./model-xfer";
+import type { HoverInfo, ModelData, ModelSurface, PartId, PartsState, SceneHandle, SceneProfile, Season, ViewerLabels } from "./model-types";
+import { barrelSlots, surfaceKey, transferPlan } from "./model-xfer";
 
 type V = THREE.Vector3;
 const V3 = THREE.Vector3;
@@ -323,8 +323,12 @@ type Opts = {
   model: ModelData;
   labels: ViewerLabels;
   parts: PartsState;
-  /** The water barrels to draw (default 4 x 200 L, 0.58 m across). */
+  /** The water barrels to draw: `count` is the most any profile shows (default 4 x 200 L, 0.58 m across). */
   barrels?: { count: number; diameterM: number; liters: number };
+  /** The settings profile to start with (default: the tutorial's). */
+  profile?: SceneProfile;
+  /** The barrels' label text for that profile (default: labels.barrels). */
+  barrelsLabel?: string;
   roof: boolean;
   season: Season;
   /** Draw the optional winter exchange (transfer openings and air loops). */
@@ -759,8 +763,9 @@ export function createScene(o: Opts): SceneHandle {
 
   // Water barrels along the sunspace's back wall (count, size and volume come from the data).
   const barrelSpec = o.barrels ?? { count: 4, diameterM: 0.58, liters: 200 };
-  type Barrel = { group: THREE.Group; h: number };
+  type Barrel = { group: THREE.Group; h: number; present: number };
   const barrels: Barrel[] = [];
+  let barrelFloor: { x0: number; x1: number; y1: number; d: number } | null = null;
   const sunFloors = base.filter((s) => s.kind === "Floor" && s.zone === sunZone);
   if (sunFloors.length) {
     const fp = sunFloors.flatMap((s) => s.points);
@@ -770,9 +775,9 @@ export function createScene(o: Opts): SceneHandle {
     const r = barrelSpec.diameterM / 2;
     const h = barrelSpec.liters / 1000 / (Math.PI * r * r);
     const nBarrels = Math.max(1, Math.round(barrelSpec.count));
+    barrelFloor = { x0: bx0, x1: bx1, y1: by1, d: barrelSpec.diameterM };
     for (let i = 0; i < nBarrels; i++) {
       const g = new THREE.Group();
-      g.position.set(bx0 + ((i + 1) * (bx1 - bx0)) / (nBarrels + 1), 0, -(by1 - r - 0.1));
       const shell = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.98, h, 40, 1, true), shellMat);
       shell.position.y = h / 2;
       shell.renderOrder = 4;
@@ -802,10 +807,26 @@ export function createScene(o: Opts): SceneHandle {
       }
       g.visible = false;
       labGroup.add(g);
-      barrels.push({ group: g, h });
+      barrels.push({ group: g, h, present: 0 });
     }
     anchors.set("barrels", new V3((bx0 + bx1) / 2, h + 0.3, -(by1 - r - 0.1)));
   }
+
+  // The settings profile: how many barrels stand, how far the vent swings and how strong the exchange is.
+  const profile: SceneProfile = { ...(o.profile ?? { barrels: barrelSpec.count, ventFraction: 0.25, ventWinter: 0, flow: 0.15 }) };
+  /** Stand the first n barrels where the layout puts them (two rows from five up). */
+  const layoutBarrels = () => {
+    if (!barrelFloor) return;
+    const slots = barrelSlots(barrelFloor.x0, barrelFloor.x1, barrelFloor.y1, Math.min(profile.barrels, barrels.length), barrelFloor.d, plan);
+    for (let i = 0; i < slots.length && i < barrels.length; i++) {
+      const sl = slots[i] as [number, number];
+      (barrels[i] as Barrel).group.position.x = sl[0];
+      (barrels[i] as Barrel).group.position.z = -sl[1];
+    }
+  };
+  layoutBarrels();
+  for (const [i, b] of barrels.entries()) b.present = i < profile.barrels ? 1 : 0;
+  let barrelsLabel: { el: HTMLElement } | null = null;
 
   // Low raised planters along the inside of the south glass, so the sunspace reads as a greenhouse.
   const instanced: THREE.InstancedMesh[] = [];
@@ -915,8 +936,10 @@ export function createScene(o: Opts): SceneHandle {
   }
 
   // Airflow arrows (With mode): each path is a curve with a few chevrons running along it.
-  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number };
-  type FlowPath = { curve: THREE.CatmullRomCurve3; flows: Flow[]; kind: Season; cool: boolean; speed: number };
+  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial };
+  /** `calm` is how many chevrons show at the tutorial's flow; the rest (winter paths only) join at the stronger one. */
+  type FlowPath = { curve: THREE.CatmullRomCurve3; flows: Flow[]; kind: Season; cool: boolean; speed: number; calm: number };
+  const DENSE_FLOW = 0.3;
   const paths: FlowPath[] = [];
   const flowGroup = new THREE.Group();
   flowGroup.visible = false;
@@ -935,15 +958,16 @@ export function createScene(o: Opts): SceneHandle {
   const addPath = (pts: V[], kind: Season, cool: boolean, n: number, scale: number, speed = 0.2) => {
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
     const fl: Flow[] = [];
-    for (let i = 0; i < n; i++) {
+    const total = kind === "winter" ? Math.round(n * 1.5) : n;
+    for (let i = 0; i < total; i++) {
       const mat = new THREE.MeshBasicMaterial({ color: cool ? pal.cool : 0xff8a3d, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(chevGeo, mat);
       mesh.scale.setScalar(scale);
       mesh.renderOrder = 7;
       flowGroup.add(mesh);
-      fl.push({ mesh, mat, phase: i / n });
+      fl.push({ mesh, mat });
     }
-    paths.push({ curve, flows: fl, kind, cool, speed });
+    paths.push({ curve, flows: fl, kind, cool, speed, calm: n });
   };
   if (plan) {
     // Winter loop through each pair: warm air up the glass and through the high opening, along the
@@ -1234,7 +1258,7 @@ export function createScene(o: Opts): SceneHandle {
   const shadeAnchor = anchors.get("shade");
   if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, part: "shade" });
   const barrelAnchor = anchors.get("barrels");
-  if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { part: "barrels" });
+  if (barrelAnchor) barrelsLabel = addLabel(o.barrelsLabel ?? labels.barrels, LABEL_TAG, () => barrelAnchor, { part: "barrels" });
   if (plan) {
     const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
     const hiO = plan.openings.find((q) => q.kind === "high");
@@ -1616,14 +1640,17 @@ export function createScene(o: Opts): SceneHandle {
     }
   }
   const hingeMax = THREE.MathUtils.degToRad(35);
+  const hingeCap = THREE.MathUtils.degToRad(62);
   let flowT = 0;
   let flowAcc = 0;
   const tmp2 = new V3();
 
   function applyAnimation() {
     const pB = progress.barrels;
+    // The barrels rise one after another; the stagger shrinks so the last one is up when the part is.
+    const stagger = Math.min(0.12, 0.5 / Math.max(1, barrels.length - 1));
     barrels.forEach((b, i) => {
-      const e = easeOutCubic(clamp01((pB - i * 0.12) / 0.5));
+      const e = easeOutCubic(clamp01((pB - i * stagger) / 0.5)) * easeOutCubic(b.present);
       b.group.visible = e > 0.002;
       b.group.position.y = -b.h * (1 - e);
     });
@@ -1673,9 +1700,10 @@ export function createScene(o: Opts): SceneHandle {
       s.uv.setXY(3, uRep, 0);
       s.uv.needsUpdate = true;
     }
-    // Vent: opens only in summer, and only while the part is on.
+    // Vent: swings further the larger its clear area; in winter it shows only the share the profile gives it.
     const ve = easeInOutCubic(progress.vent);
-    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve * sd;
+    const swing = Math.min(hingeCap, hingeMax * Math.sqrt(profile.ventFraction / 0.25));
+    for (const v of vents) v.hinge.rotation.x = -swing * ve * lerp(profile.ventWinter, 1, sd);
     // Airflow arrows: winter loops need the exchange fully in; summer chevrons need the vent fully open.
     const wa = clamp01((pX - 0.95) / 0.05) * clamp01(1 - seasonP * 10);
     const sa = clamp01((progress.vent - 0.95) / 0.05) * clamp01((seasonP - 0.9) * 10);
@@ -1683,8 +1711,16 @@ export function createScene(o: Opts): SceneHandle {
     if (flowGroup.visible) {
       for (const p of paths) {
         const pa = p.kind === "winter" ? wa : sa;
-        for (const f of p.flows) {
-          const t = reduced ? (f.phase + 0.5 / p.flows.length) % 1 : (flowT * p.speed + f.phase) % 1;
+        const dense = p.kind === "winter" && profile.flow > DENSE_FLOW;
+        const shown = dense ? p.flows.length : p.calm;
+        const speed = p.speed * (dense ? 1.8 : 1);
+        for (let fi = 0; fi < p.flows.length; fi++) {
+          const f = p.flows[fi] as Flow;
+          if (fi >= shown) {
+            f.mesh.visible = false;
+            continue;
+          }
+          const t = reduced ? (fi / shown + 0.5 / shown) % 1 : (flowT * speed + fi / shown) % 1;
           const op = pa * 0.85 * Math.sin(Math.PI * t) ** 1.2;
           f.mesh.visible = op > 0.01;
           if (!f.mesh.visible) continue;
@@ -1863,6 +1899,13 @@ export function createScene(o: Opts): SceneHandle {
       dirty = true;
     }
     // Airflow arrows need continuous rendering, but only while some are showing, at about 30 fps.
+    for (const [i, b] of barrels.entries()) {
+      const goal = i < profile.barrels ? 1 : 0;
+      if (b.present !== goal) {
+        b.present = reduced ? goal : goal > b.present ? Math.min(goal, b.present + dt / 0.7) : Math.max(goal, b.present - dt / 0.5);
+        dirty = true;
+      }
+    }
     const winterFlow = tgtParts.exchange && progress.exchange === 1 && seasonTarget === 0 && seasonP === 0;
     const summerFlow = tgtParts.vent && progress.vent === 1 && seasonTarget === 1 && seasonP === 1;
     if (paths.length && !reduced && (winterFlow || summerFlow)) {
@@ -1907,6 +1950,18 @@ export function createScene(o: Opts): SceneHandle {
     },
     setRoof(on) {
       roofTarget = on ? 1 : 0;
+      dirty = true;
+    },
+    setProfile(next, barrelsText) {
+      profile.barrels = next.barrels;
+      profile.ventFraction = next.ventFraction;
+      profile.ventWinter = next.ventWinter;
+      profile.flow = next.flow;
+      layoutBarrels();
+      if (barrelsLabel && barrelsLabel.el.textContent !== barrelsText) {
+        barrelsLabel.el.textContent = barrelsText;
+        measure = true;
+      }
       dirty = true;
     },
     setSeason(season) {
