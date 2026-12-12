@@ -6,8 +6,15 @@ OpenStudio workflows and reduces their SQL output to web/data/world/<key>.json
 plus web/data/world/index.json for the site's climate explorer.
 
 - without: the greenhouse as drawn, with Performance Report only.
-- with:    Thermal Mass and Shade and Summer Window, then Performance Report,
-           with seasons chosen from the city's own monthly temperatures.
+- with:    the recommended automatic profile of Studio 01, read from
+           web/data/models/studio-01-optimized.json ("settings"): water barrels,
+           automatic shade, all-year vent, all-year exchange. The same values
+           for every city; the automatic controllers respond to each climate
+           themselves, so no calendar season is chosen per city.
+
+The ground temperatures are each city's own (EPW), unlike the Studio 01
+lessons, which use a constant 16 C. That is why a city can differ a little
+between the two (Rasht: 3,040 h above 35 C here, 2,998 h in the lessons).
 
 Usage:
   python tools/world/run_world.py --openstudio PATH/openstudio.exe \
@@ -21,25 +28,26 @@ import sqlite3
 import statistics
 import subprocess
 import sys
-from datetime import date, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))
+import run_scenarios as rs  # noqa: E402  (steps() builds the measure workflow of the four parts)
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = ROOT / "site" / "Studio-01.osm"
 OUT = ROOT / "web" / "data" / "world"
+OPTIMIZED = ROOT / "web" / "data" / "models" / "studio-01-optimized.json"
 
 ROOM_ACH = 0.5  # studio: a reasonably tight new room
 SUN_ACH = 1.5   # sunspace: glazed lean-to with frames and a vent
 
-# Greenhouse Lab settings shared by every city. Seasons are per city (seasons()).
-MASS = {"mass_type": "water", "count": 4, "liters_each": 200, "diameter_m": 0.58}
-VENT = {"window": "East Vent", "clear_area_m2": 1.125, "threshold": 26, "delta": 1,
-        "height": 1, "wind_limit": 12, "vent_start_hour": 0, "vent_end_hour": 24}
 REPORT = {"minimum_c": 5, "maximum_c": 35, "focus_zone": "Sunspace", "room_zone": "Studio",
           "room_minimum_c": 20, "room_maximum_c": 28}
 
-VENT_MEAN_C = 12.0   # ventilate in months whose mean outdoor temperature reaches this
-SHADE_MEAN_C = 16.0  # shade fixed glass in months whose mean reaches this
+
+def optimized_settings():
+    """The recommended automatic settings of the four parts (measure arguments)."""
+    return json.loads(OPTIMIZED.read_text(encoding="utf-8"))["settings"]
 
 
 def read_epw(path):
@@ -64,28 +72,6 @@ def read_epw(path):
     if ground is None:
         ground = monthly
     return location, monthly, ground
-
-
-def season(monthly, limit):
-    """The longest run of consecutive months (wrapping the year) at or above
-    `limit`, as MM-DD start and end dates, or None when no month qualifies."""
-    hot = [t >= limit for t in monthly]
-    if all(hot):
-        return "01-01", "12-31", 12
-    best = (0, None)
-    for start in range(12):
-        if hot[start] and not hot[start - 1]:
-            n = 0
-            while hot[(start + n) % 12] and n < 12:
-                n += 1
-            if n > best[0]:
-                best = (n, start)
-    if not best[0]:
-        return None
-    n, start = best
-    end = (start + n - 1) % 12
-    last = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][end]
-    return f"{start + 1:02d}-01", f"{end + 1:02d}-{last}", n
 
 
 def workflow(folder, model, epw, steps):
@@ -193,7 +179,7 @@ def week(base, case, start_day):
             "without": [r1(v) for v in base["sun"][span]], "with": [r1(v) for v in case["sun"][span]]}
 
 
-def city(cli, key, epw, label, work):
+def city(cli, key, epw, label, work, settings):
     folder = work / key
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
@@ -203,17 +189,9 @@ def city(cli, key, epw, label, work):
                     ",".join(f"{t:.2f}" for t in ground), str(ROOM_ACH), str(SUN_ACH)],
                    check=True, capture_output=True, timeout=600)
 
-    vent = season(outdoor_monthly, VENT_MEAN_C)
-    shade = season(outdoor_monthly, SHADE_MEAN_C)
     report = {"measure_dir_name": "greenhouse_performance_report", "arguments": REPORT}
-    retrofit = dict(MASS, sunspace_zone="Sunspace", seasonal_shade=bool(shade))
-    if shade:
-        retrofit.update(summer_start=shade[0], summer_end=shade[1], shade_start_hour=9, shade_end_hour=17)
-    steps_with = [{"measure_dir_name": "persian_sunspace_retrofit", "arguments": retrofit}]
-    if vent:
-        steps_with.append({"measure_dir_name": "greenhouse_window_control",
-                           "arguments": dict(VENT, start_date=vent[0], end_date=vent[1])})
-    steps_with.append(report)
+    # All four parts on (key b1s1v1x1); the world report replaces the scenario report.
+    steps_with = rs.steps("b1s1v1x1", settings)[:-1] + [report]
 
     cases = {}
     for name, steps in (("without", [report]), ("with", steps_with)):
@@ -233,9 +211,7 @@ def city(cli, key, epw, label, work):
                     "annual_mean": r1(statistics.fmean(base["out"])),
                     "max": r1(max(base["out"])), "min": r1(min(base["out"])),
                     "daily_max": out_max, "daily_min": out_min},
-        "settings": {"vent": vent and {"start": vent[0], "end": vent[1], "months": vent[2]},
-                     "shade": shade and {"start": shade[0], "end": shade[1], "months": shade[2]},
-                     "mass": MASS},
+        "settings": {"profile": "automatic", **settings},
         "without": {"annual": annual(base), "monthly": monthly(base),
                     "daily_max": days_max["without"][0], "daily_min": days_max["without"][1]},
         "with": {"annual": annual(product), "monthly": monthly(product),
@@ -255,16 +231,11 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--only")
     parser.add_argument("--out", type=Path, help="write results here instead of web/data/world (for experiments)")
-    parser.add_argument("--water-mixing", choices=["solid", "mixed"], help="Thermal Mass and Shade water_mixing")
-    parser.add_argument("--vent-min-outdoor", type=float, help="Summer Window min_outdoor_c")
     args = parser.parse_args()
     global OUT
     if args.out:
         OUT = args.out
-    if args.water_mixing:
-        MASS["water_mixing"] = args.water_mixing
-    if args.vent_min_outdoor is not None:
-        VENT["min_outdoor_c"] = args.vent_min_outdoor
+    settings = optimized_settings()
 
     sources = json.loads((args.epw_dir / "sources.json").read_text(encoding="utf-8"))
     keys = args.only.split(",") if args.only else list(sources)
@@ -274,7 +245,7 @@ def main():
     results = {}
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         jobs = {pool.submit(city, args.openstudio, k, args.epw_dir / f"{k}.epw",
-                            sources[k]["label"], args.work): k for k in keys}
+                            sources[k]["label"], args.work, settings): k for k in keys}
         for job in concurrent.futures.as_completed(jobs):
             key = jobs[job]
             try:
@@ -297,8 +268,7 @@ def main():
     index = {
         "model": "Studio 01 (20 m² unconditioned sunspace with a glazed lean-to roof, 40 m² studio with ideal loads at 21/27 °C)",
         "assumptions": {"room_ach": ROOM_ACH, "sunspace_ach": SUN_ACH, "floor": "100 mm concrete over the slab resistance",
-                        "mass": MASS, "vent": VENT,
-                        "vent_month_mean_c": VENT_MEAN_C, "shade_month_mean_c": SHADE_MEAN_C,
+                        "profile": "automatic", "settings": settings,
                         "ground": "EPW monthly ground temperatures (shallowest depth)"},
         "weather": "TMYx 2011-2025 from climate.onebuilding.org (Lawrie and Crawley); not redistributed",
         "cities": sorted(by_key.values(), key=lambda c: (-c["lat"], c["key"])),
