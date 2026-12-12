@@ -603,7 +603,7 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
 
 function Code({ code }: { code: string }) {
   return (
-    <div dir="ltr" className="min-w-0 max-w-full">
+    <div dir="ltr" className="min-w-0 max-w-full [&_figure>div[tabindex]]:me-10">
       <ServerCodeBlock code={code} lang="bash" codeblock={{ className: "my-0" }} />
     </div>
   );
@@ -724,7 +724,7 @@ export function GreenhouseLabDownloads({ lang = "en" }: { lang?: Locale }) {
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <Logo size="lg" title="Greenhouse Lab" className="size-12" />
-            <span className="text-2xl font-semibold" dir="ltr">{q.hero}</span>
+            <h2 id="greenhouse-lab" className="m-0 scroll-mt-24 text-2xl font-semibold" dir="ltr">{q.hero}</h2>
             <span dir="ltr" className="inline-flex items-center rounded-full bg-[#13694a] px-2.5 py-0.5 font-mono text-xs font-semibold text-white">{gl.tag}</span>
           </div>
           <p className="text-base text-pretty text-fd-muted-foreground">{q.subtitle}</p>
