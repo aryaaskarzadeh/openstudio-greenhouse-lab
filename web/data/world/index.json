@@ -1,5 +1,5 @@
 {
- "model": "Studio 01 (20 m² unconditioned sunspace, 40 m² studio with ideal loads at 21/27 °C)",
+ "model": "Studio 01 (20 m² unconditioned sunspace with a glazed lean-to roof, 40 m² studio with ideal loads at 21/27 °C)",
  "assumptions": {
   "room_ach": 0.5,
   "sunspace_ach": 1.5,
@@ -34,22 +34,22 @@
    "lon": 37.415,
    "outdoor_mean": 6.8,
    "without": {
-    "sun_max": 48.9,
-    "sun_min": -11.0,
-    "hours_above_35": 576,
-    "hours_below_5": 2106,
-    "hours_10_30": 4093,
-    "heating_kwh": 9861.5,
-    "cooling_kwh": 123.2
+    "sun_max": 64.3,
+    "sun_min": -13.1,
+    "hours_above_35": 1419,
+    "hours_below_5": 2326,
+    "hours_10_30": 3374,
+    "heating_kwh": 9589.2,
+    "cooling_kwh": 383.9
    },
    "with": {
-    "sun_max": 35.4,
-    "sun_min": -10.4,
-    "hours_above_35": 3,
-    "hours_below_5": 2038,
-    "hours_10_30": 5331,
-    "heating_kwh": 9961.7,
-    "cooling_kwh": 19.1
+    "sun_max": 48.4,
+    "sun_min": -12.5,
+    "hours_above_35": 103,
+    "hours_below_5": 2257,
+    "hours_10_30": 5124,
+    "heating_kwh": 9744.5,
+    "cooling_kwh": 38.5
    },
    "source": "RUS_MOS_Moscow-Sheremetyevo.AP.275155_TMYx.2011-2025.epw"
   },
@@ -61,22 +61,22 @@
    "lon": 4.7897,
    "outdoor_mean": 11.3,
    "without": {
-    "sun_max": 46.6,
-    "sun_min": 1.6,
-    "hours_above_35": 428,
-    "hours_below_5": 26,
-    "hours_10_30": 6801,
-    "heating_kwh": 5636.7,
-    "cooling_kwh": 64.2
+    "sun_max": 65.0,
+    "sun_min": 0.1,
+    "hours_above_35": 1495,
+    "hours_below_5": 47,
+    "hours_10_30": 5500,
+    "heating_kwh": 5264.4,
+    "cooling_kwh": 260.3
    },
    "with": {
-    "sun_max": 38.2,
-    "sun_min": 2.2,
-    "hours_above_35": 19,
-    "hours_below_5": 13,
-    "hours_10_30": 8016,
-    "heating_kwh": 5789.6,
-    "cooling_kwh": 12.4
+    "sun_max": 54.3,
+    "sun_min": 0.8,
+    "hours_above_35": 168,
+    "hours_below_5": 35,
+    "hours_10_30": 7541,
+    "heating_kwh": 5500.5,
+    "cooling_kwh": 21.0
    },
    "source": "NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2011-2025.epw"
   },
@@ -88,22 +88,22 @@
    "lon": -0.4506,
    "outdoor_mean": 12.0,
    "without": {
-    "sun_max": 47.5,
-    "sun_min": 1.7,
-    "hours_above_35": 360,
-    "hours_below_5": 27,
-    "hours_10_30": 7000,
-    "heating_kwh": 5328.0,
-    "cooling_kwh": 83.4
+    "sun_max": 65.2,
+    "sun_min": 0.8,
+    "hours_above_35": 1367,
+    "hours_below_5": 97,
+    "hours_10_30": 5776,
+    "heating_kwh": 4980.5,
+    "cooling_kwh": 282.9
    },
    "with": {
-    "sun_max": 41.9,
-    "sun_min": 2.7,
-    "hours_above_35": 41,
-    "hours_below_5": 16,
-    "hours_10_30": 8033,
-    "heating_kwh": 5493.8,
-    "cooling_kwh": 23.1
+    "sun_max": 59.0,
+    "sun_min": 1.7,
+    "hours_above_35": 191,
+    "hours_below_5": 54,
+    "hours_10_30": 7581,
+    "heating_kwh": 5240.5,
+    "cooling_kwh": 45.0
    },
    "source": "GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2011-2025.epw"
   },
@@ -115,22 +115,22 @@
    "lon": -79.3966,
    "outdoor_mean": 9.3,
    "without": {
-    "sun_max": 46.1,
-    "sun_min": -5.1,
-    "hours_above_35": 488,
-    "hours_below_5": 474,
-    "hours_10_30": 5550,
-    "heating_kwh": 7486.8,
-    "cooling_kwh": 118.9
+    "sun_max": 63.0,
+    "sun_min": -7.3,
+    "hours_above_35": 1791,
+    "hours_below_5": 569,
+    "hours_10_30": 4258,
+    "heating_kwh": 6949.5,
+    "cooling_kwh": 476.6
    },
    "with": {
-    "sun_max": 41.2,
-    "sun_min": -3.7,
-    "hours_above_35": 31,
-    "hours_below_5": 396,
-    "hours_10_30": 6865,
-    "heating_kwh": 7567.5,
-    "cooling_kwh": 22.5
+    "sun_max": 51.9,
+    "sun_min": -5.6,
+    "hours_above_35": 192,
+    "hours_below_5": 462,
+    "hours_10_30": 6605,
+    "heating_kwh": 7109.1,
+    "cooling_kwh": 42.3
    },
    "source": "CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2011-2025.epw"
   },
@@ -142,22 +142,22 @@
    "lon": 116.585,
    "outdoor_mean": 13.1,
    "without": {
-    "sun_max": 47.5,
-    "sun_min": -1.1,
-    "hours_above_35": 1321,
-    "hours_below_5": 269,
-    "hours_10_30": 5042,
-    "heating_kwh": 5668.6,
-    "cooling_kwh": 927.4
+    "sun_max": 65.0,
+    "sun_min": -3.2,
+    "hours_above_35": 2680,
+    "hours_below_5": 442,
+    "hours_10_30": 3746,
+    "heating_kwh": 5263.4,
+    "cooling_kwh": 1679.3
    },
    "with": {
-    "sun_max": 38.9,
-    "sun_min": 0.6,
-    "hours_above_35": 93,
-    "hours_below_5": 140,
-    "hours_10_30": 6879,
-    "heating_kwh": 5734.3,
-    "cooling_kwh": 568.7
+    "sun_max": 52.7,
+    "sun_min": -1.3,
+    "hours_above_35": 421,
+    "hours_below_5": 267,
+    "hours_10_30": 6249,
+    "heating_kwh": 5372.1,
+    "cooling_kwh": 679.7
    },
    "source": "CHN_BJ_Beijing-Capital.Intl.AP.545110_TMYx.2011-2025.epw"
   },
@@ -169,22 +169,22 @@
    "lon": -104.658,
    "outdoor_mean": 11.4,
    "without": {
-    "sun_max": 51.0,
-    "sun_min": -2.9,
-    "hours_above_35": 1434,
-    "hours_below_5": 181,
-    "hours_10_30": 5423,
-    "heating_kwh": 5117.1,
-    "cooling_kwh": 477.4
+    "sun_max": 71.3,
+    "sun_min": -4.3,
+    "hours_above_35": 3119,
+    "hours_below_5": 227,
+    "hours_10_30": 3884,
+    "heating_kwh": 4490.3,
+    "cooling_kwh": 1207.5
    },
    "with": {
-    "sun_max": 43.7,
-    "sun_min": -1.3,
-    "hours_above_35": 276,
-    "hours_below_5": 113,
-    "hours_10_30": 7117,
-    "heating_kwh": 5212.6,
-    "cooling_kwh": 213.0
+    "sun_max": 59.1,
+    "sun_min": -2.4,
+    "hours_above_35": 981,
+    "hours_below_5": 148,
+    "hours_10_30": 6266,
+    "heating_kwh": 4641.9,
+    "cooling_kwh": 311.4
    },
    "source": "USA_CO_Denver.Intl.AP.725650_TMYx.2011-2025.epw"
   },
@@ -196,22 +196,22 @@
    "lon": 46.235,
    "outdoor_mean": 12.6,
    "without": {
-    "sun_max": 49.6,
-    "sun_min": 0.5,
-    "hours_above_35": 1648,
-    "hours_below_5": 71,
-    "hours_10_30": 5270,
-    "heating_kwh": 4913.4,
-    "cooling_kwh": 900.3
+    "sun_max": 69.2,
+    "sun_min": -1.4,
+    "hours_above_35": 3267,
+    "hours_below_5": 127,
+    "hours_10_30": 3827,
+    "heating_kwh": 4398.5,
+    "cooling_kwh": 1887.1
    },
    "with": {
-    "sun_max": 39.3,
-    "sun_min": 1.6,
-    "hours_above_35": 259,
-    "hours_below_5": 36,
-    "hours_10_30": 7099,
-    "heating_kwh": 5011.5,
-    "cooling_kwh": 507.8
+    "sun_max": 59.4,
+    "sun_min": -0.1,
+    "hours_above_35": 997,
+    "hours_below_5": 72,
+    "hours_10_30": 6235,
+    "heating_kwh": 4531.5,
+    "cooling_kwh": 649.1
    },
    "source": "IRN_EA_Tabriz.Intl.AP.407060_TMYx.2011-2025.epw"
   },
@@ -223,22 +223,22 @@
    "lon": 49.606,
    "outdoor_mean": 17.0,
    "without": {
-    "sun_max": 48.1,
-    "sun_min": 1.2,
-    "hours_above_35": 1459,
-    "hours_below_5": 9,
-    "hours_10_30": 5693,
-    "heating_kwh": 2512.3,
-    "cooling_kwh": 906.4
+    "sun_max": 67.5,
+    "sun_min": -0.8,
+    "hours_above_35": 3040,
+    "hours_below_5": 14,
+    "hours_10_30": 4248,
+    "heating_kwh": 2182.1,
+    "cooling_kwh": 1771.0
    },
    "with": {
-    "sun_max": 45.8,
-    "sun_min": 2.1,
-    "hours_above_35": 159,
-    "hours_below_5": 8,
-    "hours_10_30": 7686,
-    "heating_kwh": 2598.2,
-    "cooling_kwh": 522.9
+    "sun_max": 56.7,
+    "sun_min": 0.3,
+    "hours_above_35": 492,
+    "hours_below_5": 10,
+    "hours_10_30": 7153,
+    "heating_kwh": 2313.8,
+    "cooling_kwh": 644.9
    },
    "source": "IRN_GI_Rasht.Intl.AP.407190_TMYx.2011-2025.epw"
   },
@@ -250,22 +250,22 @@
    "lon": -2.3569,
    "outdoor_mean": 19.4,
    "without": {
-    "sun_max": 48.2,
-    "sun_min": 12.4,
-    "hours_above_35": 2499,
+    "sun_max": 67.3,
+    "sun_min": 10.8,
+    "hours_above_35": 4329,
     "hours_below_5": 0,
-    "hours_10_30": 4401,
-    "heating_kwh": 1002.0,
-    "cooling_kwh": 1292.0
+    "hours_10_30": 2993,
+    "heating_kwh": 772.0,
+    "cooling_kwh": 2601.9
    },
    "with": {
-    "sun_max": 36.6,
-    "sun_min": 13.2,
-    "hours_above_35": 32,
+    "sun_max": 37.0,
+    "sun_min": 11.9,
+    "hours_above_35": 43,
     "hours_below_5": 0,
-    "hours_10_30": 8099,
-    "heating_kwh": 1350.6,
-    "cooling_kwh": 699.7
+    "hours_10_30": 7901,
+    "heating_kwh": 1252.1,
+    "cooling_kwh": 845.9
    },
    "source": "ESP_AN_Almeria.AP.084870_TMYx.2011-2025.epw"
   },
@@ -277,22 +277,22 @@
    "lon": 59.6317,
    "outdoor_mean": 15.8,
    "without": {
-    "sun_max": 50.9,
-    "sun_min": 2.8,
-    "hours_above_35": 2173,
-    "hours_below_5": 13,
-    "hours_10_30": 4754,
-    "heating_kwh": 3611.2,
-    "cooling_kwh": 1437.8
+    "sun_max": 68.9,
+    "sun_min": 0.6,
+    "hours_above_35": 3773,
+    "hours_below_5": 47,
+    "hours_10_30": 3442,
+    "heating_kwh": 3210.5,
+    "cooling_kwh": 2651.5
    },
    "with": {
-    "sun_max": 41.5,
-    "sun_min": 4.2,
-    "hours_above_35": 408,
-    "hours_below_5": 3,
-    "hours_10_30": 6877,
-    "heating_kwh": 3764.5,
-    "cooling_kwh": 894.3
+    "sun_max": 56.9,
+    "sun_min": 2.2,
+    "hours_above_35": 979,
+    "hours_below_5": 14,
+    "hours_10_30": 6248,
+    "heating_kwh": 3429.4,
+    "cooling_kwh": 1058.0
    },
    "source": "IRN_KV_Mashhad.Intl.AP.407450_TMYx.2011-2025.epw"
   },
@@ -304,22 +304,22 @@
    "lon": 51.313,
    "outdoor_mean": 17.1,
    "without": {
-    "sun_max": 52.1,
-    "sun_min": 4.7,
-    "hours_above_35": 2555,
-    "hours_below_5": 1,
-    "hours_10_30": 4394,
-    "heating_kwh": 3420.8,
-    "cooling_kwh": 2087.6
+    "sun_max": 71.1,
+    "sun_min": 2.9,
+    "hours_above_35": 4200,
+    "hours_below_5": 10,
+    "hours_10_30": 3264,
+    "heating_kwh": 2963.2,
+    "cooling_kwh": 3356.6
    },
    "with": {
-    "sun_max": 42.6,
-    "sun_min": 5.9,
-    "hours_above_35": 731,
-    "hours_below_5": 0,
-    "hours_10_30": 6208,
-    "heating_kwh": 3511.5,
-    "cooling_kwh": 1473.2
+    "sun_max": 56.7,
+    "sun_min": 4.5,
+    "hours_above_35": 1557,
+    "hours_below_5": 1,
+    "hours_10_30": 5468,
+    "heating_kwh": 3091.2,
+    "cooling_kwh": 1662.4
    },
    "source": "IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2011-2025.epw"
   },
@@ -331,22 +331,22 @@
    "lon": 51.862,
    "outdoor_mean": 17.5,
    "without": {
-    "sun_max": 50.4,
-    "sun_min": 5.1,
-    "hours_above_35": 2794,
-    "hours_below_5": 0,
-    "hours_10_30": 4321,
-    "heating_kwh": 2518.4,
-    "cooling_kwh": 1951.5
+    "sun_max": 69.5,
+    "sun_min": 4.1,
+    "hours_above_35": 4462,
+    "hours_below_5": 5,
+    "hours_10_30": 3056,
+    "heating_kwh": 2079.4,
+    "cooling_kwh": 3391.2
    },
    "with": {
-    "sun_max": 42.9,
-    "sun_min": 7.2,
-    "hours_above_35": 1036,
+    "sun_max": 60.6,
+    "sun_min": 6.7,
+    "hours_above_35": 1869,
     "hours_below_5": 0,
-    "hours_10_30": 6167,
-    "heating_kwh": 2630.2,
-    "cooling_kwh": 1346.8
+    "hours_10_30": 5466,
+    "heating_kwh": 2239.3,
+    "cooling_kwh": 1576.1
    },
    "source": "IRN_ES_Isfahan-Shahid.Beheshti.Intl.AP.408000_TMYx.2011-2025.epw"
   },
@@ -358,22 +358,22 @@
    "lon": 54.289,
    "outdoor_mean": 20.7,
    "without": {
-    "sun_max": 51.0,
-    "sun_min": 5.6,
-    "hours_above_35": 3509,
-    "hours_below_5": 0,
-    "hours_10_30": 3455,
-    "heating_kwh": 1781.0,
-    "cooling_kwh": 2885.1
+    "sun_max": 69.8,
+    "sun_min": 4.5,
+    "hours_above_35": 5052,
+    "hours_below_5": 2,
+    "hours_10_30": 2585,
+    "heating_kwh": 1497.4,
+    "cooling_kwh": 4540.5
    },
    "with": {
-    "sun_max": 43.3,
-    "sun_min": 6.7,
-    "hours_above_35": 1298,
+    "sun_max": 57.2,
+    "sun_min": 5.7,
+    "hours_above_35": 1867,
     "hours_below_5": 0,
-    "hours_10_30": 5643,
-    "heating_kwh": 1908.5,
-    "cooling_kwh": 2153.7
+    "hours_10_30": 5127,
+    "heating_kwh": 1658.4,
+    "cooling_kwh": 2404.4
    },
    "source": "IRN_YA_Yazd.Sadooghi.Intl.AP.408210_TMYx.2011-2025.epw"
   },
@@ -385,22 +385,22 @@
    "lon": 31.406,
    "outdoor_mean": 23.3,
    "without": {
-    "sun_max": 52.4,
-    "sun_min": 13.8,
-    "hours_above_35": 3579,
+    "sun_max": 68.6,
+    "sun_min": 13.1,
+    "hours_above_35": 5369,
     "hours_below_5": 0,
-    "hours_10_30": 2949,
-    "heating_kwh": 278.2,
-    "cooling_kwh": 2827.7
+    "hours_10_30": 1936,
+    "heating_kwh": 181.6,
+    "cooling_kwh": 4748.3
    },
    "with": {
-    "sun_max": 40.8,
-    "sun_min": 13.0,
-    "hours_above_35": 478,
+    "sun_max": 43.2,
+    "sun_min": 11.6,
+    "hours_above_35": 778,
     "hours_below_5": 0,
-    "hours_10_30": 6692,
-    "heating_kwh": 534.3,
-    "cooling_kwh": 1851.1
+    "hours_10_30": 6421,
+    "heating_kwh": 516.9,
+    "cooling_kwh": 2127.0
    },
    "source": "EGY_QH_Cairo.Intl.AP.623660_TMYx.2011-2025.epw"
   },
@@ -412,22 +412,22 @@
    "lon": 52.589,
    "outdoor_mean": 18.9,
    "without": {
-    "sun_max": 50.9,
-    "sun_min": 8.2,
-    "hours_above_35": 2894,
+    "sun_max": 69.2,
+    "sun_min": 7.0,
+    "hours_above_35": 4655,
     "hours_below_5": 0,
-    "hours_10_30": 4097,
-    "heating_kwh": 2016.4,
-    "cooling_kwh": 2117.2
+    "hours_10_30": 2901,
+    "heating_kwh": 1609.1,
+    "cooling_kwh": 3630.9
    },
    "with": {
-    "sun_max": 45.0,
-    "sun_min": 9.4,
-    "hours_above_35": 1184,
+    "sun_max": 58.6,
+    "sun_min": 8.7,
+    "hours_above_35": 2087,
     "hours_below_5": 0,
-    "hours_10_30": 5810,
-    "heating_kwh": 2062.6,
-    "cooling_kwh": 1478.4
+    "hours_10_30": 5106,
+    "heating_kwh": 1678.6,
+    "cooling_kwh": 1722.2
    },
    "source": "IRN_FA_Shiraz-Dastgheyb.Intl.AP.408480_TMYx.2011-2025.epw"
   },
@@ -439,22 +439,22 @@
    "lon": 77.2222,
    "outdoor_mean": 25.1,
    "without": {
-    "sun_max": 52.5,
-    "sun_min": 13.8,
-    "hours_above_35": 4071,
+    "sun_max": 68.5,
+    "sun_min": 12.7,
+    "hours_above_35": 5764,
     "hours_below_5": 0,
-    "hours_10_30": 2269,
-    "heating_kwh": 368.4,
-    "cooling_kwh": 4002.9
+    "hours_10_30": 1592,
+    "heating_kwh": 266.9,
+    "cooling_kwh": 5798.6
    },
    "with": {
-    "sun_max": 43.1,
-    "sun_min": 14.2,
-    "hours_above_35": 1105,
+    "sun_max": 46.4,
+    "sun_min": 12.0,
+    "hours_above_35": 1424,
     "hours_below_5": 0,
-    "hours_10_30": 5229,
-    "heating_kwh": 591.9,
-    "cooling_kwh": 3021.6
+    "hours_10_30": 5004,
+    "heating_kwh": 553.0,
+    "cooling_kwh": 3291.7
    },
    "source": "IND_DL_New.Delhi-Safdarjung.AP.421820_TMYx.2011-2025.epw"
   },
@@ -466,22 +466,22 @@
    "lon": 56.3732,
    "outdoor_mean": 27.6,
    "without": {
-    "sun_max": 54.9,
-    "sun_min": 15.7,
-    "hours_above_35": 5021,
+    "sun_max": 70.9,
+    "sun_min": 14.1,
+    "hours_above_35": 6529,
     "hours_below_5": 0,
-    "hours_10_30": 1686,
-    "heating_kwh": 29.4,
-    "cooling_kwh": 5154.5
+    "hours_10_30": 1187,
+    "heating_kwh": 17.1,
+    "cooling_kwh": 7359.6
    },
    "with": {
-    "sun_max": 43.3,
-    "sun_min": 15.5,
-    "hours_above_35": 1733,
+    "sun_max": 46.0,
+    "sun_min": 13.8,
+    "hours_above_35": 2068,
     "hours_below_5": 0,
-    "hours_10_30": 4428,
-    "heating_kwh": 144.3,
-    "cooling_kwh": 3908.1
+    "hours_10_30": 4259,
+    "heating_kwh": 151.9,
+    "cooling_kwh": 4259.4
    },
    "source": "IRN_HG_Bandar.Abass.Intl.AP.408750_TMYx.2011-2025.epw"
   },
@@ -493,22 +493,22 @@
    "lon": 55.364,
    "outdoor_mean": 29.7,
    "without": {
-    "sun_max": 55.2,
-    "sun_min": 20.2,
-    "hours_above_35": 5984,
+    "sun_max": 72.3,
+    "sun_min": 19.2,
+    "hours_above_35": 7152,
     "hours_below_5": 0,
-    "hours_10_30": 1013,
-    "heating_kwh": 0.4,
-    "cooling_kwh": 6562.1
+    "hours_10_30": 650,
+    "heating_kwh": 0.1,
+    "cooling_kwh": 8967.3
    },
    "with": {
-    "sun_max": 45.1,
-    "sun_min": 17.7,
-    "hours_above_35": 2712,
+    "sun_max": 47.7,
+    "sun_min": 15.6,
+    "hours_above_35": 2904,
     "hours_below_5": 0,
-    "hours_10_30": 3699,
-    "heating_kwh": 15.7,
-    "cooling_kwh": 5093.4
+    "hours_10_30": 3583,
+    "heating_kwh": 17.8,
+    "cooling_kwh": 5458.5
    },
    "source": "ARE_DU_Dubai.Intl.AP.411940_TMYx.2011-2025.epw"
   },
@@ -520,22 +520,22 @@
    "lon": 36.815,
    "outdoor_mean": 19.8,
    "without": {
-    "sun_max": 44.1,
-    "sun_min": 15.9,
-    "hours_above_35": 893,
+    "sun_max": 65.3,
+    "sun_min": 15.4,
+    "hours_above_35": 3569,
     "hours_below_5": 0,
-    "hours_10_30": 6120,
-    "heating_kwh": 85.4,
-    "cooling_kwh": 513.7
+    "hours_10_30": 3699,
+    "heating_kwh": 34.6,
+    "cooling_kwh": 1824.2
    },
    "with": {
-    "sun_max": 31.8,
-    "sun_min": 15.9,
+    "sun_max": 32.5,
+    "sun_min": 14.8,
     "hours_above_35": 0,
     "hours_below_5": 0,
-    "hours_10_30": 8739,
-    "heating_kwh": 142.9,
-    "cooling_kwh": 137.3
+    "hours_10_30": 8717,
+    "heating_kwh": 135.5,
+    "cooling_kwh": 227.6
    },
    "source": "KEN_NB_Nairobi-Wilson.AP.637420_TMYx.2011-2025.epw"
   },
@@ -547,22 +547,22 @@
    "lon": -46.62,
    "outdoor_mean": 20.4,
    "without": {
-    "sun_max": 41.1,
-    "sun_min": 10.8,
-    "hours_above_35": 470,
+    "sun_max": 61.5,
+    "sun_min": 9.5,
+    "hours_above_35": 2603,
     "hours_below_5": 0,
-    "hours_10_30": 6683,
-    "heating_kwh": 224.5,
-    "cooling_kwh": 1158.8
+    "hours_10_30": 4611,
+    "heating_kwh": 177.8,
+    "cooling_kwh": 2269.4
    },
    "with": {
-    "sun_max": 35.1,
-    "sun_min": 10.7,
-    "hours_above_35": 1,
+    "sun_max": 36.1,
+    "sun_min": 8.7,
+    "hours_above_35": 16,
     "hours_below_5": 0,
-    "hours_10_30": 8493,
-    "heating_kwh": 271.7,
-    "cooling_kwh": 762.3
+    "hours_10_30": 8248,
+    "heating_kwh": 281.1,
+    "cooling_kwh": 902.9
    },
    "source": "BRA_SP_Sao.Paulo.869100_TMYx.2011-2025.epw"
   },
@@ -574,22 +574,22 @@
    "lon": 150.9864,
    "outdoor_mean": 17.9,
    "without": {
-    "sun_max": 45.6,
-    "sun_min": 8.8,
-    "hours_above_35": 463,
+    "sun_max": 65.0,
+    "sun_min": 7.0,
+    "hours_above_35": 2074,
     "hours_below_5": 0,
-    "hours_10_30": 7114,
-    "heating_kwh": 1174.3,
-    "cooling_kwh": 838.2
+    "hours_10_30": 5481,
+    "heating_kwh": 1077.7,
+    "cooling_kwh": 1711.8
    },
    "with": {
-    "sun_max": 39.7,
-    "sun_min": 9.5,
-    "hours_above_35": 44,
+    "sun_max": 44.7,
+    "sun_min": 7.8,
+    "hours_above_35": 81,
     "hours_below_5": 0,
-    "hours_10_30": 8487,
-    "heating_kwh": 1194.1,
-    "cooling_kwh": 542.8
+    "hours_10_30": 8324,
+    "heating_kwh": 1149.0,
+    "cooling_kwh": 689.8
    },
    "source": "AUS_NSW_Sydney-Bankstown.AP.947650_TMYx.2011-2025.epw"
   }

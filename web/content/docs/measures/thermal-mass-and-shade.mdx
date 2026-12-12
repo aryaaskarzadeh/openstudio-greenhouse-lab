@@ -12,9 +12,21 @@ A model measure for the zone behind the glass, a sunspace or a greenhouse. Run i
 
 - **Thermal mass.** Adds equivalent internal mass to the selected zone: `water`, `concrete`, `brick` or `stone`, as a number of units with a volume and an equivalent diameter. For water, the side and top of each barrel are exposed and the bottom is excluded. No cylinder geometry is drawn in the 3D model.
 - **Seasonal shade (optional).** Adds an exterior shade to the zone's fixed exterior windows, glass doors and skylights, active between the start and end dates and hours. It is withdrawn outside the season, and it never covers an operable window, so a vent stays clear.
+- **Winter air exchange (optional).** Moves warm sunspace air to the adjoining zone and cooler air back, in winter only, when the sunspace is warmer. See below.
 - **Outputs.** Requests zone temperature and energy variables, so Performance Report has what it needs.
 
 Existing shading controls on fixed windows are left alone unless you set `replace_existing` to true.
+
+## Winter air exchange
+
+Off by default (`winter_exchange` = false). When on, the measure models the classic sunspace thermosiphon loop: on sunny winter days warm sunspace air enters the adjoining room through high openings, and cooler room air returns to the sunspace through low openings.
+
+- It exchanges air only while the sunspace is at least `exchange_delta_c` warmer than the room, and only while the room is below `exchange_max_c`, so it never overheats the room.
+- It is active only between `winter_start` and `winter_end` (default 11-01 to 03-15, cross-year allowed). The openings are closed outside this window, in particular in the shade season. The two seasons are not checked against each other, so keep them apart.
+- The receiving zone is `exchange_zone`, or, when blank, the conditioned zone that shares the most interior wall area with the sunspace.
+- `exchange_flow_m3s` moves each way, so the loop is balanced.
+
+It is built from two `ZoneMixing` objects, one in each direction. This is a lumped stand-in for buoyant flow through openings: the flow rate is fixed, not computed from opening size and temperature difference. Choose a flow you can justify for your opening areas, and compare runs with the exchange on and off.
 
 ## How to test it
 

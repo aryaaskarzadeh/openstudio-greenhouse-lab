@@ -3,13 +3,13 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>66fe314b-6962-44cc-9f67-67c182971c43</version_id>
-  <version_modified>2026-12-11T21:57:54Z</version_modified>
+  <version_id>1bb7f4d0-03b2-4320-b8b3-eace6a72cb94</version_id>
+  <version_modified>2026-12-12T04:34:52Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
   <description>Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.</description>
-  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered.</modeler_description>
+  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active only in the winter window and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.</modeler_description>
   <arguments>
     <argument>
       <name>sunspace_zone</name>
@@ -194,6 +194,79 @@
       <model_dependent>false</model_dependent>
       <default_value>24</default_value>
     </argument>
+    <argument>
+      <name>winter_exchange</name>
+      <display_name>Exchange air with the adjoining zone in winter</display_name>
+      <description>Off by default. On winter days, warm sunspace air flows to the adjoining zone through high openings and cooler room air returns through low openings. Modelled as two balanced ZoneMixing objects with a fixed flow.</description>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>exchange_zone</name>
+      <display_name>Receiving zone (blank = automatic)</display_name>
+      <description>Name of the receiving thermal zone. Leave blank to use the conditioned zone that shares the most interior wall area with the sunspace.</description>
+      <type>String</type>
+      <required>false</required>
+      <model_dependent>false</model_dependent>
+      <default_value></default_value>
+    </argument>
+    <argument>
+      <name>exchange_flow_m3s</name>
+      <display_name>Exchange air flow each way (m3/s)</display_name>
+      <description>Air volume moved each way, above 0 and up to 5 m3/s. Fixed value, not computed from opening size.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.15</default_value>
+    </argument>
+    <argument>
+      <name>exchange_delta_c</name>
+      <display_name>Exchange only when sunspace is warmer by (C)</display_name>
+      <description>Exchange only while the sunspace is at least this many degrees C warmer than the room, 0 to 10. A value of 0 exchanges whenever the room is below the maximum.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>2</default_value>
+    </argument>
+    <argument>
+      <name>exchange_max_c</name>
+      <display_name>Stop sending warm air above room temperature (C)</display_name>
+      <description>Stop sending warm air when the room is at or above this temperature, 15 to 35 C.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>24</default_value>
+    </argument>
+    <argument>
+      <name>winter_start</name>
+      <display_name>Winter exchange start date (MM-DD)</display_name>
+      <description>First day of winter exchange, MM-DD. May be later than the end date for a cross-year season.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>11-01</default_value>
+    </argument>
+    <argument>
+      <name>winter_end</name>
+      <display_name>Winter exchange end date (MM-DD)</display_name>
+      <description>Last day of winter exchange, MM-DD. Use non-leap dates. The openings are closed outside this window.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>03-15</default_value>
+    </argument>
   </arguments>
   <outputs />
   <provenances />
@@ -227,13 +300,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>2B962A19</checksum>
+      <checksum>5138AE1F</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>D9313542</checksum>
+      <checksum>F5A468DE</checksum>
     </file>
   </files>
 </measure>

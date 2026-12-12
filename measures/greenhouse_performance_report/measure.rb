@@ -223,10 +223,15 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     end
   end
 
+  # OpenStudio Application names a custom report in Results Summary from its
+  # <title>, but reads it through an XML parser (QDomDocument in
+  # ResultsTabView.cpp). If the page is not well-formed XML the title is lost
+  # and the entry shows as "Custom Report N". So keep this template valid XML:
+  # an uppercase DOCTYPE, void tags closed with "/>", and the script in CDATA.
   TEMPLATE = <<~'HTML'
-  <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-  <title>Greenhouse Lab | OpenStudio</title>
+  <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"/>
+  <title>Greenhouse Lab Performance Report</title>
   <style>
   *{box-sizing:border-box;min-width:0}
   :root{--ink:#221f1b;--muted:#665f56;--line:#e4e0da;--soft:#f8f7f5;--paper:#fff;--accent:#975615;--wash:#fff7e9;--green:#067259;--red:#bd392c;--blue:#2263bf;--track:#efede9;--gray:#85909e;--shadow:0 2px 6px #37220706;color-scheme:light}
@@ -290,8 +295,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   <section class="filters"><label><span data-fa="دورهٔ شبیه‌سازی">Weather period</span><select id="env"></select></label>
   <label><span data-fa="زون دما">Temperature zone</span><select id="zone"></select></label>
   <label><span data-fa="ماه میلادی">Month</span><select id="month"></select></label>
-  <label><span data-fa="حد پایین (°C)">Low °C</span><input id="low" type="number" step="any"></label>
-  <label><span data-fa="حد بالا (°C)">High °C</span><input id="high" type="number" step="any"></label></section>
+  <label><span data-fa="حد پایین (°C)">Low °C</span><input id="low" type="number" step="any"/></label>
+  <label><span data-fa="حد بالا (°C)">High °C</span><input id="high" type="number" step="any"/></label></section>
   <details id="overview"><summary data-fa="مقایسهٔ زون‌ها و انتخاب ساعت بحرانی">Compare zones and jump to a critical hour</summary>
   <div id="ranking" class="row"></div></details><div id="cards" class="cards"></div>
   <section><div class="row"><h2 data-fa="دمای ساعتی">Hourly temperature</h2><button id="zoom">Inspect 48 hours</button></div>
@@ -305,7 +310,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   <p id="loadScope"></p><div class="summary"><div><span class="key heat" data-fa="مجموع گرمایش">Total heating</span><strong id="loadHeat"></strong></div><div><span class="key cool" data-fa="مجموع سرمایش">Total cooling</span><strong id="loadCool"></strong></div></div>
   <div id="loadMessage" role="status"></div><div id="loadScale" class="muted"></div><div id="loadRows"></div></section>
   <footer data-fa="زمان‌ها ابتدای ساعت را نشان می‌دهند. میانگین ساعتی ممکن است اوج‌های کوتاه را پنهان کند. خط تیره یعنی دادهٔ ناکافی. بار حرارتی با مصرف برق تفاوت دارد. تغییر حدود فقط روی گزارش اثر دارد.">Times mark the start of each hour. Hourly means can hide brief peaks. A dash means incomplete data. Thermal loads differ from electricity use. Editing thresholds only changes this report.</footer>
-  <script>
+  <script>/*<![CDATA[*/
   const data=__GREENHOUSE_DATA__;
   const $=id=>document.getElementById(id),num=Number.isFinite,fmt=n=>num(n)?n.toFixed(1):'—';
   let fa=false,view=null,chosen=null,zoomed=false;
@@ -731,7 +736,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     if(typeof window!=='undefined')appearance(dark());
     $('lang').textContent=fa?'English':'فارسی';$('month').options[0].text=tr('All months','همهٔ ماه‌ها');render();};
   $('print').onclick=()=>window.print();populate();if(data.persian)$('lang').onclick();
-  </script></body></html>
+  /*]]>*/</script></body></html>
   HTML
 end
 

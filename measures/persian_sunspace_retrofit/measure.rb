@@ -2,7 +2,7 @@ require_relative 'resources/retrofit'
 class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Thermal Mass and Shade'; end
   def description; 'Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.'; end
-  def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered.'; end
+  def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. Fixed exterior glazing only; operable windows remain uncovered. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active only in the winter window and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.'; end
   def arguments(model)
     a=OpenStudio::Measure::OSArgumentVector.new
     zones=OpenStudio::StringVector.new;model.getThermalZones.each{|z|zones<<z.nameString};zones<<'Select a thermal zone' if zones.empty?
@@ -19,6 +19,10 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
       x=OpenStudio::Measure::OSArgument.makeIntegerArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(default); a << x
     end
+    x=OpenStudio::Measure::OSArgument.makeBoolArgument('winter_exchange',true);x.setDisplayName('Exchange air with the adjoining zone in winter');x.setDefaultValue(false);a<<x
+    x=OpenStudio::Measure::OSArgument.makeStringArgument('exchange_zone',false);x.setDisplayName('Receiving zone (blank = automatic)');x.setDefaultValue('');a<<x
+    [['exchange_flow_m3s',0.15,'Exchange air flow each way (m3/s)'],['exchange_delta_c',2.0,'Exchange only when sunspace is warmer by (C)'],['exchange_max_c',24.0,'Stop sending warm air above room temperature (C)']].each{|key,value,label|x=OpenStudio::Measure::OSArgument.makeDoubleArgument(key,true);x.setDisplayName(label);x.setDefaultValue(value);a<<x}
+    [['winter_start','11-01','Winter exchange start date (MM-DD)'],['winter_end','03-15','Winter exchange end date (MM-DD)']].each{|key,value,label|x=OpenStudio::Measure::OSArgument.makeStringArgument(key,true);x.setDefaultValue(value);x.setDisplayName(label);a<<x}
     help = {
       'sunspace_zone' => 'Choose the greenhouse zone. Its spaces must have usable floor area.',
       'mass_type' => 'Choose water, concrete, brick or stone. Select none to omit toolkit thermal mass.',
@@ -33,7 +37,14 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
       'summer_start' => 'First shade date, MM-DD. May be later than the end date for a cross-year season.',
       'summer_end' => 'Last shade date, MM-DD. Use non-leap dates.',
       'shade_start_hour' => 'Local simulation hour from 0 to 23, inclusive. Example: 9.',
-      'shade_end_hour' => 'Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required.'
+      'shade_end_hour' => 'Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required.',
+      'winter_exchange' => 'Off by default. On winter days, warm sunspace air flows to the adjoining zone through high openings and cooler room air returns through low openings. Modelled as two balanced ZoneMixing objects with a fixed flow.',
+      'exchange_zone' => 'Name of the receiving thermal zone. Leave blank to use the conditioned zone that shares the most interior wall area with the sunspace.',
+      'exchange_flow_m3s' => 'Air volume moved each way, above 0 and up to 5 m3/s. Fixed value, not computed from opening size.',
+      'exchange_delta_c' => 'Exchange only while the sunspace is at least this many degrees C warmer than the room, 0 to 10. A value of 0 exchanges whenever the room is below the maximum.',
+      'exchange_max_c' => 'Stop sending warm air when the room is at or above this temperature, 15 to 35 C.',
+      'winter_start' => 'First day of winter exchange, MM-DD. May be later than the end date for a cross-year season.',
+      'winter_end' => 'Last day of winter exchange, MM-DD. Use non-leap dates. The openings are closed outside this window.'
     }
     described=OpenStudio::Measure::OSArgumentVector.new
     a.each do |arg|
@@ -66,7 +77,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
   end
   def run(model,runner,args)
     super(model,runner,args);return false unless runner.validateUserArguments(arguments(model),args)
-    cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args),'water_mixing'=>runner.getStringArgumentValue('water_mixing',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args)}}
+    cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args),'water_mixing'=>runner.getStringArgumentValue('water_mixing',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args)},'exchange'=>{'enabled'=>runner.getBoolArgumentValue('winter_exchange',args),'zone'=>runner.getStringArgumentValue('exchange_zone',args),'flow_m3s'=>runner.getDoubleArgumentValue('exchange_flow_m3s',args),'delta_c'=>runner.getDoubleArgumentValue('exchange_delta_c',args),'max_c'=>runner.getDoubleArgumentValue('exchange_max_c',args),'start'=>runner.getStringArgumentValue('winter_start',args),'end'=>runner.getStringArgumentValue('winter_end',args)}}
     begin
       first,last=%w[shade_start_hour shade_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
       if cfg['shade']['mode']=='seasonal'

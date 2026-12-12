@@ -303,7 +303,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                   src="/tutorial/report-chart-light.png"
                   alt={t.diagnosis.imageAlt}
                   width={2240}
-                  height={1030}
+                  height={1019}
                   loading="lazy"
                   className="block h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:hidden"
                 />
@@ -312,7 +312,7 @@ export function HomePage({ lang }: { lang: Locale }) {
                   src="/tutorial/report-chart.png"
                   alt={t.diagnosis.imageAlt}
                   width={2240}
-                  height={1030}
+                  height={1019}
                   loading="lazy"
                   className="hidden h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:block"
                 />

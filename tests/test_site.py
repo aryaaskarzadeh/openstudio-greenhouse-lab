@@ -47,7 +47,7 @@ class SiteTest(unittest.TestCase):
             page = (self.out/file).read_text(encoding='utf-8')
             self.assertIn('href="dimah.css"', page)
             entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
-            self.assertEqual(len(entries),36)
+            self.assertEqual(len(entries),43)
             for key, label, fa, help_text in entries:
                 self.assertIn('id="arg-'+key+'"',guide)
                 self.assertTrue(label and fa and help_text)
@@ -64,10 +64,10 @@ class SiteTest(unittest.TestCase):
 
     def test_demo_pair(self):
         home=(self.out/'index.html').read_text(encoding='utf-8')
-        self.assertIn('55.1 °C',home)
-        self.assertIn('36.3 °C',home)
-        self.assertIn('1,647 h',home)
-        self.assertIn('1,225 h',home)
+        self.assertIn('58.7 °C',home)
+        self.assertIn('35.2 °C',home)
+        self.assertIn('735 h',home)
+        self.assertIn('531 h',home)
         configs=[json.loads(re.sub('<[^>]+>','',s)) for s in re.findall('<pre[^>]*>(.*?)</pre>',home,re.S)]
         self.assertEqual([x.pop('start_date') for x in configs],['06-01','03-01'])
         self.assertEqual(configs[0],configs[1])
@@ -184,8 +184,8 @@ class SiteTest(unittest.TestCase):
                 if isinstance(series, list) and len(series)==72:
                     self.assertEqual(a[key][i:i+72], series)
         room = full['zones'][full['room']]
-        self.assertAlmostEqual(sum(room['heat']), 2282.55, places=2)
-        self.assertAlmostEqual(sum(room['cool']), 1472.35, places=2)
+        self.assertAlmostEqual(sum(room['heat']), 2242.35, places=2)
+        self.assertAlmostEqual(sum(room['cool']), 537.41, places=2)
         self.assertEqual(sum(full['zones'][full['focus']]['heat']), 0)
 
     def test_zip_uses_only_public_measure_files(self):
@@ -207,8 +207,8 @@ class SiteTest(unittest.TestCase):
         ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
         guide = (self.out/'guide.html').read_text(encoding='utf-8')
         self.assertNotIn('<!-- INPUTS -->', guide)
-        self.assertEqual([len(x['arguments']) for x in meta['steps']], [14, 13, 9])
-        self.assertEqual(guide.count('class="field"'), 36)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [21, 13, 9])
+        self.assertEqual(guide.count('class="field"'), 43)
         for step in meta['steps']:
             self.assertIn(step['measure_dir_name'], ref)
             for field in step['arguments']:
@@ -221,10 +221,14 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn('Users',osm)
         self.assertEqual(osm.count('OS:ThermalZone,'),2)
         self.assertIn('East Vent',osm)
+        self.assertIn('Roof Glass',osm)
+        self.assertIn('Skylight',osm)
+        for needle in ('Studio floor infiltration','Sunspace floor infiltration','Concrete topping 100 mm','OS:Site:GroundTemperature:BuildingSurface'):
+            self.assertIn(needle,osm)
         d = json.loads((ROOT/'site/study.json').read_text(encoding='utf-8'))['periods'][0]
-        self.assertEqual(d['dates'][37], '03-06 13:00')
-        self.assertAlmostEqual(d['zones'][0]['temp'][37],55.125873)
-        self.assertEqual(d['zones'][0]['allowed'][37],0)
+        self.assertEqual(d['dates'][38], '03-18 14:00')
+        self.assertAlmostEqual(d['zones'][0]['temp'][38],58.67323)
+        self.assertEqual(d['zones'][0]['allowed'][38],0)
         self.assertEqual(d['zones'][1]['band'],[20,28])
 
     def test_local_report_integrity(self):

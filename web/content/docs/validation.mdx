@@ -4,21 +4,21 @@ description: The simulations behind the examples, what they show, and the simpli
 icon: ShieldCheck
 ---
 
-The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The runs below use a Rasht TMY2 weather file, 8,760 hours each. Every run finished with zero severe errors; the warnings were about meters, unused fuels and unavailable optional output series.
+The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The Studio 01 lesson runs below were redone with OpenStudio 1.12 (SDK 3.11) and a TMYx 2011–2025 Rasht file (Rasht.Intl.AP, WMO 407190, climate.onebuilding.org); the layout checks use a Rasht TMY2 file. Every run is 8,760 hours. Every run finished with zero severe errors; the warnings were about meters, unused fuels and unavailable optional output series.
 
 ## Studio 01 lesson runs [#studio-01-lesson-runs]
 
-Unconditioned Sunspace, ideal loads in Studio. The site's 72-hour sample is March 5–7 of the fourth run. The fifth run changes only the ventilation start date, from June 1 to March 1. Settings: [studio-settings.json](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/studio-settings.json).
+Unconditioned Sunspace, ideal loads in Studio. The site's 72-hour sample is March 17–19 of the fourth run. The fifth run changes only the ventilation start date, from June 1 to March 1. Settings: [studio-settings.json](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/studio-settings.json).
 
 | Case | Sunspace above 35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 | --- | ---: | ---: | ---: | ---: |
-| Report only | 3446 | 66.17 | 2493.66 | 2655.99 |
-| Two 200 L equivalent water units | 3400 | 60.94 | 2213.78 | 2374.02 |
-| Add scheduled shade | 2827 | 55.13 | 2266.76 | 1739.56 |
-| Add summer vent | 1647 | 55.13 | 2282.55 | 1472.35 |
-| Start ventilation in March | 1225 | 54.30 | 2310.32 | 1331.76 |
+| Report only | 2998 | 66.96 | 2039.44 | 1545.35 |
+| Two 200 L equivalent water units | 3044 | 65.84 | 2018.38 | 1529.47 |
+| Add scheduled shade | 1473 | 58.67 | 2241.45 | 663.95 |
+| Add summer vent | 735 | 58.67 | 2242.35 | 537.41 |
+| Start ventilation in March | 531 | 56.87 | 2299.96 | 515.85 |
 
-The peak hour of the fourth case dropped to 36.30 °C in the fifth. The annual maximum was still 54.30 °C. These simplified simulations do not establish an optimum.
+The 72-hour sample's hottest hour, March 18 at 14:00, is also the fourth case's annual maximum; it dropped from 58.67 °C to 35.15 °C in the fifth. The fifth case's annual maximum, 56.87 °C, falls on February 7, before either ventilation season. Two water units lower the peak but give more hours above 35 °C than the report-only run, because the mass holds warmth into the evening. These simplified simulations do not establish an optimum.
 
 ## Layout checks
 
@@ -54,8 +54,8 @@ See also [Around the world](/docs/world-comparison) for the same comparison on S
 
 ## Simplifications to keep in mind
 
-- **Teaching models.** Studio 01 and the layout plans are simplified. Their envelopes, internal loads and air leakage are not those of a real project: compare **relative** changes between runs, and do not quote absolute loads or temperatures as building performance.
-- **Ground temperature.** The runs used EnergyPlus's 18 °C fallback. Set ground temperatures for your site.
+- **Teaching models.** Studio 01 and the layout plans are simplified. Studio 01 has typical air leakage, a concrete floor and a glazed lean-to roof on the sunspace, but its envelope and internal loads are not those of a real project: compare **relative** changes between runs, and do not quote absolute loads or temperatures as building performance.
+- **Ground temperature.** Studio 01 uses a constant 16 °C placeholder; the layout checks used EnergyPlus's 18 °C fallback. Set ground temperatures for your site.
 - **Thermal mass.** Water and solids are equivalent internal mass, without tank geometry, stratification, circulation or evaporation.
 - **Ventilation.** One equivalent opening per zone. Measure the real free area and check the airflow in the report.
 - **Hourly charts.** Charts are hourly means and can hide short peaks; constraints in the companion app use native timesteps.
