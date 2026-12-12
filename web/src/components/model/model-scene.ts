@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
+import type { HoverInfo, ModelData, ModelSurface, PartId, PartsState, SceneHandle, Season, ViewerLabels } from "./model-types";
 import { surfaceKey, transferPlan } from "./model-xfer";
 
 type V = THREE.Vector3;
@@ -296,7 +296,8 @@ type Lbl = {
   el: HTMLElement;
   anchor: () => V;
   normal?: V;
-  lab?: boolean;
+  /** Shown only while this part is switched on. */
+  part?: keyof PartsState;
   /** Shown only in this season. */
   season?: Season;
   occlude: boolean;
@@ -321,7 +322,9 @@ type Opts = {
   labelLayer: HTMLElement;
   model: ModelData;
   labels: ViewerLabels;
-  lab: boolean;
+  parts: PartsState;
+  /** The water barrels to draw (default 4 x 200 L, 0.58 m across). */
+  barrels?: { count: number; diameterM: number; liters: number };
   roof: boolean;
   season: Season;
   /** Draw the optional winter exchange (transfer openings and air loops). */
@@ -754,7 +757,8 @@ export function createScene(o: Opts): SceneHandle {
   const widest = shades.reduce<Shade | null>((a, q) => (q.vertical && (!a || q.w > a.w) ? q : a), null);
   if (widest) anchors.set("shade", widest.c.clone().addScaledVector(widest.n, FAB_Z + 0.02));
 
-  // Four water barrels, 200 L each, along the sunspace's back wall.
+  // Water barrels along the sunspace's back wall (count, size and volume come from the data).
+  const barrelSpec = o.barrels ?? { count: 4, diameterM: 0.58, liters: 200 };
   type Barrel = { group: THREE.Group; h: number };
   const barrels: Barrel[] = [];
   const sunFloors = base.filter((s) => s.kind === "Floor" && s.zone === sunZone);
@@ -763,11 +767,12 @@ export function createScene(o: Opts): SceneHandle {
     const bx0 = Math.min(...fp.map((p) => p[0]));
     const bx1 = Math.max(...fp.map((p) => p[0]));
     const by1 = Math.max(...fp.map((p) => p[1]));
-    const r = 0.29;
-    const h = 0.2 / (Math.PI * r * r);
-    for (let i = 0; i < 4; i++) {
+    const r = barrelSpec.diameterM / 2;
+    const h = barrelSpec.liters / 1000 / (Math.PI * r * r);
+    const nBarrels = Math.max(1, Math.round(barrelSpec.count));
+    for (let i = 0; i < nBarrels; i++) {
       const g = new THREE.Group();
-      g.position.set(bx0 + ((i + 1) * (bx1 - bx0)) / 5, 0, -(by1 - r - 0.1));
+      g.position.set(bx0 + ((i + 1) * (bx1 - bx0)) / (nBarrels + 1), 0, -(by1 - r - 0.1));
       const shell = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.98, h, 40, 1, true), shellMat);
       shell.position.y = h / 2;
       shell.renderOrder = 4;
@@ -1227,9 +1232,9 @@ export function createScene(o: Opts): SceneHandle {
   const ventN = vents[0]?.n;
   if (ventAnchor && ventN) addLabel(labels.vent, LABEL_TAG, () => ventAnchor.clone().addScaledVector(ventN, 0.45), { normal: ventN });
   const shadeAnchor = anchors.get("shade");
-  if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, lab: true });
+  if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, part: "shade" });
   const barrelAnchor = anchors.get("barrels");
-  if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
+  if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { part: "barrels" });
   if (plan) {
     const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
     const hiO = plan.openings.find((q) => q.kind === "high");
@@ -1237,10 +1242,10 @@ export function createScene(o: Opts): SceneHandle {
     const [aA, aB] = [Math.min(...plan.openings.map((q) => q.a)), Math.max(...plan.openings.map((q) => q.a))];
     // On the wall plane, so the tags read from both sides of it.
     if (hiO) {
-      addLabel(labels.warmIn, LABEL_TAG, () => P(aA, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
-      addLabel(labels.transfer, LABEL_TAG, () => P(aB, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
+      addLabel(labels.warmIn, LABEL_TAG, () => P(aA, hiO.zc - 0.42, -0.06), { part: "exchange", season: "winter" });
+      addLabel(labels.transfer, LABEL_TAG, () => P(aB, hiO.zc - 0.42, -0.06), { part: "exchange", season: "winter" });
     }
-    if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { lab: true, season: "winter" });
+    if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { part: "exchange", season: "winter" });
   }
   const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 1), -span * 0.17), { occlude: false, keepTop: 40, prio: -1 });
   const dateCls = `${LABEL_BASE} text-[9px] text-fd-muted-foreground`;
@@ -1563,8 +1568,12 @@ export function createScene(o: Opts): SceneHandle {
   }
 
   // ---- animation state --------------------------------------------------------------------------
-  let labP = o.lab ? 1 : 0;
-  let labTarget = labP;
+  // Each part animates on its own: progress 0..1 towards its target (on or off).
+  const PART_KEYS = ["barrels", "shade", "vent", "exchange"] as const;
+  const progress: Record<keyof PartsState, number> = { barrels: o.parts.barrels ? 1 : 0, shade: o.parts.shade ? 1 : 0, vent: o.parts.vent ? 1 : 0, exchange: o.parts.exchange ? 1 : 0 };
+  const tgtParts: PartsState = { ...o.parts };
+  /** Seconds a part takes to switch on, and off. */
+  const PART_SECS: Record<keyof PartsState, [number, number]> = { barrels: [1.3, 0.9], shade: [1.5, 1.0], vent: [1.0, 0.8], exchange: [1.1, 0.8] };
   let seasonP = o.season === "summer" ? 1 : 0;
   let seasonTarget = seasonP;
   let sunApplied = -1;
@@ -1612,8 +1621,9 @@ export function createScene(o: Opts): SceneHandle {
   const tmp2 = new V3();
 
   function applyAnimation() {
+    const pB = progress.barrels;
     barrels.forEach((b, i) => {
-      const e = easeOutCubic(clamp01((labP - i * 0.09) / 0.5));
+      const e = easeOutCubic(clamp01((pB - i * 0.12) / 0.5));
       b.group.visible = e > 0.002;
       b.group.position.y = -b.h * (1 - e);
     });
@@ -1623,23 +1633,26 @@ export function createScene(o: Opts): SceneHandle {
       sunApplied = seasonP;
       applySun(sd);
     }
-    const xv = labP > 0.04 && !!plan;
+    const pX = progress.exchange;
+    const xv = pX > 0.02 && !!plan;
     xfer.visible = xv;
     if (wallSolid && wallHoled) {
       wallHoled.visible = xv;
       wallSolid.visible = !xv;
     }
     if (xv) {
-      const ang = lerp(louvreOpen, louvreShut, sd);
+      // The flaps swing from shut to their season position as the openings come in.
+      const ang = lerp(louvreShut, lerp(louvreOpen, louvreShut, sd), easeOutCubic(clamp01(pX)));
       for (const l of louvres) l.pivot.rotation.x = l.sign * ang;
     }
-    const charge = (1 - sd) * clamp01((labP - 0.6) / 0.4);
+    const charge = (1 - sd) * clamp01((pB - 0.6) / 0.4);
     waterMat.color.copy(pal.water).lerp(pal.warm, 0.32 * charge);
     if (highlight !== "barrels") {
       waterMat.emissive.copy(pal.warm);
       waterMat.emissiveIntensity = charge * (0.16 + 0.09 * Math.sin(flowT * 2.4));
     }
-    const se = easeInOutCubic(clamp01((labP - 0.22) / 0.55));
+    // Shade: the hardware is there whenever the part is on; the fabric is down only in summer.
+    const se = easeInOutCubic(progress.shade);
     const hw = easeOutCubic(clamp01(se / 0.25));
     const fe = easeInOutCubic(clamp01((se - 0.2) / 0.8));
     for (const s of shades) {
@@ -1660,12 +1673,12 @@ export function createScene(o: Opts): SceneHandle {
       s.uv.setXY(3, uRep, 0);
       s.uv.needsUpdate = true;
     }
-    const ve = easeInOutCubic(clamp01((labP - 0.45) / 0.5));
+    // Vent: opens only in summer, and only while the part is on.
+    const ve = easeInOutCubic(progress.vent);
     for (const v of vents) v.hinge.rotation.x = -hingeMax * ve * sd;
-    // Airflow arrows: only once the openings are in place, and the vent fully open for the summer ones.
-    const fa = clamp01((labP - 0.95) / 0.05);
-    const wa = fa * clamp01(1 - seasonP * 10);
-    const sa = fa * clamp01((seasonP - 0.9) * 10);
+    // Airflow arrows: winter loops need the exchange fully in; summer chevrons need the vent fully open.
+    const wa = clamp01((pX - 0.95) / 0.05) * clamp01(1 - seasonP * 10);
+    const sa = clamp01((progress.vent - 0.95) / 0.05) * clamp01((seasonP - 0.9) * 10);
     flowGroup.visible = wa > 0.01 || sa > 0.01;
     if (flowGroup.visible) {
       for (const p of paths) {
@@ -1723,7 +1736,7 @@ export function createScene(o: Opts): SceneHandle {
     // Pass 1: where each label wants to be, and whether it is visible at all.
     for (const l of lbls) {
       const a = l.anchor();
-      let want = l.lab ? (labTarget > 0.5 ? 1 : 0) : 1;
+      let want = l.part ? (tgtParts[l.part] ? 1 : 0) : 1;
       if (l.season && (l.season === "winter") !== (seasonTarget < 0.5)) want = 0;
       tmp.copy(a).project(camera);
       const sx = (tmp.x * 0.5 + 0.5) * width;
@@ -1833,9 +1846,13 @@ export function createScene(o: Opts): SceneHandle {
         dirty = true;
       } else cur[key] = tgt[key];
     }
-    if (labP !== labTarget) {
-      labP = reduced ? labTarget : labTarget > labP ? Math.min(labTarget, labP + dt / 1.7) : Math.max(labTarget, labP - dt / 1.2);
-      dirty = true;
+    for (const key of PART_KEYS) {
+      const goal = tgtParts[key] ? 1 : 0;
+      if (progress[key] !== goal) {
+        const secs = PART_SECS[key][goal ? 0 : 1];
+        progress[key] = reduced ? goal : goal > progress[key] ? Math.min(goal, progress[key] + dt / secs) : Math.max(goal, progress[key] - dt / secs);
+        dirty = true;
+      }
     }
     if (roofP !== roofTarget) {
       roofP = reduced ? roofTarget : roofTarget > roofP ? Math.min(roofTarget, roofP + dt / 0.8) : Math.max(roofTarget, roofP - dt / 0.8);
@@ -1845,8 +1862,10 @@ export function createScene(o: Opts): SceneHandle {
       seasonP = reduced ? seasonTarget : seasonTarget > seasonP ? Math.min(seasonTarget, seasonP + dt / 1.3) : Math.max(seasonTarget, seasonP - dt / 1.3);
       dirty = true;
     }
-    // Airflow arrows need continuous rendering, but only in With mode, at about 30 fps.
-    if (paths.length && !reduced && labP === 1 && labTarget === 1) {
+    // Airflow arrows need continuous rendering, but only while some are showing, at about 30 fps.
+    const winterFlow = tgtParts.exchange && progress.exchange === 1 && seasonTarget === 0 && seasonP === 0;
+    const summerFlow = tgtParts.vent && progress.vent === 1 && seasonTarget === 1 && seasonP === 1;
+    if (paths.length && !reduced && (winterFlow || summerFlow)) {
       flowAcc += dt;
       if (flowAcc >= 0.03) {
         flowT += flowAcc;
@@ -1882,8 +1901,8 @@ export function createScene(o: Opts): SceneHandle {
   };
 
   return {
-    setLab(on) {
-      labTarget = on ? 1 : 0;
+    setParts(next) {
+      for (const key of PART_KEYS) tgtParts[key] = next[key];
       dirty = true;
     },
     setRoof(on) {

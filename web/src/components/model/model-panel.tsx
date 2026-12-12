@@ -1,0 +1,259 @@
+"use client";
+
+import { ArrowDown, ArrowRightLeft, ArrowUp, Blinds, Droplets, Minus, TriangleAlert, Wind } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "cn";
+import {
+  biggestEffect,
+  COMPACT,
+  fmtNum,
+  fmtValue,
+  METRICS,
+  metricsFor,
+  type PartKey,
+  PART_ORDER,
+  type Row,
+  rowFor,
+  sizeLines,
+  tradeoffs,
+  unitOf,
+  BASE_KEY,
+} from "./model-scenarios";
+import type { Metrics, ModelData, PartsState, ScenarioData, ScenarioLabels, Season } from "./model-types";
+
+const ICONS = { barrels: Droplets, shade: Blinds, vent: Wind, exchange: ArrowRightLeft } as const;
+
+/** Four on/off switches, one per Greenhouse Lab part. */
+export function PartSwitches({ parts, onToggle, labels, exchange }: { parts: PartsState; onToggle: (k: PartKey) => void; labels: ScenarioLabels; exchange: boolean }) {
+  const keys = PART_ORDER.filter((k) => k !== "exchange" || exchange);
+  return (
+    <div role="group" aria-label={labels.switches.label} className={cn("grid grid-cols-2 gap-1.5 border-b border-fd-border px-3 py-2", keys.length > 3 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+      {keys.map((k) => {
+        const on = parts[k];
+        const Icon = ICONS[k];
+        return (
+          <button
+            key={k}
+            type="button"
+            role="switch"
+            aria-checked={on}
+            onClick={() => onToggle(k)}
+            className={cn(
+              "group flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary",
+              on
+                ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
+                : "border-fd-border bg-fd-background text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
+            )}
+          >
+            <Icon aria-hidden className={cn("size-4 shrink-0", on ? "text-fd-primary" : "opacity-70")} />
+            <span className="min-w-0 flex-1 leading-tight">{labels.switches[k]}</span>
+            <span aria-hidden className={cn("relative h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-fd-primary" : "bg-fd-border")}>
+              <span className="absolute top-0.5 size-3 rounded-full bg-white shadow-xs transition-[inset-inline-start] motion-reduce:transition-none" style={{ insetInlineStart: on ? "calc(100% - 0.875rem)" : "0.125rem" }} />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A number that counts to its new value over a moment (not with reduced motion). */
+function useTween(target: number) {
+  const [v, setV] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    if (from.current === target) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = target;
+      setV(target);
+      return;
+    }
+    const a = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 450);
+      const val = a + (target - a) * (1 - (1 - k) ** 3);
+      from.current = val;
+      setV(val);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return v;
+}
+
+const GOOD = "text-emerald-700 dark:text-emerald-400";
+const BAD = "text-red-600 dark:text-red-400";
+
+function Cell({ row, L, drawn }: { row: Row; L: ScenarioLabels; drawn: boolean }) {
+  const fa = L.lang === "fa";
+  const shown = useTween(row.value);
+  const { def } = row;
+  const unit = unitOf(def, L);
+  // Bar: this value against As drawn (the tick), on one scale that includes zero.
+  const lo = Math.min(0, row.value, row.base);
+  const hi = Math.max(row.value, row.base, def.unit === "c" ? 1 : 1);
+  const pos = (x: number) => `${(((x - lo) / (hi - lo)) * 100).toFixed(1)}%`;
+  const fillW = pos(row.value);
+  const tone = row.tone === "good" ? "bg-emerald-600/70 dark:bg-emerald-400/70" : row.tone === "bad" ? "bg-red-500/75 dark:bg-red-400/75" : "bg-fd-foreground/30";
+  const Arrow = row.delta < 0 ? ArrowDown : ArrowUp;
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline gap-1">
+        <bdi dir="ltr" className="text-base font-semibold tabular-nums">
+          {fmtValue(shown, def, fa)}
+        </bdi>
+        <span dir={def.unit === "h" ? undefined : "ltr"} className="text-[11px] text-fd-muted-foreground">{unit}</span>
+      </div>
+      <div className={cn("mt-0.5 flex min-h-4 items-center gap-0.5 text-[11px] font-medium tabular-nums", row.tone === "good" ? GOOD : row.tone === "bad" ? BAD : "text-fd-muted-foreground")}>
+        {row.delta === 0 ? (
+          <>
+            <Minus aria-hidden className="size-3" />
+            <span>{drawn ? L.panel.baseline : L.panel.noChange}</span>
+          </>
+        ) : (
+          <>
+            <Arrow aria-hidden className="size-3" />
+            <span>
+              <bdi dir="ltr">{fmtNum(row.delta, def.decimals, fa, true)}</bdi> <bdi dir={def.unit === "h" ? undefined : "ltr"}>{unit}</bdi>
+            </span>
+            <span className="sr-only">{L.panel.vsDrawn}</span>
+          </>
+        )}
+      </div>
+      <div aria-hidden className="relative mt-1.5 h-1.5 rounded-full bg-fd-muted">
+        <div className={cn("absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: fillW }} />
+        <div className="absolute -inset-y-0.5 w-px bg-fd-foreground/70" style={{ insetInlineStart: pos(row.base) }} />
+      </div>
+    </div>
+  );
+}
+
+/** The numbers behind the model: this season and the whole year, each against As drawn. */
+export function NumbersPanel({
+  data,
+  model,
+  parts,
+  season,
+  labels: L,
+  exchange,
+  ventName,
+  compact = false,
+}: {
+  data: ScenarioData;
+  model: ModelData;
+  parts: PartsState;
+  season: Season;
+  labels: ScenarioLabels;
+  exchange: boolean;
+  ventName: string;
+  compact?: boolean;
+}) {
+  const fa = L.lang === "fa";
+  const base = data.scenarios[BASE_KEY];
+  const seasonNow = metricsFor(data, parts, season);
+  const yearNow = metricsFor(data, parts, "year");
+  const drawn = !PART_ORDER.some((k) => parts[k]);
+  if (!base || !seasonNow || !yearNow) return null;
+
+  const defs = compact ? METRICS.filter((m) => COMPACT.includes(m.id)) : METRICS;
+  const label = (id: string) =>
+    ({
+      hot: L.panel.rows.hot.replace("{n}", fmtNum(data.limits.high_c, 0, fa)),
+      cold: L.panel.rows.cold.replace("{n}", fmtNum(data.limits.low_c, 0, fa)),
+      band: L.panel.rows.band.replace("{a}", fmtNum(data.limits.band_c[0], 0, fa)).replace("{b}", fmtNum(data.limits.band_c[1], 0, fa)),
+      peak: L.panel.rows.peak,
+      min: L.panel.rows.min,
+      heat: L.panel.rows.heat,
+      cool: L.panel.rows.cool,
+    })[id] ?? id;
+  const sentence = biggestEffect(data, parts, season, exchange, L, fa);
+  const notes = compact ? [] : tradeoffs(data, parts, L, fa);
+  const sizes = compact ? [] : sizeLines(data, model, parts, season, seasonNow as Metrics, ventName, L);
+  const seasonName = season === "summer" ? L.tpl.seasonSummer : L.tpl.seasonWinter;
+  const months = season === "summer" ? L.panel.summerMonths : L.panel.winterMonths;
+
+  return (
+    <section aria-label={L.panel.title} dir={L.lang === "fa" ? "rtl" : "ltr"} className="px-3 py-3 sm:px-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-6">
+        <div className="hidden sm:block" />
+        <div>
+          <h3 className="text-xs font-semibold">{L.panel.thisSeason}</h3>
+          <p className="text-[11px] text-fd-muted-foreground">
+            {seasonName} · {months}
+          </p>
+        </div>
+        <div>
+          <h3 className="text-xs font-semibold">{L.panel.wholeYear}</h3>
+          <p className="text-[11px] text-fd-muted-foreground">{L.tpl.yearSub}</p>
+        </div>
+        {defs.map((def) => (
+          <Fragment3 key={def.id} label={label(def.id)}>
+            <Cell row={rowFor(def, seasonNow, base[season])} L={L} drawn={drawn} />
+            <Cell row={rowFor(def, yearNow, base.year)} L={L} drawn={drawn} />
+          </Fragment3>
+        ))}
+      </div>
+
+      {sentence ? (
+        <p className="mt-3 border-t border-fd-border pt-3 text-sm leading-relaxed text-fd-foreground" aria-live="polite">
+          {sentence}
+        </p>
+      ) : null}
+
+      {notes.length ? (
+        <div className="mt-2 rounded-lg border border-red-500/25 bg-red-500/5 px-3 py-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold">
+            <TriangleAlert aria-hidden className={cn("size-3.5", BAD)} />
+            {L.panel.tradeoffs}
+          </p>
+          <ul className="mt-1 space-y-1 text-xs leading-relaxed text-fd-muted-foreground">
+            {notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {sizes.length ? (
+        <div className="mt-3">
+          <h3 className="text-xs font-semibold">{L.panel.sizes}</h3>
+          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-fd-muted-foreground">
+            {sizes.map((s) => {
+              const Icon = ICONS[s.part];
+              return (
+                <li key={s.part} className="flex gap-2">
+                  <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fd-primary" />
+                  <span>{s.text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {compact ? (
+        <p className="mt-3 text-xs">
+          <Link href={L.panel.allNumbersHref} className="font-medium text-fd-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
+            {L.panel.allNumbers}
+          </Link>
+        </p>
+      ) : (
+        <p className="mt-3 text-[11px] leading-relaxed text-fd-muted-foreground">{L.panel.finePrint}</p>
+      )}
+    </section>
+  );
+}
+
+/** One metric: its name, then this season's cell and the year's cell. On a phone the name sits above both. */
+function Fragment3({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <>
+      <p className="col-span-2 border-t border-fd-border pt-2 text-xs font-medium text-fd-foreground sm:col-span-1 sm:border-0 sm:pt-1">{label}</p>
+      {children}
+    </>
+  );
+}
