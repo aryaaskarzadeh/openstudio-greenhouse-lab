@@ -4,7 +4,7 @@ description: Studio 01 simulated for a full year in 21 cities, without and with 
 icon: Globe
 ---
 
-The climate explorer on the [home page](/) shows the same small greenhouse in 21 climates, from Moscow to Dubai and from Toronto to Sydney. Each city has two annual EnergyPlus runs on the same building and the same weather: **without** the measures, and **with** Thermal Mass and Shade and Summer Window. The only difference between the two runs is what Greenhouse Lab adds.
+The climate explorer on the [home page](/) shows the same small greenhouse in 21 climates, from Moscow to Dubai and from Toronto to Sydney. Each city has two annual EnergyPlus runs on the same building and the same weather: **without** the measures, and **with** the recommended automatic settings of [Recommended settings](/docs/recommended-settings). The only difference between the two runs is what Greenhouse Lab adds.
 
 ## Results
 
@@ -18,22 +18,24 @@ Studio 01: an unconditioned 20 m² **Sunspace** with a glazed, south-sloping lea
 
 - **Air leakage** (in the model): 0.5 air changes per hour in the studio and 1.5 in the sunspace. Without leakage, a greenhouse model overstates heat build-up.
 - **Floor** (in the model): a 100 mm concrete topping over the slab resistance.
-- **Ground** (changed per city): the monthly ground temperatures from each city's EPW, instead of the model's constant 16 °C.
+- **Ground** (changed per city): the monthly ground temperatures from each city's EPW, instead of the model's constant 16 °C. The Studio 01 lessons and [Recommended settings](/docs/recommended-settings) keep the constant 16 °C, so the same city differs slightly between the two. Rasht, for example, has 3,040 hours above 35 °C "without" here and 2,998 in the lessons.
 
 ## What Greenhouse Lab adds
 
-The settings follow each city's own climate, from its monthly mean outdoor temperatures:
+The same fully automatic settings in every city, read from `web/data/models/studio-01-optimized.json`; no date is chosen per city:
 
-- **Summer Window** on East Vent, 1.125 m² clear area, opening above 26 °C when outdoors is at least 1 °C cooler and the wind is under 12 m/s, any hour of the day, in the longest run of months with a mean of **12 °C** or more.
-- **Shade** on the fixed glass, roof glass included, from 09:00 to 17:00, in the longest run of months with a mean of **16 °C** or more. No shade where no month is that warm.
-- **Water:** four 200 L barrels of equivalent internal mass, all year.
+- **Water:** eight 200 L barrels of equivalent internal mass, all year.
+- **Shade** on the fixed glass, roof glass included, in `automatic` control all year: it closes when the sunspace is above 28 °C and the room does not need the heat, always above 32 °C, and reopens below 26 °C after at least 60 minutes.
+- **Summer Window** on East Vent, 3.375 m² clear area, in `all_year` mode: it opens above 28 °C when indoors is at least 1 °C warmer than outdoors and the wind is under 12 m/s, between 8:00 and 20:00.
+- **Winter exchange**, `all_year`: 0.5 m³/s of warm sunspace air moves into the room whenever the sunspace is at least 1 °C warmer and the room is below 26 °C.
 
-In the southern hemisphere these seasons wrap the new year automatically. The explorer's **Measure inputs** tab shows the exact arguments for each city.
+Because the controllers decide from the temperatures, each climate gets the seasons it needs by itself. The explorer's **Measure inputs** tab shows the exact arguments.
 
 ## Reading the results
 
-- Cooling of the room falls almost everywhere, because the sunspace next to it stays cooler. Heating rises in every city: by a few percent in cold climates, but by much more in relative terms where it was small, as in Almería (772 to 1,252 kWh) and Cairo (182 to 517 kWh). Shade and ventilation also remove some useful winter and spring gain. Both are shown.
-- The same settings are not optimal for every city. They are a sensible start; test your own dates, hours and areas in your model.
+- Cooling of the room falls in every city, because the sunspace next to it stays cooler. Heating falls in 15 cities and rises a little in six warm ones (Cairo, New Delhi, Bandar Abbas, Dubai, Nairobi and São Paulo), by 1 to 86 kWh from a small base, for example Cairo 182 to 200 kWh and New Delhi 267 to 353 kWh. The shade and the vent also give up some free winter warmth there. The explorer notes this when it happens.
+- Hot hours fall most where they were many and the nights are cool. In the hottest cities (Dubai, Bandar Abbas, New Delhi) the sunspace still spends 1,200 to 2,800 hours a year above 35 °C: these settings cut the peak but cannot make a glazed room cool in a desert summer without mechanical cooling.
+- The same settings are not optimal for every city. They were tuned for Rasht and are a sensible start; test your own limits, hours and areas in your model.
 - The runs use typical-year weather (TMYx 2011–2025). A real year, a different building or other limits will give different numbers.
 
 ## Reproduce it

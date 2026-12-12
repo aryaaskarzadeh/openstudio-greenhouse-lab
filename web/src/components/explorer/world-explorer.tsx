@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import * as m from "motion/react-m";
-import { AnimatePresence, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, ArrowUp, Droplets, Loader2, MapPin, Minus, Sparkles, Sun, Wind } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { ArrowDown, ArrowRight, ArrowUp, Loader2, MapPin, Minus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
 import type { Dictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
-import { easeSmooth } from "@/lib/motion";
 import type { CityDetail, CitySummary } from "@/lib/world";
 import { Globe, type GlobeCity } from "./globe";
 import { WorldChart, type ChartView } from "./world-chart";
@@ -66,8 +64,9 @@ function Num({ lang, value, digits = 0 }: { lang: Locale; value: number; digits?
 }
 
 /**
- * One yearly result. The big number is the result with Greenhouse Lab; under
- * it, the same building without; then how much it changed, in words.
+ * One yearly result, compact: the label, the result with Greenhouse Lab, the
+ * same building without, and how much it changed. The word for the change
+ * ("12 less") is for screen readers; the badge carries the sign and the colour.
  */
 function Metric({
   lang,
@@ -78,7 +77,6 @@ function Metric({
   digits = 0,
   lowerIsBetter = true,
   absoluteOnly = false,
-  note,
   className,
   t,
 }: {
@@ -90,7 +88,6 @@ function Metric({
   digits?: number;
   lowerIsBetter?: boolean;
   absoluteOnly?: boolean;
-  note?: string;
   className?: string;
   t: Dictionary["explorer"];
 }) {
@@ -102,24 +99,22 @@ function Metric({
   // A percentage of a small baseline says little: show the difference instead.
   const asPercent = !absoluteOnly && Math.abs(before) >= 50;
   const absText = `${fmt(lang, Math.abs(diff), digits)} ${unit}`;
-  const words = (diff < 0 ? t.less : t.more).replace("{n}", absText);
+  const words = flat ? t.same : (diff < 0 ? t.less : t.more).replace("{n}", absText);
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2 bg-fd-card p-3.5 sm:p-4", className)}>
-      <dt className="text-xs font-medium leading-snug text-fd-muted-foreground">{label}</dt>
-      <dd className="flex flex-col gap-1.5">
-        <span className="flex flex-col gap-0.5">
-          <span className="text-[0.6875rem] font-medium text-fd-primary">{t.with}</span>
-          <span className="flex items-baseline gap-1.5" dir="ltr">
-            <span className="text-2xl font-semibold tracking-tight text-fd-foreground tabular-nums sm:text-[1.75rem]">
-              <Num lang={lang} value={after} digits={digits} />
-            </span>
-            <span className="text-xs text-fd-muted-foreground">{unit}</span>
+    <div className={cn("flex min-w-0 flex-col justify-between gap-1 bg-fd-card px-3 py-2.5 @5xl:min-h-[5.5rem]", className)}>
+      <dt className="text-xs @5xl:truncate font-medium leading-snug text-fd-muted-foreground" title={label}>{label}</dt>
+      <dd className="flex flex-col gap-1">
+        <span className="flex items-baseline gap-1 self-start" dir="ltr">
+          <span className="me-0.5 text-[0.6875rem] font-medium text-fd-primary">{t.withShort}</span>
+          <span className="text-[1.375rem] font-semibold leading-none tracking-tight text-fd-foreground tabular-nums">
+            <Num lang={lang} value={after} digits={digits} />
           </span>
+          <span className="text-xs text-fd-muted-foreground">{unit}</span>
         </span>
-        <span className="text-xs text-fd-muted-foreground">
-          {t.without}: <bdi dir="ltr" className="font-medium tabular-nums text-fd-foreground/80">{fmt(lang, before, digits)} {unit}</bdi>
-        </span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-fd-muted-foreground">
+          <span>
+            {t.withoutShort}: <bdi dir="ltr" className="font-medium tabular-nums text-fd-foreground/80">{fmt(lang, before, digits)}</bdi>
+          </span>
           <span
             className={cn(
               "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium tabular-nums",
@@ -127,29 +122,18 @@ function Metric({
                 ? "bg-fd-muted text-fd-muted-foreground"
                 : good
                   ? "bg-[var(--brand-soft)] text-fd-primary"
-                  : note
-                    ? "bg-fd-muted text-fd-foreground"
-                    : "bg-[color-mix(in_oklab,var(--heat-color)_14%,transparent)] text-[var(--heat-color)]",
+                  : "bg-[color-mix(in_oklab,var(--heat-color)_14%,transparent)] text-[var(--heat-color)]",
             )}
             dir="ltr"
           >
             <Arrow aria-hidden className="size-3" strokeWidth={2} />
-            {flat ? "0" : `${diff < 0 ? "\u2212" : "+"}${asPercent ? `${fmt(lang, Math.abs(change), 0)}${pctSign(lang)}` : absText}`}
+            <span aria-hidden>{flat ? "0" : `${diff < 0 ? "\u2212" : "+"}${asPercent ? `${fmt(lang, Math.abs(change), 0)}${pctSign(lang)}` : absText}`}</span>
+            <span className="sr-only">{words}</span>
           </span>
-          <span className="text-fd-muted-foreground">{flat ? t.same : words}</span>
         </span>
-        {note && diff > 0 ? <span className="text-[0.6875rem] leading-snug text-fd-muted-foreground">{note}</span> : null}
       </dd>
     </div>
   );
-}
-
-function monthRange(lang: Locale, t: Dictionary["explorer"], s: { start: string; end: string } | null) {
-  if (!s) return t.off;
-  const a = t.months[Number(s.start.slice(0, 2)) - 1];
-  const b = t.months[Number(s.end.slice(0, 2)) - 1];
-  if (s.start === "01-01" && s.end === "12-31") return lang === "fa" ? "تمام سال" : "all year";
-  return `${a} – ${b}`;
 }
 
 export function WorldExplorer({ lang, t, cities, initial, places, countries }: ExplorerProps) {
@@ -198,7 +182,6 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
   const world = cities.filter((c) => c.country !== "IRN");
   const a = city.without.annual;
   const b = city.with.annual;
-  const max35 = Math.max(1, ...city.without.monthly.above_35);
 
   const globeCities = useMemo<GlobeCity[]>(
     () =>
@@ -225,24 +208,27 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
 
   const inputs = useMemo(() => {
     const s = city.settings;
-    const retrofit: Record<string, unknown> = {
+    const retrofit = {
       sunspace_zone: "Sunspace",
-      ...s.mass,
-      seasonal_shade: Boolean(s.shade),
+      ...s.barrels,
+      ...s.shade,
+      seasonal_shade: true,
+      ...s.exchange,
+      winter_exchange: true,
     };
-    if (s.shade) Object.assign(retrofit, { summer_start: s.shade.start, summer_end: s.shade.end, shade_start_hour: 9, shade_end_hour: 17 });
-    const files: [string, unknown][] = [["thermal_mass_and_shade.json", retrofit]];
-    if (s.vent)
-      files.push([
-        "summer_window.json",
-        { window: "East Vent", clear_area_m2: 1.125, threshold: 26, delta: 1, height: 1, wind_limit: 12, start_date: s.vent.start, end_date: s.vent.end },
-      ]);
-    files.push(["performance_report.json", { minimum_c: 5, maximum_c: 35, focus_zone: "Sunspace", room_zone: "Studio", room_minimum_c: 20, room_maximum_c: 28 }]);
+    const files: [string, unknown][] = [
+      ["thermal_mass_and_shade.json", retrofit],
+      ["summer_window.json", s.vent],
+      ["performance_report.json", { minimum_c: 5, maximum_c: 35, focus_zone: "Sunspace", room_zone: "Studio", room_minimum_c: 20, room_maximum_c: 28 }],
+    ];
     return files;
   }, [city]);
 
+  // Heating only gets a note when it really rises.
+  const heatingRises = b.heating_kwh - a.heating_kwh >= 0.5;
+
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-fd-border bg-fd-card text-start shadow-[0_24px_64px_-24px_rgb(0_0_0/0.25)] dark:shadow-[0_32px_96px_-24px_rgb(0_0_0/0.9)]">
+    <div className="@container relative overflow-hidden rounded-2xl border border-fd-border bg-fd-card text-start shadow-[0_24px_64px_-24px_rgb(0_0_0/0.25)] dark:shadow-[0_32px_96px_-24px_rgb(0_0_0/0.9)]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-[8%] top-0 z-10 h-px bg-linear-to-r from-transparent via-fd-primary/80 to-transparent"
@@ -273,7 +259,7 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
             </button>
           ))}
         </div>
-        <label className="ms-auto flex min-w-0 flex-1 items-center gap-2 text-[0.8125rem] text-fd-muted-foreground sm:flex-none">
+        <label className="ms-auto flex min-w-[11rem] flex-1 items-center gap-2 text-[0.8125rem] text-fd-muted-foreground sm:flex-none">
           <MapPin aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
           <span className="sr-only">{t.city}</span>
           <select
@@ -301,7 +287,7 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
       </div>
 
       {tab === "inputs" ? (
-        <div className="grid gap-px bg-fd-border md:grid-cols-3" dir="ltr">
+        <div className="grid gap-px bg-fd-border @3xl:grid-cols-3" dir="ltr">
           {inputs.map(([file, value]) => (
             <figure key={file} className="min-w-0 bg-fd-background">
               <figcaption className="border-b border-fd-border px-4 py-2 font-mono text-xs text-fd-muted-foreground">{file}</figcaption>
@@ -310,189 +296,97 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
               </pre>
             </figure>
           ))}
-          <p className="bg-fd-card px-4 py-3 text-xs text-fd-muted-foreground md:col-span-3" dir={lang === "fa" ? "rtl" : "ltr"}>
+          <p className="bg-fd-card px-4 py-3 text-xs text-fd-muted-foreground @3xl:col-span-3" dir={lang === "fa" ? "rtl" : "ltr"}>
             {t.settings}: {name(key)}. {t.note}
           </p>
         </div>
       ) : (
-        <>
+        <div className="grid @5xl:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] @5xl:grid-rows-[auto_auto_1fr]">
           {/* One sentence about the selected city */}
-          <div className="flex items-start gap-3 border-b border-fd-border px-4 py-3 sm:px-5">
+          <div className="flex items-start gap-2.5 px-4 pb-2 pt-3 @5xl:col-start-2 @5xl:row-start-1 @5xl:px-5">
             <span aria-hidden className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-fd-primary">
               <Sparkles className="size-3.5" strokeWidth={1.75} />
             </span>
-            <p aria-live="polite" className={cn("min-h-6 text-pretty text-[0.9375rem] font-medium leading-6 transition-opacity", loading && "opacity-50")}>
-              {summary}
-            </p>
-          </div>
-          {failed ? (
-            <p role="status" className="border-b border-fd-border bg-fd-muted/60 px-4 py-2 text-xs text-fd-muted-foreground sm:px-5">
-              {t.loadError}
-            </p>
-          ) : null}
-
-          <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)]">
-            {/* The globe and the city's climate */}
-            <div className="flex min-w-0 flex-col gap-4 border-b border-fd-border p-4 sm:p-5 lg:border-b-0 lg:border-e">
-              <div className="flex flex-col gap-2">
-                <Globe cities={globeCities} selected={key} onSelect={choose} t={t} />
-                <p className="text-center text-[0.6875rem] leading-snug text-fd-muted-foreground">{t.mapHint}</p>
-              </div>
-
-              <div className={cn("transition-opacity duration-200", loading && "opacity-60")} aria-busy={loading}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <m.div
-                    key={city.key}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.25, ease: easeSmooth }}
-                    className="flex flex-col gap-3"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <h3 className="text-2xl font-semibold tracking-tight">{name(city.key)}</h3>
-                      <span className="text-sm text-fd-muted-foreground">{country(city.location.country)}</span>
-                    </div>
-                    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                      <div>
-                        <dt className="text-xs text-fd-muted-foreground">{t.annualMean}</dt>
-                        <dd className="font-medium tabular-nums" dir="ltr">
-                          {fmt(lang, city.outdoor.annual_mean, 1)} °C
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-xs text-fd-muted-foreground">{t.latitude}</dt>
-                        <dd className="font-medium tabular-nums" dir="ltr">
-                          {fmt(lang, Math.abs(city.location.lat), 1)}° {city.location.lat >= 0 ? "N" : "S"}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="rounded-xl border border-fd-border bg-fd-background/60 p-3">
-                      <p className="mb-2 text-xs font-medium text-fd-muted-foreground">{t.settings}</p>
-                      <ul className="flex flex-col gap-1.5 text-sm">
-                        <li className="flex items-center gap-2">
-                          <Wind aria-hidden className="size-4 shrink-0 text-fd-primary" strokeWidth={1.75} />
-                          <span className="text-fd-muted-foreground">{t.vent}</span>
-                          <span className="ms-auto font-medium">{monthRange(lang, t, city.settings.vent)}</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Sun aria-hidden className="size-4 shrink-0 text-[#e0a43a]" strokeWidth={1.75} />
-                          <span className="text-fd-muted-foreground">{t.shade}</span>
-                          <span className="ms-auto font-medium">{monthRange(lang, t, city.settings.shade)}</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <Droplets aria-hidden className="size-4 shrink-0 text-[var(--cool-color)]" strokeWidth={1.75} />
-                          <span className="text-fd-muted-foreground">{t.mass}</span>
-                          <span className="ms-auto font-medium tabular-nums">
-                            <bdi dir="ltr">{fmt(lang, city.settings.mass.count)} × {fmt(lang, city.settings.mass.liters_each)} L</bdi> {t.barrels}
-                          </span>
-                        </li>
-                      </ul>
-                    </div>
-                  </m.div>
-                </AnimatePresence>
-              </div>
+            <div className="min-w-0">
+              <p aria-live="polite" className={cn("min-h-6 text-pretty text-[0.9375rem] font-medium leading-6 transition-opacity", loading && "opacity-50")}>
+                {summary}
+              </p>
+              <p className="text-xs text-fd-muted-foreground">
+                {t.annualMean}: <bdi dir="ltr" className="font-medium tabular-nums text-fd-foreground/80">{fmt(lang, city.outdoor.annual_mean, 1)} °C</bdi>
+              </p>
+              {failed ? (
+                <p role="status" className="mt-1 text-xs text-fd-muted-foreground">
+                  {t.loadError}
+                </p>
+              ) : null}
             </div>
+          </div>
 
-            {/* Results */}
-            <div className={cn("flex min-w-0 flex-col transition-opacity duration-200", loading && "opacity-60")} aria-busy={loading}>
-              <p className="border-b border-fd-border px-4 py-2.5 text-xs text-fd-muted-foreground sm:px-5">{t.compareNote}</p>
-              <dl className="grid grid-cols-2 gap-px border-b border-fd-border bg-fd-border sm:grid-cols-6">
-                <Metric className="sm:col-span-3" lang={lang} t={t} label={`${t.above35} ${t.perYear}`} before={a.hours_above_35} after={b.hours_above_35} unit={t.hours} />
-                <Metric className="sm:col-span-3" lang={lang} t={t} label={`${t.plantBand} ${t.perYear}`} before={a.hours_10_30} after={b.hours_10_30} unit={t.hours} lowerIsBetter={false} />
-                <Metric className="sm:col-span-2" lang={lang} t={t} label={t.peak} before={a.sun_max} after={b.sun_max} unit="°C" digits={1} absoluteOnly />
-                <Metric className="sm:col-span-2" lang={lang} t={t} label={`${t.cooling} ${t.perYear}`} before={a.cooling_kwh} after={b.cooling_kwh} unit="kWh" />
-                <Metric
-                  className="col-span-2 sm:col-span-2"
-                  lang={lang}
-                  t={t}
-                  label={`${t.heating} ${t.perYear}`}
-                  before={a.heating_kwh}
-                  after={b.heating_kwh}
-                  unit="kWh"
-                  note={city.settings.shade ? t.heatingNote : undefined}
-                />
-              </dl>
+          {/* The globe */}
+          <div className="flex min-w-0 flex-col items-center gap-1.5 px-4 pb-3 pt-1 @5xl:col-start-1 @5xl:row-span-3 @5xl:row-start-1 @5xl:justify-center @5xl:border-e @5xl:border-fd-border @5xl:p-3">
+            <div className="w-full max-w-[17rem] @xl:max-w-[22rem] @5xl:max-w-[28.75rem]">
+              <Globe cities={globeCities} selected={key} onSelect={choose} t={t} />
+            </div>
+            <p className="max-w-[28.75rem] text-center text-[0.6875rem] leading-snug text-fd-muted-foreground">{t.mapHint}</p>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 sm:px-5">
-                <div role="radiogroup" aria-label={t.dailyRange} className="inline-flex rounded-lg border border-fd-border bg-fd-muted/50 p-0.5 text-xs font-medium">
-                  {(
-                    [
-                      ["year", t.year],
-                      ["hot", t.hotWeek],
-                      ["cold", t.coldWeek],
-                    ] as [ChartView, string][]
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={view === id}
-                      onClick={() => setView(id)}
-                      className={cn(
-                        "rounded-md px-2.5 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-fd-primary/50 sm:py-1",
-                        view === id ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
-                      )}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <span className="ms-auto text-xs text-fd-muted-foreground">{view === "year" ? t.dailyRange : t.weekRange}</span>
+          {/* The five results, then the chart */}
+          <dl
+            className={cn(
+              "grid grid-cols-2 gap-px border-y border-fd-border bg-fd-border transition-opacity duration-200 @xl:grid-cols-6 @5xl:col-start-2 @5xl:row-start-2",
+              loading && "opacity-60",
+            )}
+            aria-busy={loading}
+          >
+            <Metric className="@xl:col-span-2" lang={lang} t={t} label={`${t.above35} ${t.perYear}`} before={a.hours_above_35} after={b.hours_above_35} unit={t.hours} />
+            <Metric className="@xl:col-span-2" lang={lang} t={t} label={`${t.plantBand} ${t.perYear}`} before={a.hours_10_30} after={b.hours_10_30} unit={t.hours} lowerIsBetter={false} />
+            <Metric className="@xl:col-span-2" lang={lang} t={t} label={t.peak} before={a.sun_max} after={b.sun_max} unit="°C" digits={1} absoluteOnly />
+            <Metric className="@xl:col-span-3" lang={lang} t={t} label={`${t.cooling} ${t.perYear}`} before={a.cooling_kwh} after={b.cooling_kwh} unit="kWh" />
+            <Metric className="col-span-2 @xl:col-span-3" lang={lang} t={t} label={`${t.heating} ${t.perYear}`} before={a.heating_kwh} after={b.heating_kwh} unit="kWh" />
+          </dl>
+
+          <div className={cn("flex min-w-0 flex-col transition-opacity duration-200 @5xl:col-start-2 @5xl:row-start-3", loading && "opacity-60")} aria-busy={loading}>
+            {heatingRises ? <p className="px-4 pt-2 text-xs leading-snug text-fd-muted-foreground @5xl:px-5">{t.heatingNote}</p> : null}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 pt-3 @5xl:px-5">
+              <div role="radiogroup" aria-label={t.dailyRange} className="inline-flex rounded-lg border border-fd-border bg-fd-muted/50 p-0.5 text-xs font-medium">
+                {(
+                  [
+                    ["year", t.year],
+                    ["hot", t.hotWeek],
+                    ["cold", t.coldWeek],
+                  ] as [ChartView, string][]
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={view === id}
+                    onClick={() => setView(id)}
+                    className={cn(
+                      "rounded-md px-2.5 py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-fd-primary/50 @5xl:py-1",
+                      view === id ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-3 text-xs text-fd-muted-foreground sm:px-5">
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-fd-muted-foreground">
                 <LegendDot color="var(--heat-color)">{t.without}</LegendDot>
                 <LegendDot color="var(--color-fd-primary)">{t.with}</LegendDot>
                 <LegendDot color="var(--outdoor-color)">{t.outdoor}</LegendDot>
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5">
                   <span aria-hidden className="inline-block size-3 rounded-sm border border-fd-primary/30 bg-fd-primary/10" />
                   {t.plantLabel}
                 </span>
               </div>
-              <div className="px-2 pb-1 pt-1 sm:px-3">
-                <WorldChart city={city} view={view} lang={lang} t={t} />
-              </div>
-
-              <div className="mt-auto border-t border-fd-border px-4 py-4 sm:px-5">
-                <p className="mb-2 flex flex-wrap items-center gap-x-3 text-xs font-medium text-fd-muted-foreground">
-                  <span>{t.monthlyHot}</span>
-                  <span className="inline-flex items-center gap-3 font-normal">
-                    <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-[2px] bg-[var(--heat-color)]/70" />{t.withoutShort}</span>
-                    <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-[2px] bg-fd-primary" />{t.withShort}</span>
-                  </span>
-                </p>
-                <div className="grid grid-cols-12 items-end gap-1" style={{ height: 64 }} dir="ltr">
-                  {city.without.monthly.above_35.map((h, i) => {
-                    const w = city.with.monthly.above_35[i];
-                    return (
-                      <div key={i} className="flex h-full items-end justify-center gap-px" title={`${t.months[i]}: ${fmt(lang, h)} → ${fmt(lang, w)} ${t.hours}`}>
-                        <m.span
-                          className="w-1/2 rounded-t-sm bg-[var(--heat-color)]/70"
-                          initial={false}
-                          animate={{ height: `${Math.max(h > 0 ? 3 : 0, (h / max35) * 100)}%` }}
-                          transition={{ duration: 0.5, ease: easeSmooth }}
-                        />
-                        <m.span
-                          className="w-1/2 rounded-t-sm bg-fd-primary"
-                          initial={false}
-                          animate={{ height: `${Math.max(w > 0 ? 3 : 0, (w / max35) * 100)}%` }}
-                          transition={{ duration: 0.5, ease: easeSmooth, delay: 0.05 }}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-1 grid grid-cols-12 gap-1 text-center text-[10px] text-fd-muted-foreground" dir="ltr">
-                  {t.months.map((mo) => (
-                    <span key={mo} className="truncate">
-                      {lang === "fa" ? mo.slice(0, 3) : mo.slice(0, 1)}
-                    </span>
-                  ))}
-                </div>
-              </div>
+            </div>
+            <p className="px-4 pt-1 text-xs text-fd-muted-foreground @5xl:px-5">{view === "year" ? t.dailyRange : t.weekRange}</p>
+            <div className="px-2 pb-2 pt-0.5 @5xl:px-3">
+              <WorldChart city={city} view={view} lang={lang} t={t} />
             </div>
           </div>
-        </>
+        </div>
       )}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-fd-border bg-fd-background/50 px-4 py-2.5 text-xs text-fd-muted-foreground sm:px-5">
