@@ -74,8 +74,8 @@ export type Row = {
 
 const round = (v: number, d: number) => Number(v.toFixed(d));
 
-/** Smaller than 1% of As drawn and under 2 units (0.2 for °C): noise, not a real change. */
-export const isTrivial = (delta: number, base: number, def: Def) => Math.abs(delta) < Math.abs(base) * 0.01 && Math.abs(delta) < (def.unit === "c" ? 0.2 : 2);
+/** Smaller than 1% of As drawn or under 2 units (0.2 for °C): noise, not a real change. */
+export const isTrivial = (delta: number, base: number, def: Def) => Math.abs(delta) < (def.unit === "c" ? 0.2 : 2) || Math.abs(delta) < Math.abs(base) * 0.01;
 
 export function rowFor(def: Def, cur: Metrics, base: Metrics, period: Period = "year"): Row {
   const value = cur[def.field];
@@ -131,7 +131,7 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
       const def = METRICS.find((m) => m.id === id)!;
       const a = round(without[def.field], def.decimals);
       const b = round(withIt[def.field], def.decimals);
-      if (b - a < 0.01 * a && b - a < 2) continue;
+      if (b - a < 2 || b - a < 0.01 * a) continue;
       if (b <= a) continue;
       const why = L.tpl[`why_${part}_${id}`] ?? "";
       out.push(
