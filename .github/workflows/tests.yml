@@ -22,7 +22,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node tests/test_web.js
       - run: python -m pip install bandit==1.9.4
-      - run: python -m bandit -r persian_sunspace app.py build_site.py -ll
+      - run: python -m bandit -r persian_sunspace app.py build_site.py templates/tools tools/releases -ll
   website:
     # The Next.js site in web/: type-check and a full static export, as Vercel builds it.
     runs-on: ubuntu-latest
@@ -50,3 +50,44 @@ jobs:
           test ! -e web/out/guide.html
           grep -q 'lang="fa" dir="rtl"' web/out/fa.html
           grep -q '> https://openstudio-greenhouse-lab.vercel.app/install.py<' web/out/index.html
+  openstudio:
+    # Ruby measure tests on the OpenStudio SDKs the measures support. Each SDK is the
+    # official Ubuntu 24.04 package of the NatLabRockies/OpenStudio release, checked
+    # against the SHA-256 that GitHub publishes for that release asset.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: '3.11.0'
+            build: '241b8abb4d'
+            sha256: '0206b02bf610556e54857cb32d1c5104be5588366cb2a4e08dc717bc7295b1d1'
+          - sdk: '3.10.0'
+            build: '86d7e215a1'
+            sha256: 'f679e9d37669dcdd5d21c762db35c5b0a35aeacf0452d3d8ccc569b0bc2dd007'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install OpenStudio ${{ matrix.sdk }}
+        env:
+          SDK: ${{ matrix.sdk }}
+          BUILD: ${{ matrix.build }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          deb="$RUNNER_TEMP/openstudio.deb"
+          curl -fsSL --retry 3 -o "$deb" "https://github.com/NatLabRockies/OpenStudio/releases/download/v${SDK}/OpenStudio-${SDK}%2B${BUILD}-Ubuntu-24.04-x86_64.deb"
+          echo "${SHA256}  ${deb}" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "$deb"
+          openstudio --version | grep -q "^${SDK}+${BUILD}"
+      - name: Ruby measure tests
+        run: |
+          set -euo pipefail
+          for test in tests/*.rb; do
+            echo "::group::$test"
+            openstudio "$test"
+            echo "::endgroup::"
+          done

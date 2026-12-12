@@ -229,7 +229,7 @@
    "heating_day_c": 24.0,
    "heating_night_c": 19.0,
    "vent_c": 24.0,
-   "cooling_c": 23.9
+   "cooling_c": null
   },
   "leafy_greens_cool": {
    "name": "Cool-season leafy greens (spinach, chard)",

@@ -1,10 +1,10 @@
 
 OS:Version,
-  {9be0c2c7-6cbe-4323-8121-dc6e66d550d0}, !- Handle
+  {77e8ba27-577f-4ca3-8817-0062810ed231}, !- Handle
   3.10.0;                                 !- Version Identifier
 
 OS:Material,
-  {0537a909-cad9-4993-bedb-5182b743dafe}, !- Handle
+  {05d98819-12b2-48df-82a6-6e5c39cdb041}, !- Handle
   Greenhouse Lab F08 Metal surface,       !- Name
   Smooth,                                 !- Roughness
   0.0008,                                 !- Thickness {m}
@@ -13,13 +13,13 @@ OS:Material,
   500;                                    !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {a648f9f3-404e-44f2-a167-69a256e8901e}, !- Handle
+  {253f9ce9-c70c-46ab-a4ab-77e526b00f19}, !- Handle
   Greenhouse Lab Frame,                   !- Name
   ,                                       !- Surface Rendering Name
-  {0537a909-cad9-4993-bedb-5182b743dafe}; !- Layer 1
+  {05d98819-12b2-48df-82a6-6e5c39cdb041}; !- Layer 1
 
 OS:Material,
-  {8e998f32-7be8-4374-9a40-5553493070be}, !- Handle
+  {5e887eca-9b96-467a-a23c-a5be96d70606}, !- Handle
   Greenhouse Lab M01 100mm brick,         !- Name
   MediumRough,                            !- Roughness
   0.1016,                                 !- Thickness {m}
@@ -28,7 +28,7 @@ OS:Material,
   790;                                    !- Specific Heat {J/kg-K}
 
 OS:Material,
-  {57c9e6c7-4f1c-4df7-bcd8-b3400bb21960}, !- Handle
+  {60418480-550e-4db5-8719-0a43d840ec62}, !- Handle
   Greenhouse Lab I02 50mm insulation board, !- Name
   MediumRough,                            !- Roughness
   0.0508,                                 !- Thickness {m}
@@ -37,14 +37,14 @@ OS:Material,
   1210;                                   !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {066faca0-4694-4fb2-9c99-893a31ad3209}, !- Handle
+  {a282f021-6349-4780-bfa1-0ac2fa419e5a}, !- Handle
   Greenhouse Lab Insulated Wall,          !- Name
   ,                                       !- Surface Rendering Name
-  {8e998f32-7be8-4374-9a40-5553493070be}, !- Layer 1
-  {57c9e6c7-4f1c-4df7-bcd8-b3400bb21960}; !- Layer 2
+  {5e887eca-9b96-467a-a23c-a5be96d70606}, !- Layer 1
+  {60418480-550e-4db5-8719-0a43d840ec62}; !- Layer 2
 
 OS:Material,
-  {8120d7d8-7510-4ad4-b20f-ecf9dc23a76f}, !- Handle
+  {c9a8a4ee-127a-493f-be1f-ff9d7720d423}, !- Handle
   Greenhouse Lab Soil 100 mm (Kiva default soil), !- Name
   Rough,                                  !- Roughness
   0.1,                                    !- Thickness {m}
@@ -53,19 +53,19 @@ OS:Material,
   419;                                    !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {09279b17-13c9-4bd2-8756-222c5a63f72f}, !- Handle
+  {f178bcc1-bbf0-45ff-94c1-13d3076ec20a}, !- Handle
   Greenhouse Lab Floor Soil,              !- Name
   ,                                       !- Surface Rendering Name
-  {8120d7d8-7510-4ad4-b20f-ecf9dc23a76f}; !- Layer 1
+  {c9a8a4ee-127a-493f-be1f-ff9d7720d423}; !- Layer 1
 
 OS:Construction:AirBoundary,
-  {100f1319-9c23-41b6-990f-7a567c32863d}, !- Handle
+  {adee9d60-24dd-47ae-92f8-1b4efea6c1a1}, !- Handle
   Greenhouse Lab Span Air Boundary,       !- Name
   SimpleMixing,                           !- Air Exchange Method
   0.5;                                    !- Simple Mixing Air Changes per Hour {1/hr}
 
 OS:ThermalZone,
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- Handle
   Sunspace,                               !- Name
   ,                                       !- Multiplier
   ,                                       !- Ceiling Height {m}
@@ -74,49 +74,49 @@ OS:ThermalZone,
   ,                                       !- Zone Inside Convection Algorithm
   ,                                       !- Zone Outside Convection Algorithm
   ,                                       !- Zone Conditioning Equipment List Name
-  {f2fafe09-ba0b-45e3-86ce-8f062dd1d54f}, !- Zone Air Inlet Port List
-  {145555df-5c34-4a62-b200-0edb8bda9d3d}, !- Zone Air Exhaust Port List
-  {b75d384e-2cde-493e-9333-0aeace1a9bfa}, !- Zone Air Node Name
-  {a5eb91f2-f6a2-4a3d-872c-68158676bd0e}, !- Zone Return Air Port List
+  {abb6fb51-3c9e-4c1e-b2bd-5fd2980e8522}, !- Zone Air Inlet Port List
+  {11a40b7a-5e51-49c3-8cca-e29695d5b8ff}, !- Zone Air Exhaust Port List
+  {30a61010-efbb-4d7f-844a-64d00086505f}, !- Zone Air Node Name
+  {9cf3b09c-ab9a-439a-aae4-b5a9447f36c3}, !- Zone Return Air Port List
   ,                                       !- Primary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Primary Daylighting Control
   ,                                       !- Secondary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Secondary Daylighting Control
   ,                                       !- Illuminance Map Name
   ,                                       !- Group Rendering Name
-  {cd8d0e6e-c681-4dd5-a3bc-da77be919581}, !- Thermostat Name
+  {5f33dfdf-851d-4b1a-8ffd-50314c4c134c}, !- Thermostat Name
   No;                                     !- Use Ideal Air Loads
 
 OS:Node,
-  {0cce96a7-1c06-41d6-8dd1-687729948a4d}, !- Handle
+  {ac7a8745-58b1-43bf-a5f1-aa624036b032}, !- Handle
   Node 1,                                 !- Name
-  {b75d384e-2cde-493e-9333-0aeace1a9bfa}, !- Inlet Port
+  {30a61010-efbb-4d7f-844a-64d00086505f}, !- Inlet Port
   ;                                       !- Outlet Port
 
 OS:Connection,
-  {b75d384e-2cde-493e-9333-0aeace1a9bfa}, !- Handle
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- Source Object
+  {30a61010-efbb-4d7f-844a-64d00086505f}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- Source Object
   11,                                     !- Outlet Port
-  {0cce96a7-1c06-41d6-8dd1-687729948a4d}, !- Target Object
+  {ac7a8745-58b1-43bf-a5f1-aa624036b032}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:PortList,
-  {f2fafe09-ba0b-45e3-86ce-8f062dd1d54f}, !- Handle
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- HVAC Component
-  {012bd1ad-32a4-4d7c-94cd-d4582272472e}; !- Port 1
+  {abb6fb51-3c9e-4c1e-b2bd-5fd2980e8522}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- HVAC Component
+  {cbb7a7bb-6ec3-44cb-826c-f37d566ec277}; !- Port 1
 
 OS:PortList,
-  {145555df-5c34-4a62-b200-0edb8bda9d3d}, !- Handle
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- HVAC Component
-  {d9765106-0b6c-4db4-b883-5d4d690c54e1}; !- Port 1
+  {11a40b7a-5e51-49c3-8cca-e29695d5b8ff}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- HVAC Component
+  {4f4a5256-8e4f-4853-a1b8-02dadebba12f}; !- Port 1
 
 OS:PortList,
-  {a5eb91f2-f6a2-4a3d-872c-68158676bd0e}, !- Handle
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}; !- HVAC Component
+  {9cf3b09c-ab9a-439a-aae4-b5a9447f36c3}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}; !- HVAC Component
 
 OS:Sizing:Zone,
-  {d3bf0ca3-e191-4f7f-a613-9e1cf06f71d1}, !- Handle
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- Zone or ZoneList Name
+  {c244d0a7-dbb5-4ea3-a087-81397fdd99be}, !- Handle
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- Zone or ZoneList Name
   SupplyAirTemperature,                   !- Zone Cooling Design Supply Air Temperature Input Method
   14,                                     !- Zone Cooling Design Supply Air Temperature {C}
   11.11,                                  !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -157,18 +157,18 @@ OS:Sizing:Zone,
   Coincident;                             !- Sizing Option
 
 OS:ZoneHVAC:EquipmentList,
-  {558cb874-9827-410a-91ca-7d3e1e3d34c7}, !- Handle
+  {e1725ec3-d960-4448-a035-05ad2240ae6b}, !- Handle
   Zone HVAC Equipment List 1,             !- Name
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}, !- Thermal Zone
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}, !- Thermal Zone
   ,                                       !- Load Distribution Scheme
-  {5b9fa06e-3def-4631-b58e-3ce6ac9b6fb1}, !- Zone Equipment 1
+  {8f53655e-3727-4fe9-a24a-22594105a40f}, !- Zone Equipment 1
   1,                                      !- Zone Equipment Cooling Sequence 1
   1,                                      !- Zone Equipment Heating or No-Load Sequence 1
   ,                                       !- Zone Equipment Sequential Cooling Fraction Schedule Name 1
   ;                                       !- Zone Equipment Sequential Heating Fraction Schedule Name 1
 
 OS:Space,
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Handle
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Handle
   Sunspace Space,                         !- Name
   ,                                       !- Space Type Name
   ,                                       !- Default Construction Set Name
@@ -178,16 +178,16 @@ OS:Space,
   ,                                       !- Y Origin {m}
   ,                                       !- Z Origin {m}
   ,                                       !- Building Story Name
-  {1f170b00-f1ea-42e9-a02b-edb3101999e9}; !- Thermal Zone Name
+  {0abca170-25b4-482e-ac3e-fcabfbb9871a}; !- Thermal Zone Name
 
 OS:Surface,
-  {02c73322-a632-4b76-8d11-f9ee3b6fd5a9}, !- Handle
+  {af7cb9b2-f8a6-49a1-af20-e8e5f305e51c}, !- Handle
   Sunspace Floor 1,                       !- Name
   Floor,                                  !- Surface Type
-  {09279b17-13c9-4bd2-8756-222c5a63f72f}, !- Construction Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space Name
+  {f178bcc1-bbf0-45ff-94c1-13d3076ec20a}, !- Construction Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space Name
   Foundation,                             !- Outside Boundary Condition
-  {c038cdc4-4aa4-477b-99f3-f40b88adccc3}, !- Outside Boundary Condition Object
+  {82dbeab6-5402-4614-a710-c901bef8dfbc}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -198,7 +198,7 @@ OS:Surface,
   0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
 
 OS:Foundation:Kiva,
-  {c038cdc4-4aa4-477b-99f3-f40b88adccc3}, !- Handle
+  {82dbeab6-5402-4614-a710-c901bef8dfbc}, !- Handle
   Greenhouse Lab Kiva Sunspace,           !- Name
   ,                                       !- Initial Indoor Air Temperature {C}
   ,                                       !- Interior Horizontal Insulation Material Name
@@ -218,17 +218,17 @@ OS:Foundation:Kiva,
   ;                                       !- Footing Depth {m}
 
 OS:SurfaceProperty:ExposedFoundationPerimeter,
-  {e6470c77-69db-4c1e-bfdf-520d6c8851b3}, !- Handle
-  {02c73322-a632-4b76-8d11-f9ee3b6fd5a9}, !- Surface Name
+  {c397eafe-a015-4765-ac38-ff5760047e3d}, !- Handle
+  {af7cb9b2-f8a6-49a1-af20-e8e5f305e51c}, !- Surface Name
   TotalExposedPerimeter,                  !- Exposed Perimeter Calculation Method
   138;                                    !- Total Exposed Perimeter {m}
 
 OS:Surface,
-  {0cefeba4-cc19-4b4e-ba7a-3eb70abb6367}, !- Handle
+  {439ddad4-cd0a-42a8-a61c-24d77eeb505d}, !- Handle
   Sunspace Roof 1,                        !- Name
   RoofCeiling,                            !- Surface Type
-  {a648f9f3-404e-44f2-a167-69a256e8901e}, !- Construction Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space Name
+  {253f9ce9-c70c-46ab-a4ab-77e526b00f19}, !- Construction Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -241,11 +241,11 @@ OS:Surface,
   0, 9, 4.5;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {61e79c5d-df92-43ed-912d-dcb0bee0a83b}, !- Handle
+  {5cfffdd5-4653-4c13-a5cb-2dbd7cf516d2}, !- Handle
   Sunspace Vent,                          !- Name
   OperableWindow,                         !- Sub Surface Type
-  {5a505555-238a-45f1-afab-8a984a51b3a7}, !- Construction Name
-  {0cefeba4-cc19-4b4e-ba7a-3eb70abb6367}, !- Surface Name
+  {46268749-e4c2-4119-94ba-1201939e9d00}, !- Construction Name
+  {439ddad4-cd0a-42a8-a61c-24d77eeb505d}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -257,11 +257,11 @@ OS:SubSurface,
   1.53950105848459, 8.76907484122731, 4.38453742061366; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {7f62ea75-85c1-4af7-8f2e-ea3ed512d6ae}, !- Handle
+  {1772dd6e-389e-4ac3-a061-5c75293a82c7}, !- Handle
   Sunspace Wall 1,                        !- Name
   Wall,                                   !- Surface Type
-  {066faca0-4694-4fb2-9c99-893a31ad3209}, !- Construction Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space Name
+  {a282f021-6349-4780-bfa1-0ac2fa419e5a}, !- Construction Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -274,11 +274,11 @@ OS:Surface,
   0, 9, 0;                                !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {cf298bb4-eb35-43c9-b7ff-787f81339cb7}, !- Handle
+  {70ec27e2-d195-4ee6-88bb-1307be7d35eb}, !- Handle
   Sunspace End Start 1,                   !- Name
   Wall,                                   !- Surface Type
-  {a648f9f3-404e-44f2-a167-69a256e8901e}, !- Construction Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space Name
+  {253f9ce9-c70c-46ab-a4ab-77e526b00f19}, !- Construction Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -290,11 +290,11 @@ OS:Surface,
   0, 9, 0;                                !- X,Y,Z Vertex 3 {m}
 
 OS:SubSurface,
-  {7a433fcc-1e33-4ffc-9e31-7d87eac80f3f}, !- Handle
+  {bb3ea2fc-e582-4a75-8eec-1bde1a229691}, !- Handle
   Sunspace End Start 1 Window,            !- Name
   FixedWindow,                            !- Sub Surface Type
-  {5a505555-238a-45f1-afab-8a984a51b3a7}, !- Construction Name
-  {cf298bb4-eb35-43c9-b7ff-787f81339cb7}, !- Surface Name
+  {46268749-e4c2-4119-94ba-1201939e9d00}, !- Construction Name
+  {70ec27e2-d195-4ee6-88bb-1307be7d35eb}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -305,11 +305,11 @@ OS:SubSurface,
   0, 8.84604989415154, 0.0769750529242295; !- X,Y,Z Vertex 3 {m}
 
 OS:Surface,
-  {9f004f84-6f01-402f-b226-cf61e458d610}, !- Handle
+  {14c33870-2017-47ae-b061-03f505ee6945}, !- Handle
   Sunspace End Finish 1,                  !- Name
   Wall,                                   !- Surface Type
-  {a648f9f3-404e-44f2-a167-69a256e8901e}, !- Construction Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space Name
+  {253f9ce9-c70c-46ab-a4ab-77e526b00f19}, !- Construction Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -321,11 +321,11 @@ OS:Surface,
   60, 0, 0;                               !- X,Y,Z Vertex 3 {m}
 
 OS:SubSurface,
-  {deecd63c-d8f2-42de-8b26-f44f19b29b7a}, !- Handle
+  {7498a600-c374-4b8c-ae61-86de0ef3c939}, !- Handle
   Sunspace End Finish 1 Window,           !- Name
   FixedWindow,                            !- Sub Surface Type
-  {5a505555-238a-45f1-afab-8a984a51b3a7}, !- Construction Name
-  {9f004f84-6f01-402f-b226-cf61e458d610}, !- Surface Name
+  {46268749-e4c2-4119-94ba-1201939e9d00}, !- Construction Name
+  {14c33870-2017-47ae-b061-03f505ee6945}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -336,7 +336,7 @@ OS:SubSurface,
   60, 0.307900211696918, 0.0769750529242295; !- X,Y,Z Vertex 3 {m}
 
 OS:WindowMaterial:Glazing,
-  {455054e0-b3f0-4b60-96fa-0b7d311c10df}, !- Handle
+  {f5715c42-b229-4c38-b256-19f28e3f0697}, !- Handle
   Greenhouse Lab PE film 0.15 mm,         !- Name
   SpectralAverage,                        !- Optical Data Type
   ,                                       !- Window Glass Spectral Data Set Name
@@ -353,13 +353,13 @@ OS:WindowMaterial:Glazing,
   0.33;                                   !- Conductivity {W/m-K}
 
 OS:WindowMaterial:Gas,
-  {60acb045-8e2b-4980-8efa-d486a652308b}, !- Handle
+  {cf9f0121-0c3f-4ac5-85e2-21d51283a7d4}, !- Handle
   Greenhouse Lab Inflated air gap 75 mm,  !- Name
   Air,                                    !- Gas Type
   0.075;                                  !- Thickness {m}
 
 OS:WindowMaterial:Glazing,
-  {fa3c2982-dd74-4c1c-95e5-1e0229f09957}, !- Handle
+  {cb04f167-86bb-4a93-bd37-3a3a9de44e70}, !- Handle
   Greenhouse Lab PE film 0.10 mm (inner), !- Name
   SpectralAverage,                        !- Optical Data Type
   ,                                       !- Window Glass Spectral Data Set Name
@@ -376,18 +376,18 @@ OS:WindowMaterial:Glazing,
   0.33;                                   !- Conductivity {W/m-K}
 
 OS:Construction,
-  {5a505555-238a-45f1-afab-8a984a51b3a7}, !- Handle
+  {46268749-e4c2-4119-94ba-1201939e9d00}, !- Handle
   Greenhouse Lab Double inflated PE film, !- Name
   ,                                       !- Surface Rendering Name
-  {455054e0-b3f0-4b60-96fa-0b7d311c10df}, !- Layer 1
-  {60acb045-8e2b-4980-8efa-d486a652308b}, !- Layer 2
-  {fa3c2982-dd74-4c1c-95e5-1e0229f09957}; !- Layer 3
+  {f5715c42-b229-4c38-b256-19f28e3f0697}, !- Layer 1
+  {cf9f0121-0c3f-4ac5-85e2-21d51283a7d4}, !- Layer 2
+  {cb04f167-86bb-4a93-bd37-3a3a9de44e70}; !- Layer 3
 
 OS:SpaceInfiltration:DesignFlowRate,
-  {d9adeabb-5195-486e-a212-079a2c3b6696}, !- Handle
+  {14c9a810-01c7-4db3-b147-3c00c22e4afc}, !- Handle
   Greenhouse Lab Infiltration Sunspace Space, !- Name
-  {fff0fab9-72b3-4303-aba0-6f7901618ea3}, !- Space or SpaceType Name
-  {8db78bbb-2067-425c-a1f4-0f360dffbb1f}, !- Schedule Name
+  {51052afa-8592-456d-a3c1-ba636c101829}, !- Space or SpaceType Name
+  {3bd956c5-98f6-4ba4-b241-5ffa72b104fe}, !- Schedule Name
   AirChanges/Hour,                        !- Design Flow Rate Calculation Method
   ,                                       !- Design Flow Rate {m3/s}
   ,                                       !- Flow per Space Floor Area {m3/s-m2}
@@ -400,13 +400,13 @@ OS:SpaceInfiltration:DesignFlowRate,
   Outdoor;                                !- Density Basis
 
 OS:Schedule:Constant,
-  {8db78bbb-2067-425c-a1f4-0f360dffbb1f}, !- Handle
+  {3bd956c5-98f6-4ba4-b241-5ffa72b104fe}, !- Handle
   Always On Discrete,                     !- Name
-  {8045ae84-8b87-4ed9-b08c-2434020023ea}, !- Schedule Type Limits Name
+  {c251dbb3-3705-459b-a2fb-886f37bdc9bc}, !- Schedule Type Limits Name
   1;                                      !- Value
 
 OS:ScheduleTypeLimits,
-  {8045ae84-8b87-4ed9-b08c-2434020023ea}, !- Handle
+  {c251dbb3-3705-459b-a2fb-886f37bdc9bc}, !- Handle
   OnOff,                                  !- Name
   0,                                      !- Lower Limit Value
   1,                                      !- Upper Limit Value
@@ -414,15 +414,15 @@ OS:ScheduleTypeLimits,
   Availability;                           !- Unit Type
 
 OS:Schedule:Ruleset,
-  {d2838295-4a5d-47a4-be9c-1f6d519d8909}, !- Handle
+  {e5b4d20f-d9f7-4f04-b92d-58021582df56}, !- Handle
   Greenhouse Lab Cool-season leafy greens (spinach&#44 chard) Heating Sunspace, !- Name
-  {0da476d1-318f-479b-bfe1-f01d6522f4f2}, !- Schedule Type Limits Name
-  {f8b14d7d-9c9b-43a9-ab65-aad71e94de4d}; !- Default Day Schedule Name
+  {0a69dbde-c2d0-4024-8708-e24f2bd1f162}, !- Schedule Type Limits Name
+  {ffc96a02-2379-43b4-b309-a5060618b6be}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {f8b14d7d-9c9b-43a9-ab65-aad71e94de4d}, !- Handle
+  {ffc96a02-2379-43b4-b309-a5060618b6be}, !- Handle
   Schedule Day 1,                         !- Name
-  {0da476d1-318f-479b-bfe1-f01d6522f4f2}, !- Schedule Type Limits Name
+  {0a69dbde-c2d0-4024-8708-e24f2bd1f162}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   6,                                      !- Hour 1
   0,                                      !- Minute 1
@@ -435,7 +435,7 @@ OS:Schedule:Day,
   7.2;                                    !- Value Until Time 3
 
 OS:ScheduleTypeLimits,
-  {0da476d1-318f-479b-bfe1-f01d6522f4f2}, !- Handle
+  {0a69dbde-c2d0-4024-8708-e24f2bd1f162}, !- Handle
   Greenhouse Lab Temperature Limits,      !- Name
   -100,                                   !- Lower Limit Value
   200,                                    !- Upper Limit Value
@@ -443,32 +443,32 @@ OS:ScheduleTypeLimits,
   Temperature;                            !- Unit Type
 
 OS:Schedule:Ruleset,
-  {6fba40bb-bbd0-4f11-bcc6-0f2a8b27fcb0}, !- Handle
+  {2249dbb6-99fd-4f55-875b-5837dfa4106b}, !- Handle
   Greenhouse Lab Cool-season leafy greens (spinach&#44 chard) Cooling Sunspace, !- Name
-  {0da476d1-318f-479b-bfe1-f01d6522f4f2}, !- Schedule Type Limits Name
-  {2b3db29b-e481-492d-84a8-fd8f3c01c18a}; !- Default Day Schedule Name
+  {0a69dbde-c2d0-4024-8708-e24f2bd1f162}, !- Schedule Type Limits Name
+  {b987400d-7ec1-4f85-b329-c74345c42e54}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {2b3db29b-e481-492d-84a8-fd8f3c01c18a}, !- Handle
+  {b987400d-7ec1-4f85-b329-c74345c42e54}, !- Handle
   Schedule Day 2,                         !- Name
-  {0da476d1-318f-479b-bfe1-f01d6522f4f2}, !- Schedule Type Limits Name
+  {0a69dbde-c2d0-4024-8708-e24f2bd1f162}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   24,                                     !- Hour 1
   0,                                      !- Minute 1
   60;                                     !- Value Until Time 1
 
 OS:ThermostatSetpoint:DualSetpoint,
-  {cd8d0e6e-c681-4dd5-a3bc-da77be919581}, !- Handle
+  {5f33dfdf-851d-4b1a-8ffd-50314c4c134c}, !- Handle
   Greenhouse Lab Thermostat Sunspace,     !- Name
-  {d2838295-4a5d-47a4-be9c-1f6d519d8909}, !- Heating Setpoint Temperature Schedule Name
-  {6fba40bb-bbd0-4f11-bcc6-0f2a8b27fcb0}; !- Cooling Setpoint Temperature Schedule Name
+  {e5b4d20f-d9f7-4f04-b92d-58021582df56}, !- Heating Setpoint Temperature Schedule Name
+  {2249dbb6-99fd-4f55-875b-5837dfa4106b}; !- Cooling Setpoint Temperature Schedule Name
 
 OS:ZoneHVAC:IdealLoadsAirSystem,
-  {5b9fa06e-3def-4631-b58e-3ce6ac9b6fb1}, !- Handle
+  {8f53655e-3727-4fe9-a24a-22594105a40f}, !- Handle
   Greenhouse Lab Ideal Loads Sunspace,    !- Name
   ,                                       !- Availability Schedule Name
-  {e609fdc9-284a-4400-9223-6d40fa768977}, !- Zone Supply Air Node Name
-  {df4f6c0f-2042-4ee5-83e1-1a57deead03d}, !- Zone Exhaust Air Node Name
+  {596e178a-8825-4579-9d09-cece73a4fbfe}, !- Zone Supply Air Node Name
+  {2cfa88dd-019a-490d-9857-6efef148dac0}, !- Zone Exhaust Air Node Name
   ,                                       !- Maximum Heating Supply Air Temperature {C}
   ,                                       !- Minimum Cooling Supply Air Temperature {C}
   ,                                       !- Maximum Heating Supply Air Humidity Ratio {kg-H2O/kg-air}
@@ -492,47 +492,47 @@ OS:ZoneHVAC:IdealLoadsAirSystem,
   ;                                       !- Latent Heat Recovery Effectiveness {dimensionless}
 
 OS:Node,
-  {68ec89e2-cf2a-43b8-a2f9-effb1124efce}, !- Handle
+  {0b42c504-7390-448e-bf66-5b6bb99c8ea4}, !- Handle
   Node 2,                                 !- Name
-  {d9765106-0b6c-4db4-b883-5d4d690c54e1}, !- Inlet Port
-  {e609fdc9-284a-4400-9223-6d40fa768977}; !- Outlet Port
+  {4f4a5256-8e4f-4853-a1b8-02dadebba12f}, !- Inlet Port
+  {596e178a-8825-4579-9d09-cece73a4fbfe}; !- Outlet Port
 
 OS:Connection,
-  {d9765106-0b6c-4db4-b883-5d4d690c54e1}, !- Handle
-  {145555df-5c34-4a62-b200-0edb8bda9d3d}, !- Source Object
+  {4f4a5256-8e4f-4853-a1b8-02dadebba12f}, !- Handle
+  {11a40b7a-5e51-49c3-8cca-e29695d5b8ff}, !- Source Object
   2,                                      !- Outlet Port
-  {68ec89e2-cf2a-43b8-a2f9-effb1124efce}, !- Target Object
+  {0b42c504-7390-448e-bf66-5b6bb99c8ea4}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {e609fdc9-284a-4400-9223-6d40fa768977}, !- Handle
-  {68ec89e2-cf2a-43b8-a2f9-effb1124efce}, !- Source Object
+  {596e178a-8825-4579-9d09-cece73a4fbfe}, !- Handle
+  {0b42c504-7390-448e-bf66-5b6bb99c8ea4}, !- Source Object
   3,                                      !- Outlet Port
-  {5b9fa06e-3def-4631-b58e-3ce6ac9b6fb1}, !- Target Object
+  {8f53655e-3727-4fe9-a24a-22594105a40f}, !- Target Object
   3;                                      !- Inlet Port
 
 OS:Node,
-  {518c1237-c349-478b-8f2a-a432145864f2}, !- Handle
+  {b700d29b-753f-44aa-a01d-29d091e4a870}, !- Handle
   Node 3,                                 !- Name
-  {df4f6c0f-2042-4ee5-83e1-1a57deead03d}, !- Inlet Port
-  {012bd1ad-32a4-4d7c-94cd-d4582272472e}; !- Outlet Port
+  {2cfa88dd-019a-490d-9857-6efef148dac0}, !- Inlet Port
+  {cbb7a7bb-6ec3-44cb-826c-f37d566ec277}; !- Outlet Port
 
 OS:Connection,
-  {012bd1ad-32a4-4d7c-94cd-d4582272472e}, !- Handle
-  {518c1237-c349-478b-8f2a-a432145864f2}, !- Source Object
+  {cbb7a7bb-6ec3-44cb-826c-f37d566ec277}, !- Handle
+  {b700d29b-753f-44aa-a01d-29d091e4a870}, !- Source Object
   3,                                      !- Outlet Port
-  {f2fafe09-ba0b-45e3-86ce-8f062dd1d54f}, !- Target Object
+  {abb6fb51-3c9e-4c1e-b2bd-5fd2980e8522}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {df4f6c0f-2042-4ee5-83e1-1a57deead03d}, !- Handle
-  {5b9fa06e-3def-4631-b58e-3ce6ac9b6fb1}, !- Source Object
+  {2cfa88dd-019a-490d-9857-6efef148dac0}, !- Handle
+  {8f53655e-3727-4fe9-a24a-22594105a40f}, !- Source Object
   4,                                      !- Outlet Port
-  {518c1237-c349-478b-8f2a-a432145864f2}, !- Target Object
+  {b700d29b-753f-44aa-a01d-29d091e4a870}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:SimulationControl,
-  {3473c4f8-8fcf-4c80-914d-50f48002cfc0}, !- Handle
+  {1153c957-0d35-4982-89db-b5541717bb2c}, !- Handle
   ,                                       !- Do Zone Sizing Calculation
   ,                                       !- Do System Sizing Calculation
   ,                                       !- Do Plant Sizing Calculation
@@ -543,7 +543,7 @@ OS:SimulationControl,
   FullInteriorAndExterior;                !- Solar Distribution
 
 OS:Building,
-  {44a26af9-38a6-49dc-bedf-3d457de25f39}, !- Handle
+  {029eebf2-6642-4a80-b3b7-05e2157a6def}, !- Handle
   Greenhouse Lab - T02 Passive solar greenhouse with an insulated north wall, !- Name
   ,                                       !- Building Sector Type
   ,                                       !- North Axis {deg}
@@ -553,11 +553,11 @@ OS:Building,
   ;                                       !- Default Schedule Set Name
 
 OS:Timestep,
-  {837614ab-bf26-416f-a74e-bb8d8ef3b2cb}, !- Handle
+  {ef201836-5998-49d2-867f-0461beef6e3a}, !- Handle
   6;                                      !- Number of Timesteps per Hour
 
 OS:RunPeriod,
-  {301985b2-8e71-4669-9d60-3a9c8e306d52}, !- Handle
+  {bc99435f-42f5-4b81-ab76-1c69af05d433}, !- Handle
   Full year,                              !- Name
   1,                                      !- Begin Month
   1,                                      !- Begin Day of Month
@@ -571,14 +571,14 @@ OS:RunPeriod,
   ;                                       !- Number of Times Runperiod to be Repeated
 
 OS:Output:Variable,
-  {f248cdb9-ac5e-482c-bf4f-4b859ee993a6}, !- Handle
+  {7e2b5078-d9be-4616-99f6-a249ed958f62}, !- Handle
   Output Variable 1,                      !- Name
   ,                                       !- Key Value
   Zone Infiltration Current Density Air Change Rate, !- Variable Name
   Hourly;                                 !- Reporting Frequency
 
 OS:Output:Variable,
-  {aaad123c-11ed-4d70-8dd8-91efd9afc4fb}, !- Handle
+  {2c40a491-0d23-4d64-ac77-baf93223533c}, !- Handle
   Output Variable 2,                      !- Name
   ,                                       !- Key Value
   Zone Ventilation Current Density Air Change Rate, !- Variable Name

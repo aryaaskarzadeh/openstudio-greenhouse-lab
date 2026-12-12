@@ -1,10 +1,10 @@
 
 OS:Version,
-  {ed598ef6-f425-4ab8-bd09-cf6d41cb57d2}, !- Handle
+  {3d34678a-f4f2-4d41-9391-48345be23589}, !- Handle
   3.10.0;                                 !- Version Identifier
 
 OS:Material,
-  {1537f97a-96a4-418b-b3a9-5b11e4cfe61f}, !- Handle
+  {a075bd79-6112-461f-a5ea-c63c518c9ce4}, !- Handle
   Greenhouse Lab F08 Metal surface,       !- Name
   Smooth,                                 !- Roughness
   0.0008,                                 !- Thickness {m}
@@ -13,13 +13,13 @@ OS:Material,
   500;                                    !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Handle
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Handle
   Greenhouse Lab Frame,                   !- Name
   ,                                       !- Surface Rendering Name
-  {1537f97a-96a4-418b-b3a9-5b11e4cfe61f}; !- Layer 1
+  {a075bd79-6112-461f-a5ea-c63c518c9ce4}; !- Layer 1
 
 OS:Material,
-  {919e2d2d-08b0-4117-8866-2372e70532ca}, !- Handle
+  {d086b138-913b-43ab-a332-9cd46e49b736}, !- Handle
   Greenhouse Lab M01 100mm brick,         !- Name
   MediumRough,                            !- Roughness
   0.1016,                                 !- Thickness {m}
@@ -28,7 +28,7 @@ OS:Material,
   790;                                    !- Specific Heat {J/kg-K}
 
 OS:Material,
-  {ab30c21b-666b-410a-bc69-d81c1543914f}, !- Handle
+  {0a622b71-4ecd-4a63-b475-9052f1c8a27e}, !- Handle
   Greenhouse Lab I02 50mm insulation board, !- Name
   MediumRough,                            !- Roughness
   0.0508,                                 !- Thickness {m}
@@ -37,14 +37,14 @@ OS:Material,
   1210;                                   !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {b592c685-cb2c-43fc-993f-d6c868aac3ab}, !- Handle
+  {decdd3a3-39f6-41ac-94ac-5ba95ba09074}, !- Handle
   Greenhouse Lab Insulated Wall,          !- Name
   ,                                       !- Surface Rendering Name
-  {919e2d2d-08b0-4117-8866-2372e70532ca}, !- Layer 1
-  {ab30c21b-666b-410a-bc69-d81c1543914f}; !- Layer 2
+  {d086b138-913b-43ab-a332-9cd46e49b736}, !- Layer 1
+  {0a622b71-4ecd-4a63-b475-9052f1c8a27e}; !- Layer 2
 
 OS:Material,
-  {979ab1b0-53be-4dea-8c3a-105538c93837}, !- Handle
+  {52b6d464-5fec-4443-aa1c-d73422afb279}, !- Handle
   Greenhouse Lab Soil 100 mm (Kiva default soil), !- Name
   Rough,                                  !- Roughness
   0.1,                                    !- Thickness {m}
@@ -53,19 +53,19 @@ OS:Material,
   419;                                    !- Specific Heat {J/kg-K}
 
 OS:Construction,
-  {9eb44d40-61a3-4a33-8e14-dffee2401fff}, !- Handle
+  {8919556b-d852-44d4-bdc1-5537fcbfabe6}, !- Handle
   Greenhouse Lab Floor Soil,              !- Name
   ,                                       !- Surface Rendering Name
-  {979ab1b0-53be-4dea-8c3a-105538c93837}; !- Layer 1
+  {52b6d464-5fec-4443-aa1c-d73422afb279}; !- Layer 1
 
 OS:Construction:AirBoundary,
-  {54fc2f68-aa58-4a8a-bd8e-168bea855ad4}, !- Handle
+  {1c350a20-2f37-4757-a053-615ffbc55b0b}, !- Handle
   Greenhouse Lab Span Air Boundary,       !- Name
   SimpleMixing,                           !- Air Exchange Method
   0.5;                                    !- Simple Mixing Air Changes per Hour {1/hr}
 
 OS:ThermalZone,
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- Handle
   Span 1,                                 !- Name
   ,                                       !- Multiplier
   ,                                       !- Ceiling Height {m}
@@ -74,49 +74,49 @@ OS:ThermalZone,
   ,                                       !- Zone Inside Convection Algorithm
   ,                                       !- Zone Outside Convection Algorithm
   ,                                       !- Zone Conditioning Equipment List Name
-  {d5727d05-fa5c-43c0-b722-a144e716e2ee}, !- Zone Air Inlet Port List
-  {054a6a8f-f79b-40c4-aa1c-bf1ce743c72e}, !- Zone Air Exhaust Port List
-  {17feb69d-84a1-4919-bcfe-e93169086f9a}, !- Zone Air Node Name
-  {ba3d4f0b-35dd-444a-affe-5f1916f1ffe3}, !- Zone Return Air Port List
+  {4e276f70-8339-4581-8e67-2f63bc54daae}, !- Zone Air Inlet Port List
+  {5273be1f-6a1b-47bd-a62c-85717a402d7f}, !- Zone Air Exhaust Port List
+  {b8d8acff-9593-465a-a56e-5052807680a1}, !- Zone Air Node Name
+  {9fe914bf-9d90-4834-b45f-6fb243ea7752}, !- Zone Return Air Port List
   ,                                       !- Primary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Primary Daylighting Control
   ,                                       !- Secondary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Secondary Daylighting Control
   ,                                       !- Illuminance Map Name
   ,                                       !- Group Rendering Name
-  {109192a9-4096-4510-9957-ae1fb53cd183}, !- Thermostat Name
+  {f1f2d530-4b7a-47f0-908a-366038e2202e}, !- Thermostat Name
   No;                                     !- Use Ideal Air Loads
 
 OS:Node,
-  {b33997b2-5743-4c80-bd45-d7bce509f3c6}, !- Handle
+  {9c96a599-f592-496c-8326-2d1f47f4fb3f}, !- Handle
   Node 1,                                 !- Name
-  {17feb69d-84a1-4919-bcfe-e93169086f9a}, !- Inlet Port
+  {b8d8acff-9593-465a-a56e-5052807680a1}, !- Inlet Port
   ;                                       !- Outlet Port
 
 OS:Connection,
-  {17feb69d-84a1-4919-bcfe-e93169086f9a}, !- Handle
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- Source Object
+  {b8d8acff-9593-465a-a56e-5052807680a1}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- Source Object
   11,                                     !- Outlet Port
-  {b33997b2-5743-4c80-bd45-d7bce509f3c6}, !- Target Object
+  {9c96a599-f592-496c-8326-2d1f47f4fb3f}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:PortList,
-  {d5727d05-fa5c-43c0-b722-a144e716e2ee}, !- Handle
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- HVAC Component
-  {ddb6888b-5d11-4fc1-b01c-3eb0244a457d}; !- Port 1
+  {4e276f70-8339-4581-8e67-2f63bc54daae}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- HVAC Component
+  {89b0b2ee-c0e5-4c7c-8bba-dcd2ca5e37e8}; !- Port 1
 
 OS:PortList,
-  {054a6a8f-f79b-40c4-aa1c-bf1ce743c72e}, !- Handle
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- HVAC Component
-  {bd134275-c32d-456c-a8be-c448d6991d48}; !- Port 1
+  {5273be1f-6a1b-47bd-a62c-85717a402d7f}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- HVAC Component
+  {e232f7d8-9549-40aa-9768-eb1ae4a36257}; !- Port 1
 
 OS:PortList,
-  {ba3d4f0b-35dd-444a-affe-5f1916f1ffe3}, !- Handle
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}; !- HVAC Component
+  {9fe914bf-9d90-4834-b45f-6fb243ea7752}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}; !- HVAC Component
 
 OS:Sizing:Zone,
-  {ee34f425-1b7e-40a7-a7df-963689a51494}, !- Handle
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- Zone or ZoneList Name
+  {3865d3db-2c11-4214-ad7d-4f5637c8f20c}, !- Handle
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- Zone or ZoneList Name
   SupplyAirTemperature,                   !- Zone Cooling Design Supply Air Temperature Input Method
   14,                                     !- Zone Cooling Design Supply Air Temperature {C}
   11.11,                                  !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -157,18 +157,18 @@ OS:Sizing:Zone,
   Coincident;                             !- Sizing Option
 
 OS:ZoneHVAC:EquipmentList,
-  {4e82b357-90b0-49c5-a9e1-ac17569e03db}, !- Handle
+  {d4647c48-f242-48bb-999c-0a17d0c2ce88}, !- Handle
   Zone HVAC Equipment List 1,             !- Name
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}, !- Thermal Zone
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}, !- Thermal Zone
   ,                                       !- Load Distribution Scheme
-  {9cec6d75-4d0e-4017-9f95-9ec7fb243352}, !- Zone Equipment 1
+  {70be5875-39c5-42a3-aa09-686fa3c1649b}, !- Zone Equipment 1
   1,                                      !- Zone Equipment Cooling Sequence 1
   1,                                      !- Zone Equipment Heating or No-Load Sequence 1
   ,                                       !- Zone Equipment Sequential Cooling Fraction Schedule Name 1
   ;                                       !- Zone Equipment Sequential Heating Fraction Schedule Name 1
 
 OS:Space,
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Handle
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Handle
   Span 1 Space,                           !- Name
   ,                                       !- Space Type Name
   ,                                       !- Default Construction Set Name
@@ -178,16 +178,16 @@ OS:Space,
   ,                                       !- Y Origin {m}
   ,                                       !- Z Origin {m}
   ,                                       !- Building Story Name
-  {9531d718-f6ba-42cf-9778-ee2eae965d39}; !- Thermal Zone Name
+  {3701edb6-e4b9-4831-8b90-a8294b8dbcc1}; !- Thermal Zone Name
 
 OS:Surface,
-  {a833617d-494d-49d7-9708-4618229e26ab}, !- Handle
+  {0fbf2010-15d7-4496-b0bc-0db01b5ee174}, !- Handle
   Span 1 Floor 1,                         !- Name
   Floor,                                  !- Surface Type
-  {9eb44d40-61a3-4a33-8e14-dffee2401fff}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {8919556b-d852-44d4-bdc1-5537fcbfabe6}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Foundation,                             !- Outside Boundary Condition
-  {bd361516-ab4b-4c11-9e61-b5058bfc75f7}, !- Outside Boundary Condition Object
+  {9fc4518d-6fb9-4204-8de5-c964074e47ed}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -198,7 +198,7 @@ OS:Surface,
   0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
 
 OS:Foundation:Kiva,
-  {bd361516-ab4b-4c11-9e61-b5058bfc75f7}, !- Handle
+  {9fc4518d-6fb9-4204-8de5-c964074e47ed}, !- Handle
   Greenhouse Lab Kiva Span 1,             !- Name
   ,                                       !- Initial Indoor Air Temperature {C}
   ,                                       !- Interior Horizontal Insulation Material Name
@@ -218,17 +218,17 @@ OS:Foundation:Kiva,
   ;                                       !- Footing Depth {m}
 
 OS:SurfaceProperty:ExposedFoundationPerimeter,
-  {fb13e13a-d132-4b3e-aa51-438a4a1d0002}, !- Handle
-  {a833617d-494d-49d7-9708-4618229e26ab}, !- Surface Name
+  {0e43e174-e588-4604-911b-227ce07c37f2}, !- Handle
+  {0fbf2010-15d7-4496-b0bc-0db01b5ee174}, !- Surface Name
   TotalExposedPerimeter,                  !- Exposed Perimeter Calculation Method
   123.2;                                  !- Total Exposed Perimeter {m}
 
 OS:Surface,
-  {44761017-4803-43c5-be87-831169725458}, !- Handle
+  {714ed732-31da-47af-a7a4-f4668089138e}, !- Handle
   Span 1 Wall 1,                          !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -241,11 +241,11 @@ OS:Surface,
   0, 0, 4;                                !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {574c4d6b-2246-4473-b5e4-b70fbde35171}, !- Handle
+  {31a2aedb-8f3e-4520-8d62-fb694a2c4d5a}, !- Handle
   Span 1 Wall 1 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {44761017-4803-43c5-be87-831169725458}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {714ed732-31da-47af-a7a4-f4668089138e}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -257,11 +257,11 @@ OS:SubSurface,
   2.66846850137328, 0, 3.89736659610103;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {ff151dea-9e3e-4b3b-bdb3-41d7af819f8d}, !- Handle
+  {d0840de6-ef41-4693-a9eb-7188cfc79bc8}, !- Handle
   Span 1 Roof 1,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -274,11 +274,11 @@ OS:Surface,
   0, 1.14532350172076, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {84c841a4-7a8d-4e6b-8842-95ff9997e6fe}, !- Handle
+  {c9247694-9e0f-46c5-a6e8-1a6440f67280}, !- Handle
   Span 1 Roof 1 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {ff151dea-9e3e-4b3b-bdb3-41d7af819f8d}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {d0840de6-ef41-4693-a9eb-7188cfc79bc8}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -290,11 +290,11 @@ OS:SubSurface,
   2.66846850137328, 1.11593638933399, 4.60717152951493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {7ffc5c8d-0075-44cd-9cc3-4fded9e635e1}, !- Handle
+  {bf46e6af-f40d-4351-a93f-e647d2a8b554}, !- Handle
   Span 1 Roof 2,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -307,11 +307,11 @@ OS:Surface,
   0, 2.3308872618455, 5.1658705715708;    !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {7b34043f-67c2-4d85-828f-b696dc213b6d}, !- Handle
+  {c87f5128-6e41-4f9d-af6d-1eefaf038801}, !- Handle
   Span 1 Roof 2 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {7ffc5c8d-0075-44cd-9cc3-4fded9e635e1}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {bf46e6af-f40d-4351-a93f-e647d2a8b554}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -323,11 +323,11 @@ OS:SubSurface,
   2.66846850137328, 2.30046765078528, 5.151945533986; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {c817f3a8-4f7c-462e-9f32-7808ed7466cd}, !- Handle
+  {89c8c690-cfc1-49c6-89ee-cd9cb93535c9}, !- Handle
   Span 1 Roof 3,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -340,11 +340,11 @@ OS:Surface,
   0, 3.55104855802151, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {05663c19-7fdd-4533-9e38-8ab23680fe58}, !- Handle
+  {f1d9f6fc-282f-4901-adbc-6f1a5442d942}, !- Handle
   Span 1 Roof 3 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {c817f3a8-4f7c-462e-9f32-7808ed7466cd}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {89c8c690-cfc1-49c6-89ee-cd9cb93535c9}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -356,11 +356,11 @@ OS:SubSurface,
   2.66846850137328, 3.51974123123842, 5.61375172852202; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {24e68234-e6cf-40c7-bff9-116a19b76564}, !- Handle
+  {bd72fdd7-1c86-475f-9272-90eb1b4acb81}, !- Handle
   Span 1 Roof 4,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -373,11 +373,11 @@ OS:Surface,
   0, 4.8, 6;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {6f0c0d02-59be-44d7-ba39-2b7640b4084c}, !- Handle
+  {1a9c3d25-8683-445a-a750-1d304213a363}, !- Handle
   Span 1 Roof 4 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {24e68234-e6cf-40c7-bff9-116a19b76564}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {bd72fdd7-1c86-475f-9272-90eb1b4acb81}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -389,11 +389,11 @@ OS:SubSurface,
   2.66846850137328, 4.7679539655513, 5.99039213421692; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {2617adbc-6a05-4ebb-9231-391ab458c2f3}, !- Handle
+  {0e36afeb-e112-423c-a2f2-dc571be01b37}, !- Handle
   Span 1 Roof 5,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -406,11 +406,11 @@ OS:Surface,
   0, 6.04895144197849, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {d0c27001-fe20-4376-a183-0de37119e56a}, !- Handle
+  {7a371a8d-0366-457d-8add-513f92de7020}, !- Handle
   Span 1 Vent,                            !- Name
   OperableWindow,                         !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {2617adbc-6a05-4ebb-9231-391ab458c2f3}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {0e36afeb-e112-423c-a2f2-dc571be01b37}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -422,11 +422,11 @@ OS:SubSurface,
   2.66846850137328, 6.0169054075298, 5.63515411415502; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {0875911c-a14d-4eed-a0e5-627ccd7a56d3}, !- Handle
+  {ee72e371-2319-49a5-a114-aa747edde422}, !- Handle
   Span 1 Roof 6,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -439,11 +439,11 @@ OS:Surface,
   0, 7.2691127381545, 5.1658705715708;    !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {4092dcbb-b8f5-4ef5-9c4a-219a9d65517c}, !- Handle
+  {cb0a74fe-b868-4a9d-8ded-39728eb3da14}, !- Handle
   Span 1 Roof 6 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {0875911c-a14d-4eed-a0e5-627ccd7a56d3}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ee72e371-2319-49a5-a114-aa747edde422}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -455,11 +455,11 @@ OS:SubSurface,
   2.66846850137328, 7.23780541137142, 5.17766509142071; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {0f0cb195-aa97-4abc-839f-1895bd3b1275}, !- Handle
+  {c745d925-d48a-453a-88f9-5c44277b76e2}, !- Handle
   Span 1 Roof 7,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -472,11 +472,11 @@ OS:Surface,
   0, 8.45467649827924, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {44cacf51-f6f3-4fa4-b37f-27e1847a40fa}, !- Handle
+  {45ed6382-92e1-469e-8240-19fa7d9c0f52}, !- Handle
   Span 1 Roof 7 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {0f0cb195-aa97-4abc-839f-1895bd3b1275}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {c745d925-d48a-453a-88f9-5c44277b76e2}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -488,11 +488,11 @@ OS:SubSurface,
   2.66846850137328, 8.42425688721903, 4.63708584583142; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {db7cccd7-e72b-457e-a58f-d4c4b8205f6f}, !- Handle
+  {0e90e65b-1462-49af-90f2-65eeee0bf273}, !- Handle
   Span 1 Roof 8,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -505,11 +505,11 @@ OS:Surface,
   0, 9.6, 4;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {8febc870-8d7c-492c-b18c-3e46e00eb928}, !- Handle
+  {b758d022-5289-49c5-a6c0-8bde0ef6756c}, !- Handle
   Span 1 Roof 8 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {db7cccd7-e72b-457e-a58f-d4c4b8205f6f}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {0e90e65b-1462-49af-90f2-65eeee0bf273}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -521,13 +521,13 @@ OS:SubSurface,
   2.66846850137328, 9.57061288761323, 4.0159892787317; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {1e4a09a3-e931-4bda-9218-c26e52c06c82}, !- Handle
+  {121314fe-66d2-42eb-9486-5bc5d6c857d9}, !- Handle
   Span 1 Wall 2,                          !- Name
   Wall,                                   !- Surface Type
-  {54fc2f68-aa58-4a8a-bd8e-168bea855ad4}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {1c350a20-2f37-4757-a053-615ffbc55b0b}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Surface,                                !- Outside Boundary Condition
-  {12e5cbe8-8da7-464e-b360-9281cfb7e64a}, !- Outside Boundary Condition Object
+  {1e81c23b-473a-487f-a379-b96013f20fbd}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -538,11 +538,11 @@ OS:Surface,
   0, 9.6, 0;                              !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {ca516c30-dc51-4ed8-9009-21134e8e4ab4}, !- Handle
+  {ef3e51b0-55a9-4f8f-8489-6dacab6691ff}, !- Handle
   Span 1 End Start 1,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -555,11 +555,11 @@ OS:Surface,
   0, 0, 0;                                !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {35bb98e3-c737-4f1c-b47f-9fee17081313}, !- Handle
+  {cf287411-d5b3-4b13-aa94-8b1e800aaf7b}, !- Handle
   Span 1 End Start 1 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {ca516c30-dc51-4ed8-9009-21134e8e4ab4}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ef3e51b0-55a9-4f8f-8489-6dacab6691ff}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -571,11 +571,11 @@ OS:SubSurface,
   0, 0.0300950081384662, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {6c264cc3-6e2c-4d77-a54e-f3eae4446c65}, !- Handle
+  {8700b932-3bd8-45d1-ba73-3de25a4c1746}, !- Handle
   Span 1 End Start 2,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -588,11 +588,11 @@ OS:Surface,
   0, 1.14532350172076, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {de3407ea-0b6e-4480-992d-7d441d93e725}, !- Handle
+  {e59b5328-d662-47a0-97ab-1c9fd593a432}, !- Handle
   Span 1 End Start 2 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {6c264cc3-6e2c-4d77-a54e-f3eae4446c65}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {8700b932-3bd8-45d1-ba73-3de25a4c1746}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -604,11 +604,11 @@ OS:SubSurface,
   0, 1.17630527326715, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {a806cdc5-fa33-4851-a902-4344fb840b6b}, !- Handle
+  {9516ff52-5f43-4dda-9ab7-8cc63189dc2c}, !- Handle
   Span 1 End Start 3,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -621,11 +621,11 @@ OS:Surface,
   0, 2.3308872618455, 0;                  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {0d8bf20f-4e76-49e5-80ef-3ae397e36c68}, !- Handle
+  {6889ef27-1adb-4718-8b7b-35915d7d7c2a}, !- Handle
   Span 1 End Start 3 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {a806cdc5-fa33-4851-a902-4344fb840b6b}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {9516ff52-5f43-4dda-9ab7-8cc63189dc2c}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -637,11 +637,11 @@ OS:SubSurface,
   0, 2.3626391152639, 0.138528714185493;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {e8162060-ac1e-4058-8c2c-15d41e87365c}, !- Handle
+  {e5a6ced8-640b-4e24-9b00-d8546dfccbf1}, !- Handle
   Span 1 End Start 4,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -654,11 +654,11 @@ OS:Surface,
   0, 3.55104855802151, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {943969a4-767d-41aa-9a9e-4997ab24c6fa}, !- Handle
+  {16ff5431-ec22-4045-9ea3-7d803b576009}, !- Handle
   Span 1 End Start 4 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {e8162060-ac1e-4058-8c2c-15d41e87365c}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {e5a6ced8-640b-4e24-9b00-d8546dfccbf1}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -670,11 +670,11 @@ OS:SubSurface,
   0, 3.58343865538039, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {92d17afe-201c-4082-abc8-25aa9bdae8c9}, !- Handle
+  {a2587cae-3a9d-495a-8ceb-5b1103973b10}, !- Handle
   Span 1 End Start 5,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -687,11 +687,11 @@ OS:Surface,
   0, 4.8, 0;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {3fe5ac04-4dd3-45bb-9fb9-5c3d8641d910}, !- Handle
+  {cedd2b7f-943d-49ee-9a29-2d5deb1c4877}, !- Handle
   Span 1 End Start 5 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {92d17afe-201c-4082-abc8-25aa9bdae8c9}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {a2587cae-3a9d-495a-8ceb-5b1103973b10}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -703,11 +703,11 @@ OS:SubSurface,
   0, 4.83170197153851, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {64f1b9bf-b46e-422f-b033-3a28114743eb}, !- Handle
+  {6fd98261-9840-448c-8908-3ef57a19c2a2}, !- Handle
   Span 1 End Start 6,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -720,11 +720,11 @@ OS:Surface,
   0, 6.04895144197849, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {0b7bdbf0-4189-4db0-ad61-322688a4f9c7}, !- Handle
+  {3b4dfad7-cdb3-4b7f-a925-6bf08c780fad}, !- Handle
   Span 1 End Start 6 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {64f1b9bf-b46e-422f-b033-3a28114743eb}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {6fd98261-9840-448c-8908-3ef57a19c2a2}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -736,11 +736,11 @@ OS:SubSurface,
   0, 6.07981424212626, 0.138528714185493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {07c1055b-970c-4506-a0cc-58b0b77097ab}, !- Handle
+  {f4d7ad68-368f-4113-b373-06d8f20a7f31}, !- Handle
   Span 1 End Start 7,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -753,11 +753,11 @@ OS:Surface,
   0, 7.2691127381545, 0;                  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {4216cf9d-04b6-4ef7-aa65-e2deb2310b5c}, !- Handle
+  {16139d7b-7375-4dd2-8137-5c4744675c5e}, !- Handle
   Span 1 End Start 7 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {07c1055b-970c-4506-a0cc-58b0b77097ab}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {f4d7ad68-368f-4113-b373-06d8f20a7f31}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -769,11 +769,11 @@ OS:SubSurface,
   0, 7.29897018872855, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {763ff116-2b24-4c11-885b-33ba6e58eeb5}, !- Handle
+  {9f504549-1ba2-4a38-9ecc-890507863597}, !- Handle
   Span 1 End Start 8,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -786,11 +786,11 @@ OS:Surface,
   0, 8.45467649827924, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {228313ce-0268-4d59-8819-d7032ca6ae74}, !- Handle
+  {ddae369d-38a1-4aab-b9d8-807e074498fe}, !- Handle
   Span 1 End Start 8 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {763ff116-2b24-4c11-885b-33ba6e58eeb5}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {9f504549-1ba2-4a38-9ecc-890507863597}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -802,11 +802,11 @@ OS:SubSurface,
   0, 8.48335571491432, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {5a3d1586-60f6-47c0-b733-875b43f15a01}, !- Handle
+  {80fa7024-d025-4f9e-a375-69134b1c84b5}, !- Handle
   Span 1 End Finish 1,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -819,11 +819,11 @@ OS:Surface,
   104, 0, 4;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {e2a2b7ff-1b07-4065-9eca-8365686635dc}, !- Handle
+  {494fa2ea-9545-4604-9924-45d3b8b210ce}, !- Handle
   Span 1 End Finish 1 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {5a3d1586-60f6-47c0-b733-875b43f15a01}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {80fa7024-d025-4f9e-a375-69134b1c84b5}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -835,11 +835,11 @@ OS:SubSurface,
   104, 0.0300950081384662, 3.90555381550567; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {a63f2c46-f911-4699-9673-115f780b3077}, !- Handle
+  {ce4e2df1-e1aa-4248-9bb4-508ef8831125}, !- Handle
   Span 1 End Finish 2,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -852,11 +852,11 @@ OS:Surface,
   104, 1.14532350172076, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {6211e532-3ba4-4497-9506-cc941453bf54}, !- Handle
+  {40f27c3e-f56d-4a61-afe2-140b0ba64187}, !- Handle
   Span 1 End Finish 2 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {a63f2c46-f911-4699-9673-115f780b3077}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ce4e2df1-e1aa-4248-9bb4-508ef8831125}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -868,11 +868,11 @@ OS:SubSurface,
   104, 1.17630527326715, 4.51162931314582; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {87758967-d79f-40e7-bad2-772c904a0f9d}, !- Handle
+  {bc13c375-6c36-4c17-b29f-c37bf1395f53}, !- Handle
   Span 1 End Finish 3,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -885,11 +885,11 @@ OS:Surface,
   104, 2.3308872618455, 5.1658705715708;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {647b7dad-410f-42d0-aa0e-8d4ff1853391}, !- Handle
+  {acd3615f-2a14-4c93-a396-f3449627e757}, !- Handle
   Span 1 End Finish 3 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {87758967-d79f-40e7-bad2-772c904a0f9d}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {bc13c375-6c36-4c17-b29f-c37bf1395f53}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -901,11 +901,11 @@ OS:SubSurface,
   104, 2.3626391152639, 5.03930384532537; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {9d252f2c-04ef-4d4a-8745-6e9d89864e90}, !- Handle
+  {0004d7ac-f670-4fcd-b67c-ef8c80c071b4}, !- Handle
   Span 1 End Finish 4,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -918,11 +918,11 @@ OS:Surface,
   104, 3.55104855802151, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {a112ff2f-f1fe-437b-b042-3091ce5b8b79}, !- Handle
+  {7bc4be22-da6d-407a-a4a8-cf0c527ea022}, !- Handle
   Span 1 End Finish 4 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {9d252f2c-04ef-4d4a-8745-6e9d89864e90}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {0004d7ac-f670-4fcd-b67c-ef8c80c071b4}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -934,11 +934,11 @@ OS:SubSurface,
   104, 3.58343865538039, 5.48605951872273; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {abe3b1fb-2fb7-431a-828c-76859252dc6f}, !- Handle
+  {da1d49d6-e8d8-45a0-859d-44a0f0e664c1}, !- Handle
   Span 1 End Finish 5,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -951,11 +951,11 @@ OS:Surface,
   104, 4.8, 6;                            !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {c3526a42-b9d2-44e7-8ef9-8e93d597c44f}, !- Handle
+  {b118b825-b5b2-4778-9bd3-c6388e963d82}, !- Handle
   Span 1 End Finish 5 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {abe3b1fb-2fb7-431a-828c-76859252dc6f}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {da1d49d6-e8d8-45a0-859d-44a0f0e664c1}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -967,11 +967,11 @@ OS:SubSurface,
   104, 4.83170197153851, 5.84129753878463; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {cd3f2702-432f-4f54-8ce1-1f43ebe21a57}, !- Handle
+  {08cfab2c-1f02-46ef-b771-9fb1f9e4de2e}, !- Handle
   Span 1 End Finish 6,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -984,11 +984,11 @@ OS:Surface,
   104, 6.04895144197849, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {22ba0818-1aa9-48b9-bba1-cdca0faa4e4f}, !- Handle
+  {e7a54125-8232-4c42-a9bd-a1ca5fe9f12d}, !- Handle
   Span 1 End Finish 6 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {cd3f2702-432f-4f54-8ce1-1f43ebe21a57}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {08cfab2c-1f02-46ef-b771-9fb1f9e4de2e}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1000,11 +1000,11 @@ OS:SubSurface,
   104, 6.07981424212626, 5.47539048242667; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {a0a287ee-9351-4fb5-8e7c-73a9183b6ac6}, !- Handle
+  {af8e5b89-4d73-428c-aa95-8fbc61a8932e}, !- Handle
   Span 1 End Finish 7,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1017,11 +1017,11 @@ OS:Surface,
   104, 7.2691127381545, 5.1658705715708;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {c705fc11-d01f-4ff8-97a7-d297b65612d1}, !- Handle
+  {0dd6409f-45a3-4aac-946b-53ffba561c9a}, !- Handle
   Span 1 End Finish 7 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {a0a287ee-9351-4fb5-8e7c-73a9183b6ac6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {af8e5b89-4d73-428c-aa95-8fbc61a8932e}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1033,11 +1033,11 @@ OS:SubSurface,
   104, 7.29897018872855, 5.02648900130041; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {94fec3d8-7e3e-458c-b68f-0ce9fdc87562}, !- Handle
+  {33291d04-61a8-47c7-890a-178d8be5e69a}, !- Handle
   Span 1 End Finish 8,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1050,11 +1050,11 @@ OS:Surface,
   104, 8.45467649827924, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {0ef54dc8-26e7-41ad-ac18-fd0988f7f618}, !- Handle
+  {c077c089-0dca-4c76-ac81-04d51ea77a98}, !- Handle
   Span 1 End Finish 8 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {94fec3d8-7e3e-458c-b68f-0ce9fdc87562}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {33291d04-61a8-47c7-890a-178d8be5e69a}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1066,7 +1066,7 @@ OS:SubSurface,
   104, 8.48335571491432, 4.4967360662889; !- X,Y,Z Vertex 4 {m}
 
 OS:ThermalZone,
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- Handle
   Span 2,                                 !- Name
   ,                                       !- Multiplier
   ,                                       !- Ceiling Height {m}
@@ -1075,49 +1075,49 @@ OS:ThermalZone,
   ,                                       !- Zone Inside Convection Algorithm
   ,                                       !- Zone Outside Convection Algorithm
   ,                                       !- Zone Conditioning Equipment List Name
-  {45017a1e-8cc6-4de4-b0da-6b49dc443232}, !- Zone Air Inlet Port List
-  {0931fb07-d918-45ea-9350-4759b01fee53}, !- Zone Air Exhaust Port List
-  {736db802-a178-4243-8833-2cf015a0e7f6}, !- Zone Air Node Name
-  {c088238e-2abf-4ce0-9992-9b4b85d2e982}, !- Zone Return Air Port List
+  {8c8ac660-e933-42b4-bb4d-104914d3b99f}, !- Zone Air Inlet Port List
+  {58cfca88-d82a-44f7-b502-10a4efcc59f0}, !- Zone Air Exhaust Port List
+  {b0c40b57-28f1-4372-b1a3-7c107bc7e70d}, !- Zone Air Node Name
+  {0f92499f-117f-4fa0-8443-b15cf1817e6a}, !- Zone Return Air Port List
   ,                                       !- Primary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Primary Daylighting Control
   ,                                       !- Secondary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Secondary Daylighting Control
   ,                                       !- Illuminance Map Name
   ,                                       !- Group Rendering Name
-  {59116c79-1201-43a4-9c31-47aac351a9b5}, !- Thermostat Name
+  {6233c245-8b28-430b-bd5e-9ec7e815f4eb}, !- Thermostat Name
   No;                                     !- Use Ideal Air Loads
 
 OS:Node,
-  {f714e2b4-e31f-44d9-af04-5b6419fa372f}, !- Handle
+  {b214e18d-4214-439a-95a1-a613aa1b97eb}, !- Handle
   Node 2,                                 !- Name
-  {736db802-a178-4243-8833-2cf015a0e7f6}, !- Inlet Port
+  {b0c40b57-28f1-4372-b1a3-7c107bc7e70d}, !- Inlet Port
   ;                                       !- Outlet Port
 
 OS:Connection,
-  {736db802-a178-4243-8833-2cf015a0e7f6}, !- Handle
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- Source Object
+  {b0c40b57-28f1-4372-b1a3-7c107bc7e70d}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- Source Object
   11,                                     !- Outlet Port
-  {f714e2b4-e31f-44d9-af04-5b6419fa372f}, !- Target Object
+  {b214e18d-4214-439a-95a1-a613aa1b97eb}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:PortList,
-  {45017a1e-8cc6-4de4-b0da-6b49dc443232}, !- Handle
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- HVAC Component
-  {ed30cb28-c13f-49d8-8656-884c2ab44953}; !- Port 1
+  {8c8ac660-e933-42b4-bb4d-104914d3b99f}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- HVAC Component
+  {36490245-d0f7-4542-9423-e2e9b8bbe0fb}; !- Port 1
 
 OS:PortList,
-  {0931fb07-d918-45ea-9350-4759b01fee53}, !- Handle
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- HVAC Component
-  {91d89895-80cc-4837-a4da-73e610ee5931}; !- Port 1
+  {58cfca88-d82a-44f7-b502-10a4efcc59f0}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- HVAC Component
+  {6a3cad76-3b4f-47d8-9c5d-ae7ae5ee0da1}; !- Port 1
 
 OS:PortList,
-  {c088238e-2abf-4ce0-9992-9b4b85d2e982}, !- Handle
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}; !- HVAC Component
+  {0f92499f-117f-4fa0-8443-b15cf1817e6a}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}; !- HVAC Component
 
 OS:Sizing:Zone,
-  {76da5c05-78b3-44e5-9075-d249ebae7819}, !- Handle
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- Zone or ZoneList Name
+  {924b94c7-3742-4c59-8cfa-b1c624ce2bc2}, !- Handle
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- Zone or ZoneList Name
   SupplyAirTemperature,                   !- Zone Cooling Design Supply Air Temperature Input Method
   14,                                     !- Zone Cooling Design Supply Air Temperature {C}
   11.11,                                  !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -1158,18 +1158,18 @@ OS:Sizing:Zone,
   Coincident;                             !- Sizing Option
 
 OS:ZoneHVAC:EquipmentList,
-  {43307613-54c9-4f04-baed-97d5e6c3906b}, !- Handle
+  {6e807ce0-b8fa-469d-a7a0-ad75907f422e}, !- Handle
   Zone HVAC Equipment List 2,             !- Name
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}, !- Thermal Zone
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}, !- Thermal Zone
   ,                                       !- Load Distribution Scheme
-  {fc632fa7-9166-4570-956a-94739d2b8d86}, !- Zone Equipment 1
+  {265faf40-2b52-4664-8952-983455bd4555}, !- Zone Equipment 1
   1,                                      !- Zone Equipment Cooling Sequence 1
   1,                                      !- Zone Equipment Heating or No-Load Sequence 1
   ,                                       !- Zone Equipment Sequential Cooling Fraction Schedule Name 1
   ;                                       !- Zone Equipment Sequential Heating Fraction Schedule Name 1
 
 OS:Space,
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Handle
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Handle
   Span 2 Space,                           !- Name
   ,                                       !- Space Type Name
   ,                                       !- Default Construction Set Name
@@ -1179,16 +1179,16 @@ OS:Space,
   ,                                       !- Y Origin {m}
   ,                                       !- Z Origin {m}
   ,                                       !- Building Story Name
-  {f4821427-8f9b-4c62-b957-63434b3c7d23}; !- Thermal Zone Name
+  {c62ff275-c63d-4e3e-8e09-25032edd054d}; !- Thermal Zone Name
 
 OS:Surface,
-  {610a5d58-b404-4c3d-b17c-c8d86000fe49}, !- Handle
+  {f13b800c-27ae-4492-9ad0-2ff4140acf2b}, !- Handle
   Span 2 Floor 1,                         !- Name
   Floor,                                  !- Surface Type
-  {9eb44d40-61a3-4a33-8e14-dffee2401fff}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {8919556b-d852-44d4-bdc1-5537fcbfabe6}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Foundation,                             !- Outside Boundary Condition
-  {71ce1a66-2c71-405b-8ff5-e0ca1303aac0}, !- Outside Boundary Condition Object
+  {79a0c67e-e82a-4e3f-b3dc-6d84bdd7d3f6}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -1199,7 +1199,7 @@ OS:Surface,
   0, 9.6, 0;                              !- X,Y,Z Vertex 4 {m}
 
 OS:Foundation:Kiva,
-  {71ce1a66-2c71-405b-8ff5-e0ca1303aac0}, !- Handle
+  {79a0c67e-e82a-4e3f-b3dc-6d84bdd7d3f6}, !- Handle
   Greenhouse Lab Kiva Span 2,             !- Name
   ,                                       !- Initial Indoor Air Temperature {C}
   ,                                       !- Interior Horizontal Insulation Material Name
@@ -1219,19 +1219,19 @@ OS:Foundation:Kiva,
   ;                                       !- Footing Depth {m}
 
 OS:SurfaceProperty:ExposedFoundationPerimeter,
-  {79396258-0781-49af-a1eb-a1a8ac1cc258}, !- Handle
-  {610a5d58-b404-4c3d-b17c-c8d86000fe49}, !- Surface Name
+  {6c169c61-8e54-4b5d-9bb4-151d70e60c4c}, !- Handle
+  {f13b800c-27ae-4492-9ad0-2ff4140acf2b}, !- Surface Name
   TotalExposedPerimeter,                  !- Exposed Perimeter Calculation Method
   19.2;                                   !- Total Exposed Perimeter {m}
 
 OS:Surface,
-  {12e5cbe8-8da7-464e-b360-9281cfb7e64a}, !- Handle
+  {1e81c23b-473a-487f-a379-b96013f20fbd}, !- Handle
   Span 2 Wall 1,                          !- Name
   Wall,                                   !- Surface Type
-  {54fc2f68-aa58-4a8a-bd8e-168bea855ad4}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {1c350a20-2f37-4757-a053-615ffbc55b0b}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Surface,                                !- Outside Boundary Condition
-  {1e4a09a3-e931-4bda-9218-c26e52c06c82}, !- Outside Boundary Condition Object
+  {121314fe-66d2-42eb-9486-5bc5d6c857d9}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -1242,11 +1242,11 @@ OS:Surface,
   0, 9.6, 4;                              !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {41ab91e5-3a9f-4015-88bf-1579631743ed}, !- Handle
+  {191a2b27-79e5-4b89-acd8-2e07314c9a27}, !- Handle
   Span 2 Roof 1,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1259,11 +1259,11 @@ OS:Surface,
   0, 10.7453235017208, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {b70864df-1958-4e6a-bacf-ee176494f052}, !- Handle
+  {c33f81e2-aefc-4e43-ad1f-5e7f65a91062}, !- Handle
   Span 2 Roof 1 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {41ab91e5-3a9f-4015-88bf-1579631743ed}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {191a2b27-79e5-4b89-acd8-2e07314c9a27}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1275,11 +1275,11 @@ OS:SubSurface,
   2.66846850137328, 10.715936389334, 4.60717152951493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {357c3ccb-a480-40ea-8367-868420ca45f1}, !- Handle
+  {2b3c025c-aa02-4a39-829e-0dd2b9960bfd}, !- Handle
   Span 2 Roof 2,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1292,11 +1292,11 @@ OS:Surface,
   0, 11.9308872618455, 5.1658705715708;   !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {62b7383d-2b2b-4b0f-a0ad-7f54be80ca84}, !- Handle
+  {37d684bb-0569-4f7e-aa1c-5e7131343c08}, !- Handle
   Span 2 Roof 2 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {357c3ccb-a480-40ea-8367-868420ca45f1}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {2b3c025c-aa02-4a39-829e-0dd2b9960bfd}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1308,11 +1308,11 @@ OS:SubSurface,
   2.66846850137328, 11.9004676507853, 5.151945533986; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {7e3abf0e-90c6-41ba-9cca-9af7e04a1556}, !- Handle
+  {e3a73427-b10c-4e0e-a3ba-f536315f2d14}, !- Handle
   Span 2 Roof 3,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1325,11 +1325,11 @@ OS:Surface,
   0, 13.1510485580215, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {e8a534bd-e6d2-4688-ba85-4858868b8eb4}, !- Handle
+  {82e35af4-c943-43ac-b710-b343e9052182}, !- Handle
   Span 2 Roof 3 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {7e3abf0e-90c6-41ba-9cca-9af7e04a1556}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {e3a73427-b10c-4e0e-a3ba-f536315f2d14}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1341,11 +1341,11 @@ OS:SubSurface,
   2.66846850137328, 13.1197412312384, 5.61375172852202; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {74246979-da7b-481e-bd35-00527a872cfe}, !- Handle
+  {16a897df-3572-412d-a041-39b449350cda}, !- Handle
   Span 2 Roof 4,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1358,11 +1358,11 @@ OS:Surface,
   0, 14.4, 6;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {e980dc04-f234-4a13-9e6e-229c4943ff5d}, !- Handle
+  {3637cbac-ced3-4eb4-b140-0df0f121dc18}, !- Handle
   Span 2 Roof 4 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {74246979-da7b-481e-bd35-00527a872cfe}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {16a897df-3572-412d-a041-39b449350cda}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1374,11 +1374,11 @@ OS:SubSurface,
   2.66846850137328, 14.3679539655513, 5.99039213421692; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {9573708e-c8fb-43a9-9dd4-c076a23f175a}, !- Handle
+  {702ffa54-e028-4cf5-887e-28740dbdb792}, !- Handle
   Span 2 Roof 5,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1391,11 +1391,11 @@ OS:Surface,
   0, 15.6489514419785, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {1820e368-10eb-469c-8df6-a8acfeef8284}, !- Handle
+  {c2481568-8117-4ada-9570-11e90f68f0fb}, !- Handle
   Span 2 Vent,                            !- Name
   OperableWindow,                         !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {9573708e-c8fb-43a9-9dd4-c076a23f175a}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {702ffa54-e028-4cf5-887e-28740dbdb792}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1407,11 +1407,11 @@ OS:SubSurface,
   2.66846850137328, 15.6169054075298, 5.63515411415502; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {9611be3b-10d9-45c1-9520-b57d21a3afc4}, !- Handle
+  {f905a6c6-fb2b-4fa6-a91b-0cf4984e3f09}, !- Handle
   Span 2 Roof 6,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1424,11 +1424,11 @@ OS:Surface,
   0, 16.8691127381545, 5.1658705715708;   !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {1f7b2182-3d5b-4f45-8d3f-1be5d59673ec}, !- Handle
+  {8d4f32ca-4398-40f4-aa89-fee2887089f2}, !- Handle
   Span 2 Roof 6 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {9611be3b-10d9-45c1-9520-b57d21a3afc4}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {f905a6c6-fb2b-4fa6-a91b-0cf4984e3f09}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1440,11 +1440,11 @@ OS:SubSurface,
   2.66846850137328, 16.8378054113714, 5.17766509142071; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {8683357c-d72b-4b3b-b4c3-f411d4598b44}, !- Handle
+  {649d08f4-e61a-41ad-8a28-2940f9cf295e}, !- Handle
   Span 2 Roof 7,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1457,11 +1457,11 @@ OS:Surface,
   0, 18.0546764982792, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {a290366b-0787-4a9a-99f1-3ceaaf95a6fc}, !- Handle
+  {923e5926-ca30-4b84-893b-c9524ea181d4}, !- Handle
   Span 2 Roof 7 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {8683357c-d72b-4b3b-b4c3-f411d4598b44}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {649d08f4-e61a-41ad-8a28-2940f9cf295e}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1473,11 +1473,11 @@ OS:SubSurface,
   2.66846850137328, 18.024256887219, 4.63708584583142; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {62d33b03-7c7c-43e2-a44a-a3dffbcc15e5}, !- Handle
+  {c31842dd-f99c-4cf6-a330-56c04e2ffdd0}, !- Handle
   Span 2 Roof 8,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1490,11 +1490,11 @@ OS:Surface,
   0, 19.2, 4;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {6d394a4a-f0eb-4f30-9bda-ee19097dd664}, !- Handle
+  {5359d492-2420-4b25-a86e-f260ab635c0b}, !- Handle
   Span 2 Roof 8 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {62d33b03-7c7c-43e2-a44a-a3dffbcc15e5}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {c31842dd-f99c-4cf6-a330-56c04e2ffdd0}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1506,13 +1506,13 @@ OS:SubSurface,
   2.66846850137328, 19.1706128876132, 4.0159892787317; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {c3799b62-0d01-4c99-a4fb-ecc947fcf494}, !- Handle
+  {665ae8d7-e1bd-4ba4-8923-dc9b78eaa235}, !- Handle
   Span 2 Wall 2,                          !- Name
   Wall,                                   !- Surface Type
-  {54fc2f68-aa58-4a8a-bd8e-168bea855ad4}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {1c350a20-2f37-4757-a053-615ffbc55b0b}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Surface,                                !- Outside Boundary Condition
-  {26cc7498-9cfd-4ea3-99e8-846d0afe3151}, !- Outside Boundary Condition Object
+  {1a612ae2-32dd-4d32-b9be-2d7a9edd28bb}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -1523,11 +1523,11 @@ OS:Surface,
   0, 19.2, 0;                             !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {7780a6ce-6243-49fa-8980-21b43bf599b6}, !- Handle
+  {33f1c16f-8b5c-4a8a-906a-48fa96b0ce45}, !- Handle
   Span 2 End Start 1,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1540,11 +1540,11 @@ OS:Surface,
   0, 9.6, 0;                              !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {f3d49837-35b0-4158-802b-f1cf990f5ede}, !- Handle
+  {430401cf-879a-41b3-baa7-dec17e87a761}, !- Handle
   Span 2 End Start 1 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {7780a6ce-6243-49fa-8980-21b43bf599b6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {33f1c16f-8b5c-4a8a-906a-48fa96b0ce45}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1556,11 +1556,11 @@ OS:SubSurface,
   0, 9.63009500813847, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {18755203-3a2e-4e74-8093-1cd246c3e32b}, !- Handle
+  {43a65daf-418d-4e47-92df-9a90e851c64a}, !- Handle
   Span 2 End Start 2,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1573,11 +1573,11 @@ OS:Surface,
   0, 10.7453235017208, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {7345e935-56a5-4008-b6b0-0afaf2a25373}, !- Handle
+  {ed41864f-01da-4315-8b04-d810087d75b7}, !- Handle
   Span 2 End Start 2 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {18755203-3a2e-4e74-8093-1cd246c3e32b}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {43a65daf-418d-4e47-92df-9a90e851c64a}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1589,11 +1589,11 @@ OS:SubSurface,
   0, 10.7763052732671, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {a16af4d6-9e11-44b2-be8a-1042d30bf6d4}, !- Handle
+  {e5dca93a-d375-4389-ac25-58edc7c26b2d}, !- Handle
   Span 2 End Start 3,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1606,11 +1606,11 @@ OS:Surface,
   0, 11.9308872618455, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {b031a57a-990f-4e04-a150-598a400868b4}, !- Handle
+  {de22a2ae-e096-4ab7-a72d-1e54125f9c25}, !- Handle
   Span 2 End Start 3 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {a16af4d6-9e11-44b2-be8a-1042d30bf6d4}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {e5dca93a-d375-4389-ac25-58edc7c26b2d}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1622,11 +1622,11 @@ OS:SubSurface,
   0, 11.9626391152639, 0.138528714185493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {24e4ee62-1a63-41f6-8f8f-f0c39ac55c89}, !- Handle
+  {af76437f-683e-437c-83f7-ca34f88b3336}, !- Handle
   Span 2 End Start 4,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1639,11 +1639,11 @@ OS:Surface,
   0, 13.1510485580215, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {2df24bd9-de33-460e-bf1e-b9df42353232}, !- Handle
+  {5a3c5428-6470-42e6-910b-b504e910f54a}, !- Handle
   Span 2 End Start 4 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {24e4ee62-1a63-41f6-8f8f-f0c39ac55c89}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {af76437f-683e-437c-83f7-ca34f88b3336}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1655,11 +1655,11 @@ OS:SubSurface,
   0, 13.1834386553804, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {04e8e31d-a48c-43d8-a1c3-393c53d4d1f9}, !- Handle
+  {f5b79e38-a6e1-4112-ba7a-40a84470cfd1}, !- Handle
   Span 2 End Start 5,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1672,11 +1672,11 @@ OS:Surface,
   0, 14.4, 0;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {c307e20e-f18e-43cc-9c4e-5e2f0a877cd7}, !- Handle
+  {03eb61a4-c33d-42cf-b041-d2ef7a85aaca}, !- Handle
   Span 2 End Start 5 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {04e8e31d-a48c-43d8-a1c3-393c53d4d1f9}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {f5b79e38-a6e1-4112-ba7a-40a84470cfd1}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1688,11 +1688,11 @@ OS:SubSurface,
   0, 14.4317019715385, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {2c0c3e11-8c19-4716-9a09-3746a25d4206}, !- Handle
+  {ea1ff366-d53f-4f7d-bea8-cdb4ddbb72f7}, !- Handle
   Span 2 End Start 6,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1705,11 +1705,11 @@ OS:Surface,
   0, 15.6489514419785, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {01a0a1ce-4580-49a2-8c86-400b8684063f}, !- Handle
+  {98d43472-89d8-42be-afab-62773a67cd77}, !- Handle
   Span 2 End Start 6 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {2c0c3e11-8c19-4716-9a09-3746a25d4206}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ea1ff366-d53f-4f7d-bea8-cdb4ddbb72f7}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1721,11 +1721,11 @@ OS:SubSurface,
   0, 15.6798142421263, 0.138528714185493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {999c2b9d-cd3d-40ec-aea1-da7eb078bb06}, !- Handle
+  {a618e916-1144-4795-985b-fd5170413ea0}, !- Handle
   Span 2 End Start 7,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1738,11 +1738,11 @@ OS:Surface,
   0, 16.8691127381545, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {a0a42ea4-5a6d-4c78-93ce-7efd77e867ae}, !- Handle
+  {2484d12d-36c6-49f7-8083-78eb4cb45f8d}, !- Handle
   Span 2 End Start 7 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {999c2b9d-cd3d-40ec-aea1-da7eb078bb06}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {a618e916-1144-4795-985b-fd5170413ea0}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1754,11 +1754,11 @@ OS:SubSurface,
   0, 16.8989701887285, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {8c6d4b06-9a4e-4704-8f4b-5d658055b9ba}, !- Handle
+  {9af1e0f1-f240-4e1d-808f-1e9519eb3038}, !- Handle
   Span 2 End Start 8,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1771,11 +1771,11 @@ OS:Surface,
   0, 18.0546764982792, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {ef952cba-2c72-40f7-97e5-98a3ceb70396}, !- Handle
+  {1ec889b3-554b-44f0-a875-00511243503f}, !- Handle
   Span 2 End Start 8 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {8c6d4b06-9a4e-4704-8f4b-5d658055b9ba}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {9af1e0f1-f240-4e1d-808f-1e9519eb3038}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1787,11 +1787,11 @@ OS:SubSurface,
   0, 18.0833557149143, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {739d69f1-fa64-4164-96e4-59e4dc610ff1}, !- Handle
+  {cd730dce-0b56-4b16-a5a0-79200e0cfe9b}, !- Handle
   Span 2 End Finish 1,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1804,11 +1804,11 @@ OS:Surface,
   104, 9.6, 4;                            !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {502e1a72-7e5d-4ad8-a2d5-45fc7ff53a91}, !- Handle
+  {bd539c90-ffcd-4420-88a8-9febc91f236a}, !- Handle
   Span 2 End Finish 1 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {739d69f1-fa64-4164-96e4-59e4dc610ff1}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {cd730dce-0b56-4b16-a5a0-79200e0cfe9b}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1820,11 +1820,11 @@ OS:SubSurface,
   104, 9.63009500813847, 3.90555381550567; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {fc472589-4515-4375-8e2d-7beda4bf6af7}, !- Handle
+  {68a161a2-030a-4a10-81fe-3e1987717926}, !- Handle
   Span 2 End Finish 2,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1837,11 +1837,11 @@ OS:Surface,
   104, 10.7453235017208, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {0e497246-f271-4723-8414-6a99830fd9f3}, !- Handle
+  {954b50a8-ab31-4cb2-8fa1-3c0d4b377b90}, !- Handle
   Span 2 End Finish 2 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {fc472589-4515-4375-8e2d-7beda4bf6af7}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {68a161a2-030a-4a10-81fe-3e1987717926}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1853,11 +1853,11 @@ OS:SubSurface,
   104, 10.7763052732671, 4.51162931314582; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {34328906-ae07-4ba8-b5be-4608a1f35349}, !- Handle
+  {d261b9da-ebf4-42a8-be9d-00e0ca5448d1}, !- Handle
   Span 2 End Finish 3,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1870,11 +1870,11 @@ OS:Surface,
   104, 11.9308872618455, 5.1658705715708; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {47beef6f-0a07-474e-ad3a-ca280a4ef7ee}, !- Handle
+  {dc10e4ff-40ea-4ed3-92c0-4aaf16bb8e36}, !- Handle
   Span 2 End Finish 3 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {34328906-ae07-4ba8-b5be-4608a1f35349}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {d261b9da-ebf4-42a8-be9d-00e0ca5448d1}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1886,11 +1886,11 @@ OS:SubSurface,
   104, 11.9626391152639, 5.03930384532537; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {808bb472-7739-44c8-a6e5-0475c382751c}, !- Handle
+  {9eaf7ae6-ca5c-4e04-a4d9-cc86bb913fed}, !- Handle
   Span 2 End Finish 4,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1903,11 +1903,11 @@ OS:Surface,
   104, 13.1510485580215, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {8aeec04b-0162-4de3-a489-c6bf4137228f}, !- Handle
+  {080da921-9be7-487d-bd00-3fcdf34ecd3a}, !- Handle
   Span 2 End Finish 4 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {808bb472-7739-44c8-a6e5-0475c382751c}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {9eaf7ae6-ca5c-4e04-a4d9-cc86bb913fed}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1919,11 +1919,11 @@ OS:SubSurface,
   104, 13.1834386553804, 5.48605951872273; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {26f127ec-c8b6-4660-9b93-6c5c58ff869a}, !- Handle
+  {628abfa5-65f7-4936-9422-d052668457d6}, !- Handle
   Span 2 End Finish 5,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1936,11 +1936,11 @@ OS:Surface,
   104, 14.4, 6;                           !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {2a3180f1-7f1e-433f-9946-fde88480a795}, !- Handle
+  {0e9bff56-7835-4e2a-b550-da2843cabd2b}, !- Handle
   Span 2 End Finish 5 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {26f127ec-c8b6-4660-9b93-6c5c58ff869a}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {628abfa5-65f7-4936-9422-d052668457d6}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1952,11 +1952,11 @@ OS:SubSurface,
   104, 14.4317019715385, 5.84129753878463; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {1142782d-d472-4ff2-a911-91303faa0bbd}, !- Handle
+  {6757c570-6822-485e-b7ef-42d7ff40d1cd}, !- Handle
   Span 2 End Finish 6,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -1969,11 +1969,11 @@ OS:Surface,
   104, 15.6489514419785, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {d8ea751b-e4a3-42e8-9272-95908ff21bf9}, !- Handle
+  {57379c6b-a00b-4b04-993c-406463793271}, !- Handle
   Span 2 End Finish 6 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {1142782d-d472-4ff2-a911-91303faa0bbd}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {6757c570-6822-485e-b7ef-42d7ff40d1cd}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -1985,11 +1985,11 @@ OS:SubSurface,
   104, 15.6798142421263, 5.47539048242667; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {01f041c0-6563-4f28-b44a-0c000418ad3b}, !- Handle
+  {3cf82e06-fded-4951-b92f-c164369adcf2}, !- Handle
   Span 2 End Finish 7,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2002,11 +2002,11 @@ OS:Surface,
   104, 16.8691127381545, 5.1658705715708; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {b4ad373d-d869-4ccb-8687-2db68cc4e3cc}, !- Handle
+  {521956c3-dff2-4516-bb42-d587eb181b4e}, !- Handle
   Span 2 End Finish 7 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {01f041c0-6563-4f28-b44a-0c000418ad3b}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {3cf82e06-fded-4951-b92f-c164369adcf2}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2018,11 +2018,11 @@ OS:SubSurface,
   104, 16.8989701887285, 5.02648900130041; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {8d77eb6e-fd37-4e03-a503-7ebace02d4d8}, !- Handle
+  {3371e653-da85-4ba5-bbba-b12ed5a0deba}, !- Handle
   Span 2 End Finish 8,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2035,11 +2035,11 @@ OS:Surface,
   104, 18.0546764982792, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {2bb780ca-48f2-4010-b9d0-5bb3d2b618fd}, !- Handle
+  {27ee5e27-1a4b-4e2a-baa7-a5e0aed7a351}, !- Handle
   Span 2 End Finish 8 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {8d77eb6e-fd37-4e03-a503-7ebace02d4d8}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {3371e653-da85-4ba5-bbba-b12ed5a0deba}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2051,7 +2051,7 @@ OS:SubSurface,
   104, 18.0833557149143, 4.4967360662889; !- X,Y,Z Vertex 4 {m}
 
 OS:ThermalZone,
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- Handle
   Span 3,                                 !- Name
   ,                                       !- Multiplier
   ,                                       !- Ceiling Height {m}
@@ -2060,49 +2060,49 @@ OS:ThermalZone,
   ,                                       !- Zone Inside Convection Algorithm
   ,                                       !- Zone Outside Convection Algorithm
   ,                                       !- Zone Conditioning Equipment List Name
-  {b394e84d-a462-46c6-bb69-9208f2a1af47}, !- Zone Air Inlet Port List
-  {6e5370b6-9e94-4c96-ab44-4e75032e5516}, !- Zone Air Exhaust Port List
-  {f3eb6d4a-e77e-49af-a3ca-f5313581fead}, !- Zone Air Node Name
-  {8861ccc7-ccb1-4ddf-a5e2-30fe7d9fdd29}, !- Zone Return Air Port List
+  {09ccb4d1-1098-46a6-a158-08e4391a2cf5}, !- Zone Air Inlet Port List
+  {c810a811-1e6c-458e-bb8a-b5ff53c8b17b}, !- Zone Air Exhaust Port List
+  {eca87264-3a2b-4d61-a4d5-a52ce909c017}, !- Zone Air Node Name
+  {43b7427d-9701-47b1-8af7-e1d81bbff4dd}, !- Zone Return Air Port List
   ,                                       !- Primary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Primary Daylighting Control
   ,                                       !- Secondary Daylighting Control Name
   ,                                       !- Fraction of Zone Controlled by Secondary Daylighting Control
   ,                                       !- Illuminance Map Name
   ,                                       !- Group Rendering Name
-  {6c134b1c-13e9-4d29-a868-a9f7f461f6d3}, !- Thermostat Name
+  {2a1a5875-ded1-4a54-a541-1c833fc2a5b0}, !- Thermostat Name
   No;                                     !- Use Ideal Air Loads
 
 OS:Node,
-  {c2999ac3-3d08-405b-afba-9c46556a80f2}, !- Handle
+  {36cef994-d69a-483d-ab08-fbfcb824a60a}, !- Handle
   Node 3,                                 !- Name
-  {f3eb6d4a-e77e-49af-a3ca-f5313581fead}, !- Inlet Port
+  {eca87264-3a2b-4d61-a4d5-a52ce909c017}, !- Inlet Port
   ;                                       !- Outlet Port
 
 OS:Connection,
-  {f3eb6d4a-e77e-49af-a3ca-f5313581fead}, !- Handle
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- Source Object
+  {eca87264-3a2b-4d61-a4d5-a52ce909c017}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- Source Object
   11,                                     !- Outlet Port
-  {c2999ac3-3d08-405b-afba-9c46556a80f2}, !- Target Object
+  {36cef994-d69a-483d-ab08-fbfcb824a60a}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:PortList,
-  {b394e84d-a462-46c6-bb69-9208f2a1af47}, !- Handle
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- HVAC Component
-  {e8cbc32d-a8d0-4ed0-8a8d-0f0cee2eef15}; !- Port 1
+  {09ccb4d1-1098-46a6-a158-08e4391a2cf5}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- HVAC Component
+  {4bd0f79e-ead1-4146-b5f0-6f4864ef9bd4}; !- Port 1
 
 OS:PortList,
-  {6e5370b6-9e94-4c96-ab44-4e75032e5516}, !- Handle
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- HVAC Component
-  {1a456b40-2580-4885-ba11-9a9fd922469a}; !- Port 1
+  {c810a811-1e6c-458e-bb8a-b5ff53c8b17b}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- HVAC Component
+  {382f5e9a-07b9-47c0-be8c-1ce37747c1e2}; !- Port 1
 
 OS:PortList,
-  {8861ccc7-ccb1-4ddf-a5e2-30fe7d9fdd29}, !- Handle
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}; !- HVAC Component
+  {43b7427d-9701-47b1-8af7-e1d81bbff4dd}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}; !- HVAC Component
 
 OS:Sizing:Zone,
-  {92de17de-21e8-425a-bc12-4e6283d7889b}, !- Handle
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- Zone or ZoneList Name
+  {53633a67-b899-4f49-9aac-a919e3876ed2}, !- Handle
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- Zone or ZoneList Name
   SupplyAirTemperature,                   !- Zone Cooling Design Supply Air Temperature Input Method
   14,                                     !- Zone Cooling Design Supply Air Temperature {C}
   11.11,                                  !- Zone Cooling Design Supply Air Temperature Difference {deltaC}
@@ -2143,18 +2143,18 @@ OS:Sizing:Zone,
   Coincident;                             !- Sizing Option
 
 OS:ZoneHVAC:EquipmentList,
-  {16e45a86-c6dd-4d56-9b26-117b5d3f33e3}, !- Handle
+  {b8217829-8770-4e7f-aa71-efc5f37d38df}, !- Handle
   Zone HVAC Equipment List 3,             !- Name
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}, !- Thermal Zone
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}, !- Thermal Zone
   ,                                       !- Load Distribution Scheme
-  {36302763-5b6c-4e1b-ba29-adb59bdcc527}, !- Zone Equipment 1
+  {677e5e75-c2a3-40be-a07d-3c00cc476b5c}, !- Zone Equipment 1
   1,                                      !- Zone Equipment Cooling Sequence 1
   1,                                      !- Zone Equipment Heating or No-Load Sequence 1
   ,                                       !- Zone Equipment Sequential Cooling Fraction Schedule Name 1
   ;                                       !- Zone Equipment Sequential Heating Fraction Schedule Name 1
 
 OS:Space,
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Handle
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Handle
   Span 3 Space,                           !- Name
   ,                                       !- Space Type Name
   ,                                       !- Default Construction Set Name
@@ -2164,16 +2164,16 @@ OS:Space,
   ,                                       !- Y Origin {m}
   ,                                       !- Z Origin {m}
   ,                                       !- Building Story Name
-  {3b01afec-774d-495d-80b7-9a957a9b7dc6}; !- Thermal Zone Name
+  {67ef1798-8c1d-4a58-9cc7-27b5ef343d0f}; !- Thermal Zone Name
 
 OS:Surface,
-  {8c139175-4f70-413d-95d4-a533d702228e}, !- Handle
+  {6e22306b-8fa2-4c29-833c-c398be59168c}, !- Handle
   Span 3 Floor 1,                         !- Name
   Floor,                                  !- Surface Type
-  {9eb44d40-61a3-4a33-8e14-dffee2401fff}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {8919556b-d852-44d4-bdc1-5537fcbfabe6}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Foundation,                             !- Outside Boundary Condition
-  {6789f679-1ac0-4aea-9f1c-a6c6be1e5480}, !- Outside Boundary Condition Object
+  {375b7637-f39a-4f70-9e90-222cb0f35986}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -2184,7 +2184,7 @@ OS:Surface,
   0, 19.2, 0;                             !- X,Y,Z Vertex 4 {m}
 
 OS:Foundation:Kiva,
-  {6789f679-1ac0-4aea-9f1c-a6c6be1e5480}, !- Handle
+  {375b7637-f39a-4f70-9e90-222cb0f35986}, !- Handle
   Greenhouse Lab Kiva Span 3,             !- Name
   ,                                       !- Initial Indoor Air Temperature {C}
   ,                                       !- Interior Horizontal Insulation Material Name
@@ -2204,19 +2204,19 @@ OS:Foundation:Kiva,
   ;                                       !- Footing Depth {m}
 
 OS:SurfaceProperty:ExposedFoundationPerimeter,
-  {aced7564-8c49-4083-b71f-b31b5120f115}, !- Handle
-  {8c139175-4f70-413d-95d4-a533d702228e}, !- Surface Name
+  {5712f28d-14c0-4cbf-acbe-6481ad63cbcc}, !- Handle
+  {6e22306b-8fa2-4c29-833c-c398be59168c}, !- Surface Name
   TotalExposedPerimeter,                  !- Exposed Perimeter Calculation Method
   123.2;                                  !- Total Exposed Perimeter {m}
 
 OS:Surface,
-  {26cc7498-9cfd-4ea3-99e8-846d0afe3151}, !- Handle
+  {1a612ae2-32dd-4d32-b9be-2d7a9edd28bb}, !- Handle
   Span 3 Wall 1,                          !- Name
   Wall,                                   !- Surface Type
-  {54fc2f68-aa58-4a8a-bd8e-168bea855ad4}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {1c350a20-2f37-4757-a053-615ffbc55b0b}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Surface,                                !- Outside Boundary Condition
-  {c3799b62-0d01-4c99-a4fb-ecc947fcf494}, !- Outside Boundary Condition Object
+  {665ae8d7-e1bd-4ba4-8923-dc9b78eaa235}, !- Outside Boundary Condition Object
   NoSun,                                  !- Sun Exposure
   NoWind,                                 !- Wind Exposure
   ,                                       !- View Factor to Ground
@@ -2227,11 +2227,11 @@ OS:Surface,
   0, 19.2, 4;                             !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {895252f0-fcff-4ac6-b07d-6d0d1c3fda35}, !- Handle
+  {fa39c9f2-23a1-44d9-8760-adeab7bbad09}, !- Handle
   Span 3 Roof 1,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2244,11 +2244,11 @@ OS:Surface,
   0, 20.3453235017208, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {77612737-f646-4596-81be-c9cd1d08c5bb}, !- Handle
+  {065969b5-d02e-4925-9c33-b35007ccffdb}, !- Handle
   Span 3 Roof 1 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {895252f0-fcff-4ac6-b07d-6d0d1c3fda35}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {fa39c9f2-23a1-44d9-8760-adeab7bbad09}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2260,11 +2260,11 @@ OS:SubSurface,
   2.66846850137328, 20.315936389334, 4.60717152951493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {2ee2a710-fa59-4ac3-890e-acde585c7851}, !- Handle
+  {94772da0-af19-420a-910c-2fa647b1ef72}, !- Handle
   Span 3 Roof 2,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2277,11 +2277,11 @@ OS:Surface,
   0, 21.5308872618455, 5.1658705715708;   !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {d99500f6-51db-4505-b5a9-8f0d78973ca0}, !- Handle
+  {22d201e3-6904-44a0-83b7-181299ae555b}, !- Handle
   Span 3 Roof 2 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {2ee2a710-fa59-4ac3-890e-acde585c7851}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {94772da0-af19-420a-910c-2fa647b1ef72}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2293,11 +2293,11 @@ OS:SubSurface,
   2.66846850137328, 21.5004676507853, 5.151945533986; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {0d99c645-5640-4b6e-8e27-ed0b1109b9b7}, !- Handle
+  {d05ff15c-b27a-4319-946a-da7857060007}, !- Handle
   Span 3 Roof 3,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2310,11 +2310,11 @@ OS:Surface,
   0, 22.7510485580215, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {06c7774f-e2ca-42db-9674-1fe4db4ec097}, !- Handle
+  {9fab17d8-4808-48ca-8e98-b4e64968f79c}, !- Handle
   Span 3 Roof 3 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {0d99c645-5640-4b6e-8e27-ed0b1109b9b7}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {d05ff15c-b27a-4319-946a-da7857060007}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2326,11 +2326,11 @@ OS:SubSurface,
   2.66846850137328, 22.7197412312384, 5.61375172852202; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {dac203e7-6659-4a6d-8006-16c6109f00d6}, !- Handle
+  {4bc94b53-44b9-480c-b2b7-03a27bdf6cf6}, !- Handle
   Span 3 Roof 4,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2343,11 +2343,11 @@ OS:Surface,
   0, 24, 6;                               !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {a05d65ca-d696-4126-94e3-88b53c15bc5d}, !- Handle
+  {09a0a319-70f6-437b-bb0c-eccca2b93873}, !- Handle
   Span 3 Roof 4 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {dac203e7-6659-4a6d-8006-16c6109f00d6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {4bc94b53-44b9-480c-b2b7-03a27bdf6cf6}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2359,11 +2359,11 @@ OS:SubSurface,
   2.66846850137328, 23.9679539655513, 5.99039213421692; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {0264b33a-921c-48e5-826b-a372eb98d41e}, !- Handle
+  {31f24a44-92aa-4885-bd76-b143a8d4f2bb}, !- Handle
   Span 3 Roof 5,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2376,11 +2376,11 @@ OS:Surface,
   0, 25.2489514419785, 5.62554624837193;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {7a4175f1-20b8-44ed-ae88-91fba432bfb0}, !- Handle
+  {7c5b3cfd-6a77-4e95-b577-9ca8a8c5e2dc}, !- Handle
   Span 3 Vent,                            !- Name
   OperableWindow,                         !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {0264b33a-921c-48e5-826b-a372eb98d41e}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {31f24a44-92aa-4885-bd76-b143a8d4f2bb}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2392,11 +2392,11 @@ OS:SubSurface,
   2.66846850137328, 25.2169054075298, 5.63515411415502; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {acc92d1b-fe41-4774-9856-f7849aff953c}, !- Handle
+  {4fe51b92-64a3-4d59-97b2-e3c400770aec}, !- Handle
   Span 3 Roof 6,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2409,11 +2409,11 @@ OS:Surface,
   0, 26.4691127381545, 5.1658705715708;   !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {60d3480b-ddae-4a50-8852-98ca41a2b2d5}, !- Handle
+  {ebd4a15d-734b-4d03-9a6d-c5db72e4d083}, !- Handle
   Span 3 Roof 6 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {acc92d1b-fe41-4774-9856-f7849aff953c}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {4fe51b92-64a3-4d59-97b2-e3c400770aec}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2425,11 +2425,11 @@ OS:SubSurface,
   2.66846850137328, 26.4378054113714, 5.17766509142071; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {b0256169-562a-420f-843f-9d11e96584fe}, !- Handle
+  {21cc4f25-f421-44d4-a8ac-49bd90d65cb5}, !- Handle
   Span 3 Roof 7,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2442,11 +2442,11 @@ OS:Surface,
   0, 27.6546764982792, 4.62316080824662;  !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {4a9c58c7-4827-44cb-b4ac-b1abc2405f8d}, !- Handle
+  {642fc8d5-e72e-4405-9a19-632a09b48e35}, !- Handle
   Span 3 Roof 7 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {b0256169-562a-420f-843f-9d11e96584fe}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {21cc4f25-f421-44d4-a8ac-49bd90d65cb5}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2458,11 +2458,11 @@ OS:SubSurface,
   2.66846850137328, 27.624256887219, 4.63708584583142; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {3bcf2c1a-94d4-4837-b183-d7133e02216d}, !- Handle
+  {60fd9313-d65c-47fe-8eca-cb4f5e47e6a9}, !- Handle
   Span 3 Roof 8,                          !- Name
   RoofCeiling,                            !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2475,11 +2475,11 @@ OS:Surface,
   0, 28.8, 4;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {b894f81b-a473-47ee-bbf7-f705f1e117b1}, !- Handle
+  {9c4f389f-af51-46f3-902a-042ea23e6100}, !- Handle
   Span 3 Roof 8 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {3bcf2c1a-94d4-4837-b183-d7133e02216d}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {60fd9313-d65c-47fe-8eca-cb4f5e47e6a9}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2491,11 +2491,11 @@ OS:SubSurface,
   2.66846850137328, 28.7706128876132, 4.0159892787317; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {1487bb5f-89fd-4696-a3af-7917cc7b217c}, !- Handle
+  {dfb95781-3164-4ef1-94de-534610b0430e}, !- Handle
   Span 3 Wall 2,                          !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2508,11 +2508,11 @@ OS:Surface,
   0, 28.8, 0;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {ae64cc08-75e1-4380-bc7f-83b3b9bc8f31}, !- Handle
+  {44d8c439-e331-465c-b9ee-ae6f8784cd9c}, !- Handle
   Span 3 Wall 2 Window,                   !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {1487bb5f-89fd-4696-a3af-7917cc7b217c}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {dfb95781-3164-4ef1-94de-534610b0430e}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2524,11 +2524,11 @@ OS:SubSurface,
   2.66846850137328, 28.8, 0.102633403898972; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {1c4f8230-30ab-422c-bb5d-6216b1d2d084}, !- Handle
+  {cd18b1af-7160-4807-867a-853188d04927}, !- Handle
   Span 3 End Start 1,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2541,11 +2541,11 @@ OS:Surface,
   0, 19.2, 0;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {4d0a1479-1682-494e-84e0-bfc5b444b28b}, !- Handle
+  {57d5f8b9-6691-476b-9863-05a2aa421f22}, !- Handle
   Span 3 End Start 1 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {1c4f8230-30ab-422c-bb5d-6216b1d2d084}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {cd18b1af-7160-4807-867a-853188d04927}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2557,11 +2557,11 @@ OS:SubSurface,
   0, 19.2300950081385, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {92320233-a893-4b83-b3e1-4b2109c62a57}, !- Handle
+  {ed3f6bff-a7ff-4a65-a617-bcbe59d18c1c}, !- Handle
   Span 3 End Start 2,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2574,11 +2574,11 @@ OS:Surface,
   0, 20.3453235017208, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {378107df-35d0-4563-9d74-a1e55a43edb9}, !- Handle
+  {8fc724e0-e503-40e7-a43d-3d8d57b952b2}, !- Handle
   Span 3 End Start 2 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {92320233-a893-4b83-b3e1-4b2109c62a57}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ed3f6bff-a7ff-4a65-a617-bcbe59d18c1c}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2590,11 +2590,11 @@ OS:SubSurface,
   0, 20.3763052732671, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {be631db7-9d4c-44fd-97f1-69884ba177a6}, !- Handle
+  {9a14bdc3-8c9a-4df1-8312-3572957920e5}, !- Handle
   Span 3 End Start 3,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2607,11 +2607,11 @@ OS:Surface,
   0, 21.5308872618455, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {60000396-f825-43c8-86d7-1a191a2ce72b}, !- Handle
+  {15c5f022-b8fe-43eb-ac6f-098d0bba1ce1}, !- Handle
   Span 3 End Start 3 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {be631db7-9d4c-44fd-97f1-69884ba177a6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {9a14bdc3-8c9a-4df1-8312-3572957920e5}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2623,11 +2623,11 @@ OS:SubSurface,
   0, 21.5626391152639, 0.138528714185493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {a8e002d8-b9b1-40b6-9f7e-aad45a624ec5}, !- Handle
+  {131e8de6-4f75-46d5-8fc7-0110ed18651c}, !- Handle
   Span 3 End Start 4,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2640,11 +2640,11 @@ OS:Surface,
   0, 22.7510485580215, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {d5cc2d04-3970-443c-8fcd-9896d48cc046}, !- Handle
+  {858829e9-8d9f-44cc-ba4d-1298abd55c97}, !- Handle
   Span 3 End Start 4 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {a8e002d8-b9b1-40b6-9f7e-aad45a624ec5}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {131e8de6-4f75-46d5-8fc7-0110ed18651c}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2656,11 +2656,11 @@ OS:SubSurface,
   0, 22.7834386553804, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {97350090-9576-426e-95f5-6822d630bb70}, !- Handle
+  {8b14ac0a-354b-4497-8b90-080b3557e210}, !- Handle
   Span 3 End Start 5,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2673,11 +2673,11 @@ OS:Surface,
   0, 24, 0;                               !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {604ab082-e465-42b4-8943-69cde1c4908e}, !- Handle
+  {51ce27b7-9291-406d-8f25-93b657c7584e}, !- Handle
   Span 3 End Start 5 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {97350090-9576-426e-95f5-6822d630bb70}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {8b14ac0a-354b-4497-8b90-080b3557e210}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2689,11 +2689,11 @@ OS:SubSurface,
   0, 24.0317019715385, 0.149197750481545; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {28395519-adad-4712-aeb1-624654b5cc5f}, !- Handle
+  {56b703e3-2956-4e75-be99-30a7a36059c2}, !- Handle
   Span 3 End Start 6,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2706,11 +2706,11 @@ OS:Surface,
   0, 25.2489514419785, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {e065be6e-3749-4754-84bd-af2af0f12a39}, !- Handle
+  {366f5ddf-76f2-410d-831c-de45e3f2944a}, !- Handle
   Span 3 End Start 6 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {28395519-adad-4712-aeb1-624654b5cc5f}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {56b703e3-2956-4e75-be99-30a7a36059c2}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2722,11 +2722,11 @@ OS:SubSurface,
   0, 25.2798142421263, 0.138528714185493; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {f02d8bd9-1428-49ef-b273-3b0c5ae865d6}, !- Handle
+  {87b65fce-9ef3-4b8f-8a96-308eb6f6becd}, !- Handle
   Span 3 End Start 7,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2739,11 +2739,11 @@ OS:Surface,
   0, 26.4691127381545, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {f1b30d32-cd8d-456f-8ecf-9fce7beaa19d}, !- Handle
+  {421bb927-7f40-49e4-8fde-1d709b299ba2}, !- Handle
   Span 3 End Start 7 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {f02d8bd9-1428-49ef-b273-3b0c5ae865d6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {87b65fce-9ef3-4b8f-8a96-308eb6f6becd}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2755,11 +2755,11 @@ OS:SubSurface,
   0, 26.4989701887285, 0.12571387016053;  !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {30e02e89-8af0-4ebd-b98c-ec45cab8d47b}, !- Handle
+  {452baf03-62be-4051-979e-85103d8885f0}, !- Handle
   Span 3 End Start 8,                     !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2772,11 +2772,11 @@ OS:Surface,
   0, 27.6546764982792, 0;                 !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {942730f5-206a-4fd5-898a-8c0da0789637}, !- Handle
+  {7c2f8d6c-30b3-4541-acb3-a351e9e1e0a6}, !- Handle
   Span 3 End Start 8 Window,              !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {30e02e89-8af0-4ebd-b98c-ec45cab8d47b}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {452baf03-62be-4051-979e-85103d8885f0}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2788,11 +2788,11 @@ OS:SubSurface,
   0, 27.6833557149143, 0.110820623303612; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {2452384f-368a-4cfe-9ebe-4dcd5294baa6}, !- Handle
+  {ac7175b4-6cbb-4661-9c06-a7a1ef46c16f}, !- Handle
   Span 3 End Finish 1,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2805,11 +2805,11 @@ OS:Surface,
   104, 19.2, 4;                           !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {2b0c636e-71e2-4c5f-8ecb-3f82cda22535}, !- Handle
+  {02e5b227-1872-4863-a985-22dc0341f54a}, !- Handle
   Span 3 End Finish 1 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {2452384f-368a-4cfe-9ebe-4dcd5294baa6}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {ac7175b4-6cbb-4661-9c06-a7a1ef46c16f}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2821,11 +2821,11 @@ OS:SubSurface,
   104, 19.2300950081385, 3.90555381550567; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {58d290eb-a5fa-477c-acef-49cbad59003f}, !- Handle
+  {3c87854a-4eca-429f-a9e7-a57bf0645363}, !- Handle
   Span 3 End Finish 2,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2838,11 +2838,11 @@ OS:Surface,
   104, 20.3453235017208, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {80d00671-f69a-49f7-b780-2b229a3e6b09}, !- Handle
+  {b053b5c3-a9f3-4ba8-aa4c-de10c94d30f3}, !- Handle
   Span 3 End Finish 2 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {58d290eb-a5fa-477c-acef-49cbad59003f}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {3c87854a-4eca-429f-a9e7-a57bf0645363}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2854,11 +2854,11 @@ OS:SubSurface,
   104, 20.3763052732671, 4.51162931314582; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {e9e2053f-c422-4ee7-908a-fc10b4f2afc3}, !- Handle
+  {0ea71443-d1e0-422a-9d91-5c334f348b18}, !- Handle
   Span 3 End Finish 3,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2871,11 +2871,11 @@ OS:Surface,
   104, 21.5308872618455, 5.1658705715708; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {52faf1a5-f8e2-4e6b-9f1b-f0d9cfd8f56d}, !- Handle
+  {042d5da2-ed86-4ac7-9a1e-d61c3851015d}, !- Handle
   Span 3 End Finish 3 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {e9e2053f-c422-4ee7-908a-fc10b4f2afc3}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {0ea71443-d1e0-422a-9d91-5c334f348b18}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2887,11 +2887,11 @@ OS:SubSurface,
   104, 21.5626391152639, 5.03930384532537; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {73f814b4-32d3-492b-8e3f-d21fe60071ac}, !- Handle
+  {7b18e99a-0f55-4ad6-9fb9-a42dc5c949eb}, !- Handle
   Span 3 End Finish 4,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2904,11 +2904,11 @@ OS:Surface,
   104, 22.7510485580215, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {f949585a-6991-490a-a99d-ca1d26858ec1}, !- Handle
+  {71797a86-db50-43dd-8686-450a978d5789}, !- Handle
   Span 3 End Finish 4 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {73f814b4-32d3-492b-8e3f-d21fe60071ac}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {7b18e99a-0f55-4ad6-9fb9-a42dc5c949eb}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2920,11 +2920,11 @@ OS:SubSurface,
   104, 22.7834386553804, 5.48605951872273; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {699b2a3e-2fd4-4091-a73b-c0f6cc895f68}, !- Handle
+  {c4dfc960-55f7-4561-bca5-05682883cf0b}, !- Handle
   Span 3 End Finish 5,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2937,11 +2937,11 @@ OS:Surface,
   104, 24, 6;                             !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {65652585-3969-4bb1-a172-ba186e92a3ee}, !- Handle
+  {f341e75a-8ef5-4702-87b0-93b99f738c3a}, !- Handle
   Span 3 End Finish 5 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {699b2a3e-2fd4-4091-a73b-c0f6cc895f68}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {c4dfc960-55f7-4561-bca5-05682883cf0b}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2953,11 +2953,11 @@ OS:SubSurface,
   104, 24.0317019715385, 5.84129753878463; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {318e48b7-57e7-458d-bd32-f287544134ef}, !- Handle
+  {b4f73949-2e84-4c38-858c-5be3daf13229}, !- Handle
   Span 3 End Finish 6,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -2970,11 +2970,11 @@ OS:Surface,
   104, 25.2489514419785, 5.62554624837193; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {985a4d94-999e-42da-90e6-91a74926d407}, !- Handle
+  {f93a11bc-aa19-4640-a237-1378bea0168a}, !- Handle
   Span 3 End Finish 6 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {318e48b7-57e7-458d-bd32-f287544134ef}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {b4f73949-2e84-4c38-858c-5be3daf13229}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -2986,11 +2986,11 @@ OS:SubSurface,
   104, 25.2798142421263, 5.47539048242667; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {82fc199c-0e73-4613-b718-7e5b35dfc972}, !- Handle
+  {8b752295-0cea-4261-912d-b81df5f6023a}, !- Handle
   Span 3 End Finish 7,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -3003,11 +3003,11 @@ OS:Surface,
   104, 26.4691127381545, 5.1658705715708; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {ea5ae6e2-88d0-45b5-b2f6-5743d4c852f0}, !- Handle
+  {53ff4562-9a88-496a-a6f0-184d31a28d59}, !- Handle
   Span 3 End Finish 7 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {82fc199c-0e73-4613-b718-7e5b35dfc972}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {8b752295-0cea-4261-912d-b81df5f6023a}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -3019,11 +3019,11 @@ OS:SubSurface,
   104, 26.4989701887285, 5.02648900130041; !- X,Y,Z Vertex 4 {m}
 
 OS:Surface,
-  {937e2786-f0ae-4747-9343-20bf2eede78a}, !- Handle
+  {20e2a531-7045-45d6-8bd2-7cc0ed9f193a}, !- Handle
   Span 3 End Finish 8,                    !- Name
   Wall,                                   !- Surface Type
-  {eeef6366-e785-4f9b-bf30-ecdf807e5ff8}, !- Construction Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space Name
+  {03637dbd-5aae-4b88-8845-57fe94a65585}, !- Construction Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space Name
   Outdoors,                               !- Outside Boundary Condition
   ,                                       !- Outside Boundary Condition Object
   SunExposed,                             !- Sun Exposure
@@ -3036,11 +3036,11 @@ OS:Surface,
   104, 27.6546764982792, 4.62316080824662; !- X,Y,Z Vertex 4 {m}
 
 OS:SubSurface,
-  {e96cb3a9-422f-48a0-9ef7-9467d912fc26}, !- Handle
+  {3a1497aa-0a31-4aa6-8aec-417d794a599d}, !- Handle
   Span 3 End Finish 8 Window,             !- Name
   FixedWindow,                            !- Sub Surface Type
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Construction Name
-  {937e2786-f0ae-4747-9343-20bf2eede78a}, !- Surface Name
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Construction Name
+  {20e2a531-7045-45d6-8bd2-7cc0ed9f193a}, !- Surface Name
   ,                                       !- Outside Boundary Condition Object
   ,                                       !- View Factor to Ground
   ,                                       !- Frame and Divider Name
@@ -3052,7 +3052,7 @@ OS:SubSurface,
   104, 27.6833557149143, 4.4967360662889; !- X,Y,Z Vertex 4 {m}
 
 OS:WindowMaterial:Glazing,
-  {67b43699-e563-41df-a75f-eb43090f5813}, !- Handle
+  {2f9890c2-7bd2-4a1e-af2f-05133c4dec17}, !- Handle
   Greenhouse Lab PE film 0.15 mm,         !- Name
   SpectralAverage,                        !- Optical Data Type
   ,                                       !- Window Glass Spectral Data Set Name
@@ -3069,16 +3069,16 @@ OS:WindowMaterial:Glazing,
   0.33;                                   !- Conductivity {W/m-K}
 
 OS:Construction,
-  {26ea6fad-42a2-45b7-8d9c-6bd7be52818b}, !- Handle
+  {45be63b2-b1cc-4486-9fab-52980dc1de61}, !- Handle
   Greenhouse Lab Single PE film 0.15 mm,  !- Name
   ,                                       !- Surface Rendering Name
-  {67b43699-e563-41df-a75f-eb43090f5813}; !- Layer 1
+  {2f9890c2-7bd2-4a1e-af2f-05133c4dec17}; !- Layer 1
 
 OS:SpaceInfiltration:DesignFlowRate,
-  {5c550147-71e7-4709-bf4b-9029d6edc0f1}, !- Handle
+  {8ab9bc83-026f-424d-abf0-343cd58ba7c5}, !- Handle
   Greenhouse Lab Infiltration Span 1 Space, !- Name
-  {45c3e30c-64df-4a0f-9d3d-2fbbf7607ca5}, !- Space or SpaceType Name
-  {c8adf22b-76c9-46b7-8b66-5f17b4f76480}, !- Schedule Name
+  {9b2013b7-15d0-4b85-a934-8a08487fc8cc}, !- Space or SpaceType Name
+  {29eb4023-10ba-433f-b6fc-b318b8696f9e}, !- Schedule Name
   AirChanges/Hour,                        !- Design Flow Rate Calculation Method
   ,                                       !- Design Flow Rate {m3/s}
   ,                                       !- Flow per Space Floor Area {m3/s-m2}
@@ -3091,13 +3091,13 @@ OS:SpaceInfiltration:DesignFlowRate,
   Outdoor;                                !- Density Basis
 
 OS:Schedule:Constant,
-  {c8adf22b-76c9-46b7-8b66-5f17b4f76480}, !- Handle
+  {29eb4023-10ba-433f-b6fc-b318b8696f9e}, !- Handle
   Always On Discrete,                     !- Name
-  {0f6f4b7f-a021-46cf-9fe7-1141a20234fb}, !- Schedule Type Limits Name
+  {8dcadcad-e32a-46d5-b94f-14a2d213dbdf}, !- Schedule Type Limits Name
   1;                                      !- Value
 
 OS:ScheduleTypeLimits,
-  {0f6f4b7f-a021-46cf-9fe7-1141a20234fb}, !- Handle
+  {8dcadcad-e32a-46d5-b94f-14a2d213dbdf}, !- Handle
   OnOff,                                  !- Name
   0,                                      !- Lower Limit Value
   1,                                      !- Upper Limit Value
@@ -3105,10 +3105,10 @@ OS:ScheduleTypeLimits,
   Availability;                           !- Unit Type
 
 OS:SpaceInfiltration:DesignFlowRate,
-  {63be86f5-7172-40ba-b498-001edcb0a7fc}, !- Handle
+  {51d1a6f0-65f4-4518-a667-92433d62c2e3}, !- Handle
   Greenhouse Lab Infiltration Span 2 Space, !- Name
-  {76a9f63c-daba-44f2-b0cf-2512ce345299}, !- Space or SpaceType Name
-  {c8adf22b-76c9-46b7-8b66-5f17b4f76480}, !- Schedule Name
+  {f68f725b-faff-49e2-8328-3287c77a2af5}, !- Space or SpaceType Name
+  {29eb4023-10ba-433f-b6fc-b318b8696f9e}, !- Schedule Name
   AirChanges/Hour,                        !- Design Flow Rate Calculation Method
   ,                                       !- Design Flow Rate {m3/s}
   ,                                       !- Flow per Space Floor Area {m3/s-m2}
@@ -3121,10 +3121,10 @@ OS:SpaceInfiltration:DesignFlowRate,
   Outdoor;                                !- Density Basis
 
 OS:SpaceInfiltration:DesignFlowRate,
-  {05d48038-2064-425b-b519-1824d0166e1f}, !- Handle
+  {8685217e-5589-4c4e-b1e5-99a0ecc7059d}, !- Handle
   Greenhouse Lab Infiltration Span 3 Space, !- Name
-  {e311b5d6-9687-40bf-8b35-58ab079b8a81}, !- Space or SpaceType Name
-  {c8adf22b-76c9-46b7-8b66-5f17b4f76480}, !- Schedule Name
+  {dbe44203-4cd1-400b-b7d7-62300a8b103f}, !- Space or SpaceType Name
+  {29eb4023-10ba-433f-b6fc-b318b8696f9e}, !- Schedule Name
   AirChanges/Hour,                        !- Design Flow Rate Calculation Method
   ,                                       !- Design Flow Rate {m3/s}
   ,                                       !- Flow per Space Floor Area {m3/s-m2}
@@ -3137,15 +3137,15 @@ OS:SpaceInfiltration:DesignFlowRate,
   Outdoor;                                !- Density Basis
 
 OS:Schedule:Ruleset,
-  {7f667e3d-61f2-43db-b4f1-b5b97f350f10}, !- Handle
+  {639a860f-081a-4fda-80f9-47f8614a9161}, !- Handle
   Greenhouse Lab Cucumber Heating Span 1, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {4837baa9-2ef2-4b6b-ad35-f3a61d25069e}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {9c570dbe-965e-46ec-805a-e0ab992e4e15}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {4837baa9-2ef2-4b6b-ad35-f3a61d25069e}, !- Handle
+  {9c570dbe-965e-46ec-805a-e0ab992e4e15}, !- Handle
   Schedule Day 1,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   6,                                      !- Hour 1
   0,                                      !- Minute 1
@@ -3158,7 +3158,7 @@ OS:Schedule:Day,
   15.6;                                   !- Value Until Time 3
 
 OS:ScheduleTypeLimits,
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Handle
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Handle
   Greenhouse Lab Temperature Limits,      !- Name
   -100,                                   !- Lower Limit Value
   200,                                    !- Upper Limit Value
@@ -3166,32 +3166,32 @@ OS:ScheduleTypeLimits,
   Temperature;                            !- Unit Type
 
 OS:Schedule:Ruleset,
-  {2897fb1d-ebbf-41c0-b3cb-d469ed2e53cf}, !- Handle
+  {8ee8d0dd-8e15-44f8-9cee-234d6b15f488}, !- Handle
   Greenhouse Lab Cucumber Cooling Span 1, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {8088d39c-ba7d-4bc3-8b1a-89dc9cee4065}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {3b4819eb-1a0c-4961-ad32-ec475ebb4c25}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {8088d39c-ba7d-4bc3-8b1a-89dc9cee4065}, !- Handle
+  {3b4819eb-1a0c-4961-ad32-ec475ebb4c25}, !- Handle
   Schedule Day 2,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   24,                                     !- Hour 1
   0,                                      !- Minute 1
   60;                                     !- Value Until Time 1
 
 OS:ThermostatSetpoint:DualSetpoint,
-  {109192a9-4096-4510-9957-ae1fb53cd183}, !- Handle
+  {f1f2d530-4b7a-47f0-908a-366038e2202e}, !- Handle
   Greenhouse Lab Thermostat Span 1,       !- Name
-  {7f667e3d-61f2-43db-b4f1-b5b97f350f10}, !- Heating Setpoint Temperature Schedule Name
-  {2897fb1d-ebbf-41c0-b3cb-d469ed2e53cf}; !- Cooling Setpoint Temperature Schedule Name
+  {639a860f-081a-4fda-80f9-47f8614a9161}, !- Heating Setpoint Temperature Schedule Name
+  {8ee8d0dd-8e15-44f8-9cee-234d6b15f488}; !- Cooling Setpoint Temperature Schedule Name
 
 OS:ZoneHVAC:IdealLoadsAirSystem,
-  {9cec6d75-4d0e-4017-9f95-9ec7fb243352}, !- Handle
+  {70be5875-39c5-42a3-aa09-686fa3c1649b}, !- Handle
   Greenhouse Lab Ideal Loads Span 1,      !- Name
   ,                                       !- Availability Schedule Name
-  {d679bfe1-f9ea-40a9-8cc3-06b6b026e724}, !- Zone Supply Air Node Name
-  {df6cafb9-3e5f-4a9b-849e-4b05cb3382d4}, !- Zone Exhaust Air Node Name
+  {d75879c3-1166-417c-a385-daf0dbeed132}, !- Zone Supply Air Node Name
+  {0132ce26-06a2-460f-86e1-514a92c01cbc}, !- Zone Exhaust Air Node Name
   ,                                       !- Maximum Heating Supply Air Temperature {C}
   ,                                       !- Minimum Cooling Supply Air Temperature {C}
   ,                                       !- Maximum Heating Supply Air Humidity Ratio {kg-H2O/kg-air}
@@ -3215,55 +3215,55 @@ OS:ZoneHVAC:IdealLoadsAirSystem,
   ;                                       !- Latent Heat Recovery Effectiveness {dimensionless}
 
 OS:Node,
-  {cfbcb8a2-33ff-40f8-a044-0482ecf513fa}, !- Handle
+  {1bfe1a96-4f97-45fc-9be7-f901154aa11e}, !- Handle
   Node 4,                                 !- Name
-  {bd134275-c32d-456c-a8be-c448d6991d48}, !- Inlet Port
-  {d679bfe1-f9ea-40a9-8cc3-06b6b026e724}; !- Outlet Port
+  {e232f7d8-9549-40aa-9768-eb1ae4a36257}, !- Inlet Port
+  {d75879c3-1166-417c-a385-daf0dbeed132}; !- Outlet Port
 
 OS:Connection,
-  {bd134275-c32d-456c-a8be-c448d6991d48}, !- Handle
-  {054a6a8f-f79b-40c4-aa1c-bf1ce743c72e}, !- Source Object
+  {e232f7d8-9549-40aa-9768-eb1ae4a36257}, !- Handle
+  {5273be1f-6a1b-47bd-a62c-85717a402d7f}, !- Source Object
   2,                                      !- Outlet Port
-  {cfbcb8a2-33ff-40f8-a044-0482ecf513fa}, !- Target Object
+  {1bfe1a96-4f97-45fc-9be7-f901154aa11e}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {d679bfe1-f9ea-40a9-8cc3-06b6b026e724}, !- Handle
-  {cfbcb8a2-33ff-40f8-a044-0482ecf513fa}, !- Source Object
+  {d75879c3-1166-417c-a385-daf0dbeed132}, !- Handle
+  {1bfe1a96-4f97-45fc-9be7-f901154aa11e}, !- Source Object
   3,                                      !- Outlet Port
-  {9cec6d75-4d0e-4017-9f95-9ec7fb243352}, !- Target Object
+  {70be5875-39c5-42a3-aa09-686fa3c1649b}, !- Target Object
   3;                                      !- Inlet Port
 
 OS:Node,
-  {62852a3d-0f3a-40f1-914d-e5b16410a46e}, !- Handle
+  {29535413-2b1b-47bd-ae9a-817a9c2bbca8}, !- Handle
   Node 5,                                 !- Name
-  {df6cafb9-3e5f-4a9b-849e-4b05cb3382d4}, !- Inlet Port
-  {ddb6888b-5d11-4fc1-b01c-3eb0244a457d}; !- Outlet Port
+  {0132ce26-06a2-460f-86e1-514a92c01cbc}, !- Inlet Port
+  {89b0b2ee-c0e5-4c7c-8bba-dcd2ca5e37e8}; !- Outlet Port
 
 OS:Connection,
-  {ddb6888b-5d11-4fc1-b01c-3eb0244a457d}, !- Handle
-  {62852a3d-0f3a-40f1-914d-e5b16410a46e}, !- Source Object
+  {89b0b2ee-c0e5-4c7c-8bba-dcd2ca5e37e8}, !- Handle
+  {29535413-2b1b-47bd-ae9a-817a9c2bbca8}, !- Source Object
   3,                                      !- Outlet Port
-  {d5727d05-fa5c-43c0-b722-a144e716e2ee}, !- Target Object
+  {4e276f70-8339-4581-8e67-2f63bc54daae}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {df6cafb9-3e5f-4a9b-849e-4b05cb3382d4}, !- Handle
-  {9cec6d75-4d0e-4017-9f95-9ec7fb243352}, !- Source Object
+  {0132ce26-06a2-460f-86e1-514a92c01cbc}, !- Handle
+  {70be5875-39c5-42a3-aa09-686fa3c1649b}, !- Source Object
   4,                                      !- Outlet Port
-  {62852a3d-0f3a-40f1-914d-e5b16410a46e}, !- Target Object
+  {29535413-2b1b-47bd-ae9a-817a9c2bbca8}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Schedule:Ruleset,
-  {e447611d-b992-46d0-8b6f-e3606b20df8e}, !- Handle
+  {3dfeac38-bf56-46fc-9983-992018fda050}, !- Handle
   Greenhouse Lab Cucumber Heating Span 2, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {291967c2-9899-4cf0-a0c2-7199ca576a0a}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {c193798c-7cac-4da3-9bfa-22cac6815400}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {291967c2-9899-4cf0-a0c2-7199ca576a0a}, !- Handle
+  {c193798c-7cac-4da3-9bfa-22cac6815400}, !- Handle
   Schedule Day 3,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   6,                                      !- Hour 1
   0,                                      !- Minute 1
@@ -3276,32 +3276,32 @@ OS:Schedule:Day,
   15.6;                                   !- Value Until Time 3
 
 OS:Schedule:Ruleset,
-  {a22a7285-c223-4895-9a7f-3635cf507a82}, !- Handle
+  {d2a8a752-7b67-49d7-afec-35f6bdcdc0c5}, !- Handle
   Greenhouse Lab Cucumber Cooling Span 2, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {92e1cae9-16c4-4e7e-b07b-2e980264111b}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {b0f4e827-ce53-4e60-a913-46ecfe98f7cd}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {92e1cae9-16c4-4e7e-b07b-2e980264111b}, !- Handle
+  {b0f4e827-ce53-4e60-a913-46ecfe98f7cd}, !- Handle
   Schedule Day 4,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   24,                                     !- Hour 1
   0,                                      !- Minute 1
   60;                                     !- Value Until Time 1
 
 OS:ThermostatSetpoint:DualSetpoint,
-  {59116c79-1201-43a4-9c31-47aac351a9b5}, !- Handle
+  {6233c245-8b28-430b-bd5e-9ec7e815f4eb}, !- Handle
   Greenhouse Lab Thermostat Span 2,       !- Name
-  {e447611d-b992-46d0-8b6f-e3606b20df8e}, !- Heating Setpoint Temperature Schedule Name
-  {a22a7285-c223-4895-9a7f-3635cf507a82}; !- Cooling Setpoint Temperature Schedule Name
+  {3dfeac38-bf56-46fc-9983-992018fda050}, !- Heating Setpoint Temperature Schedule Name
+  {d2a8a752-7b67-49d7-afec-35f6bdcdc0c5}; !- Cooling Setpoint Temperature Schedule Name
 
 OS:ZoneHVAC:IdealLoadsAirSystem,
-  {fc632fa7-9166-4570-956a-94739d2b8d86}, !- Handle
+  {265faf40-2b52-4664-8952-983455bd4555}, !- Handle
   Greenhouse Lab Ideal Loads Span 2,      !- Name
   ,                                       !- Availability Schedule Name
-  {af5a683f-5433-4692-8965-15e1342a8e94}, !- Zone Supply Air Node Name
-  {489c37af-7106-4ff5-9a6a-10f8259e8abe}, !- Zone Exhaust Air Node Name
+  {51554ddd-88db-4eca-9e56-71488c44f65a}, !- Zone Supply Air Node Name
+  {da6902da-1154-4fd5-89c3-1bab1a076cec}, !- Zone Exhaust Air Node Name
   ,                                       !- Maximum Heating Supply Air Temperature {C}
   ,                                       !- Minimum Cooling Supply Air Temperature {C}
   ,                                       !- Maximum Heating Supply Air Humidity Ratio {kg-H2O/kg-air}
@@ -3325,55 +3325,55 @@ OS:ZoneHVAC:IdealLoadsAirSystem,
   ;                                       !- Latent Heat Recovery Effectiveness {dimensionless}
 
 OS:Node,
-  {c44d09a6-ae6c-4deb-a523-d4fe3990d9c3}, !- Handle
+  {ebf0d57d-837a-4d28-a204-fcaf84ce28f4}, !- Handle
   Node 6,                                 !- Name
-  {91d89895-80cc-4837-a4da-73e610ee5931}, !- Inlet Port
-  {af5a683f-5433-4692-8965-15e1342a8e94}; !- Outlet Port
+  {6a3cad76-3b4f-47d8-9c5d-ae7ae5ee0da1}, !- Inlet Port
+  {51554ddd-88db-4eca-9e56-71488c44f65a}; !- Outlet Port
 
 OS:Connection,
-  {91d89895-80cc-4837-a4da-73e610ee5931}, !- Handle
-  {0931fb07-d918-45ea-9350-4759b01fee53}, !- Source Object
+  {6a3cad76-3b4f-47d8-9c5d-ae7ae5ee0da1}, !- Handle
+  {58cfca88-d82a-44f7-b502-10a4efcc59f0}, !- Source Object
   2,                                      !- Outlet Port
-  {c44d09a6-ae6c-4deb-a523-d4fe3990d9c3}, !- Target Object
+  {ebf0d57d-837a-4d28-a204-fcaf84ce28f4}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {af5a683f-5433-4692-8965-15e1342a8e94}, !- Handle
-  {c44d09a6-ae6c-4deb-a523-d4fe3990d9c3}, !- Source Object
+  {51554ddd-88db-4eca-9e56-71488c44f65a}, !- Handle
+  {ebf0d57d-837a-4d28-a204-fcaf84ce28f4}, !- Source Object
   3,                                      !- Outlet Port
-  {fc632fa7-9166-4570-956a-94739d2b8d86}, !- Target Object
+  {265faf40-2b52-4664-8952-983455bd4555}, !- Target Object
   3;                                      !- Inlet Port
 
 OS:Node,
-  {079de595-e758-4535-8982-8632787603f1}, !- Handle
+  {0c6630c1-fe1f-4759-98f3-2372575f5b53}, !- Handle
   Node 7,                                 !- Name
-  {489c37af-7106-4ff5-9a6a-10f8259e8abe}, !- Inlet Port
-  {ed30cb28-c13f-49d8-8656-884c2ab44953}; !- Outlet Port
+  {da6902da-1154-4fd5-89c3-1bab1a076cec}, !- Inlet Port
+  {36490245-d0f7-4542-9423-e2e9b8bbe0fb}; !- Outlet Port
 
 OS:Connection,
-  {ed30cb28-c13f-49d8-8656-884c2ab44953}, !- Handle
-  {079de595-e758-4535-8982-8632787603f1}, !- Source Object
+  {36490245-d0f7-4542-9423-e2e9b8bbe0fb}, !- Handle
+  {0c6630c1-fe1f-4759-98f3-2372575f5b53}, !- Source Object
   3,                                      !- Outlet Port
-  {45017a1e-8cc6-4de4-b0da-6b49dc443232}, !- Target Object
+  {8c8ac660-e933-42b4-bb4d-104914d3b99f}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {489c37af-7106-4ff5-9a6a-10f8259e8abe}, !- Handle
-  {fc632fa7-9166-4570-956a-94739d2b8d86}, !- Source Object
+  {da6902da-1154-4fd5-89c3-1bab1a076cec}, !- Handle
+  {265faf40-2b52-4664-8952-983455bd4555}, !- Source Object
   4,                                      !- Outlet Port
-  {079de595-e758-4535-8982-8632787603f1}, !- Target Object
+  {0c6630c1-fe1f-4759-98f3-2372575f5b53}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Schedule:Ruleset,
-  {110ea783-f521-4306-a728-30c9b9e9732f}, !- Handle
+  {1d1c17aa-ed38-4886-b534-ec132e1459c7}, !- Handle
   Greenhouse Lab Cucumber Heating Span 3, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {e50af4f3-2e90-426c-a20b-daf72c214124}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {16a7dbbf-48c1-4b4e-83bf-c8f8d65526bd}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {e50af4f3-2e90-426c-a20b-daf72c214124}, !- Handle
+  {16a7dbbf-48c1-4b4e-83bf-c8f8d65526bd}, !- Handle
   Schedule Day 5,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   6,                                      !- Hour 1
   0,                                      !- Minute 1
@@ -3386,32 +3386,32 @@ OS:Schedule:Day,
   15.6;                                   !- Value Until Time 3
 
 OS:Schedule:Ruleset,
-  {86810472-535b-42c8-a994-d113824eabbe}, !- Handle
+  {8a27857a-25d5-41cc-8289-a46cc0ec144c}, !- Handle
   Greenhouse Lab Cucumber Cooling Span 3, !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
-  {aa5eac15-ff4a-4a60-8f02-1244eb2628e3}; !- Default Day Schedule Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
+  {9d1a8a3c-1b13-47df-b5b4-d46af38b1372}; !- Default Day Schedule Name
 
 OS:Schedule:Day,
-  {aa5eac15-ff4a-4a60-8f02-1244eb2628e3}, !- Handle
+  {9d1a8a3c-1b13-47df-b5b4-d46af38b1372}, !- Handle
   Schedule Day 6,                         !- Name
-  {157bf0b8-99d4-44db-a7ea-6d02ced53e0c}, !- Schedule Type Limits Name
+  {e8364ea4-f9e8-4b25-a2b7-d7ae2688f5f7}, !- Schedule Type Limits Name
   ,                                       !- Interpolate to Timestep
   24,                                     !- Hour 1
   0,                                      !- Minute 1
   60;                                     !- Value Until Time 1
 
 OS:ThermostatSetpoint:DualSetpoint,
-  {6c134b1c-13e9-4d29-a868-a9f7f461f6d3}, !- Handle
+  {2a1a5875-ded1-4a54-a541-1c833fc2a5b0}, !- Handle
   Greenhouse Lab Thermostat Span 3,       !- Name
-  {110ea783-f521-4306-a728-30c9b9e9732f}, !- Heating Setpoint Temperature Schedule Name
-  {86810472-535b-42c8-a994-d113824eabbe}; !- Cooling Setpoint Temperature Schedule Name
+  {1d1c17aa-ed38-4886-b534-ec132e1459c7}, !- Heating Setpoint Temperature Schedule Name
+  {8a27857a-25d5-41cc-8289-a46cc0ec144c}; !- Cooling Setpoint Temperature Schedule Name
 
 OS:ZoneHVAC:IdealLoadsAirSystem,
-  {36302763-5b6c-4e1b-ba29-adb59bdcc527}, !- Handle
+  {677e5e75-c2a3-40be-a07d-3c00cc476b5c}, !- Handle
   Greenhouse Lab Ideal Loads Span 3,      !- Name
   ,                                       !- Availability Schedule Name
-  {b6f171b8-88d4-43ca-8a75-c39e781ccb2e}, !- Zone Supply Air Node Name
-  {9df2508f-d677-46bc-9398-fcefe7d9a86f}, !- Zone Exhaust Air Node Name
+  {38d04c1f-158f-460c-8180-188215eac4ca}, !- Zone Supply Air Node Name
+  {283ccfa8-fee8-4e41-8b70-6ed7a2820114}, !- Zone Exhaust Air Node Name
   ,                                       !- Maximum Heating Supply Air Temperature {C}
   ,                                       !- Minimum Cooling Supply Air Temperature {C}
   ,                                       !- Maximum Heating Supply Air Humidity Ratio {kg-H2O/kg-air}
@@ -3435,47 +3435,47 @@ OS:ZoneHVAC:IdealLoadsAirSystem,
   ;                                       !- Latent Heat Recovery Effectiveness {dimensionless}
 
 OS:Node,
-  {5b32b8a4-d5e0-45b1-97f7-84aa5c88356f}, !- Handle
+  {8b25eba6-d47d-4d17-a0dd-0a5e83238803}, !- Handle
   Node 8,                                 !- Name
-  {1a456b40-2580-4885-ba11-9a9fd922469a}, !- Inlet Port
-  {b6f171b8-88d4-43ca-8a75-c39e781ccb2e}; !- Outlet Port
+  {382f5e9a-07b9-47c0-be8c-1ce37747c1e2}, !- Inlet Port
+  {38d04c1f-158f-460c-8180-188215eac4ca}; !- Outlet Port
 
 OS:Connection,
-  {1a456b40-2580-4885-ba11-9a9fd922469a}, !- Handle
-  {6e5370b6-9e94-4c96-ab44-4e75032e5516}, !- Source Object
+  {382f5e9a-07b9-47c0-be8c-1ce37747c1e2}, !- Handle
+  {c810a811-1e6c-458e-bb8a-b5ff53c8b17b}, !- Source Object
   2,                                      !- Outlet Port
-  {5b32b8a4-d5e0-45b1-97f7-84aa5c88356f}, !- Target Object
+  {8b25eba6-d47d-4d17-a0dd-0a5e83238803}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {b6f171b8-88d4-43ca-8a75-c39e781ccb2e}, !- Handle
-  {5b32b8a4-d5e0-45b1-97f7-84aa5c88356f}, !- Source Object
+  {38d04c1f-158f-460c-8180-188215eac4ca}, !- Handle
+  {8b25eba6-d47d-4d17-a0dd-0a5e83238803}, !- Source Object
   3,                                      !- Outlet Port
-  {36302763-5b6c-4e1b-ba29-adb59bdcc527}, !- Target Object
+  {677e5e75-c2a3-40be-a07d-3c00cc476b5c}, !- Target Object
   3;                                      !- Inlet Port
 
 OS:Node,
-  {0794fae3-5fb0-45ed-9049-02a3bea17a16}, !- Handle
+  {eaccc770-5b66-4d49-be76-daf108f92048}, !- Handle
   Node 9,                                 !- Name
-  {9df2508f-d677-46bc-9398-fcefe7d9a86f}, !- Inlet Port
-  {e8cbc32d-a8d0-4ed0-8a8d-0f0cee2eef15}; !- Outlet Port
+  {283ccfa8-fee8-4e41-8b70-6ed7a2820114}, !- Inlet Port
+  {4bd0f79e-ead1-4146-b5f0-6f4864ef9bd4}; !- Outlet Port
 
 OS:Connection,
-  {e8cbc32d-a8d0-4ed0-8a8d-0f0cee2eef15}, !- Handle
-  {0794fae3-5fb0-45ed-9049-02a3bea17a16}, !- Source Object
+  {4bd0f79e-ead1-4146-b5f0-6f4864ef9bd4}, !- Handle
+  {eaccc770-5b66-4d49-be76-daf108f92048}, !- Source Object
   3,                                      !- Outlet Port
-  {b394e84d-a462-46c6-bb69-9208f2a1af47}, !- Target Object
+  {09ccb4d1-1098-46a6-a158-08e4391a2cf5}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:Connection,
-  {9df2508f-d677-46bc-9398-fcefe7d9a86f}, !- Handle
-  {36302763-5b6c-4e1b-ba29-adb59bdcc527}, !- Source Object
+  {283ccfa8-fee8-4e41-8b70-6ed7a2820114}, !- Handle
+  {677e5e75-c2a3-40be-a07d-3c00cc476b5c}, !- Source Object
   4,                                      !- Outlet Port
-  {0794fae3-5fb0-45ed-9049-02a3bea17a16}, !- Target Object
+  {eaccc770-5b66-4d49-be76-daf108f92048}, !- Target Object
   2;                                      !- Inlet Port
 
 OS:SimulationControl,
-  {072cab61-7414-4342-bf15-a6852b2d5937}, !- Handle
+  {08abe6b5-4670-40dd-a3d0-658d9a438797}, !- Handle
   ,                                       !- Do Zone Sizing Calculation
   ,                                       !- Do System Sizing Calculation
   ,                                       !- Do Plant Sizing Calculation
@@ -3486,7 +3486,7 @@ OS:SimulationControl,
   FullExterior;                           !- Solar Distribution
 
 OS:Building,
-  {bf50420d-a4d3-40fc-9880-372b5db11611}, !- Handle
+  {9a813145-f7d1-4dcd-ac46-e50c084bf376}, !- Handle
   Greenhouse Lab - T08 Iranian gothic multispan&#44 cucumber, !- Name
   ,                                       !- Building Sector Type
   ,                                       !- North Axis {deg}
@@ -3496,11 +3496,11 @@ OS:Building,
   ;                                       !- Default Schedule Set Name
 
 OS:Timestep,
-  {2a671d36-9b34-432b-a092-d9499283b119}, !- Handle
+  {98436764-5926-48e7-92a9-206ef1429b29}, !- Handle
   6;                                      !- Number of Timesteps per Hour
 
 OS:RunPeriod,
-  {f8088a3f-1d6f-463e-9436-0a796656600f}, !- Handle
+  {67e8dfde-59ef-496d-aaed-0b7e021e5661}, !- Handle
   Full year,                              !- Name
   1,                                      !- Begin Month
   1,                                      !- Begin Day of Month
@@ -3514,14 +3514,14 @@ OS:RunPeriod,
   ;                                       !- Number of Times Runperiod to be Repeated
 
 OS:Output:Variable,
-  {23e1f4bf-1500-4ed3-a6d0-a8520874f6e4}, !- Handle
+  {35b81ea5-7e45-4915-b4ce-2b41a516ac52}, !- Handle
   Output Variable 1,                      !- Name
   ,                                       !- Key Value
   Zone Infiltration Current Density Air Change Rate, !- Variable Name
   Hourly;                                 !- Reporting Frequency
 
 OS:Output:Variable,
-  {b9002832-2123-4a7a-b926-ce1cfd3d5784}, !- Handle
+  {38cae4bd-19a4-48f9-ab4c-ad02f098ed97}, !- Handle
   Output Variable 2,                      !- Name
   ,                                       !- Key Value
   Zone Ventilation Current Density Air Change Rate, !- Variable Name

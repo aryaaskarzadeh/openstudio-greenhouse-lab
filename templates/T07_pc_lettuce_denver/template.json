@@ -96,7 +96,7 @@
         "focus_zone": "Auto",
         "room_zone": "None",
         "plant_minimum_c": 19.0,
-        "plant_maximum_c": 23.9
+        "plant_maximum_c": 35.0
       }
     }
   ],
@@ -148,7 +148,19 @@
       "sdk": "3.10.0",
       "energyplus": "25.1.0",
       "same_results": true,
-      "severe_errors": 0
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
     }
   }
 }

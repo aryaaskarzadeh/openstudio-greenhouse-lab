@@ -32,7 +32,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T01_attached_sunspace/T01_attached_sunspace.osm",
-      "osm_sha256": "461f813f07ab3b3d874f643c9abd0e10b137c780e440bfd45fb6585439541508",
+      "osm_sha256": "dabf9325a2d669bf04534601f3028fb677033abdd2aef1cd78f622dc61a9866d",
       "results": {
         "floor_area_m2": 20.0,
         "volume_m3": 54.0,
@@ -67,13 +67,25 @@
             "min_c": 21.0
           }
         },
-        "seconds": 6,
+        "seconds": 7,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -111,7 +123,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T02_passive_solar_tabriz/T02_passive_solar_tabriz.osm",
-      "osm_sha256": "fd2e17c6af9e39b9c6f9ac93357341d61cbe866cc030e1a92ebfabbc80df0e7a",
+      "osm_sha256": "0c3ad448ddba85da1e3329e157b1c3af18362645090d72bb2296d5a6e1486d6e",
       "results": {
         "floor_area_m2": 540.0,
         "volume_m3": 1215.0,
@@ -138,13 +150,25 @@
             "visible_transmittance": 0.768
           }
         },
-        "seconds": 4,
+        "seconds": 5,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -182,7 +206,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T03_high_tunnel_tehran/T03_high_tunnel_tehran.osm",
-      "osm_sha256": "738638b0f38d258c977444f3968c836a171be0f032492aa66693e13fcb575599",
+      "osm_sha256": "3a8ec6d53cfe75ee68e7aa09a0f3d16528e0ec5c4fadaddc42bea1f2a8aa3b46",
       "results": {
         "floor_area_m2": 263.3,
         "volume_m3": 685.1,
@@ -215,7 +239,19 @@
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -252,7 +288,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T04_bedding_toronto/T04_bedding_toronto.osm",
-      "osm_sha256": "049813820b24ca03a25f5775bc20b8643967957559d47be286e787689881e8b2",
+      "osm_sha256": "560700ab5d2a1b12b318b9f9da5116abbd082c7740c919247d08eaaa5f88d323",
       "results": {
         "floor_area_m2": 501.8,
         "volume_m3": 1335.7,
@@ -279,13 +315,25 @@
             "visible_transmittance": 0.768
           }
         },
-        "seconds": 9,
+        "seconds": 6,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -323,7 +371,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T05_gutter_tomato_tehran/T05_gutter_tomato_tehran.osm",
-      "osm_sha256": "8e72ee60f625c0ed0b8d9c0d0fa1fa27bd5e0d4cdeadcb23e84719b62ef7cecf",
+      "osm_sha256": "591fe9fcedc7b0716a600a8da89ee50ca4505c702c7072e4375a2d65f4d0d799",
       "results": {
         "floor_area_m2": 1200.5,
         "volume_m3": 5051.2,
@@ -350,13 +398,25 @@
             "visible_transmittance": 0.768
           }
         },
-        "seconds": 21,
+        "seconds": 24,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -394,7 +454,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T06_venlo_tomato_amsterdam/T06_venlo_tomato_amsterdam.osm",
-      "osm_sha256": "d1183ff29bad6c0b03e3ed79e54b5a3895dbdee688de8db2885b588a7baecf81",
+      "osm_sha256": "98eca8933c3a30d85961e6a57daf035eb1c5421c0e7605b5101578442b95da35",
       "results": {
         "floor_area_m2": 1080.0,
         "volume_m3": 8343.0,
@@ -421,13 +481,25 @@
             "visible_transmittance": 0.911
           }
         },
-        "seconds": 13,
+        "seconds": 14,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -465,7 +537,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T07_pc_lettuce_denver/T07_pc_lettuce_denver.osm",
-      "osm_sha256": "63394f4cc71da120f522fd8b723dd9ffdffb35bbae8907c4345a003c99e2757b",
+      "osm_sha256": "36e45b063ea22359a9377e02c0571f5a1e08538e102b0ce5284efc371a20714e",
       "results": {
         "floor_area_m2": 277.6,
         "volume_m3": 816.0,
@@ -498,7 +570,19 @@
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -535,7 +619,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T08_gothic_cucumber_isfahan/T08_gothic_cucumber_isfahan.osm",
-      "osm_sha256": "d8f030647f1a861008c1374b48aeb0c643daeb49e104635e0a281e67585bf163",
+      "osm_sha256": "86091a7b8702511f24223fdd643a3f34e9c7b7964f32f7608cdafda424119464",
       "results": {
         "floor_area_m2": 2995.2,
         "volume_m3": 15340.7,
@@ -562,13 +646,25 @@
             "visible_transmittance": 0.87
           }
         },
-        "seconds": 13,
+        "seconds": 15,
         "sdk": "3.11.0",
         "also_run": {
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -606,7 +702,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T09_traditional_yazd/T09_traditional_yazd.osm",
-      "osm_sha256": "33c0c1eb21aad992dd249c4db719d423d3422cbd6f56851b679da0593b94a4bf",
+      "osm_sha256": "3f4deaaec8bb39ec0fdaace7bcef45285c81512ce7b250bee17dc77d4e344720",
       "results": {
         "floor_area_m2": 244.0,
         "volume_m3": 542.9,
@@ -639,7 +735,19 @@
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -676,7 +784,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T10_strawberry_almeria/T10_strawberry_almeria.osm",
-      "osm_sha256": "25506321525eeb6e445af1c54c3482b416baa541f2ae4cc0b0e0e8dd1574c585",
+      "osm_sha256": "45d7a19e40e15cf147ca7b59ce177bee3ef053e1e7f54708588c5ca274a60753",
       "results": {
         "floor_area_m2": 366.0,
         "volume_m3": 1390.8,
@@ -709,7 +817,19 @@
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     },
@@ -747,7 +867,7 @@
         "greenhouse_performance_report"
       ],
       "osm": "T11_conservatory_london/T11_conservatory_london.osm",
-      "osm_sha256": "8d3d7d94db33664c00343605b6bd5b6dd586613cf7e67f77bcba083fdfe0bbed",
+      "osm_sha256": "8487ae2ff1cb12169ccd83dd94b3410bb27a70245642e6fc8c075c5ad6b334e0",
       "results": {
         "floor_area_m2": 29.3,
         "volume_m3": 79.1,
@@ -780,7 +900,19 @@
           "sdk": "3.10.0",
           "energyplus": "25.1.0",
           "same_results": true,
-          "severe_errors": 0
+          "severe_errors": 0,
+          "compared": [
+            "peak_c",
+            "min_c",
+            "hours_above_35",
+            "hours_below_5",
+            "heating_kwh",
+            "cooling_kwh",
+            "infiltration_ach",
+            "vent_ach_mean",
+            "vent_ach_open_median",
+            "vent_ach_max"
+          ]
         }
       }
     }

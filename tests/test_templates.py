@@ -20,6 +20,7 @@ TEMPLATES = ROOT / 'templates'
 DATA = TEMPLATES / 'data'
 sys.path.insert(0, str(TEMPLATES / 'tools'))
 import build_templates  # noqa: E402
+from build_site import measure_files  # noqa: E402
 import sync_data  # noqa: E402
 
 
@@ -205,12 +206,22 @@ class CatalogTest(unittest.TestCase):
         groups = {c['group'] for c in self.tables['crops']['crops'] if c['id'] in {t['crop'] for t in self.templates}}
         self.assertEqual(groups, {'tomato_cucumber', 'leafy_greens', 'strawberry_flowers', 'home_sunspace'})
 
+    def test_no_local_paths(self):
+        """Nothing machine-specific leaks into what is published: models, workflows, specs or READMEs."""
+        local = re.compile(r'\b[A-Za-z]:[\\/]|/Users/|/home/|AppData', re.I)
+        for t in self.templates:
+            folder = TEMPLATES / t['slug']
+            for path in (folder / (t['slug'] + '.osm'), folder / t['slug'] / 'workflow.osw', folder / 'template.json',
+                         folder / 'README.en.md', folder / 'README.fa.md', folder / 'preview.svg'):
+                text = path.read_text(encoding='utf-8')
+                self.assertIsNone(local.search(text), f'{path.relative_to(ROOT)}: {local.search(text)}')
+        self.assertIsNone(local.search((TEMPLATES / 'catalog.json').read_text(encoding='utf-8')))
+
     def test_models_are_saved_at_3_10(self):
         for t in self.templates:
             text = (TEMPLATES / t['slug'] / (t['slug'] + '.osm')).read_text(encoding='utf-8')
             self.assertRegex(text[:300], r'3\.10\.0;\s*!- Version Identifier', t['id'])
             self.assertNotIn('OS:WeatherFile,', text)
-            self.assertNotIn('Users', text)
             for name in ('Zone Infiltration Current Density Air Change Rate', 'Zone Ventilation Current Density Air Change Rate'):
                 self.assertIn(name, text)
 
@@ -273,7 +284,10 @@ class CatalogTest(unittest.TestCase):
             self.assertIsNotNone(res, t['id'] + ' has no results: run build_templates.py run --record')
             self.assertEqual(build_templates.check_sane(t, res), [], t['id'])
             self.assertEqual(res['severe_errors'], 0)
+            # Written by build_templates.py run --compare-with (the second SDK).
             self.assertTrue(res['also_run']['same_results'], t['id'])
+            self.assertEqual(res['also_run']['compared'], list(build_templates.COMPARED))
+            self.assertEqual(res['also_run']['severe_errors'], 0)
             self.assertEqual({res['sdk'], res['also_run']['sdk']}, {'3.11.0', '3.10.0'})
             self.assertLess(res['min_c'], res['peak_c'])
             if t.get('geometry', {}).get('hvac') == 'ideal_heating':
@@ -327,12 +341,41 @@ class SiteZipTest(unittest.TestCase):
                 for step in osw['steps']:
                     for f in ('measure.rb', 'measure.xml'):
                         self.assertIn(f"{slug}/{slug}/measures/{step['measure_dir_name']}/{f}", names)
+                packed = {n.split('/measures/', 1)[1] for n in names if '/measures/' in n}
+                for m in {n.split('/')[0] for n in packed}:
+                    # Only measure.xml and the files its manifest lists, never stray local files.
+                    self.assertEqual({n for n in packed if n.startswith(m + '/')}, {f'{m}/{f}' for f in measure_files(ROOT, m)})
                 for m in ('greenhouse_geometry', 'greenhouse_preset'):
                     self.assertIn(f'{slug}/{slug}/measures/{m}/resources/greenhouse_data.json', names)
                 for f in ('README.en.md', 'README.fa.md', 'template.json', 'preview.svg', 'LICENSE', 'THIRD_PARTY_NOTICES.md'):
                     self.assertIn(f'{slug}/{f}', names)
                 self.assertFalse(any(n.endswith(('.epw', '.sql', '.idf')) for n in names))
                 self.assertTrue(all(i.date_time == (2026, 1, 1, 0, 0, 0) for i in z.infolist()))
+
+    def test_malicious_workflow_is_rejected(self):
+        import shutil
+        from build_site import build_templates as build_site_templates
+        t = self.templates[1]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(TEMPLATES / t['slug'], root / 'templates' / t['slug'])
+            catalog = load(TEMPLATES / 'catalog.json')
+            catalog['templates'] = [e for e in catalog['templates'] if e['id'] == t['id']]
+            (root / 'templates' / 'catalog.json').write_text(json.dumps(catalog), encoding='utf-8')
+            shutil.copytree(ROOT / 'measures', root / 'measures')
+            for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
+                shutil.copyfile(ROOT / name, root / name)
+            osw_path = root / 'templates' / t['slug'] / t['slug'] / 'workflow.osw'
+            (root / 'out').mkdir()
+            for evil in ('../..', '../../templates', 'greenhouse_preset/../../x', 'not_a_measure'):
+                osw = load(osw_path)
+                osw['steps'][0]['measure_dir_name'] = evil
+                osw_path.write_text(json.dumps(osw), encoding='utf-8')
+                with self.assertRaises(ValueError, msg=evil):
+                    build_site_templates(root, root / 'out')
+            # A stray file in a measure folder is never packed.
+            (root / 'measures' / 'greenhouse_preset' / 'notes.txt').write_text('local', encoding='utf-8')
+            self.assertNotIn('notes.txt', measure_files(root, 'greenhouse_preset'))
 
     def test_release_check_accepts_only_catalogued_models(self):
         spec = importlib.util.spec_from_file_location('build_release', ROOT / 'tools' / 'releases' / 'build_release.py')
