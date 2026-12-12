@@ -141,14 +141,14 @@ These are integration checks on newly drawn plans. Ground temperatures used the 
 
 ## Studio 01 lesson validation
 
-EnergyPlus 25.2, Rasht TMY2, 8,760 hours per run. See site/studio-settings.json. Unconditioned Sunspace, ideal loads in Studio. The site uses the March 5–7 excerpt from the fourth run. The fifth run changes only the ventilation start date from June 1 to March 1.
+OpenStudio 1.12 (SDK 3.11), EnergyPlus 25.2, Rasht TMYx 2011–2025 (Rasht.Intl.AP, WMO 407190), 8,760 hours per run. See site/studio-settings.json. Studio 01 includes infiltration (0.5 ACH in the Studio, 1.5 ACH in the Sunspace), a 100 mm concrete floor topping and a constant 16 °C ground-temperature placeholder. Unconditioned Sunspace, ideal loads in Studio. The site uses the March 17–19 excerpt from the fourth run. The fifth run changes only the ventilation start date from June 1 to March 1.
 
 | Case | Sunspace >35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 |---|---:|---:|---:|---:|
-| Report only | 3446 | 66.17 | 2493.66 | 2655.99 |
-| Two 200 L equivalent water units | 3400 | 60.94 | 2213.78 | 2374.02 |
-| Add scheduled shade | 2827 | 55.13 | 2266.76 | 1739.56 |
-| Add summer vent | 1647 | 55.13 | 2282.55 | 1472.35 |
-| Start ventilation in March | 1225 | 54.30 | 2310.32 | 1331.76 |
+| Report only | 1402 | 48.57 | 2341.31 | 706.10 |
+| Two 200 L equivalent water units | 1313 | 47.38 | 2329.91 | 694.91 |
+| Add scheduled shade | 550 | 47.38 | 2475.01 | 457.54 |
+| Add summer vent | 263 | 47.38 | 2475.51 | 400.23 |
+| Start ventilation in March | 236 | 47.38 | 2497.54 | 395.54 |
 
-The peak hour of the fourth case dropped to 36.30 °C in the fifth case. The annual maximum was still 54.30 °C. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.
+The sample's hottest hour, March 18 at 14:00, dropped from 43.32 °C in the fourth case to 31.50 °C in the fifth case. The annual maximum, 47.38 °C on February 7, falls before either ventilation season and did not change. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.

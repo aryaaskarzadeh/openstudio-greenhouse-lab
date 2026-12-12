@@ -25,9 +25,9 @@ if(/(?:annual|review)\.html$/.test(input)){
  assert.equal(n.loadZone.options[+n.loadZone.value].text,'STUDIO');
  assert.equal(n.zone.options[+n.zone.value].text,'SUNSPACE');
  assert.equal(n.loadRows.children.length,annual?12:3);
- assert.equal(n.loadHeat.textContent,annual?'2282.55 kWh':'18.07 kWh');
- assert.equal(n.loadCool.textContent,annual?'1472.35 kWh':'15.94 kWh');
- assert.match(n.diagnosis.textContent,/55\.13 °C/);
+ assert.equal(n.loadHeat.textContent,annual?'2475.51 kWh':'14.93 kWh');
+ assert.equal(n.loadCool.textContent,annual?'400.23 kWh':'0.46 kWh');
+ assert.match(n.diagnosis.textContent,annual?/47\.38 °C/:/43\.32 °C/);
  n.loadZone.value=0;n.loadZone.oninput();
  assert.equal(n.loadHeat.textContent,'0.00 kWh');
  assert.equal(n.loadRows.children.length,0);

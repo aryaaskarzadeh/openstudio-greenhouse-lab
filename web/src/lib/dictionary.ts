@@ -109,9 +109,9 @@ const en = {
   },
   diagnosis: {
     eyebrow: "Performance Report",
-    title: "Why was the greenhouse hot at 13:00?",
+    title: "Why was the greenhouse hot at 14:00?",
     body: "A temperature peak tells you when to look. In a standard workflow you still need to find the matching zone, schedule and airflow outputs. Performance Report requests these series and aligns them by hour.",
-    finding: "On March 6 in the Rasht teaching run, outdoor air was cooler but the vent schedule was off. The first setting to test was the opening date.",
+    finding: "On March 18 in the Rasht teaching run, outdoor air was cooler but the vent schedule was off. The first setting to test was the opening date.",
     open: "Open the report",
     annual: "Annual view",
     caption: "Performance Report in the OpenStudio results window.",
@@ -340,9 +340,9 @@ const fa: Dictionary = {
   },
   diagnosis: {
     eyebrow: "گزارش عملکرد",
-    title: "چرا گلخانه ساعت ۱۳ داغ شد؟",
+    title: "چرا گلخانه ساعت ۱۴ داغ شد؟",
     body: "نمودار دما زمان اوج را نشان می‌دهد. برای بررسی علت در OpenStudio معمولاً باید خروجی‌های دما، دبی و برنامهٔ بازشو را جداگانه پیدا کنید. مژر Performance Report این خروجی‌ها را درخواست می‌کند و اعداد همان ساعت را کنار هم می‌گذارد.",
-    finding: "در اجرای تمرینی رشت، ۶ مارس هوای بیرون خنک‌تر بود، ولی برنامهٔ بازشو اجازهٔ تهویه نمی‌داد. اولین تنظیمی که آزمایش شد، تاریخ شروع تهویه بود.",
+    finding: "در اجرای تمرینی رشت، ۱۸ مارس هوای بیرون خنک‌تر بود، ولی برنامهٔ بازشو اجازهٔ تهویه نمی‌داد. اولین تنظیمی که آزمایش شد، تاریخ شروع تهویه بود.",
     open: "مشاهدهٔ گزارش",
     annual: "نمای سالانه",
     caption: "گزارش عملکرد در پنجرهٔ نتایج OpenStudio.",
