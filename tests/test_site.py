@@ -47,7 +47,7 @@ class SiteTest(unittest.TestCase):
             page = (self.out/file).read_text(encoding='utf-8')
             self.assertIn('href="dimah.css"', page)
             entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
-            self.assertEqual(len(entries),36)
+            self.assertEqual(len(entries),43)
             for key, label, fa, help_text in entries:
                 self.assertIn('id="arg-'+key+'"',guide)
                 self.assertTrue(label and fa and help_text)
@@ -184,8 +184,8 @@ class SiteTest(unittest.TestCase):
                 if isinstance(series, list) and len(series)==72:
                     self.assertEqual(a[key][i:i+72], series)
         room = full['zones'][full['room']]
-        self.assertAlmostEqual(sum(room['heat']), 2253.88, places=2)
-        self.assertAlmostEqual(sum(room['cool']), 538.53, places=2)
+        self.assertAlmostEqual(sum(room['heat']), 2242.35, places=2)
+        self.assertAlmostEqual(sum(room['cool']), 537.41, places=2)
         self.assertEqual(sum(full['zones'][full['focus']]['heat']), 0)
 
     def test_zip_uses_only_public_measure_files(self):
@@ -207,8 +207,8 @@ class SiteTest(unittest.TestCase):
         ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
         guide = (self.out/'guide.html').read_text(encoding='utf-8')
         self.assertNotIn('<!-- INPUTS -->', guide)
-        self.assertEqual([len(x['arguments']) for x in meta['steps']], [14, 13, 9])
-        self.assertEqual(guide.count('class="field"'), 36)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [21, 13, 9])
+        self.assertEqual(guide.count('class="field"'), 43)
         for step in meta['steps']:
             self.assertIn(step['measure_dir_name'], ref)
             for field in step['arguments']:
@@ -227,7 +227,7 @@ class SiteTest(unittest.TestCase):
             self.assertIn(needle,osm)
         d = json.loads((ROOT/'site/study.json').read_text(encoding='utf-8'))['periods'][0]
         self.assertEqual(d['dates'][38], '03-18 14:00')
-        self.assertAlmostEqual(d['zones'][0]['temp'][38],58.67383)
+        self.assertAlmostEqual(d['zones'][0]['temp'][38],58.67323)
         self.assertEqual(d['zones'][0]['allowed'][38],0)
         self.assertEqual(d['zones'][1]['band'],[20,28])
 

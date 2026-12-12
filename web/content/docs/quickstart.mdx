@@ -82,6 +82,8 @@ Water stores heat; a screen reduces solar gains. Use separate runs to tell the e
 
 In this model the shade covers the fixed windows and the roof glass. East Vent stays uncovered.
 
+The measure can also exchange air between the sunspace and the adjoining room in winter (`winter_exchange`, off by default and left off in this tutorial); see the [Thermal Mass and Shade reference](/docs/measures/thermal-mass-and-shade).
+
 <Figure src="/tutorial/thermal-mass-inputs.png" alt="Thermal Mass and Shade in OpenStudio Measures with Sunspace, water, 2 units of 200 litres and 0.58 m" caption={<>Sunspace, <code>water</code>, two units of 200 L, 0.58 m. The warning triangle disappears once the zone is chosen.</>} width={1586} height={953} />
 
 <Accordions>
@@ -137,13 +139,13 @@ Switch between Sunspace and Studio: each keeps its own temperature band.
 
 `Results Summary → Reports → Performance Report`
 
-1. Choose the report, sometimes listed as **Custom Report 1**. You can also open `reports/greenhouse_performance_report_report.html` in the project's run folder.
+1. Choose the report, listed as **Greenhouse Lab Performance Report**. You can also open `reports/greenhouse_performance_report_report.html` in the project's run folder.
 
-   <Figure src="/tutorial/results-summary.png" alt="The Greenhouse Lab report inside OpenStudio Results Summary" caption="The report inside OpenStudio. This screenshot was taken with the earlier airtight version of Studio 01 and without the glazed roof (83.8 °C maximum, 2,899 h above 35 °C); the current model gives a 67.0 °C peak and 2,998 h with the same TMYx Rasht file. Your numbers depend on your EPW." width={1586} height={953} />
+   <Figure src="/tutorial/results-summary.png" alt="The Greenhouse Lab report inside OpenStudio Results Summary" caption="The report inside OpenStudio. The numbers in this screenshot come from an earlier, airtight Studio 01 without the glazed roof; with the current model and the step 4 settings the annual peak is 58.7 °C, with 735 h above 35 °C. Your numbers depend on your EPW." width={1586} height={953} />
 2. Choose `SUNSPACE` and select March 18 at 14:00. Compare the green zone trace with the grey outdoor line. The window schedule was zero even though outdoors was cooler.
 3. Heating is red and cooling blue; a dash means missing data. Compare annual totals in the full run: the [72-hour sample](/review.html) is an excerpt.
 
-Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 9.34 kWh of heating and 4.02 kWh of cooling. The selected hour shows 58.7 °C indoors, 25.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
+Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 9.26 kWh of heating and 4.02 kWh of cooling. The selected hour shows 58.7 °C indoors, 25.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
 
 Start at the top: **At a glance** sums up the focus zone (hours above and below the limits, peak and minimum, degree-hours, hours in the plant band), the room and all zones.
 
@@ -165,7 +167,7 @@ Change only the start date from June 1 to March 1. Keep the end date, flow contr
 
 1. Run the model again. At the same hour in our test the sunspace fell from 58.7 to 35.2 °C. This hour was also the annual peak of the previous run, but it is a point comparison, not a result for the whole year.
 2. Over 8,760 hours the number above 35 °C fell from 735 to 531. The annual peak fell from 58.7 to 56.9 °C and moved to February 7, before either ventilation season. Check the remaining episodes.
-3. Room cooling fell by 21.6 thermal kWh, while heating rose by 57.8 kWh. Compare both loads and room comfort before keeping the change.
+3. Room cooling fell by 21.6 thermal kWh, while heating rose by 57.6 kWh. Compare both loads and room comfort before keeping the change.
 
 <Figure src="/tutorial/start-date.png" alt="Summer Window inputs with the start date changed to 03-01" caption={<>Only <b>Start (MM-DD)</b> changes, to <code>03-01</code>. Everything else stays as in step 3.</>} width={1586} height={953} />
 

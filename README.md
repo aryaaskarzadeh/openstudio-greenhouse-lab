@@ -62,7 +62,7 @@ Extract the **three subfolders inside measures/** into your **My Measures** dire
 
 | During design | Measure | What you control |
 | --- | --- | --- |
-| Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. |
+| Test storage or solar protection | Greenhouse Lab - Thermal Mass and Shade | Pick a zone from the model. Set water, concrete, brick or stone, equivalent dimensions, season and optical properties. Leave existing shades alone unless you intentionally replace them. Optionally turn on winter air exchange with the adjoining zone (off by default). |
 | Model a summer opening | Greenhouse Lab - Summer Window | Pick a real exterior operable window, effective opening fraction, indoor threshold, indoor–outdoor difference, stack height, wind cutoff and dates. Skip this step if ventilation is already modeled. |
 | Review a simulation | Greenhouse Lab - Performance Report | Add under Reporting Measures and run the model. Select a period, zone, month and temperature band in the report. Print or switch languages without rerunning. |
 
@@ -145,10 +145,10 @@ OpenStudio 1.12 (SDK 3.11), EnergyPlus 25.2, Rasht TMYx 2011–2025 (Rasht.Intl.
 
 | Case | Sunspace >35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 |---|---:|---:|---:|---:|
-| Report only | 2998 | 66.96 | 2050.12 | 1546.79 |
-| Two 200 L equivalent water units | 3044 | 65.84 | 2029.04 | 1530.88 |
-| Add scheduled shade | 1473 | 58.67 | 2252.98 | 665.14 |
-| Add summer vent | 735 | 58.67 | 2253.88 | 538.53 |
-| Start ventilation in March | 531 | 56.87 | 2311.68 | 516.97 |
+| Report only | 2998 | 66.96 | 2039.44 | 1545.35 |
+| Two 200 L equivalent water units | 3044 | 65.84 | 2018.38 | 1529.47 |
+| Add scheduled shade | 1473 | 58.67 | 2241.45 | 663.95 |
+| Add summer vent | 735 | 58.67 | 2242.35 | 537.41 |
+| Start ventilation in March | 531 | 56.87 | 2299.96 | 515.85 |
 
 The sample's hottest hour, March 18 at 14:00, is also the fourth case's annual maximum; it dropped from 58.67 °C to 35.15 °C in the fifth case. The fifth case's annual maximum, 56.87 °C on February 7, falls before either ventilation season. Two water units lower the peak but give more hours above 35 °C than the report-only run, because the mass holds warmth into the evening. These simplified simulations do not establish an optimum. There were warnings about meters, unused fuels and unavailable optional output series. No severe errors occurred.
