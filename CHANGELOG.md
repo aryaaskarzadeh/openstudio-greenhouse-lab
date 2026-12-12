@@ -18,6 +18,13 @@ merge history.
   winter exchange) and a panel with the simulated effect of every combination on
   the sunspace and the Studio, for winter, summer and the whole year. The data come
   from 16 annual runs, `tools/models/run_scenarios.py` (#15).
+- Thermal Mass and Shade: `shade_control` (`schedule` or `temperature`) and
+  `shade_setpoint_c`. With `temperature` the shade deploys only while the sunspace
+  is above the setpoint, inside its season and hours. The default is unchanged (#16).
+- Recommended settings: a 119-run optimization of all four parts on Studio 01 in
+  Rasht (`tools/models/optimize.py`). Hours above 35 °C fall from 741 to 39 and the
+  peak from 58.7 to 36.7 °C, with less Studio heating plus cooling. A new docs page
+  explains it, and the 3D model has an Optimized profile (#16).
 - `CHANGELOG.md`, a test that keeps every version string in step, and
   `tools/releases/build_release.py`, a reproducible build of all release assets.
 
