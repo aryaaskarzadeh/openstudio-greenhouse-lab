@@ -6,7 +6,7 @@
 export const appName = "Greenhouse Lab";
 
 /** Version of the measures and installer (`pyproject.toml`). */
-export const packageVersion = "0.5.0";
+export const packageVersion = "0.6.0";
 
 export const gitConfig = {
   user: "aryaaskarzadeh",

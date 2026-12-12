@@ -16,6 +16,9 @@ const config: NextConfig = {
   // Indexable URLs have no trailing slash (`/docs`, not `/docs/`).
   trailingSlash: false,
   images: { unoptimized: true },
+  // tools/releases/build_release.py sets this to the commit, so the release ZIP of the
+  // site is the same on every machine. Unset (Vercel, `pnpm dev`), Next.js picks its own.
+  generateBuildId: async () => process.env.GREENHOUSE_BUILD_ID || null,
   experimental: {
     // One `app/global-not-found.tsx` for both root layouts (`(en)` and `(fa)`).
     globalNotFound: true,

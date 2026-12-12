@@ -1,0 +1,39 @@
+"""Every place that states the project version must agree, and the changelog must lead with it."""
+import json
+from pathlib import Path
+import re
+import unittest
+
+from persian_sunspace import installer, openstudio_setup
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+class VersionTest(unittest.TestCase):
+    def test_all_versions_agree(self):
+        pyproject = re.search(r'^version = "([^"]+)"', read("pyproject.toml"), re.M).group(1)
+        found = {
+            "pyproject.toml": pyproject,
+            "installer.VERSION": installer.VERSION,
+            "openstudio_setup.VERSION": openstudio_setup.VERSION,
+        }
+        if (ROOT / "web/package.json").is_file():  # the Windows bundle ships without web/
+            found["web/package.json"] = json.loads(read("web/package.json"))["version"]
+            found["web/src/lib/shared.ts"] = re.search(r'packageVersion = "([^"]+)"', read("web/src/lib/shared.ts")).group(1)
+        self.assertEqual(1, len(set(found.values())), found)
+        self.assertRegex(pyproject, r"^\d+\.\d+\.\d+$")
+
+    def test_changelog_leads_with_current_version(self):
+        first = re.search(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$", read("CHANGELOG.md"), re.M)
+        self.assertEqual(installer.VERSION, first.group(1))
+
+    def test_readme_links_changelog(self):
+        self.assertIn("(CHANGELOG.md)", read("README.md"))
+
+
+if __name__ == "__main__":
+    unittest.main()
