@@ -18,8 +18,8 @@ Outputs, all written to --out:
   Greenhouse-Lab-SHA256.txt                   "sha256  name" for each of the above
 
 Archives are deterministic (the launcher's build time and module ID are normalized): sorted members, LF text as stored in git, timestamps from the
-HEAD commit. The site export is built by Next.js; its bytes can differ between machines
-when Node or dependency versions differ, so pass the same --site-out to compare.
+HEAD commit. The site export is built by Next.js with the commit as its build ID; its bytes can still
+differ when the Node version or the pnpm store differ. Pass --site-out to reuse an export.
 """
 import argparse
 import hashlib
@@ -191,7 +191,7 @@ def build_measures(tree, out):
                     out / "Greenhouse-Lab-OpenStudio-Measures.zip")
 
 
-def build_site(tree, out, stamp, prebuilt):
+def build_site(tree, out, stamp, prebuilt, commit):
     web = tree / "web"
     if prebuilt:
         export = Path(prebuilt).resolve()
@@ -200,7 +200,7 @@ def build_site(tree, out, stamp, prebuilt):
         if not npx:
             raise SystemExit("npx (Node.js 22.15 or later) is needed for the site export; or pass --site-out")
         run([npx, "--yes", "pnpm@12.5.1", "install", "--frozen-lockfile"], cwd=web)
-        run([npx, "--yes", "pnpm@12.5.1", "run", "build"], cwd=web)
+        run([npx, "--yes", "pnpm@12.5.1", "run", "build"], cwd=web, env=dict(os.environ, GREENHOUSE_BUILD_ID=commit[:20]))
         export = web / "out"
     if not (export / "index.html").is_file():
         raise SystemExit(f"{export} is not a static export")
@@ -277,7 +277,7 @@ def main():
         shutil.copyfile(source, out / "Greenhouse-Lab-Full-Source.zip")
 
         build_measures(tree, out)
-        build_site(tree, out, stamp, args.site_out)
+        build_site(tree, out, stamp, args.site_out, commit)
         build_bundle(tree, files, out, stamp, args.csc, args.python_embed, when)
     finally:
         rmtree(work)
