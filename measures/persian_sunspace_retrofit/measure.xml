@@ -3,13 +3,13 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>69900074-3871-4e31-a595-e7e112a2316c</version_id>
-  <version_modified>2026-12-12T05:55:19Z</version_modified>
+  <version_id>5a5acd2c-0e4f-4f40-b12b-187ae5a1fdaa</version_id>
+  <version_modified>2026-12-12T06:58:18Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
   <description>Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.</description>
-  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. The seasonal shade can follow its season and hours only (default) or, with shade_control=temperature, also deploy only while the sunspace zone air is above shade_setpoint_c (EnergyPlus OnIfHighZoneAirTemperature, with the season and hours schedule as its availability). Fixed exterior glazing only; operable windows remain uncovered. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active only in the winter window and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.</modeler_description>
+  <modeler_description>Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. The seasonal shade can follow its season and hours only (default) or, with shade_control=temperature, also deploy only while the sunspace zone air is above shade_setpoint_c (EnergyPlus OnIfHighZoneAirTemperature, with the season and hours schedule as its availability). Fixed exterior glazing only; operable windows remain uncovered. With shade_control=automatic the shade works all year without dates: an EnergyPlus EMS program, run every zone timestep, sets the Window Shading Control status of each shaded window to exterior shade on when the sunspace zone mean air temperature is above shade_setpoint_c and (the adjoining conditioned zone is at or above room_heat_need_c, or the sunspace is above shade_hard_limit_c, or there is no adjoining zone), and to off otherwise. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active in the winter window (or all year with exchange_season=all_year) and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.</modeler_description>
   <arguments>
     <argument>
       <name>sunspace_zone</name>
@@ -161,7 +161,7 @@
     <argument>
       <name>summer_start</name>
       <display_name>Shade start date (MM-DD)</display_name>
-      <description>First shade date, MM-DD. May be later than the end date for a cross-year season.</description>
+      <description>First shade date, MM-DD. May be later than the end date for a cross-year season. Ignored when shade control is automatic (the shade then works all year).</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -170,7 +170,7 @@
     <argument>
       <name>summer_end</name>
       <display_name>Shade end date (MM-DD)</display_name>
-      <description>Last shade date, MM-DD. Use non-leap dates.</description>
+      <description>Last shade date, MM-DD. Use non-leap dates. Ignored when shade control is automatic.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -179,7 +179,7 @@
     <argument>
       <name>shade_start_hour</name>
       <display_name>Shade from hour (0-23)</display_name>
-      <description>Local simulation hour from 0 to 23, inclusive. Example: 9.</description>
+      <description>Local simulation hour from 0 to 23, inclusive. Example: 9. Ignored when shade control is automatic.</description>
       <type>Integer</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -188,7 +188,7 @@
     <argument>
       <name>shade_end_hour</name>
       <display_name>Shade until hour (1-24)</display_name>
-      <description>Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required.</description>
+      <description>Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required. Ignored when shade control is automatic.</description>
       <type>Integer</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -197,7 +197,7 @@
     <argument>
       <name>shade_control</name>
       <display_name>Shade control</display_name>
-      <description>schedule (default) keeps the shade down on every hour of the season and hours set above. temperature lowers it only while the sunspace zone air is above the setpoint, and only inside that season and those hours.</description>
+      <description>schedule (default) keeps the shade down on every hour of the season and hours set above. temperature lowers it only while the sunspace zone air is above the setpoint, and only inside that season and those hours. automatic works all year from the weather and the rooms: dates and hours are ignored, and the shade is down while the sunspace is above the setpoint and the adjoining room does not need the sun (see room_heat_need_c and shade_hard_limit_c).</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -211,16 +211,38 @@
           <value>temperature</value>
           <display_name>temperature</display_name>
         </choice>
+        <choice>
+          <value>automatic</value>
+          <display_name>automatic</display_name>
+        </choice>
       </choices>
     </argument>
     <argument>
       <name>shade_setpoint_c</name>
       <display_name>Shade deploys above zone air temperature (C)</display_name>
-      <description>Used only when shade control is temperature. The shade deploys while the sunspace zone air temperature is above this value, 15 to 45 C.</description>
+      <description>Used when shade control is temperature or automatic. The shade deploys while the sunspace zone air temperature is above this value, 15 to 45 C.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>27</default_value>
+    </argument>
+    <argument>
+      <name>room_heat_need_c</name>
+      <display_name>Automatic shade: room needs the sun below (C)</display_name>
+      <description>Only for automatic shade control, 10 to 30 C. While the adjoining room is below this temperature the sun heat is wanted and the shade stays up, unless the sunspace is above the hard limit. Default 22.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>22</default_value>
+    </argument>
+    <argument>
+      <name>shade_hard_limit_c</name>
+      <display_name>Automatic shade: always close above (C)</display_name>
+      <description>Only for automatic shade control, 20 to 50 C and above the shade setpoint. Above this sunspace temperature the shade closes anyway, to protect the plants. Default 32.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>32</default_value>
     </argument>
     <argument>
       <name>winter_exchange</name>
@@ -238,6 +260,25 @@
         <choice>
           <value>false</value>
           <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>exchange_season</name>
+      <display_name>Exchange season</display_name>
+      <description>dates (default) uses the winter start and end dates. all_year ignores the dates: the exchange runs whenever the sunspace is warmer than the room by the set difference and the room is below the maximum. With all_year, set the maximum near the room heating need (for example 23 to 24 C) so the room is not heated in summer.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>dates</default_value>
+      <choices>
+        <choice>
+          <value>dates</value>
+          <display_name>dates</display_name>
+        </choice>
+        <choice>
+          <value>all_year</value>
+          <display_name>all_year</display_name>
         </choice>
       </choices>
     </argument>
@@ -280,7 +321,7 @@
     <argument>
       <name>winter_start</name>
       <display_name>Winter exchange start date (MM-DD)</display_name>
-      <description>First day of winter exchange, MM-DD. May be later than the end date for a cross-year season.</description>
+      <description>First day of winter exchange, MM-DD. May be later than the end date for a cross-year season. Ignored when the exchange season is all_year.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -289,7 +330,7 @@
     <argument>
       <name>winter_end</name>
       <display_name>Winter exchange end date (MM-DD)</display_name>
-      <description>Last day of winter exchange, MM-DD. Use non-leap dates. The openings are closed outside this window.</description>
+      <description>Last day of winter exchange, MM-DD. Use non-leap dates. The openings are closed outside this window. Ignored when the exchange season is all_year.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -328,13 +369,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>F64CF752</checksum>
+      <checksum>EEF3CA0A</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>DBCC3CDF</checksum>
+      <checksum>4F906281</checksum>
     </file>
   </files>
 </measure>

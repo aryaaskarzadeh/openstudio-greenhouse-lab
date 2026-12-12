@@ -10,7 +10,7 @@ def apply_measure(measure, model, values)
     raise "Cannot set #{id}" unless x.setValue(v)
     args[id]=x
   end
-  ok=measure.run(model,runner,args); puts "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]; ok
+  ok=measure.run(model,runner,args); warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]; ok
 end
 m=OpenStudio::Model::Model.new
 points=OpenStudio::Point3dVector.new
@@ -141,5 +141,79 @@ solo=OpenStudio::Model::Model.new
 sp=OpenStudio::Model::Space.fromFloorPrint(OpenStudio::Point3dVector.new.tap{|v|[[0,0,0],[0,3,0],[3,3,0],[3,0,0]].each{|q|v<<OpenStudio::Point3d.new(*q)}},3,solo).get
 sz=OpenStudio::Model::ThermalZone.new(solo);sz.setName('Lonely');sp.setThermalZone(sz)
 raise 'Auto zone with no neighbour accepted' if apply_measure(retrofit,solo,{'sunspace_zone'=>'Lonely','mass_type'=>'none','winter_exchange'=>true})
-raise 'Argument count changed' unless retrofit.arguments(xm).size==23
-puts 'PASS: winter exchange, dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'
+# Automatic controls (EMS), all-year seasons and the room-heat guard. Defaults must stay as they were.
+def arg_default(measure,model,name)
+  a=measure.arguments(model).find{|x|x.name==name}
+  a.hasDefaultValue ? (a.type.valueName=='Double' ? a.defaultValueAsDouble : a.type.valueName=='Boolean' ? a.defaultValueAsBool : a.defaultValueAsString) : nil
+end
+raise 'Automatic defaults changed' unless arg_default(retrofit,xm,'shade_control')=='schedule' && arg_default(retrofit,xm,'exchange_season')=='dates' && arg_default(retrofit,xm,'room_heat_need_c')==22.0 && arg_default(retrofit,xm,'shade_hard_limit_c')==32.0
+raise 'Vent defaults changed' unless arg_default(vent,xm,'season_mode')=='dates' && arg_default(vent,xm,'keep_heat_for_room')==false && arg_default(vent,xm,'keep_heat_below_c')==22.0
+ems_count=lambda{|mm|[mm.getEnergyManagementSystemSensors,mm.getEnergyManagementSystemActuators,mm.getEnergyManagementSystemPrograms,mm.getEnergyManagementSystemProgramCallingManagers].map(&:size)}
+shade_opts={'sunspace_zone'=>sun_z.nameString,'mass_type'=>'none','seasonal_shade'=>true}
+raise 'Default shade added EMS' unless apply_measure(retrofit,xm,shade_opts) && ems_count.call(xm)==[0,0,0,0] && xm.getShadingControls.first.shadingControlType=='OnIfScheduleAllows'
+raise 'Default shade IDF has EMS' if OpenStudio::EnergyPlus::ForwardTranslator.new.translateModel(xm).getObjectsByType('EnergyManagementSystem:Program'.to_IddObjectType).any?
+raise 'Automatic shade failed' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic','shade_setpoint_c'=>26.0,'room_heat_need_c'=>21.5,'shade_hard_limit_c'=>33.0,'summer_start'=>'02-30','summer_end'=>'x','shade_start_hour'=>9,'shade_end_hour'=>9))
+shaded=xm.getShadingControls.first.subSurfaces
+raise 'No shaded windows' if shaded.empty?
+sensors=xm.getEnergyManagementSystemSensors
+raise 'Sensors wrong' unless sensors.map{|q|[q.nameString,q.keyName,q.outputVariableOrMeterName]}.sort==[['PTK_AutoShade_Troom',room_z.nameString,'Zone Mean Air Temperature'],['PTK_AutoShade_Tsun',sun_z.nameString,'Zone Mean Air Temperature']]
+acts=xm.getEnergyManagementSystemActuators
+raise 'Actuators wrong' unless acts.size==shaded.size && acts.all?{|q|q.actuatedComponentType=='Window Shading Control' && q.actuatedComponentControlType=='Control Status'} && acts.map{|q|q.actuatedComponent.get.handle.to_s}.sort==shaded.map{|q|q.handle.to_s}.sort
+prog=xm.getEnergyManagementSystemPrograms
+raise 'One program expected' unless prog.size==1
+text=prog.first.lines.join("\n")
+raise "Program text wrong: #{text}" unless text.include?('PTK_AutoShade_Tsun > 26.0') && text.include?('PTK_AutoShade_Troom >= 21.5') && text.include?('PTK_AutoShade_Tsun > 33.0') && text.scan(/= 3$/).size==shaded.size && text.scan(/= 0$/).size==shaded.size
+mgr=xm.getEnergyManagementSystemProgramCallingManagers
+raise 'Calling manager wrong' unless mgr.size==1 && mgr.first.callingPoint=='BeginZoneTimestepBeforeInitHeatBalance' && mgr.first.programs.size==1
+sc=xm.getShadingControls.first
+raise 'Automatic shade control wrong' unless sc.shadingControlType=='OnIfScheduleAllows' && sc.shadingType=='ExteriorShade'
+sched=sc.schedule.get.to_ScheduleRuleset.get
+raise 'Automatic shade is not year-round' unless sched.scheduleRules.empty? && sched.defaultDaySchedule.values.to_a==[1] && sched.defaultDaySchedule.times.map(&:totalHours)==[24]
+idf=OpenStudio::EnergyPlus::ForwardTranslator.new.translateModel(xm)
+raise 'IDF actuators missing' unless idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).size==shaded.size && idf.getObjectsByType('EnergyManagementSystem:Program'.to_IddObjectType).size==1
+raise 'IDF actuator target wrong' unless idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).map{|q|q.getString(1).get}.sort==shaded.map(&:nameString).sort && idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).all?{|q|q.getString(2).get=='Window Shading Control' && q.getString(3).get=='Control Status'}
+raise 'Automatic shade twice' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && ems_count.call(xm)==[2,shaded.size,1,1]
+raise 'Shade not switched back' unless apply_measure(retrofit,xm,shade_opts) && ems_count.call(xm)==[0,0,0,0]
+raise 'Shade removed with keep' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && apply_measure(retrofit,xm,shade_opts.merge('seasonal_shade'=>false)) && ems_count.call(xm)[2]==1
+[{'shade_hard_limit_c'=>26.0},{'shade_hard_limit_c'=>60.0},{'room_heat_need_c'=>5.0},{'room_heat_need_c'=>35.0},{'shade_setpoint_c'=>50.0}].each do |bad|
+  raise "Bad automatic input accepted: #{bad}" if apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic','shade_setpoint_c'=>26.0).merge(bad))
+end
+raise 'Automatic shade without a room failed' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic'})
+lonely=m.getEnergyManagementSystemPrograms.first.lines.join("\n")
+raise 'Room term without a room' if lonely.include?('Troom') || m.getEnergyManagementSystemSensors.map(&:nameString)!=['PTK_AutoShade_Tsun']
+# Exchange all year.
+xa=base.merge('winter_exchange'=>true,'exchange_season'=>'all_year','winter_start'=>'02-30','winter_end'=>'x','exchange_max_c'=>23.0)
+raise 'All-year exchange failed' unless apply_measure(retrofit,xm,xa) && xm.getZoneMixings.size==2
+raise 'All-year exchange follows dates' unless xm.getZoneMixings.all?{|q|[[1,15],[3,20],[7,15],[11,2]].all?{|mo,d|mixing_day(xm,q,mo,d)==1}}
+raise 'All-year exchange cap wrong' unless xm.getScheduleConstants.any?{|q|q.nameString.start_with?('Persian Toolkit') && q.value==23.0}
+raise 'Date mode still validates dates' if apply_measure(retrofit,xm,base.merge('winter_exchange'=>true,'winter_start'=>'02-30'))
+raise 'Bad exchange season accepted' if (apply_measure(retrofit,xm,base.merge('winter_exchange'=>true,'exchange_season'=>'always')) rescue false)
+raise 'Dates exchange restored' unless apply_measure(retrofit,xm,base.merge('winter_exchange'=>true)) && xm.getZoneMixings.all?{|q|mixing_day(xm,q,7,15)==0 && mixing_day(xm,q,1,15)==1} && xm.getScheduleRulesets.count{|q|q.nameString.include?('Winter Exchange')}==1
+# Summer window: all year and the room-heat guard.
+guard_count=lambda{|mm|[mm.getEnergyManagementSystemSensors,mm.getEnergyManagementSystemActuators,mm.getEnergyManagementSystemPrograms,mm.getEnergyManagementSystemProgramCallingManagers].map{|l|l.count{|q|q.nameString.start_with?('PTK_VentGuard')}}}
+xm.getSubSurfaces.select{|q|q.subSurfaceType=='FixedWindow' && q.space.get.thermalZone.get.handle==sun_z.handle}.first.setSubSurfaceType('OperableWindow')
+vw=xm.getSubSurfaces.find{|q|q.subSurfaceType=='OperableWindow'}
+vopts={'window'=>vw.nameString,'fraction'=>0.3,'start_date'=>'02-30','end_date'=>'x','season_mode'=>'all_year'}
+raise 'Vent all-year failed' unless apply_measure(vent,xm,vopts)
+sun_vent=sun_z.equipment.find{|q|q.to_ZoneVentilationWindandStackOpenArea.is_initialized}.to_ZoneVentilationWindandStackOpenArea.get
+vs=sun_vent.openingAreaFractionSchedule.to_ScheduleRuleset.get
+raise 'Vent all-year follows dates' unless vs.scheduleRules.empty? && [[1,15],[4,10],[7,15],[11,2]].all?{|mo,d|dd=OpenStudio::Date.new(OpenStudio::MonthOfYear.new(mo),d,xm.getYearDescription.assumedYear);vs.getDaySchedules(dd,dd).first.values.first==1}
+raise 'Vent all-year hours ignored' unless apply_measure(vent,xm,vopts.merge('vent_start_hour'=>20,'vent_end_hour'=>6)) && sun_vent.openingAreaFractionSchedule.to_ScheduleRuleset.get.defaultDaySchedule.values.to_a==[1,0,1]
+raise 'Vent dates not validated' if apply_measure(vent,xm,vopts.merge('season_mode'=>'dates'))
+raise 'Bad season mode accepted' if (apply_measure(vent,xm,vopts.merge('season_mode'=>'sometimes')) rescue false)
+raise 'Vent guard added by default' unless apply_measure(vent,xm,vopts) && guard_count.call(xm).first==0 && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized
+raise 'Exchange off failed' unless apply_measure(retrofit,xm,base) && xm.getZoneMixings.empty?
+raise 'Guard without exchange changed model' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true)) && guard_count.call(xm).first==0 && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized
+raise 'Exchange for guard failed' unless apply_measure(retrofit,xm,base.merge('winter_exchange'=>true))
+raise 'Vent guard failed' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>21.0,'threshold'=>27.0))
+guard=lambda{|list|list.select{|q|q.nameString.start_with?('PTK_VentGuard')}}
+raise 'Vent guard objects wrong' unless guard.call(xm.getEnergyManagementSystemSensors).map{|q|[q.nameString,q.keyName]}.sort==[['PTK_VentGuard_Troom',room_z.nameString],['PTK_VentGuard_Tsun',sun_z.nameString]] && guard.call(xm.getEnergyManagementSystemActuators).size==1
+ga=guard.call(xm.getEnergyManagementSystemActuators).first
+raise 'Vent guard actuator wrong' unless ga.actuatedComponentType=='Schedule:Constant' && ga.actuatedComponentControlType=='Schedule Value' && ga.actuatedComponent.get.handle==sun_vent.minimumIndoorTemperatureSchedule.get.handle
+gtext=guard.call(xm.getEnergyManagementSystemPrograms).first.lines.join("\n")
+raise "Vent guard program wrong: #{gtext}" unless gtext.include?('PTK_VentGuard_Troom < 21.0') && gtext.include?('PTK_VentGuard_Tsun <= 32.0') && gtext.include?('= 99.0') && gtext.include?('= 27.0')
+raise 'Vent guard twice' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true)) && guard_count.call(xm)==[2,1,1,1] && xm.getScheduleConstants.count{|q|q.nameString.end_with?('Minimum Indoor Temperature')}==1
+raise 'Vent guard not removed' unless apply_measure(vent,xm,vopts) && guard_count.call(xm)==[0,0,0,0] && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized && xm.getScheduleConstants.none?{|q|q.nameString.end_with?('Minimum Indoor Temperature')}
+raise 'Bad room need accepted' if apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>40.0))
+raise 'Argument count changed' unless retrofit.arguments(xm).size==26 && vent.arguments(xm).size==16
+puts 'PASS: automatic EMS shade and vent guard, all-year seasons, winter exchange, dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'
