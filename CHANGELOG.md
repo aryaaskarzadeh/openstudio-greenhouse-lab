@@ -6,6 +6,24 @@ All notable changes to Greenhouse Lab are listed here. The format follows
 release before 0.6.0; the 0.4.0 and 0.5.0 entries are reconstructed from the
 merge history.
 
+## [Unreleased]
+
+### Added
+- Performance Report: a summary for decisions (verdict, plant band, risk hours,
+  peak and minimum, room heating and cooling, each with what it means and what to
+  try), a monthly breakdown with degree-hours and a stacked chart, an A/B
+  comparison of two runs from their summary JSON or hourly CSV, export of any
+  variable to CSV, and the automatic shade's on-fraction and vent hours when the
+  model uses the EMS controls. The summary JSON gains a `monthly` block.
+
+### Changed
+- Performance Report redesigned in the site's green and neutral palette with the
+  new logo, clearer hierarchy and charts, an A4 print layout, and better dark mode,
+  mobile, Persian (RTL) and keyboard and screen-reader support.
+- All three measures: grouped, consistently named inputs ("Group: Name (unit)"),
+  help with units, ranges and defaults, and error messages that name the input,
+  the value and the accepted range. Defaults and results are unchanged.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

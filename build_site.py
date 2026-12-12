@@ -100,14 +100,11 @@ def build_review(root, output, footer):
     template = template.replace('<style>', """<link rel="icon" href="icon.svg"><style>
     @font-face{font-family:Geist;src:url(geist-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
     @font-face{font-family:Vazir;src:url(vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:swap}""")
+    # The site shows its own icon, not the report's inline mark.
+    template = re.sub(r'<svg class="mark[ "].*?</svg>', '', template, flags=re.S)
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
         '<a class="brand" dir="ltr" href="/"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
         '<a href="/docs/quickstart#step5" data-fa="آموزش">Docs</a>')
-    for warm, green in (
-        ('#975615', '#176849'), ('#efb574', '#79d7aa'),
-        ('#fff7e9', '#ecf7f0'), ('#33271c', '#183326'),
-    ):
-        template = template.replace(warm, green)
     footer_css = (root/'site/footer.css').read_text(encoding='utf-8')
     template = template.replace('</style>', footer_css + '</style>', 1)
     template = template.replace('<footer data-fa=', '<p class="muted" data-fa=', 1)

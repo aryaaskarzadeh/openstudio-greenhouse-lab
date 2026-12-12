@@ -47,8 +47,8 @@ Each one is marked **My**, because it comes from your own library. Drag the divi
    <Figure src="/tutorial/site-weather.png" alt="The Site tab after choosing the Rasht weather file" width={1586} height={953} />
 
 3. **Add the report.** In the **Measures** tab, drag **Greenhouse Lab - Performance Report** from *Reporting → QAQC* into the **Reporting Measures** row. Click it, then fill in the **Edit** panel on the right:
-   - *Open on zone*: `Sunspace`
-   - *Room with separate limits*: `Studio`
+   - *Greenhouse: Zone*: `Sunspace`
+   - *Room: Zone*: `Studio`
    - Leave 5–35 °C for the sunspace and 20–28 °C for the room for now.
 
    <Figure src="/tutorial/report-inputs.png" alt="Performance Report under Reporting Measures with Sunspace and Studio filled in" width={1586} height={953} />
@@ -77,7 +77,7 @@ The run ends without a red error, and **Results Summary → Reports** lists the 
 Water stores heat; a screen reduces solar gains. Use separate runs to tell the effects apart.
 
 1. In a design copy choose `Sunspace`. Select `water`, two units, 200 L each and 0.58 m diameter. Leave seasonal shade off for the first run.
-2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers. *Water mixing* stays `solid`; `mixed` is a sensitivity test for barrels that are stirred or circulated, and only applies to water.
+2. Compare afternoon and night temperatures. The measure models equivalent internal mass, without water circulation or separate fluid layers. *Mass: Water mixing* stays `solid`; `mixed` is a sensitivity test for barrels that are stirred or circulated, and only applies to water.
 3. Enable seasonal shade. Use March 23 to October 31, from 09:00 until 17:00. Check the effect on winter heating as well as summer peaks.
 
 In this model the shade covers the fixed windows and the roof glass. East Vent stays uncovered.
@@ -104,7 +104,7 @@ A permitted opening still needs cooler outdoor air and suitable wind.
 
 Check both the opening schedule and the ventilation flow. A value of 1 permits ventilation; it does not guarantee a flow rate.
 
-The last two inputs, *Minimum* and *Maximum outdoor temperature*, keep the vent shut when outdoor air is too cold or too hot. Their defaults (−100 and 100 °C) switch the guard off; try 10 °C as the minimum if you open the vent in spring or autumn.
+The last two inputs, *Control: Outdoor air at least* and *at most*, keep the vent shut when outdoor air is too cold or too hot. Their defaults (−100 and 100 °C) switch the guard off; try 10 °C as the minimum if you open the vent in spring or autumn.
 
 <Figure src="/tutorial/summer-window-inputs.png" alt="Summer Window in OpenStudio Measures with East Vent and a free area fraction of 0.25" caption="East Vent is the only window offered: the list shows operable windows on outdoor walls only." width={1586} height={953} />
 
@@ -122,7 +122,7 @@ Report limits flag hours for review. They leave the thermostat unchanged.
 
 1. Keep one Performance Report. Enter `Sunspace` as the starting zone and use 5–35 °C for this exercise. `Auto` also recognizes zones with toolkit controls.
 2. Enter `Studio` for the room and use 20–28 °C. For a standalone greenhouse, leave `room_zone` as `None`. Replace the example limits with your project's requirements.
-3. *Plant band lower* and *upper limit* (10 and 30 °C) set the band counted as **hours in the plant band** in the summary. Use your crop's range.
+3. *Plant band: Lower edge* and *Upper edge* (10 and 30 °C) set the band counted as **hours in the plant band** in the summary. Use your crop's range.
 4. Choose English or Persian. Run with the same EPW, run period and occupancy as the baseline. Read `eplusout.err` if the run fails.
 
 Switch between Sunspace and Studio: each keeps its own temperature band.
@@ -147,9 +147,9 @@ Switch between Sunspace and Studio: each keeps its own temperature band.
 
 Choose `SUNSPACE` for temperature and `STUDIO` for loads. Here the sunspace is unconditioned. Over three days the studio needs 9.26 kWh of heating and 4.02 kWh of cooling. The selected hour shows 58.7 °C indoors, 25.9 °C outside and no ventilation. Switch to the [annual report](/annual.html) to compare months.
 
-Start at the top: **At a glance** sums up the focus zone (hours above and below the limits, peak and minimum, degree-hours, hours in the plant band), the room and all zones.
+Start at the top: **Summary for decisions** gives a one-line verdict with the main risk, then cards for the hours in the plant band, the hours above and below the limits with their degree-hours, the peak and minimum, and the room's heating and cooling. Each card says what the number means and what to try next. Below it, **Monthly breakdown** shows how each month's hours split between cold, plant band and hot.
 
-<Figure src="/tutorial/report-overview.png" alt="At a glance summary and filters of the sample report" caption="At a glance in the 72-hour sample: 30 hours above 35 °C, a 58.7 °C peak, 31 of 72 hours in the plant band." width={2240} height={1773} />
+<Figure src="/tutorial/report-overview.png" alt="Summary for decisions in the 72-hour sample report: verdict and six cards" caption="Summary for decisions in the 72-hour sample: 31 of 72 hours in the plant band, 30 hours above 35 °C, a 58.7 °C peak, and 9.26 kWh heating and 4.02 kWh cooling in the studio." width={2240} height={2284} />
 
 <Figure src="/tutorial/report-chart.png" alt="The hourly temperature chart with March 18, 14:00 selected" caption="March 18 at 14:00: 58.7 °C in the sunspace, 25.9 °C outdoors." width={2240} height={1019} />
 
@@ -179,4 +179,4 @@ Change only the start date from June 1 to March 1. Keep the end date, flow contr
 
 ## Save the results [#export]
 
-Open the HTML report in a browser. Use **Print / PDF** for a review, **Export hourly CSV** for all zones of the selected weather period, or **Download summary JSON** for the At a glance numbers, to compare runs in a script or a spreadsheet. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).
+Open the HTML report in a browser. Use **Print / PDF** for a review, **Export hourly CSV** for all zones of the selected weather period, or **Download summary JSON** for the summary numbers. Load that JSON into another run's report under **Compare runs** to see both side by side, or read it in a script or a spreadsheet. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).

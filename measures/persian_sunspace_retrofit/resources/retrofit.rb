@@ -20,20 +20,20 @@ module PersianRetrofit
   EMS_ON_EXTERIOR_SHADE=3 # EnergyPlus window shading control status: 0 = off, 3 = exterior shade on
   def self.zone(model,name)
     opt=model.getThermalZoneByName(name.to_s)
-    raise "Thermal zone not found: #{name}" unless opt.is_initialized
-    raise 'Selected zone has no space.' if opt.get.spaces.empty?
+    raise "Sunspace: Thermal zone '#{name}' was not found in the model. Choose one of the zones in the list." unless opt.is_initialized
+    raise "Sunspace: Thermal zone '#{name}' has no spaces, so there is nothing to modify." if opt.get.spaces.empty?
     opt.get
   end
-  def self.season(model,start_md,end_md,name)
+  def self.season(model,start_md,end_md,name,labels=['Shade: Season start (MM-DD)','Shade: Season end (MM-DD)'])
     s=OpenStudio::Model::ScheduleRuleset.new(model);s.setName(name)
     limits=OpenStudio::Model::ScheduleTypeLimits.new(model)
     limits.setName(name+' Limits')
     limits.setLowerLimitValue(0.0);limits.setUpperLimitValue(1.0)
     limits.setNumericType('Continuous');limits.setUnitType('Dimensionless')
-    raise 'Cannot assign fractional shade limits.' unless s.setScheduleTypeLimits(limits)
+    raise 'Shade: could not assign the 0 to 1 schedule limits.' unless s.setScheduleTypeLimits(limits)
     s.defaultDaySchedule.addValue(OpenStudio::Time.new(0,24,0,0),0)
-    dates=[start_md,end_md].map do |v|
-      raise 'Use MM-DD seasonal dates.' unless v.to_s.match?(/^\d{2}-\d{2}$/)
+    dates=[start_md,end_md].each_with_index.map do |v,i|
+      raise "#{labels[i]} must be MM-DD, for example 03-23 (got '#{v}')." unless v.to_s.match?(/^\d{2}-\d{2}$/)
       m,d=v.split('-').map(&:to_i)
       OpenStudio::Date.new(OpenStudio::MonthOfYear.new(m),d)
     end
@@ -52,18 +52,18 @@ module PersianRetrofit
     limits.setName(name+' Limits')
     limits.setLowerLimitValue(0.0);limits.setUpperLimitValue(1.0)
     limits.setNumericType('Continuous');limits.setUnitType('Dimensionless')
-    raise 'Cannot assign year-round limits.' unless s.setScheduleTypeLimits(limits)
+    raise 'Shade: could not assign the year-round schedule limits.' unless s.setScheduleTypeLimits(limits)
     s.defaultDaySchedule.addValue(OpenStudio::Time.new(0,24,0,0),1)
     s
   end
   EXCHANGE_NAME='Winter Exchange '
   def self.date_ok(value,label)
-    raise "Use MM-DD #{label} dates." unless value.to_s.match?(/\A\d{2}-\d{2}\z/)
+    raise "#{label} must be MM-DD, for example 11-01 (got '#{value}')." unless value.to_s.match?(/\A\d{2}-\d{2}\z/)
     require 'date'
     begin
       Date.strptime('2001-'+value.to_s,'%Y-%m-%d')
     rescue ArgumentError
-      raise "Use MM-DD #{label} dates."
+      raise "#{label} must be a real MM-DD date on a non-leap year (got '#{value}')."
     end
   end
   def self.conditioned?(z)
@@ -80,7 +80,7 @@ module PersianRetrofit
       next if z.handle==sun.handle || !conditioned?(z)
       areas[z.nameString]+=f.grossArea;zones[z.nameString]=z
     end
-    raise 'No conditioned zone shares an interior wall with the sunspace. Name the receiving zone in exchange_zone.' if areas.empty?
+    raise "Exchange: Receiving zone is blank and no conditioned zone shares an interior wall with sunspace '#{sun.nameString}'. Type the receiving zone name in Exchange: Receiving zone." if areas.empty?
     zones[areas.sort_by{|n,a|[-a,n]}.first[0]]
   end
   # The receiving room: a named zone, or the adjoining conditioned zone. With required=false a
@@ -89,9 +89,9 @@ module PersianRetrofit
     name=name.to_s.strip
     unless name.empty?
       room=model.getThermalZoneByName(name)
-      raise "Exchange zone not found: #{name}" unless room.is_initialized
+      raise "Exchange: Receiving zone '#{name}' was not found in the model. Type an existing thermal zone name, or leave it blank for automatic." unless room.is_initialized
       room=room.get
-      raise 'Exchange zone must differ from the sunspace.' if room.handle==sun.handle
+      raise "Exchange: Receiving zone must differ from the sunspace (both are '#{name}')." if room.handle==sun.handle
       return room
     end
     begin
@@ -152,10 +152,10 @@ module PersianRetrofit
     init=OpenStudio::Model::EnergyManagementSystemProgram.new(model);init.setName(AUTO_SHADE+'_Init')
     init.addLine("SET #{state} = 0");init.addLine("SET #{hold} = 0")
     imgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);imgr.setName(AUTO_SHADE+'_InitManager')
-    raise 'EMS calling point failed.' unless imgr.setCallingPoint('BeginNewEnvironment')
+    raise 'Automatic shade: the EMS calling point BeginNewEnvironment could not be set.' unless imgr.setCallingPoint('BeginNewEnvironment')
     imgr.addProgram(init)
     mgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);mgr.setName(AUTO_SHADE+'_Manager')
-    raise 'EMS calling point failed.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
+    raise 'Automatic shade: the EMS calling point BeginZoneTimestepBeforeInitHeatBalance could not be set.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
     mgr.addProgram(prog)
     sensor
   end
@@ -168,27 +168,27 @@ module PersianRetrofit
   end
   def self.add_exchange(model,sun,ex)
     flow=Float(ex.fetch('flow_m3s',0.15));delta=Float(ex.fetch('delta_c',2.0));cap=Float(ex.fetch('max_c',24.0))
-    raise 'Exchange flow must be above 0 and at most 5 m3/s.' unless flow>0 && flow<=5
-    raise 'Exchange temperature difference must be 0..10 C.' unless delta.between?(0,10)
-    raise 'Exchange maximum room temperature must be 15..35 C.' unless cap.between?(15,35)
+    raise "Exchange: Air flow each way (m³/s) must be above 0 and at most 5 (got #{flow})." unless flow>0 && flow<=5
+    raise "Exchange: Only when sunspace warmer by (°C) must be from 0 to 10 (got #{delta})." unless delta.between?(0,10)
+    raise "Exchange: Stop when room reaches (°C) must be from 15 to 35 (got #{cap})." unless cap.between?(15,35)
     mode=ex.fetch('season','dates').to_s
-    raise 'Exchange season must be dates or all_year.' unless EXCHANGE_SEASONS.include?(mode)
+    raise "Exchange: Season mode must be dates or all_year (got '#{mode}')." unless EXCHANGE_SEASONS.include?(mode)
     start=ex.fetch('start','11-01');stop=ex.fetch('end','03-15')
     if mode=='dates'
-      date_ok(start,'winter');date_ok(stop,'winter')
+      date_ok(start,'Exchange: Season start (MM-DD)');date_ok(stop,'Exchange: Season end (MM-DD)')
     end
     room=room_zone(model,sun,ex.fetch('zone',''))
     label=PREFIX+EXCHANGE_NAME+sun.nameString
-    season=mode=='all_year' ? year_round(model,label+' Season') : season(model,start,stop,label+' Season')
+    season=mode=='all_year' ? year_round(model,label+' Season') : season(model,start,stop,label+' Season',['Exchange: Season start (MM-DD)','Exchange: Season end (MM-DD)'])
     limit=OpenStudio::Model::ScheduleConstant.new(model);limit.setName(label+' Room Maximum Temperature');limit.setValue(cap)
     [['Up',room,sun,delta,:setMaximumReceivingTemperatureSchedule],['Down',sun,room,-delta,:setMaximumSourceTemperatureSchedule]].each do |dir,receiving,source,d,cap_setter|
       x=OpenStudio::Model::ZoneMixing.new(receiving)
       x.setName(label+(dir=='Up' ? ' Warm Air To Room' : ' Cool Air Return'))
-      raise 'Exchange source zone failed.' unless x.setSourceZone(source)
-      raise 'Exchange flow failed.' unless x.setDesignFlowRate(flow)
-      raise 'Exchange schedule failed.' unless x.setSchedule(season)
-      raise 'Exchange temperature difference failed.' unless x.setDeltaTemperature(d)
-      raise 'Exchange maximum temperature failed.' unless x.send(cap_setter,limit)
+      raise "Exchange: could not set the source zone of #{x.nameString}." unless x.setSourceZone(source)
+      raise "Exchange: could not set the air flow of #{x.nameString}." unless x.setDesignFlowRate(flow)
+      raise "Exchange: could not set the season schedule of #{x.nameString}." unless x.setSchedule(season)
+      raise "Exchange: could not set the temperature difference of #{x.nameString}." unless x.setDeltaTemperature(d)
+      raise "Exchange: could not set the room temperature limit of #{x.nameString}." unless x.send(cap_setter,limit)
     end
     return {to_zone:room.nameString,flow_m3s:flow,delta_c:delta,room_max_c:cap,season:'all_year'} if mode=='all_year'
     {to_zone:room.nameString,flow_m3s:flow,delta_c:delta,room_max_c:cap,start:start,end:stop}
@@ -202,18 +202,20 @@ module PersianRetrofit
     model.getInternalMasss.select{|x|x.nameString.start_with?(PREFIX) && x.space.is_initialized && x.space.get.thermalZone.is_initialized && x.space.get.thermalZone.get.handle==sun.handle}.each(&:remove)
     model.getInternalMassDefinitions.select{|x|x.nameString.start_with?(PREFIX) && x.directUseCount==0}.each(&:remove)
     if type!='none'
-      raise 'Unknown thermal mass preset.' unless PRESETS.key?(type)
+      raise "Mass: Material must be none, water, concrete, brick or stone (got '#{type}')." unless PRESETS.key?(type)
       count=Integer(mass.fetch('count',4));liters=Float(mass.fetch('liters_each',200));diameter=Float(mass.fetch('diameter_m',0.58))
-      raise 'Use 1..100 units, 1..2000 liters/unit, diameter 0.1..3 m.' unless count.between?(1,100) && liters.between?(1,2000) && diameter.between?(0.1,3)
+      raise "Mass: Number of units must be from 1 to 100 (got #{count})." unless count.between?(1,100)
+      raise "Mass: Volume per unit (L) must be from 1 to 2000 (got #{liters})." unless liters.between?(1,2000)
+      raise "Mass: Unit diameter (m) must be from 0.1 to 3 (got #{diameter})." unless diameter.between?(0.1,3)
       volume=liters/1000.0;radius=diameter/2;height=volume/(Math::PI*radius**2)
-      raise 'Equivalent unit height must be 0.1..2.5 m.' unless height.between?(0.1,2.5)
+      raise "Mass: A #{liters} L unit with diameter #{diameter} m would be #{height.round(3)} m tall. The height must be from 0.1 to 2.5 m, so change Mass: Volume per unit (L) or Mass: Unit diameter (m)." unless height.between?(0.1,2.5)
       footprint=count*Math::PI*radius**2
-      raise 'Mass footprint exceeds 40% of the zone floor area.' if footprint>sun.spaces.map(&:floorArea).sum*0.40
+      raise "Mass: The #{count} units cover #{footprint.round(2)} m², more than 40 percent of the zone floor area (#{(sun.spaces.map(&:floorArea).sum*0.40).round(2)} m² allowed). Use fewer or smaller units." if footprint>sun.spaces.map(&:floorArea).sum*0.40
       area=count*(2*Math::PI*radius*height+Math::PI*radius**2) # exposed side and top, base excluded
       thickness=count*volume/area
       rho,cp,k,absorptance=PRESETS[type]
       mixing=mass.fetch('water_mixing','solid').to_s
-      raise 'Water mixing must be solid or mixed.' unless WATER_MIXING.include?(mixing)
+      raise "Mass: Water mixing must be solid or mixed (got '#{mixing}')." unless WATER_MIXING.include?(mixing)
       k=WATER_MIXED_K if type=='water' && mixing=='mixed'
       mat=OpenStudio::Model::StandardOpaqueMaterial.new(model);mat.setName(PREFIX+type+' equivalent mass material')
       mat.setRoughness('MediumSmooth');mat.setThickness(thickness);mat.setConductivity(k);mat.setDensity(rho);mat.setSpecificHeat(cp);mat.setSolarAbsorptance(absorptance);mat.setVisibleAbsorptance(absorptance);mat.setThermalAbsorptance(0.9)
@@ -232,45 +234,48 @@ module PersianRetrofit
     shade=cfg.fetch('shade',{})
     if shade.fetch('mode','keep')!='keep'
       windows=sun.spaces.flat_map{|s|s.surfaces.flat_map{|f|f.subSurfaces.to_a}}.select{|s|s.surface.get.outsideBoundaryCondition=='Outdoors' && %w[FixedWindow GlassDoor Skylight].include?(s.subSurfaceType)}
-      raise 'No eligible exterior fixed glazing in selected sunspace.' if windows.empty?
+      raise "Shade: Sunspace '#{sun.nameString}' has no exterior fixed window, glass door or skylight to shade (operable windows are never shaded)." if windows.empty?
       remove_auto_shade(model)
       previous_controls=windows.flat_map{|s|s.shadingControls.to_a}.uniq
       windows.each do |s|
         existing=s.shadingControls.to_a
         if existing.any?{|c|!c.nameString.start_with?(PREFIX)} && !shade.fetch('replace_existing',false)
-          raise 'Existing glazing controls found. Explicitly enable replacement or keep existing controls.'
+          raise "Shade: Window '#{s.nameString}' already has a shading control. Turn on Shade: Replace existing shading controls, or turn off Shade: Add exterior shade."
         end
         s.removeAllShadingControls
       end
       previous_controls.select{|x|x.nameString.start_with?(PREFIX) && x.subSurfaces.empty?}.each(&:remove)
       if shade['mode']=='seasonal'
         trans=Float(shade.fetch('solar_transmittance',0.1));reflect=Float(shade.fetch('solar_reflectance',0.5))
-        raise 'Invalid solar transmittance/reflectance.' unless trans>=0 && reflect>=0 && trans+reflect<=1
+        raise "Shade: Solar transmittance (0–1) must be 0 or more (got #{trans})." unless trans>=0
+        raise "Shade: Solar reflectance (0–1) must be 0 or more (got #{reflect})." unless reflect>=0
+        raise "Shade: Solar transmittance (#{trans}) plus reflectance (#{reflect}) must not exceed 1." unless trans+reflect<=1
         material=OpenStudio::Model::Shade.new(model);material.setName(PREFIX+'Retractable Summer Screen');material.setSolarTransmittance(trans);material.setSolarReflectance(reflect);material.setVisibleTransmittance(trans);material.setVisibleReflectance(reflect);material.setThermalHemisphericalEmissivity(0.9);material.setThermalTransmittance(0);material.setThickness(0.003);material.setConductivity(0.1);material.setShadetoGlassDistance(0.05)
         mode=shade.fetch('control','schedule').to_s
-        raise 'Shade control must be schedule, temperature or automatic.' unless SHADE_CONTROLS.include?(mode)
+        raise "Shade: Control mode must be schedule, temperature or automatic (got '#{mode}')." unless SHADE_CONTROLS.include?(mode)
         control=OpenStudio::Model::ShadingControl.new(material);control.setName(PREFIX+'Seasonal Exterior Shade');control.setShadingType('ExteriorShade');control.setShadingControlType('OnIfScheduleAllows')
         # automatic mode is year-round: the schedule only says the control may act, EMS decides when the shade is down
         control.setSchedule(mode=='automatic' ? year_round(model,PREFIX+'Automatic Shade Allowed') : season(model,shade.fetch('start','03-23'),shade.fetch('end','10-31'),PREFIX+'Summer Shade Fractional'))
         if mode=='temperature' || mode=='automatic'
           setpoint=Float(shade.fetch('setpoint_c',27.0))
-          raise 'Shade setpoint must be 15..45 C.' unless setpoint.between?(15,45)
+          raise "Shade: Close above sunspace air (°C) must be from 15 to 45 (got #{setpoint})." unless setpoint.between?(15,45)
         end
         if mode=='temperature'
           # Deploys only while the sunspace zone air is above the setpoint, and only when the season/hours schedule allows.
-          raise 'Shade control type failed.' unless control.setShadingControlType('OnIfHighZoneAirTemperature')
-          raise 'Shade setpoint failed.' unless control.setSetpoint(setpoint)
+          raise 'Shade: could not set the shading control type to OnIfHighZoneAirTemperature.' unless control.setShadingControlType('OnIfHighZoneAirTemperature')
+          raise 'Shade: could not set the shading control setpoint.' unless control.setSetpoint(setpoint)
         end
         if mode=='automatic'
           need=Float(shade.fetch('room_heat_need_c',22.0));hard=Float(shade.fetch('hard_limit_c',32.0))
-          raise 'Room heat need must be 10..30 C.' unless need.between?(10,30)
-          raise 'Shade hard limit must be 20..50 C and above the shade setpoint.' unless hard.between?(20,50) && hard>setpoint
+          raise "Automatic shade: Room wants sun below (°C) must be from 10 to 30 (got #{need})." unless need.between?(10,30)
+          raise "Automatic shade: Always close above (°C) must be from 20 to 50 (got #{hard})." unless hard.between?(20,50)
+          raise "Automatic shade: Always close above (°C) (#{hard}) must be above Shade: Close above sunspace air (°C) (#{setpoint})." unless hard>setpoint
           deadband=Float(shade.fetch('deadband_c',1.0));dwell=Float(shade.fetch('min_minutes',30.0))
-          raise 'Shade deadband must be 0..5 C.' unless deadband.between?(0,5)
-          raise 'Shade minimum time must be 0..240 minutes.' unless dwell.between?(0,240)
+          raise "Automatic shade: Reopen deadband (°C) must be from 0 to 5 (got #{deadband})." unless deadband.between?(0,5)
+          raise "Automatic shade: Minimum time between changes (min) must be from 0 to 240 (got #{dwell})." unless dwell.between?(0,240)
           auto_room=room_zone(model,sun,shade.fetch('room_zone',''),false)
         end
-        windows.each{|s|raise 'Shade assignment failed.' unless control.addSubSurface(s)}
+        windows.each{|s|raise "Shade: could not assign the shading control to window '#{s.nameString}'." unless control.addSubSurface(s)}
         add_auto_shade(model,sun,windows,auto_room,setpoint,need,hard,deadband,dwell) if mode=='automatic'
         summary[:shade]={fixed_glazing_count:windows.size,start:shade.fetch('start','03-23'),end:shade.fetch('end','10-31'),solar_transmittance:trans,solar_reflectance:reflect}
         summary[:shade].merge!(control:mode,setpoint_c:setpoint) if mode=='temperature'

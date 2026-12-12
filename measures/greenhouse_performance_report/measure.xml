@@ -3,18 +3,27 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>fbe3689d-ce86-49b4-ab63-417489f536d3</version_id>
-  <version_modified>2026-12-12T04:27:08Z</version_modified>
+  <version_id>b81992ea-0460-42ff-9a76-6b9dd70d99af</version_id>
+  <version_modified>2026-12-12T11:54:11Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
-  <description>Locate temperature excursions and check airflow, window gains and the relevant OpenStudio settings.</description>
+  <description>Greenhouse and sunspace performance report: plant-band hours, overheating and cold risk, monthly breakdown, hour-by-hour diagnosis, run comparison and CSV export, in English and Persian.</description>
   <modeler_description>Weather run periods only. Hourly means can hide short peaks. Sensible thermal demand excludes fan electricity.</modeler_description>
   <arguments>
     <argument>
+      <name>focus_zone</name>
+      <display_name>Greenhouse: Zone (Auto or name)</display_name>
+      <description>Thermal zone the report opens on and summarises. Auto picks the zone with a Greenhouse Lab vent or shade, otherwise the first zone. Names match ignoring case; an unknown name falls back to Auto with a warning. Default Auto.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>Auto</default_value>
+    </argument>
+    <argument>
       <name>minimum_c</name>
-      <display_name>Lower temperature limit (C)</display_name>
-      <description>Report threshold in C. Does not change thermostat settings.</description>
+      <display_name>Greenhouse: Lower limit (°C)</display_name>
+      <description>Hours with air below this count as cold risk. -50 to 80 °C, below the upper limit. Default 5. Changes only the report, never the thermostat.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -22,53 +31,17 @@
     </argument>
     <argument>
       <name>maximum_c</name>
-      <display_name>Upper temperature limit (C)</display_name>
-      <description>Upper report threshold in C, greater than the lower limit.</description>
+      <display_name>Greenhouse: Upper limit (°C)</display_name>
+      <description>Hours with air above this count as overheating risk. -50 to 80 °C, above the lower limit. Default 35.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>35</default_value>
     </argument>
     <argument>
-      <name>focus_zone</name>
-      <display_name>Open on zone (Auto or exact name)</display_name>
-      <description>Exact thermal zone name, ignoring case. Auto starts on a toolkit zone if one exists.</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>Auto</default_value>
-    </argument>
-    <argument>
-      <name>room_zone</name>
-      <display_name>Room with separate limits (None or exact name)</display_name>
-      <description>Optional zone name, for example Studio. None uses the general limits throughout.</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>None</default_value>
-    </argument>
-    <argument>
-      <name>room_minimum_c</name>
-      <display_name>Room lower limit (C)</display_name>
-      <description>Lower threshold in C for the named room only. Ignored when no room is named.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>20</default_value>
-    </argument>
-    <argument>
-      <name>room_maximum_c</name>
-      <display_name>Room upper limit (C)</display_name>
-      <description>Upper threshold in C for the room, greater than its lower limit.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>28</default_value>
-    </argument>
-    <argument>
       <name>plant_minimum_c</name>
-      <display_name>Plant band lower limit (C)</display_name>
-      <description>Lower edge in C of the band in which plants are comfortable. Used only to count hours in the band in the summary. Default 10.</description>
+      <display_name>Plant band: Lower edge (°C)</display_name>
+      <description>Lower edge of the band the crop grows well in. -50 to 80 °C, below the upper edge. Default 10. Used for the hours in the plant band.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -76,17 +49,44 @@
     </argument>
     <argument>
       <name>plant_maximum_c</name>
-      <display_name>Plant band upper limit (C)</display_name>
-      <description>Upper edge in C of the plant band, greater than its lower edge. Default 30.</description>
+      <display_name>Plant band: Upper edge (°C)</display_name>
+      <description>Upper edge of the plant band. -50 to 80 °C, above the lower edge. Default 30. Use your crop's range.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>30</default_value>
     </argument>
     <argument>
+      <name>room_zone</name>
+      <display_name>Room: Zone (None or name)</display_name>
+      <description>An adjoining room judged against its own limits, for example Studio. None judges every zone against the greenhouse limits. An unknown name falls back to None with a warning. Default None.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>None</default_value>
+    </argument>
+    <argument>
+      <name>room_minimum_c</name>
+      <display_name>Room: Lower limit (°C)</display_name>
+      <description>Comfort lower limit for the room. -50 to 80 °C, below the room upper limit. Default 20. Ignored when Room: Zone is None.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>20</default_value>
+    </argument>
+    <argument>
+      <name>room_maximum_c</name>
+      <display_name>Room: Upper limit (°C)</display_name>
+      <description>Comfort upper limit for the room. -50 to 80 °C, above the room lower limit. Default 28. Ignored when Room: Zone is None.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>28</default_value>
+    </argument>
+    <argument>
       <name>report_language</name>
-      <display_name>Report language</display_name>
-      <description>Initial report language. Switch at any time using the report header.</description>
+      <display_name>Report: Language</display_name>
+      <description>English or Persian. The language the report opens in; switch at any time in the report header. Default English.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -130,7 +130,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>212A2B54</checksum>
+      <checksum>6897EE7A</checksum>
     </file>
   </files>
 </measure>
