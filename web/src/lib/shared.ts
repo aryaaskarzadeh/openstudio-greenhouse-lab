@@ -8,6 +8,17 @@ export const appName = "Greenhouse Lab";
 /** Version of the measures and installer (`pyproject.toml`). */
 export const packageVersion = "0.7.0";
 
+/**
+ * The OpenStudio versions Greenhouse Lab is tested with: the Ruby measure tests
+ * run on SDK 3.10 and 3.11 (`.github/workflows/tests.yml`), which ship in
+ * OpenStudio Application 1.10 to 1.12. State it with this constant.
+ * The Persian text isolates the numbers so they keep their order in RTL.
+ */
+export const testedOpenStudio = {
+  en: "OpenStudio Application 1.10–1.12 (SDK 3.10–3.11)",
+  fa: "OpenStudio Application ⁦۱٫۱۰ تا ۱٫۱۲⁩ (SDK ⁦۳٫۱۰ تا ۳٫۱۱⁩)",
+} as const;
+
 export const gitConfig = {
   user: "aryaaskarzadeh",
   repo: "openstudio-greenhouse-lab",
@@ -17,6 +28,8 @@ export const gitConfig = {
 export const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 export const issuesUrl = `${repoUrl}/issues`;
 export const releasesUrl = `${repoUrl}/releases`;
+export const changelogUrl = `${repoUrl}/blob/${gitConfig.branch}/CHANGELOG.md`;
+export const unmetHoursUrl = "https://unmethours.com/";
 export const windowsBundleUrl = `${repoUrl}/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip`;
 export const sourceZipUrl = `${repoUrl}/archive/refs/heads/${gitConfig.branch}.zip`;
 

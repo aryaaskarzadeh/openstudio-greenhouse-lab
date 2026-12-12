@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Greenhouse Lab in your work, please cite it as below."
+title: "Greenhouse Lab: OpenStudio measures for greenhouses and attached sunspaces"
+type: software
+version: 0.7.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab"
+url: "https://openstudio-greenhouse-lab.vercel.app"
+authors:
+  - family-names: Askarzadeh
+    given-names: Arya
+keywords:
+  - OpenStudio
+  - EnergyPlus
+  - greenhouse
+  - sunspace

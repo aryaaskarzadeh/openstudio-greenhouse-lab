@@ -10,6 +10,8 @@
     "quickstart",
     "templates",
     "modelling-guide",
+    "faq",
+    "support",
     "---Measures---",
     "...measures",
     "recommended-settings",
@@ -19,6 +21,8 @@
     "world-comparison",
     "validation",
     "code-signing",
+    "privacy",
+    "changelog",
     "agents"
   ]
 }

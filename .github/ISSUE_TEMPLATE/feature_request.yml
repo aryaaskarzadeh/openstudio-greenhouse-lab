@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a measure, an input, a template or a documentation change
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The greenhouse or sunspace question you want to answer, and what is hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+      description: A new input, measure, template, page, or a change to an existing one.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+      description: Workarounds, other tools, or sources (papers, standards) that show how it should work.
+  - type: input
+    id: openstudio-version
+    attributes:
+      label: OpenStudio version
+      placeholder: OpenStudio Application 1.12.0 (SDK 3.11)

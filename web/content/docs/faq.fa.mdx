@@ -1,0 +1,66 @@
+---
+title: پرسش‌های پرتکرار
+description: پاسخ کوتاه به پرسش‌هایی که معمولاً در آغاز کار با Greenhouse Lab و OpenStudio پیش می‌آید، هر کدام با پیوند به صفحه‌ای که جزئیات را دارد.
+icon: CircleHelp
+---
+
+رایج‌ترین مشکل‌ها، هر کدام با پیوند به صفحه‌ای که کامل توضیحش می‌دهد. اگر مشکل شما اینجا نیست، [پشتیبانی و مشارکت](/docs/support) را ببینید.
+
+<Accordions>
+<Accordion title="مژرها در کتابخانه دیده نمی‌شوند" id="measures-missing">
+
+1. **OpenStudio Application را دوباره باز کنید.** برنامه هنگام شروع، My Measures را می‌خواند.
+2. **پوشه را بررسی کنید.** در **Preferences → Change My Measures Directory** ببینید برنامه از کدام پوشه استفاده می‌کند، به‌ویژه اگر چند نسخهٔ OpenStudio نصب است. مژرها باید در همان پوشه باشند و مسیر باید به `greenhouse_performance_report/measure.rb` ختم شود، بدون پوشهٔ اضافهٔ ZIP در میان.
+3. **بررسی را اجرا کنید.** دستور `greenhouse-lab check` بدون نوشتن چیزی، مژرهای نصب‌شده را راستی‌آزمایی می‌کند (با uv: `uv run https://openstudio-greenhouse-lab.vercel.app/install.py check`).
+
+بیشتر در [نصب](/docs/installation#troubleshooting). مژرها بر اساس موضوع دسته‌بندی می‌شوند، نه سازنده: [جای هر مژر در کتابخانه](/docs/quickstart#where-the-measures-are-in-the-library).
+
+</Accordion>
+<Accordion title="OpenStudio روی «Loading Library Files» گیر می‌کند" id="loading-library-files">
+
+اگر کتابخانهٔ پیش‌فرضی که OpenStudio Application به یاد دارد دیگر وجود نداشته باشد، برنامه همان‌جا گیر می‌کند؛ روی macOS جدید هم با نسخهٔ 1.11.1 این اتفاق می‌افتد و گزارش‌دهندگان می‌گویند 1.12.0-rc2 آن را رفع می‌کند. دکتر نصب، که فقط می‌خواند، هر دو را بررسی می‌کند و می‌گوید چه چیزی را باید عوض کرد، معمولاً در **Preferences → Change Default Libraries**:
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor
+```
+
+این دستور چیزی را تغییر نمی‌دهد و چیزی دانلود نمی‌کند. فهرست کامل بررسی‌ها در [Model Doctor](/docs/measures/model-doctor) آمده است.
+
+</Accordion>
+<Accordion title="کدام نسخهٔ OpenStudio؟" id="which-openstudio">
+
+Greenhouse Lab با <TestedOpenStudio lang="fa" /> آزموده شده است. **OpenStudio Application** را نصب کنید، نه فقط SDK را. نصب‌کننده‌های پایدار از نسخهٔ ۱٫۹ به بعد حساب رایگان در openstudiocoalition.org می‌خواهند؛ [صفحهٔ دانلودها](/docs/downloads#openstudio-application) همهٔ نسخه‌ها را فهرست می‌کند و می‌گوید کدام را مستقیم می‌توان گرفت. با OpenStudio تازه آشنا شده‌اید؟ از [OpenStudio چیست](/docs/openstudio) شروع کنید.
+
+</Accordion>
+<Accordion title="روی مک و لینوکس کار می‌کند؟" id="mac-and-linux">
+
+مژرها Ruby ساده‌اند و OpenStudio روی ویندوز، macOS و لینوکس اجرا می‌شود، پس مژرها چندسکویی‌اند. آزمون‌های Ruby آن‌ها در CI روی Ubuntu اجرا می‌شود و نصب‌کننده محل My Measures را روی macOS می‌شناسد. **برنامهٔ ویندوز** (`OpenStudio-Greenhouse-Lab-Windows-x64.zip`) فقط برای ویندوز است. در سیستم‌های دیگر [برنامهٔ جانبی](/docs/tools/companion-app) را می‌توان با uv یا از سورس اجرا کرد و در مرورگر پیش‌فرض باز می‌شود؛ ما آن را روی ویندوز آزموده‌ایم، پس برای جاهای دیگر تأییدشده نیست.
+
+</Accordion>
+<Accordion title="فایل اقلیم EPW را از کجا بگیرم؟" id="epw">
+
+هر شبیه‌سازی به یکی نیاز دارد. [صفحهٔ فایل‌های اقلیم](/docs/weather-files) فایل‌های رایگان TMYx مراکز استان‌های ایران و شهرهای جهان را با جست‌وجو و دکمهٔ نزدیک‌ترین ایستگاه دارد و می‌گوید هر فایل در OpenStudio کجا می‌رود.
+
+</Accordion>
+<Accordion title="ویندوز هشدار SmartScreen می‌دهد" id="smartscreen">
+
+SmartScreen به این دلیل ظاهر می‌شود که برنامهٔ ویندوز تازه است و هنوز امضای کد ندارد، نه چون مشکلی پیدا کرده است. SHA-256 فایل ZIP را با `Greenhouse-Lab-SHA256.txt` در صفحهٔ انتشار مقایسه کنید و سپس **More info → Run anyway** را بزنید. گزینهٔ uv این هشدار را نشان نمی‌دهد. جزئیات: [عیب‌یابی برنامهٔ جانبی](/docs/tools/companion-app#windows-protected-your-pc) و [سیاست امضای کد](/docs/code-signing).
+
+</Accordion>
+<Accordion title="عددهای من با سایت فرق دارد" id="numbers-differ">
+
+سه چیز عددها را جابه‌جا می‌کند و صفحه‌ها آن‌ها را نشان می‌دهند:
+
+- **دمای زمین.** درس‌های استودیو ۰۱ دمای ثابت ⁦۱۶ °C⁩ را به‌عنوان جایگزین موقت به کار می‌برند؛ [مقایسهٔ جهانی](/docs/world-comparison) دمای ماهانهٔ زمین هر شهر را از EPW همان شهر می‌گیرد، پس یک شهر کمی فرق می‌کند (رشت: ۳٬۰۴۰ ساعت بالای ⁦۳۵ °C⁩ در آن صفحه و ۲٬۹۹۸ ساعت در درس‌ها).
+- **فایل اقلیم.** اجراهای سایت از فایل‌های TMYx ⁦۲۰۱۱ تا ۲۰۲۵⁩ استفاده می‌کنند؛ ایستگاه یا سال دیگر نتیجهٔ دیگری می‌دهد.
+- **نسخهٔ OpenStudio.** اجراها با OpenStudio 1.12 (SDK 3.11 و EnergyPlus 25.2) انجام شده‌اند.
+
+تغییرات **نسبی** میان اجراهای خودتان را مقایسه کنید. [اعتبارسنجی و محدودیت‌ها](/docs/validation) را ببینید.
+
+</Accordion>
+<Accordion title="چطور اشکال را گزارش کنم؟" id="report-a-bug">
+
+در گیت‌هاب یک issue باز کنید و `eplusout.err`، فایل `doctor.json` از Model Doctor، نسخهٔ OpenStudio و سیستم‌عامل خود را پیوست کنید. گام‌به‌گام در [پشتیبانی و مشارکت](/docs/support).
+
+</Accordion>
+</Accordions>

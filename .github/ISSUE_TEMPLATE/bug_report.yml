@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in Greenhouse Lab does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please remove anything private from attached files first: they can contain paths and project names. Security problems go through SECURITY.md, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: The steps you took, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: openstudio-version
+    attributes:
+      label: OpenStudio version
+      description: For example OpenStudio Application 1.12.0 (SDK 3.11). `uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor` prints it.
+    validations:
+      required: true
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: greenhouse-lab-version
+    attributes:
+      label: Greenhouse Lab version
+      description: For example 0.7.0.
+  - type: dropdown
+    id: area
+    attributes:
+      label: What part is it?
+      options:
+        - A measure in OpenStudio
+        - The installer
+        - The Windows companion app
+        - The website or documentation
+        - Something else
+  - type: textarea
+    id: eplusout-err
+    attributes:
+      label: eplusout.err
+      description: Paste the first Severe lines, or attach the file, from the run folder.
+      render: text
+  - type: textarea
+    id: doctor-json
+    attributes:
+      label: Model Doctor doctor.json
+      description: Attach `doctor.json` from the Model Doctor, if you ran it.

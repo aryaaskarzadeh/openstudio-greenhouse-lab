@@ -1,0 +1,24 @@
+---
+title: Privacy
+description: What this website, the installer and the Windows companion app do with your data. No accounts, no cookies, no analytics, and no model ever leaves your computer.
+icon: Lock
+---
+
+**No accounts, cookies or analytics.** Files you open in the CSV viewer stay in your browser, and the error explainer reads them on your computer. The installer and the companion app run on your computer and never upload a model; the app's update check only asks GitHub for the latest version.
+
+## The website [#website]
+
+- **No accounts, no cookies, no analytics, no advertising.** The pages load no tracking scripts. The site keeps your light or dark theme (and, on a few pages, your language or choices) in your browser's local storage, which is never sent anywhere. That is not a cookie.
+- **The CSV viewer** reads your file in your browser. Nothing is uploaded. The [error explainer](/docs/tools/error-explainer) is a command-line tool that reads `eplusout.err` on your computer and sends nothing anywhere.
+- **The weather page's “Near me” button** asks your browser for your location, only when you press it, and uses it in the page to sort the stations by distance. The location stays in your browser.
+- **The host** keeps standard server logs of requests, such as the address and time. We do not use them to follow visitors.
+
+## The installer and setup helper [#installer]
+
+`install.py` contains the measures and needs no network after you download it; it never opens a project, runs Ruby or edits a model. The OpenStudio setup helper (`openstudio.py`) contacts `api.github.com` and `github.com` only when you run it, to list and download releases; its `doctor` command makes no request unless you add `--online`.
+
+## The companion app [#app]
+
+The app listens on `127.0.0.1` only, reads the files you choose and writes to your results folder and its own settings folder. It sets one session cookie, on `127.0.0.1` only, so that other websites and other users of the computer cannot reach it. Its only network request is the update check, when you press **Check for updates**: a request to `api.github.com` for the latest release. GitHub's [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to that request.
+
+More in the [code signing policy](/docs/code-signing#privacy-policy) and in [SECURITY.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/SECURITY.md).

@@ -1,0 +1,43 @@
+---
+title: پشتیبانی و مشارکت
+description: چطور اشکال را گزارش کنید، پرسش‌هایتان را کجا بپرسید و چگونه یک اصلاح یا یک مژر به Greenhouse Lab بیفزایید.
+icon: LifeBuoy
+---
+
+Greenhouse Lab متن‌باز (MIT) است و یک نفر نگهداری‌اش می‌کند؛ پس بهترین کمک گزارشی است که بشود آن را بازتولید کرد. نخست [پرسش‌های پرتکرار](/docs/faq) را ببینید.
+
+## گزارش اشکال [#report-a-bug]
+
+در گیت‌هاب [یک issue باز کنید](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/issues/new?template=bug_report.yml) و این‌ها را بیاورید:
+
+- **`eplusout.err`** از پوشهٔ `run` اجرای ناموفق. نخستین خط `Severe` معمولاً علت است؛ [توضیح‌دهندهٔ خطا](/docs/tools/error-explainer) آن را برایتان می‌خواند.
+- **`doctor.json`** از [Model Doctor](/docs/measures/model-doctor)، در پوشهٔ دکتر زیر `run`.
+- **نسخهٔ OpenStudio و سیستم‌عامل**، مثلاً OpenStudio Application 1.12 روی ویندوز ۱۱. دکتر نصب آن‌ها را چاپ می‌کند: `uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor`.
+- چه کردید، چه انتظار داشتید و چه شد. یک مدل کوچک که مشکل را نشان بدهد از هر توضیحی بیشتر می‌ارزد.
+
+پیش از پیوست، هر چیز خصوصی را حذف کنید: فایل‌ها ممکن است مسیر و نام پروژه داشته باشند. مشکل‌های امنیتی را از راه خصوصی در [SECURITY.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/SECURITY.md) گزارش کنید، نه در issue عمومی.
+
+## پرسیدن [#questions]
+
+- **دربارهٔ Greenhouse Lab:** [issueهای گیت‌هاب](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/issues). issueهای بسته را هم جست‌وجو کنید.
+- **دربارهٔ OpenStudio به‌طور کلی** (مدل‌سازی، EnergyPlus، اقلیم، اسکریپت‌نویسی): [Unmet Hours](https://unmethours.com/)، سایت پرسش و پاسخ جامعهٔ کاربران. [راهنمای مدل‌سازی](/docs/modelling-guide) پرسش‌های بازِ پشت آن را پیوند داده است.
+
+## مشارکت [#contribute]
+
+1. مخزن را **فورک** کنید و یک شاخه بسازید.
+2. **تغییر را بدهید** و یک تست بیفزایید یا به‌روز کنید. نام ورودی‌های مژرها ثابت می‌ماند و یک تست آن‌ها را عکس‌برداری می‌کند.
+3. **تست‌ها را** مانند CI **اجرا کنید:**
+
+   ```bash
+   python -m unittest discover -s tests -v
+   node tests/test_web.js
+   ```
+
+   اگر OpenStudio نصب است، هر `tests/*.rb` را هم با `openstudio tests/<file>.rb` اجرا کنید. برای وب‌سایت در پوشهٔ `web/` دستورهای `pnpm run types:check` و `pnpm run build` را بزنید.
+4. **یک pull request باز کنید** و بگویید چه چیزی و چرا عوض شده است. مستندات در `web/content/docs/` و به دو زبان انگلیسی و فارسی است؛ هر دو را هماهنگ نگه دارید.
+
+[CONTRIBUTING.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CONTRIBUTING.md) همین گام‌ها را دارد. نقش‌ها و روش تأیید انتشار در [سیاست امضای کد](/docs/code-signing) آمده است.
+
+## ارجاع دادن [#cite]
+
+شیوهٔ ارجاع به Greenhouse Lab در [اعتبارسنجی و محدودیت‌ها](/docs/validation#how-to-cite) است و مخزن فایل `CITATION.cff` هم دارد.

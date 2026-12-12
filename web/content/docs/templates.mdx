@@ -4,13 +4,15 @@ description: Eleven ready greenhouse and sunspace models for OpenStudio, from a 
 icon: LayoutTemplate
 ---
 
-Start a correct model in minutes instead of drawing one. Each template is an OpenStudio model saved at **3.10**, so it opens in OpenStudio Application 1.10 and later, with a `workflow.osw` whose Greenhouse Lab measures are already set up. Download the ZIP, unzip it, open the `.osm`, choose the weather file on the Site tab and run.
+Start a correct model in minutes instead of drawing one. Each template is an OpenStudio model saved at **3.10**, so it opens in OpenStudio Application 1.10 and later (tested with <TestedOpenStudio lang="en" />), with a `workflow.osw` whose Greenhouse Lab measures are already set up. Download the ZIP, unzip it, open the `.osm`, choose the weather file on the Site tab and run.
 
 - **Every number has a source.** Covers, crop temperatures, screens, air leakage and dimensions come from `templates/data/` in the repository, each with the page it was read from. Where nothing was found, the template says what it chose.
 - **Every template has been simulated.** All eleven ran for a full year with the TMYx weather of their city, on OpenStudio 3.11 (EnergyPlus 25.2) and 3.10 (EnergyPlus 25.1), with identical results and no severe errors. The key results are on each card.
 - **Every zone is convex.** Multi-span houses have one zone per span, so the solar distribution stays valid (see the [modelling guide](/docs/modelling-guide#solar-distribution)).
 
 Each ZIP holds the model, its `workflow.osw` with the measures beside it, `README.en.md` and `README.fa.md`, `template.json` with every input and result, and a preview. Weather files are not included: the README links the right TMYx file on climate.onebuilding.org.
+
+## The eleven templates [#gallery]
 
 <TemplateGallery lang="en" />
 
