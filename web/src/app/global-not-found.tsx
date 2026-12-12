@@ -23,7 +23,7 @@ export default function GlobalNotFound() {
   return (
     <RootShell lang="en">
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-10 px-6 py-24 text-center">
-        <Logo className="size-10" />
+        <Logo size="lg" className="size-10" />
         <section className="flex flex-col items-center gap-3">
           <p className="font-mono text-sm text-fd-primary">404</p>
           <h1 className="text-3xl font-semibold tracking-tight">{en.title}</h1>

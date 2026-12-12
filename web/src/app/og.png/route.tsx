@@ -27,10 +27,11 @@ export function GET() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <svg width="72" height="72" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="8" fill="#1f8f5f" />
-            <circle cx="24.6" cy="7.4" r="2.3" fill="#ffd27a" />
-            <path d="M6.5 15 16 8l9.5 7v9.5h-19ZM6.5 15h19" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinejoin="round" />
-            <path d="M16 24.5v-6.2M16 21.2Q11.4 20.9 11 16.6Q15.6 16.9 16 21.2ZM16 19.2Q20.6 18.9 21 14.6Q16.4 14.9 16 19.2Z" fill="#fff" stroke="#fff" strokeWidth="1.2" />
+            <rect width="32" height="32" rx="8" fill="#13694a" />
+            <circle cx="24.5" cy="8" r="2.6" fill="#ffc857" />
+            <path d="M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M21.5 10.5 17 17" fill="none" stroke="#ffc857" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1.6 1.8" />
+            <path d="M15.5 24.5c-3-.6-3.6-3.4-2.8-5.6 2.5.4 3.4 2.8 2.8 5.6Z" fill="#9be3bf" />
           </svg>
           <div style={{ display: "flex", fontSize: 40, fontWeight: 700 }}>Greenhouse Lab</div>
         </div>

@@ -1,15 +1,32 @@
-import { useId } from "react";
 import { cn } from "cn";
 
+type LogoSize = "sm" | "md" | "lg";
+
 /**
- * The Greenhouse Lab mark: a glazed gable with a sprout under it and the sun
- * outside, on a green tile. Drawn on a 32-unit grid so it stays crisp from a
- * 16 px favicon to the hero. The same drawing is `app/icon.svg`.
+ * The Greenhouse Lab mark: a flat architect's section of an attached sunspace
+ * (a glazed lean-to against a wall, with the sun and a seedling) on a green
+ * tile. Drawn on a 32-unit grid and flat-coloured, no gradients.
+ *
+ * It sheds detail as it shrinks, so it stays legible:
+ * - `lg` (32 px and up): the full drawing, with the sun's ray and the leaf.
+ * - `md` (20-31 px, the default, used in the nav): heavier strokes and a
+ *   larger sun; no ray, no leaf.
+ * - `sm` (19 px and below): heavier still. This is also `app/icon.svg`.
+ *
+ * `apple-icon.png` and the Open Graph image use the full drawing.
  */
-export function Logo({ className, title }: { className?: string; title?: string }) {
-  const id = useId().replace(/:/g, "");
-  const tile = `${id}-tile`;
-  const glass = `${id}-glass`;
+export function Logo({
+  className,
+  title,
+  size = "md",
+}: {
+  className?: string;
+  title?: string;
+  size?: LogoSize;
+}) {
+  const full = size === "lg";
+  const stroke = full ? 2.2 : size === "md" ? 2.8 : 3.2;
+  const sun = full ? 2.6 : size === "md" ? 3 : 3.4;
 
   return (
     <svg
@@ -19,35 +36,22 @@ export function Logo({ className, title }: { className?: string; title?: string 
       aria-label={title}
       className={cn("size-6 shrink-0", className)}
     >
-      <defs>
-        <linearGradient id={tile} x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#36b37e" />
-          <stop offset="1" stopColor="#0f5c3d" />
-        </linearGradient>
-        <linearGradient id={glass} x1="16" y1="8" x2="16" y2="25" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.32" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0.06" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill={`url(#${tile})`} />
-      <circle cx="24.6" cy="7.4" r="2.3" fill="#ffd27a" />
-      <path d="M6.5 15 16 8l9.5 7v9.5h-19Z" fill={`url(#${glass})`} />
+      <rect width="32" height="32" rx="8" fill="#13694a" />
+      <circle cx="24.5" cy="8" r={sun} fill="#ffc857" />
       <path
-        d="M6.5 15 16 8l9.5 7v9.5h-19ZM6.5 15h19"
+        d="M8 25V8.5M8 11.5l16.5 6.5V25M5.5 25h21"
         fill="none"
         stroke="#fff"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
+        strokeWidth={stroke}
         strokeLinecap="round"
-      />
-      <path
-        d="M16 24.5v-6.2M16 21.2Q11.4 20.9 11 16.6Q15.6 16.9 16 21.2ZM16 19.2Q20.6 18.9 21 14.6Q16.4 14.9 16 19.2Z"
-        fill="#fff"
-        stroke="#fff"
-        strokeWidth="1.2"
         strokeLinejoin="round"
-        strokeLinecap="round"
       />
+      {full && (
+        <>
+          <path d="M21.5 10.5 17 17" stroke="#ffc857" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1.6 1.8" />
+          <path d="M15.5 24.5c-3-.6-3.6-3.4-2.8-5.6 2.5.4 3.4 2.8 2.8 5.6Z" fill="#9be3bf" />
+        </>
+      )}
     </svg>
   );
 }
