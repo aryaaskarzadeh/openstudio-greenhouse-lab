@@ -22,6 +22,9 @@ class VersionTest(unittest.TestCase):
             "persian_sunspace.__version__": __import__("persian_sunspace").__version__,
             "openstudio_setup.VERSION": openstudio_setup.VERSION,
         }
+        doctor = ROOT / "measures/greenhouse_doctor/measure.rb"
+        if doctor.is_file():  # Model Doctor writes this version into doctor.json
+            found["greenhouse_doctor VERSION"] = re.search(r"VERSION = '([^']+)'", doctor.read_text(encoding="utf-8")).group(1)
         if (ROOT / "web/package.json").is_file():  # the Windows bundle ships without web/
             found["web/package.json"] = json.loads(read("web/package.json"))["version"]
             found["web/src/lib/shared.ts"] = re.search(r'packageVersion = "([^"]+)"', read("web/src/lib/shared.ts")).group(1)
