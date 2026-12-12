@@ -104,7 +104,15 @@ Use one weather run period and a self-contained OSM. A seasonal screen requires 
 
 ## Optional companion app
 
-Extract the Windows archive and open `OpenStudioGreenhouseLab.exe`. To start from source with Python 3.10 or later, run `python app.py` from this folder. Alternatively use `pip install .` and launch `openstudio-greenhouse-lab`. English is the default. Choose فارسی for right-to-left navigation. Offline reports include both languages.
+The companion is a real desktop app, not a browser tab. It opens in its own window (Microsoft Edge in app mode, or Chrome; the default browser if neither is installed; `--browser` forces the normal browser), with a sidebar, a status bar that shows the OpenStudio version it found, light and dark themes, and English or فارسی (right to left). Everything stays on this computer.
+
+Ways to start it:
+
+- **Windows ZIP:** extract it and open `OpenStudioGreenhouseLab.exe`. The launcher starts the bundled Python, waits for the app, opens the window and stops the app when you close it. A second start only opens another window. The exe is not code-signed, so Windows SmartScreen can warn about an unrecognised app: choose More info, then Run anyway, or use the next option.
+- **No exe, no SmartScreen** (needs [uv](https://docs.astral.sh/uv/)): `uvx --from https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/greenhouse_lab-0.6.0-py3-none-any.whl openstudio-greenhouse-lab`. The wheel file name must be exact, because uv accepts only the standard `name-version-py3-none-any.whl` form; after a new release, change the version in the name (the release build prints the command). `pip install greenhouse_lab-0.6.0-py3-none-any.whl` then `openstudio-greenhouse-lab` works too.
+- **From source** (Python 3.10 or later): `python app.py` in this folder, or `pip install .` and `openstudio-greenhouse-lab`.
+
+Home offers Open results, New study and, when `templates/catalog.json` exists, Start from a template, and lists your recent projects (paths and names only, in `%LOCALAPPDATA%\GreenhouseLab\recent.json`, or `~/.greenhouse-lab/recent.json`). The five-step study guide takes a model and weather file through the Model Doctor, the settings (Recommended automatic, Tutorial or Custom, the four parts, temperature limits), the run with a live log and, if EnergyPlus fails, a plain-language explanation of its error file, and the Performance Report inside the app. Settings holds the OpenStudio path (detected by the setup doctor, or set by hand), the results folder, language, theme and per-user Start menu and desktop shortcuts. About has a Check for updates button, the only time the app contacts the internet.
 
 1. Open an EnergyPlus SQL, a DView CSV or a CSV with units. Try [the synthetic sample](examples/synthetic_demo.csv) first.
 2. Select air temperature, operative temperature and available thermostat setpoints. Filter by date and hour. Export an HTML report.

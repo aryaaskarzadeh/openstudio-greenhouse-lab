@@ -3,14 +3,20 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openstudio-greenhouse-lab"
+name = "greenhouse-lab"
 version = "0.6.0"
 description = "Analyze EnergyPlus results and compare standalone greenhouse and attached sunspace designs"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "aryaaskarzadeh"}]
+keywords = ["openstudio", "energyplus", "greenhouse", "sunspace"]
 dependencies = []
+
+[project.urls]
+Homepage = "https://openstudio-greenhouse-lab.vercel.app"
+Source = "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab"
+Changelog = "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CHANGELOG.md"
 
 [project.scripts]
 openstudio-greenhouse-lab = "persian_sunspace.server:main"
@@ -21,5 +27,5 @@ packages = ["persian_sunspace", "persian_sunspace.native"]
 package-dir = {"persian_sunspace.native" = "measures"}
 
 [tool.setuptools.package-data]
-persian_sunspace = ["*.rb", "eplus_err_rules.json", "web/*.html", "web/*.css", "web/*.js"]
+persian_sunspace = ["*.rb", "*.json", "web/*.html", "web/*.css", "web/*.js", "templates/*"]
 "persian_sunspace.native" = ["*/measure.rb", "*/measure.xml", "persian_sunspace_retrofit/resources/retrofit.rb", "greenhouse_geometry/resources/*", "greenhouse_preset/resources/*"]

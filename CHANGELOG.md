@@ -24,6 +24,20 @@ merge history.
 ## [0.6.0] - 2026-12-12
 
 ### Added
+- Companion app as a real application: it opens in its own Edge or Chrome app-mode
+  window (`--browser` for the normal browser) with a sidebar, status bar, light/dark
+  themes and English/Persian. Home with recent projects and optional templates, a
+  five-step study guide (model and weather, Model Doctor check, Recommended / Tutorial /
+  Custom settings, run with live log and error explanation, Performance Report inside
+  the app), Settings (OpenStudio path, results folder, language, theme, per-user
+  shortcuts) and About with a manual update check.
+- Windows launcher: random free port, ready file, Edge app window with its own profile,
+  single instance, clean shutdown, application icon and version information.
+- Security: a per-run session token (one-time URL, HttpOnly SameSite=Strict cookie),
+  per-kind upload limits, read-only user paths, a Content-Security-Policy and tests for
+  the token, Host, Origin and shutdown handling.
+- The release build also makes `greenhouse_lab-<version>-py3-none-any.whl`, so
+  `uvx --from <wheel> openstudio-greenhouse-lab` starts the app without the exe.
 - Thermal Mass and Shade: optional `winter_exchange`, a ZoneMixing pair
   that moves air between the sunspace and the adjoining zone in winter (#14).
 - The 3D model shows the greenhouse glass roof, exterior roller shades, a

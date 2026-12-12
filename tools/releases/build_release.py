@@ -5,7 +5,8 @@
 
 Standard library only. Windows is needed for the .NET compiler (csc.exe) that
 builds OpenStudioGreenhouseLab.exe from Launcher.cs; everything else runs anywhere.
-Python's embeddable package is not downloaded here: fetch
+The wheel is built with `python -m build`, else `pip wheel --no-deps --no-build-isolation`, else `uv build`
+(the second needs only setuptools, so it works offline). Python's embeddable package is not downloaded here: fetch
 https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip yourself.
 This script refuses it unless its SHA-256 equals the pinned value below.
 
@@ -14,7 +15,9 @@ Outputs, all written to --out:
   openstudio-greenhouse-lab-source.zip        git archive of HEAD
   Greenhouse-Lab-Full-Source.zip              identical bytes (see FULL_SOURCE_NOTE)
   openstudio-greenhouse-lab-site.zip          the static site export (web/out), the files at the zip root
-  OpenStudio-Greenhouse-Lab-Windows-x64.zip   companion app, compiled launcher and CPython runtime
+  OpenStudio-Greenhouse-Lab-Windows-x64.zip   companion app, compiled launcher (icon and version info) and CPython runtime
+  greenhouse_lab-<version>-py3-none-any.whl   the Python wheel: `uvx --from <wheel> openstudio-greenhouse-lab` starts the app
+                                              without the .exe, so Windows SmartScreen never shows
   Greenhouse-Lab-SHA256.txt                   "sha256  name" for each of the above
 
 Archives are deterministic (the launcher's build time and module ID are normalized): sorted members, LF text as stored in git, timestamps from the
@@ -24,8 +27,11 @@ differ when the Node version or the pnpm store differ. Pass --site-out to reuse 
 import argparse
 import hashlib
 import importlib
+import importlib.util
 import io
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,6 +44,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = "openstudio-greenhouse-lab/"
 DEFAULT_CSC = "C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+ICON = "brand/greenhouse-lab.ico"  # made from brand/logo-512.png by tools/releases/make_icon.py
 
 # Official CPython 3.13 embeddable package for Windows x64. python.org publishes the
 # SHA-256 of each file in the "SPDXRef-PACKAGE-cpython" entry of
@@ -59,6 +66,7 @@ FULL_SOURCE_NOTE = (
     "tests/native_measures.rb): the plain archive was stale. Both are now the same git archive."
 )
 UNSAFE_SUFFIXES = {".epw", ".sql", ".idf", ".env"}
+RECOMMENDED_KEYS = ("model", "weather", "engine", "settings", "parts")
 
 
 def run(cmd, cwd=None, env=None):
@@ -193,6 +201,71 @@ def normalize_exe(data, source, when):
     raise SystemExit("compiled launcher has no #GUID stream")
 
 
+def project_version(tree):
+    """The version in pyproject.toml, the one place that states it."""
+    found = re.search(r'^version = "(\d+\.\d+\.\d+)"', (tree / "pyproject.toml").read_text(encoding="utf-8"), re.M)
+    if not found:
+        raise SystemExit("pyproject.toml has no version")
+    return found.group(1)
+
+
+def assembly_info(version):
+    """Windows version resource of the launcher: product name, company and the project version."""
+    four = version + ".0"
+    return (
+        "using System.Reflection;\n"
+        '[assembly: AssemblyTitle("Greenhouse Lab")]\n'
+        '[assembly: AssemblyDescription("Greenhouse Lab companion app launcher")]\n'
+        '[assembly: AssemblyCompany("Greenhouse Lab")]\n'
+        '[assembly: AssemblyProduct("Greenhouse Lab")]\n'
+        '[assembly: AssemblyCopyright("MIT License")]\n'
+        f'[assembly: AssemblyVersion("{four}")]\n'
+        f'[assembly: AssemblyFileVersion("{four}")]\n'
+        f'[assembly: AssemblyInformationalVersion("{version}")]\n'
+    )
+
+
+def trim_recommended(full):
+    """What the app needs from studio-01-optimized.json: the automatic settings and parts (see persian_sunspace/study.py)."""
+    keep = {key: full[key] for key in RECOMMENDED_KEYS}
+    keep["objective"] = {lang: full["objective"][lang] for lang in ("en", "fa")}
+    return json.dumps(keep, ensure_ascii=False, indent=1) + "\n"
+
+
+def build_wheel(tree, out, when):
+    """greenhouse_lab-<version>-py3-none-any.whl from the exported tree. The recommended settings are copied
+    from web/data when the tree has them, so the package never lags behind the site's data."""
+    site = tree / "web/data/models/studio-01-optimized.json"
+    if site.is_file():
+        (tree / "persian_sunspace/recommended.json").write_text(
+            trim_recommended(json.loads(site.read_text(encoding="utf-8"))), encoding="utf-8", newline="\n")
+    dist = tree.parent / "wheel-out"
+    dist.mkdir()
+    env = dict(os.environ, SOURCE_DATE_EPOCH=str(when))
+    attempts = []
+    if importlib.util.find_spec("build"):
+        attempts.append([sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", dist, tree])
+    attempts.append([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--quiet", "-w", dist, tree])
+    if shutil.which("uv"):
+        attempts.append(["uv", "build", "--wheel", "--out-dir", dist, tree])
+    for cmd in attempts:
+        try:
+            run(cmd, cwd=tree, env=env)
+        except (subprocess.CalledProcessError, OSError):
+            continue
+        wheels = sorted(dist.glob("*.whl"))
+        if wheels:
+            break
+    else:
+        raise SystemExit("could not build the wheel (tried python -m build, pip wheel, uv build)")
+    wheel = wheels[0]
+    expected = f"greenhouse_lab-{project_version(tree)}-py3-none-any.whl"
+    if wheel.name != expected:
+        raise SystemExit(f"wheel is named {wheel.name}, expected {expected}")
+    shutil.copyfile(wheel, out / wheel.name)
+    return wheel.name
+
+
 def build_measures(tree, out):
     """Reuse build_site.py, which also feeds web/public, so the site and the release ZIP are the same file."""
     env = dict(os.environ)
@@ -231,8 +304,10 @@ def build_bundle(tree, files, out, stamp, csc, embed, when):
     if not csc.is_file():
         raise SystemExit(f"C# compiler not found: {csc} (pass --csc)")
     exe = tree.parent / "OpenStudioGreenhouseLab.exe"
-    run([csc, "/nologo", "/target:winexe", "/optimize+", "/debug-",
-         "/reference:System.Windows.Forms.dll", f"/out:{exe}", tree / "Launcher.cs"])
+    info = tree.parent / "AssemblyInfo.cs"
+    info.write_text(assembly_info(project_version(tree)), encoding="utf-8")
+    run([csc, "/nologo", "/target:winexe", "/optimize+", "/debug-", f"/win32icon:{tree / ICON}",
+         "/reference:System.Windows.Forms.dll", "/reference:System.Management.dll", f"/out:{exe}", tree / "Launcher.cs", info])
 
     z = Zipper(out / "OpenStudio-Greenhouse-Lab-Windows-x64.zip", stamp)
     items = [(name, data, mode) for name, data, mode in files
@@ -291,6 +366,7 @@ def main():
         build_measures(tree, out)
         build_site(tree, out, stamp, args.site_out, commit)
         build_bundle(tree, files, out, stamp, args.csc, args.python_embed, when)
+        wheel = build_wheel(tree, out, when)
     finally:
         rmtree(work)
 
@@ -301,6 +377,8 @@ def main():
     (out / "Greenhouse-Lab-SHA256.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))
     print(FULL_SOURCE_NOTE)
+    print("\nNo-exe start (no SmartScreen), needs uv: uvx --from "
+          f"https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/{wheel} openstudio-greenhouse-lab")
 
 
 if __name__ == "__main__":
