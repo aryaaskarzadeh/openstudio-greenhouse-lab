@@ -294,7 +294,7 @@ def main(argv=None):
             print("Preview only. No changes.")
             return 0
         apply(root, data, states, args.update, args.backup_dir)
-        print("Greenhouse Lab", VERSION, "ready. 3/3 measures verified.")
+        print("Greenhouse Lab", VERSION, f"ready. {len(UIDS)}/{len(UIDS)} measures verified.")
         print("Reopen OpenStudio Application and search My Measures for Greenhouse Lab.")
         return 0
     except (OSError, InstallError, ValueError, configparser.Error, plistlib.InvalidFileException) as exc:
