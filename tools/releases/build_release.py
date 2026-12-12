@@ -50,9 +50,9 @@ PYTHON_EMBED_SHA256 = "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f014
 PTH_NAME = "python313._pth"
 PTH_TEXT = b"python313.zip\n.\n..\n"
 
-# Paths of the repository that the Windows bundle leaves out: the web app (Next.js, needs
+# Paths of the repository that the Windows bundle leaves out (vercel.json stays: tests read it): the web app (Next.js, needs
 # Node and is not used by the companion app), release and data tooling, CI and Git files.
-BUNDLE_EXCLUDE = ("web/", "tools/", ".github/", ".gitattributes", ".gitignore", "vercel.json")
+BUNDLE_EXCLUDE = ("web/", "tools/", ".github/", ".gitattributes", ".gitignore")
 
 FULL_SOURCE_NOTE = (
     "In v0.3.0 Full-Source held three files that the plain source ZIP lacked (two measures and "
