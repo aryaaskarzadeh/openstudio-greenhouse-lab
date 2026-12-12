@@ -1,7 +1,7 @@
 require 'date'
 class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Summer Window'; end
-  def description; 'Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors. Optional minimum and maximum outdoor temperatures stop cold drafts or hot-air intake.'; end
+  def description; 'Ventilate a greenhouse through an exterior operable window only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.'; end
   def modeler_description; 'One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.'; end
 
   GUARD = 'PTK_VentGuard'
@@ -31,7 +31,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     sched = OpenStudio::Model::ScheduleConstant.new(model)
     sched.setName(vent.nameString + ' Minimum Indoor Temperature')
     sched.setValue(threshold)
-    raise 'Cannot attach the vent guard schedule.' unless vent.setMinimumIndoorTemperatureSchedule(sched)
+    raise 'Room guard: could not attach the minimum indoor temperature schedule to the vent.' unless vent.setMinimumIndoorTemperatureSchedule(sched)
     sun = OpenStudio::Model::EnergyManagementSystemSensor.new(model,'Zone Mean Air Temperature')
     sun.setName(GUARD + '_Tsun'); sun.setKeyName(zone.nameString)
     rm = OpenStudio::Model::EnergyManagementSystemSensor.new(model,'Zone Mean Air Temperature')
@@ -47,7 +47,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     prog.addLine('ENDIF')
     mgr = OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model)
     mgr.setName(GUARD + '_Manager')
-    raise 'EMS calling point failed.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
+    raise 'Room guard: the EMS calling point BeginZoneTimestepBeforeInitHeatBalance could not be set.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
     mgr.addProgram(prog)
   end
 
@@ -65,48 +65,48 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     windows(model).each { |w| choices << w.nameString }
     choices << 'No eligible operable window' if choices.empty?
     x = OpenStudio::Measure::OSArgument.makeChoiceArgument('window', choices, true, true)
-    x.setDisplayName('Exterior operable window')
+    x.setDisplayName('Window: Operable window')
     args << x
-    [['fraction','Free area fraction (0 to 1)',0.5],['threshold','Open above greenhouse temperature (C)',26.0],
-     ['delta','Minimum indoor minus outdoor temperature (C)',1.0],['height','Effective stack height (m)',1.0],
-     ['wind_limit','Maximum wind speed (m/s)',12.0],
-     ['min_outdoor_c','Minimum outdoor temperature (C)',-100.0],['max_outdoor_c','Maximum outdoor temperature (C)',100.0]].each do |id,label,default|
+    x=OpenStudio::Measure::OSArgument.makeDoubleArgument('clear_area_m2',true)
+    x.setDisplayName('Opening: Measured clear area (m², 0 = use fraction)'); x.setDefaultValue(0.0); args << x
+    [['fraction','Opening: Free area fraction (0–1)',0.5],['height','Opening: Effective stack height (m)',1.0],
+     ['threshold','Control: Open above greenhouse air (°C)',26.0],['delta','Control: Indoor warmer than outdoor by (°C)',1.0],
+     ['min_outdoor_c','Control: Outdoor air at least (°C)',-100.0],['max_outdoor_c','Control: Outdoor air at most (°C)',100.0],
+     ['wind_limit','Control: Close above wind speed (m/s)',12.0]].each do |id,label,default|
       x=OpenStudio::Measure::OSArgument.makeDoubleArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(default); args << x
     end
-    [['start_date','Start (MM-DD)','06-01'],['end_date','End (MM-DD)','09-30']].each do |id,label,default|
+    x=OpenStudio::Measure::OSArgument.makeChoiceArgument('season_mode',(modes=OpenStudio::StringVector.new; SEASON_MODES.each { |m| modes << m }; modes),true)
+    x.setDisplayName('Season: Mode'); x.setDefaultValue('dates'); args << x
+    [['start_date','Season: Start (MM-DD)','06-01'],['end_date','Season: End (MM-DD)','09-30']].each do |id,label,default|
       x=OpenStudio::Measure::OSArgument.makeStringArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(default); args << x
     end
-    x=OpenStudio::Measure::OSArgument.makeDoubleArgument('clear_area_m2',true)
-    x.setDisplayName('Measured clear area (m2, 0 uses fraction)'); x.setDefaultValue(0.0); args << x
-    [['vent_start_hour','Ventilate from hour (0-23)',0],['vent_end_hour','Ventilate until hour (1-24)',24]].each do |id,label,default|
+    [['vent_start_hour','Hours: Daily start (0–23)',0],['vent_end_hour','Hours: Daily end (1–24)',24]].each do |id,label,default|
       x=OpenStudio::Measure::OSArgument.makeIntegerArgument(id,true)
       x.setDisplayName(label); x.setDefaultValue(default); args << x
     end
-    x=OpenStudio::Measure::OSArgument.makeChoiceArgument('season_mode',(modes=OpenStudio::StringVector.new; SEASON_MODES.each { |m| modes << m }; modes),true)
-    x.setDisplayName('Season'); x.setDefaultValue('dates'); args << x
     x=OpenStudio::Measure::OSArgument.makeBoolArgument('keep_heat_for_room',true)
-    x.setDisplayName('Keep the vent shut while the room needs heat'); x.setDefaultValue(false); args << x
+    x.setDisplayName('Room guard: Keep shut while the room needs heat'); x.setDefaultValue(false); args << x
     x=OpenStudio::Measure::OSArgument.makeDoubleArgument('keep_heat_below_c',true)
-    x.setDisplayName('Room needs heat below (C)'); x.setDefaultValue(22.0); args << x
+    x.setDisplayName('Room guard: Room needs heat below (°C)'); x.setDefaultValue(22.0); args << x
     help = {
-      'window' => 'Select a window on an exterior wall in a thermal zone. Assign its glazing construction first.',
-      'fraction' => 'Clear area divided by gross window area, greater than 0 and at most 1. Ignored for a measured area.',
-      'threshold' => 'Minimum indoor temperature in C, from -30 to 60. Other constraints also apply.',
-      'delta' => 'Required indoor minus outdoor temperature in C, greater than 0 and at most 30.',
-      'height' => 'Effective opening height difference in metres, above 0 and up to 100. Use the actual geometry.',
-      'wind_limit' => 'Ventilation stops above this outdoor wind speed in m/s, greater than 0 and at most 40.',
-      'min_outdoor_c' => 'Do not ventilate when outdoor air is colder than this, in C (-100 to 100). Default -100 means no limit. Use about 10 to avoid cold drafts on plants in spring and autumn.',
-      'max_outdoor_c' => 'Do not ventilate when outdoor air is warmer than this, in C (-100 to 100). Default 100 means no limit. Must be above the minimum.',
-      'season_mode' => 'dates (default) opens the vent only between the start and end dates. all_year ignores the dates: the temperature limits, wind limit and hours decide every hour of the year.',
-      'keep_heat_for_room' => 'Off by default. On, and with a Winter Exchange in the model, the vent stays shut while the room that receives the exchange air is below the room heat need, unless the greenhouse is above 32 C. Needs the Winter Exchange step to run first.',
-      'keep_heat_below_c' => 'Used only with keep_heat_for_room, 10 to 30 C. The vent stays shut while the room is below this temperature. Default 22.',
-      'start_date' => 'First permitted day, MM-DD. A season may span New Year. Ignored when the season is all_year.',
-      'end_date' => 'Last permitted day, MM-DD. Use non-leap dates. Ignored when the season is all_year.',
-      'clear_area_m2' => 'Set 0 to use the fraction, or enter measured unobstructed area up to the gross window area.',
-      'vent_start_hour' => 'Local simulation hour, inclusive. For night ventilation try 20 to 6.',
-      'vent_end_hour' => 'Exclusive hour. Use 0 to 24 for all day. Start and end must differ.'
+      'window' => 'Exterior operable window, on an outdoor wall of a thermal zone, that the vent opens through. Give it a glazing construction first. Required, no default.',
+      'clear_area_m2' => 'Measured unobstructed opening in m², from above 0 up to the gross window area. 0 (default) uses Free area fraction instead.',
+      'fraction' => 'Clear opening area divided by the gross window area, above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.',
+      'height' => 'Effective height difference between the openings for stack (buoyancy) flow, above 0 and up to 100 m. Default 1. Use the actual geometry.',
+      'threshold' => 'The vent opens only while greenhouse air is above this temperature, -30 to 60 °C. Default 26. The other Control limits also apply.',
+      'delta' => 'The vent opens only while greenhouse air is warmer than outdoor air by at least this many °C, above 0 and up to 30. Default 1.',
+      'min_outdoor_c' => 'No ventilation while outdoor air is colder than this, -100 to 100 °C, and below the outdoor upper limit. Default -100 (no limit). About 10 avoids cold drafts on plants in spring and autumn.',
+      'max_outdoor_c' => 'No ventilation while outdoor air is warmer than this, -100 to 100 °C, and above the outdoor lower limit. Default 100 (no limit).',
+      'wind_limit' => 'Ventilation stops while the outdoor wind speed is above this, above 0 and up to 40 m/s. Default 12.',
+      'season_mode' => 'dates (default) lets the vent open only between the season start and end. all_year ignores the dates, so the temperature, wind and daily-hours limits decide every hour of the year.',
+      'start_date' => 'First day the vent may open, as MM-DD. The season may cross New Year. Default 06-01. Ignored when Season: Mode is all_year.',
+      'end_date' => 'Last day the vent may open, as MM-DD. Use non-leap dates. Default 09-30. Ignored when Season: Mode is all_year.',
+      'vent_start_hour' => 'First local hour of the day the vent may open, 0 to 23, inclusive. Default 0. For night ventilation try 20 to 6.',
+      'vent_end_hour' => 'Local hour the vent may no longer open, 1 to 24, exclusive. Default 24 (all day). It must differ from the start hour.',
+      'keep_heat_for_room' => 'Off by default. On, and with an Exchange in the model (Thermal Mass and Shade), the vent stays shut while the room receiving the exchange air is below the room heat limit, unless the greenhouse is above 32 °C. Run Thermal Mass and Shade first.',
+      'keep_heat_below_c' => 'Room temperature below which the guard keeps the vent shut, 10 to 30 °C. Default 22. Ignored when Room guard: Keep shut while the room needs heat is off, but the range is always checked.'
     }
     described=OpenStudio::Measure::OSArgumentVector.new
     args.each do |arg|
@@ -118,12 +118,14 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
 
   # Start is inclusive and end is exclusive. A later start means overnight.
   def daily_hours(day, start_h, stop_h)
-    raise 'Daily hours: use 0..23 for start and 1..24 for end. Choose distinct hours.' unless (0..23).cover?(start_h) && (1..24).cover?(stop_h) && start_h != stop_h
+    raise "Hours: Daily start (0–23) must be from 0 to 23 (got #{start_h})." unless (0..23).cover?(start_h)
+    raise "Hours: Daily end (1–24) must be from 1 to 24 (got #{stop_h})." unless (1..24).cover?(stop_h)
+    raise "Hours: Daily start and end must differ (both are #{start_h})." unless start_h != stop_h
     day.clearValues
     points = start_h < stop_h ? [[start_h,0],[stop_h,1],[24,0]] : [[stop_h,1],[start_h,0],[24,1]]
     points.uniq(&:first).each do |hour,value|
       next if hour.zero?
-      raise 'Cannot build daily profile.' unless day.addValue(OpenStudio::Time.new(0,hour,0,0),value)
+      raise 'Hours: could not build the daily hours profile.' unless day.addValue(OpenStudio::Time.new(0,hour,0,0),value)
     end
   end
 
@@ -131,40 +133,52 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     super(model,runner,args)
     return false unless runner.validateUserArguments(arguments(model),args)
     window = windows(model).find { |w| w.nameString == runner.getStringArgumentValue('window',args) }
-    raise 'Choose an exterior OperableWindow in a thermal zone.' unless window
+    wname=runner.getStringArgumentValue('window',args)
+    raise "Window: Operable window '#{wname}' is not an exterior operable window in a thermal zone. Choose one from the list." unless window
     space=window.space.get
     zone=space.thermalZone.get
     name='Greenhouse Lab Natural Ventilation ' + zone.nameString
     if model.getModelObjects.any? { |o| o.iddObjectType.valueName.start_with?('OS_AirflowNetwork') }
-      raise 'AirflowNetwork detected. Review openings in AirflowNetwork instead of adding simple ventilation.'
+      raise 'This model has AirflowNetwork objects. Review the openings in AirflowNetwork instead of adding this simple ventilation.'
     end
     existing=zone.equipment.select { |o| o.to_ZoneVentilationWindandStackOpenArea.is_initialized || o.to_ZoneVentilationDesignFlowRate.is_initialized }
     if existing.any? { |o| o.nameString != name || !o.to_ZoneVentilationWindandStackOpenArea.is_initialized }
-      raise 'This zone already has a ventilation object. Review that object before adding another airflow path.'
+      raise "Zone '#{zone.nameString}' already has a ventilation object that this measure did not create. Review or remove it before adding another airflow path."
     end
     fraction,threshold,delta,height,wind=%w[fraction threshold delta height wind_limit].map { |id| runner.getDoubleArgumentValue(id,args) }
     area=runner.getDoubleArgumentValue('clear_area_m2',args)
     out_min,out_max=%w[min_outdoor_c max_outdoor_c].map { |id| runner.getDoubleArgumentValue(id,args) }
-    raise 'Outdoor temperature limits must be between -100 and 100 C, with the minimum below the maximum.' unless out_min.finite? && out_max.finite? && out_min.between?(-100,100) && out_max.between?(-100,100) && out_min<out_max
+    raise "Control: Outdoor air at least (°C) must be a number from -100 to 100 (got #{out_min})." unless out_min.finite? && out_min.between?(-100,100)
+    raise "Control: Outdoor air at most (°C) must be a number from -100 to 100 (got #{out_max})." unless out_max.finite? && out_max.between?(-100,100)
+    raise "Control: Outdoor air at least (#{out_min} °C) must be below Outdoor air at most (#{out_max} °C)." unless out_min<out_max
     first,last=%w[vent_start_hour vent_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
-    raise 'Measured clear area must be between zero and the gross window area.' unless area.finite? && area>=0 && area<=window.grossArea+1e-8
-    raise 'Use a free area fraction above 0 and up to 1.' if area.zero? && !(fraction>0 && fraction<=1)
-    raise 'Ventilation needs distinct hours. Use 0..23 and 1..24.' unless first.between?(0,23) && last.between?(1,24) && first!=last
-    raise 'Check temperature, stack height and wind limits.' unless threshold.between?(-30,60) && delta>0 && delta<=30 && height>0 && height<=100 && wind>0 && wind<=40
+    raise "Opening: Measured clear area (m², 0 = use fraction) must be from 0 to the gross window area, #{window.grossArea.round(3)} m² (got #{area})." unless area.finite? && area>=0 && area<=window.grossArea+1e-8
+    raise "Opening: Free area fraction (0–1) must be above 0 and at most 1 when no measured area is given (got #{fraction})." if area.zero? && !(fraction>0 && fraction<=1)
+    raise "Hours: Daily start (0–23) must be from 0 to 23 (got #{first})." unless first.between?(0,23)
+    raise "Hours: Daily end (1–24) must be from 1 to 24 (got #{last})." unless last.between?(1,24)
+    raise "Hours: Daily start and end must differ (both are #{first})." unless first!=last
+    raise "Control: Open above greenhouse air (°C) must be from -30 to 60 (got #{threshold})." unless threshold.between?(-30,60)
+    raise "Control: Indoor warmer than outdoor by (°C) must be above 0 and at most 30 (got #{delta})." unless delta>0 && delta<=30
+    raise "Opening: Effective stack height (m) must be above 0 and at most 100 (got #{height})." unless height>0 && height<=100
+    raise "Control: Close above wind speed (m/s) must be above 0 and at most 40 (got #{wind})." unless wind>0 && wind<=40
     mode=runner.getStringArgumentValue('season_mode',args)
-    raise 'Season must be dates or all_year.' unless SEASON_MODES.include?(mode)
+    raise "Season: Mode must be dates or all_year (got '#{mode}')." unless SEASON_MODES.include?(mode)
     keep=runner.getBoolArgumentValue('keep_heat_for_room',args)
     need=runner.getDoubleArgumentValue('keep_heat_below_c',args)
-    raise 'Room heat need must be 10..30 C.' unless need.finite? && need.between?(10,30)
-    from,to=%w[start_date end_date].map do |id|
+    raise "Room guard: Room needs heat below (°C) must be from 10 to 30 (got #{need})." unless need.finite? && need.between?(10,30)
+    from,to=[['start_date','Season: Start (MM-DD)'],['end_date','Season: End (MM-DD)']].map do |id,label|
       str=runner.getStringArgumentValue(id,args)
       next if mode=='all_year'
-      raise 'Use a valid MM-DD for a non-leap year.' unless str.match?(/\A\d{2}-\d{2}\z/)
-      d=Date.strptime('2001-'+str,'%Y-%m-%d')
+      raise "#{label} must be MM-DD on a non-leap year, for example 06-01 (got '#{str}')." unless str.match?(/\A\d{2}-\d{2}\z/)
+      d=begin
+        Date.strptime('2001-'+str,'%Y-%m-%d')
+      rescue ArgumentError
+        raise "#{label} must be MM-DD on a non-leap year, for example 06-01 (got '#{str}')."
+      end
       OpenStudio::Date.new(OpenStudio::MonthOfYear.new(d.month),d.day)
     end
     opening=area.zero? ? window.grossArea*fraction : [area,window.grossArea].min
-    raise 'The selected window has no area.' unless opening>0
+    raise "Window '#{window.nameString}' has no usable opening area (#{opening.round(4)} m²). Check the window size and the Opening inputs." unless opening>0
     schedule=OpenStudio::Model::ScheduleRuleset.new(model)
     schedule.setName(name+' Season')
     day=OpenStudio::Time.new(0,24,0,0)
@@ -188,8 +202,8 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     ok=[v.setOpeningArea(opening),v.setOpeningAreaFractionSchedule(schedule),v.setEffectiveAngle(angle),
         v.setHeightDifference(height),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(delta),v.setMaximumWindSpeed(wind),
         v.setMinimumOutdoorTemperature(out_min),v.setMaximumOutdoorTemperature(out_max)]
-    raise 'Failed to set opening parameters.' if ok.include?(false)
-    raise 'Cannot attach ventilation to this zone.' if existing.empty? && !v.addToThermalZone(zone)
+    raise 'The ventilation object rejected one of the opening or control values. Check the Opening and Control inputs.' if ok.include?(false)
+    raise "Could not attach the ventilation object to zone '#{zone.nameString}'." if existing.empty? && !v.addToThermalZone(zone)
     remove_guard(model)
     v.resetMinimumIndoorTemperatureSchedule
     model.getScheduleConstants.select { |o| o.nameString == v.nameString + ' Minimum Indoor Temperature' }.each(&:remove)
@@ -197,9 +211,9 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
       room=exchange_room(model,zone)
       if room
         add_guard(model,v,zone,room,threshold,need)
-        runner.registerInfo("Vent guard: shut while #{room.nameString} is below #{need} C unless #{zone.nameString} is above #{GUARD_HARD_LIMIT_C} C.")
+        runner.registerInfo("Room guard: vent shut while #{room.nameString} is below #{need} C unless #{zone.nameString} is above #{GUARD_HARD_LIMIT_C} C.")
       else
-        runner.registerWarning('keep_heat_for_room is on but this zone has no Winter Exchange room, so the vent is not guarded.')
+        runner.registerWarning("Room guard: Keep shut while the room needs heat is on, but zone '#{zone.nameString}' has no Exchange room (add one with Thermal Mass and Shade first), so the vent is not guarded.")
       end
     end
     previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount==0 && previous.nameString.start_with?(name+' Season')

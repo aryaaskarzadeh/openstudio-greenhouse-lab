@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>1092badb-4e62-46b6-b65c-aee5ed22ff43</version_id>
-  <version_modified>2026-12-12T07:35:41Z</version_modified>
+  <version_id>c706ba3f-5b27-459f-a8b9-a7b27ab3b5db</version_id>
+  <version_modified>2026-12-12T09:41:55Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -13,8 +13,8 @@
   <arguments>
     <argument>
       <name>sunspace_zone</name>
-      <display_name>Sunspace thermal zone</display_name>
-      <description>Choose the greenhouse zone. Its spaces must have usable floor area.</description>
+      <display_name>Sunspace: Thermal zone</display_name>
+      <description>Thermal zone to modify, normally the greenhouse. It must contain a space with floor area. Required, no default.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>true</model_dependent>
@@ -27,8 +27,8 @@
     </argument>
     <argument>
       <name>mass_type</name>
-      <display_name>Thermal mass preset</display_name>
-      <description>Choose water, concrete, brick or stone. Select none to omit toolkit thermal mass.</description>
+      <display_name>Mass: Material</display_name>
+      <description>Thermal mass added to the zone: none, water, concrete, brick or stone. none adds no mass and removes mass this measure added earlier. Default water.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -57,9 +57,36 @@
       </choices>
     </argument>
     <argument>
+      <name>count</name>
+      <display_name>Mass: Number of units</display_name>
+      <description>Number of equivalent mass units, 1 to 100. Their combined footprint may cover at most 40 percent of the zone floor area. Default 4. Ignored when Mass: Material is none.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>4</default_value>
+    </argument>
+    <argument>
+      <name>liters_each</name>
+      <display_name>Mass: Volume per unit (L)</display_name>
+      <description>Volume of one unit in litres, 1 to 2000. Four 200 L units hold 800 L. Default 200. Ignored when Mass: Material is none.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>200</default_value>
+    </argument>
+    <argument>
+      <name>diameter_m</name>
+      <display_name>Mass: Unit diameter (m)</display_name>
+      <description>Equivalent cylinder diameter of one unit in metres, 0.1 to 3. With the volume it sets the height, which must be 0.1 to 2.5 m. Default 0.58. Ignored when Mass: Material is none.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.58</default_value>
+    </argument>
+    <argument>
       <name>water_mixing</name>
-      <display_name>Water mixing (water only)</display_name>
-      <description>Only for water. solid keeps still-water conductivity (0.6 W/mK, the original behaviour). mixed uses 6 W/mK to represent natural convection in a barrel, which buffers the daily swing faster.</description>
+      <display_name>Mass: Water mixing (water only)</display_name>
+      <description>Water only. solid treats the water as still (conductivity 0.6 W/m·K, the original behaviour). mixed uses 6 W/m·K to stand in for convection in a barrel, so the daily swing is buffered faster. Default solid.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -76,54 +103,9 @@
       </choices>
     </argument>
     <argument>
-      <name>count</name>
-      <display_name>Number of equivalent units</display_name>
-      <description>1 to 100 equivalent units. Combined footprint is limited to 40 percent of zone floor area.</description>
-      <type>Integer</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>4</default_value>
-    </argument>
-    <argument>
-      <name>liters_each</name>
-      <display_name>Volume per unit (liters)</display_name>
-      <description>Volume per unit in litres, 1 to 2000. Four 200 L units represent 800 L.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>200</default_value>
-    </argument>
-    <argument>
-      <name>diameter_m</name>
-      <display_name>Equivalent diameter (m)</display_name>
-      <description>Equivalent cylinder diameter, 0.1 to 3 m. Calculated height must be 0.1 to 2.5 m.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>0.58</default_value>
-    </argument>
-    <argument>
-      <name>solar_transmittance</name>
-      <display_name>Summer shade solar transmittance</display_name>
-      <description>Solar fraction passing through the shade, 0 to 1. Sum with reflectance must not exceed 1.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>0.1</default_value>
-    </argument>
-    <argument>
-      <name>solar_reflectance</name>
-      <display_name>Summer shade solar reflectance</display_name>
-      <description>Reflected solar fraction, 0 to 1. Use tested material data.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>0.5</default_value>
-    </argument>
-    <argument>
       <name>seasonal_shade</name>
-      <display_name>Add seasonal exterior shade</display_name>
-      <description>Schedule an exterior shade for fixed exterior windows, glass doors and skylights. Operable windows stay clear.</description>
+      <display_name>Shade: Add exterior shade</display_name>
+      <description>Adds a retractable exterior shade to the fixed exterior windows, glass doors and skylights of the zone. Operable windows stay uncovered. Default off; the other Shade and Automatic shade inputs are ignored while it is off.</description>
       <type>Boolean</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -138,66 +120,11 @@
           <display_name>false</display_name>
         </choice>
       </choices>
-    </argument>
-    <argument>
-      <name>replace_existing</name>
-      <display_name>Replace existing fixed-window shading controls</display_name>
-      <description>Off preserves unrelated controls. Enable only to replace existing controls on eligible glazing.</description>
-      <type>Boolean</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>false</default_value>
-      <choices>
-        <choice>
-          <value>true</value>
-          <display_name>true</display_name>
-        </choice>
-        <choice>
-          <value>false</value>
-          <display_name>false</display_name>
-        </choice>
-      </choices>
-    </argument>
-    <argument>
-      <name>summer_start</name>
-      <display_name>Shade start date (MM-DD)</display_name>
-      <description>First shade date, MM-DD. May be later than the end date for a cross-year season. Ignored when shade control is automatic (the shade then works all year).</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>03-23</default_value>
-    </argument>
-    <argument>
-      <name>summer_end</name>
-      <display_name>Shade end date (MM-DD)</display_name>
-      <description>Last shade date, MM-DD. Use non-leap dates. Ignored when shade control is automatic.</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>10-31</default_value>
-    </argument>
-    <argument>
-      <name>shade_start_hour</name>
-      <display_name>Shade from hour (0-23)</display_name>
-      <description>Local simulation hour from 0 to 23, inclusive. Example: 9. Ignored when shade control is automatic.</description>
-      <type>Integer</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>0</default_value>
-    </argument>
-    <argument>
-      <name>shade_end_hour</name>
-      <display_name>Shade until hour (1-24)</display_name>
-      <description>Local hour from 1 to 24, exclusive. Use 0 to 24 for all day. Different start and end required. Ignored when shade control is automatic.</description>
-      <type>Integer</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>24</default_value>
     </argument>
     <argument>
       <name>shade_control</name>
-      <display_name>Shade control</display_name>
-      <description>schedule (default) keeps the shade down on every hour of the season and hours set above. temperature lowers it only while the sunspace zone air is above the setpoint, and only inside that season and those hours. automatic works all year from the weather and the rooms: dates and hours are ignored, and the shade is down while the sunspace is above the setpoint and the adjoining room does not need the sun (see room_heat_need_c and shade_hard_limit_c).</description>
+      <display_name>Shade: Control mode</display_name>
+      <description>schedule (default) keeps the shade down in every hour of the season and daily hours. temperature lowers it only while the sunspace air is above the close setpoint, inside that season and those hours. automatic works all year from the weather and the room: season and daily hours are ignored, and the shade is down while the sunspace is above the setpoint and the adjoining room does not need the sun.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -218,9 +145,63 @@
       </choices>
     </argument>
     <argument>
+      <name>solar_transmittance</name>
+      <display_name>Shade: Solar transmittance (0–1)</display_name>
+      <description>Share of solar radiation the shade lets through, 0 to 1. Transmittance plus reflectance must not exceed 1. Default 0.1. Ignored when Shade: Add exterior shade is off.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.1</default_value>
+    </argument>
+    <argument>
+      <name>solar_reflectance</name>
+      <display_name>Shade: Solar reflectance (0–1)</display_name>
+      <description>Share of solar radiation the shade reflects, 0 to 1. Use tested material data. Default 0.5. Ignored when Shade: Add exterior shade is off.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.5</default_value>
+    </argument>
+    <argument>
+      <name>summer_start</name>
+      <display_name>Shade: Season start (MM-DD)</display_name>
+      <description>First shade day as MM-DD. It may be later than the end for a season that crosses New Year. Default 03-23. Ignored when Control mode is automatic or the shade is off.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>03-23</default_value>
+    </argument>
+    <argument>
+      <name>summer_end</name>
+      <display_name>Shade: Season end (MM-DD)</display_name>
+      <description>Last shade day as MM-DD. Use non-leap dates. Default 10-31. Ignored when Control mode is automatic or the shade is off.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>10-31</default_value>
+    </argument>
+    <argument>
+      <name>shade_start_hour</name>
+      <display_name>Shade: Daily start hour (0–23)</display_name>
+      <description>First hour of the day the shade may be down, 0 to 23, inclusive. Default 0. A start later than the end means overnight. Ignored when Control mode is automatic or the shade is off.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
+      <name>shade_end_hour</name>
+      <display_name>Shade: Daily end hour (1–24)</display_name>
+      <description>Hour the shade may no longer be down, 1 to 24, exclusive. Default 24 (all day). It must differ from the start hour. Ignored when Control mode is automatic or the shade is off.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>24</default_value>
+    </argument>
+    <argument>
       <name>shade_setpoint_c</name>
-      <display_name>Shade deploys above zone air temperature (C)</display_name>
-      <description>Used when shade control is temperature or automatic. The shade deploys while the sunspace zone air temperature is above this value, 15 to 45 C.</description>
+      <display_name>Shade: Close above sunspace air (°C)</display_name>
+      <description>Sunspace air temperature above which the shade comes down, 15 to 45 °C. Default 27. Used when Control mode is temperature or automatic, but the range is checked whenever the shade is added.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -228,8 +209,8 @@
     </argument>
     <argument>
       <name>room_heat_need_c</name>
-      <display_name>Automatic shade: room needs the sun below (C)</display_name>
-      <description>Only for automatic shade control, 10 to 30 C. While the adjoining room is below this temperature the sun heat is wanted and the shade stays up, unless the sunspace is above the hard limit. Default 22.</description>
+      <display_name>Automatic shade: Room wants sun below (°C)</display_name>
+      <description>Only for automatic control, 10 to 30 °C. While the adjoining room is below this temperature the sun heat is wanted and the shade stays up, unless the sunspace is above the hard limit. Default 22.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -237,8 +218,8 @@
     </argument>
     <argument>
       <name>shade_hard_limit_c</name>
-      <display_name>Automatic shade: always close above (C)</display_name>
-      <description>Only for automatic shade control, 20 to 50 C and above the shade setpoint. Above this sunspace temperature the shade closes anyway, to protect the plants. Default 32.</description>
+      <display_name>Automatic shade: Always close above (°C)</display_name>
+      <description>Only for automatic control, 20 to 50 °C and above the close setpoint. Above this sunspace temperature the shade closes anyway, to protect the plants. Default 32.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -246,8 +227,8 @@
     </argument>
     <argument>
       <name>shade_deadband_c</name>
-      <display_name>Automatic shade: deadband before reopening (C)</display_name>
-      <description>Only for automatic shade control, 0 to 5 C, default 1. Once closed, the shade reopens only when the sunspace falls below the setpoint minus this value, or the room falls below its heat need minus this value. It stops the shade from moving every few minutes.</description>
+      <display_name>Automatic shade: Reopen deadband (°C)</display_name>
+      <description>Only for automatic control, 0 to 5 °C. Once closed, the shade reopens only when the sunspace falls this far below the close setpoint, or the room falls this far below its heat need. Stops the shade moving every few minutes. Default 1.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -255,17 +236,36 @@
     </argument>
     <argument>
       <name>shade_min_minutes</name>
-      <display_name>Automatic shade: minimum minutes before reopening</display_name>
-      <description>Only for automatic shade control, 0 to 240 minutes, default 30. After the shade changes state it is not reopened until this many minutes have passed. Closing above the hard limit never waits.</description>
+      <display_name>Automatic shade: Minimum time between changes (min)</display_name>
+      <description>Only for automatic control, 0 to 240 minutes. After the shade changes state it is not reopened until this time has passed; closing above the hard limit never waits. Default 30.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>30</default_value>
     </argument>
     <argument>
+      <name>replace_existing</name>
+      <display_name>Shade: Replace existing shading controls</display_name>
+      <description>Off keeps unrelated shading controls and stops with an error if a window has one. On replaces the existing controls on the windows that get the shade. Default off. Ignored when Shade: Add exterior shade is off.</description>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
       <name>winter_exchange</name>
-      <display_name>Exchange air with the adjoining zone in winter</display_name>
-      <description>Off by default. On winter days, warm sunspace air flows to the adjoining zone through high openings and cooler room air returns through low openings. Modelled as two balanced ZoneMixing objects with a fixed flow.</description>
+      <display_name>Exchange: Add warm-air exchange with the room</display_name>
+      <description>Adds two balanced fixed-flow mixing objects: warm sunspace air moves to the adjoining room through high openings and cooler room air returns through low openings. Default off; the other Exchange inputs are ignored while it is off.</description>
       <type>Boolean</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -283,8 +283,8 @@
     </argument>
     <argument>
       <name>exchange_season</name>
-      <display_name>Exchange season</display_name>
-      <description>dates (default) uses the winter start and end dates. all_year ignores the dates: the exchange runs whenever the sunspace is warmer than the room by the set difference and the room is below the maximum. With all_year, set the maximum near the room heating need (for example 23 to 24 C) so the room is not heated in summer.</description>
+      <display_name>Exchange: Season mode</display_name>
+      <description>dates (default) uses the exchange season start and end. all_year ignores the dates, so set the room stop temperature near its heating need (23 to 24 °C) to avoid heating the room in summer. Ignored when the exchange is off.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -302,8 +302,8 @@
     </argument>
     <argument>
       <name>exchange_zone</name>
-      <display_name>Receiving zone (blank = automatic)</display_name>
-      <description>Name of the receiving thermal zone. Leave blank to use the conditioned zone that shares the most interior wall area with the sunspace.</description>
+      <display_name>Exchange: Receiving zone (blank = automatic)</display_name>
+      <description>Name of the thermal zone that receives the warm air. Blank (default) picks the conditioned zone sharing the most interior wall with the sunspace. Automatic shade also reads this room.</description>
       <type>String</type>
       <required>false</required>
       <model_dependent>false</model_dependent>
@@ -311,8 +311,8 @@
     </argument>
     <argument>
       <name>exchange_flow_m3s</name>
-      <display_name>Exchange air flow each way (m3/s)</display_name>
-      <description>Air volume moved each way, above 0 and up to 5 m3/s. Fixed value, not computed from opening size.</description>
+      <display_name>Exchange: Air flow each way (m³/s)</display_name>
+      <description>Air volume moved each way, above 0 and up to 5 m³/s. Fixed value, not computed from opening size. Default 0.15. Ignored when the exchange is off.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -320,8 +320,8 @@
     </argument>
     <argument>
       <name>exchange_delta_c</name>
-      <display_name>Exchange only when sunspace is warmer by (C)</display_name>
-      <description>Exchange only while the sunspace is at least this many degrees C warmer than the room, 0 to 10. A value of 0 exchanges whenever the room is below the maximum.</description>
+      <display_name>Exchange: Only when sunspace warmer by (°C)</display_name>
+      <description>Exchange only while the sunspace is at least this much warmer than the room, 0 to 10 °C. 0 exchanges whenever the room is below the stop temperature. Default 2. Ignored when the exchange is off.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -329,8 +329,8 @@
     </argument>
     <argument>
       <name>exchange_max_c</name>
-      <display_name>Stop sending warm air above room temperature (C)</display_name>
-      <description>Stop sending warm air when the room is at or above this temperature, 15 to 35 C.</description>
+      <display_name>Exchange: Stop when room reaches (°C)</display_name>
+      <description>Stop sending warm air when the room is at or above this temperature, 15 to 35 °C. Default 24. Ignored when the exchange is off.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -338,8 +338,8 @@
     </argument>
     <argument>
       <name>winter_start</name>
-      <display_name>Winter exchange start date (MM-DD)</display_name>
-      <description>First day of winter exchange, MM-DD. May be later than the end date for a cross-year season. Ignored when the exchange season is all_year.</description>
+      <display_name>Exchange: Season start (MM-DD)</display_name>
+      <description>First exchange day as MM-DD. It may be later than the end for a season that crosses New Year. Default 11-01. Ignored when Season mode is all_year or the exchange is off.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -347,8 +347,8 @@
     </argument>
     <argument>
       <name>winter_end</name>
-      <display_name>Winter exchange end date (MM-DD)</display_name>
-      <description>Last day of winter exchange, MM-DD. Use non-leap dates. The openings are closed outside this window. Ignored when the exchange season is all_year.</description>
+      <display_name>Exchange: Season end (MM-DD)</display_name>
+      <description>Last exchange day as MM-DD. Use non-leap dates. The openings are closed outside this season. Default 03-15. Ignored when Season mode is all_year or the exchange is off.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -387,13 +387,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>DEB62BD7</checksum>
+      <checksum>4749B002</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>F6CCA20E</checksum>
+      <checksum>5F418B55</checksum>
     </file>
   </files>
 </measure>
