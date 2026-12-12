@@ -33,7 +33,7 @@ class Workflow(unittest.TestCase):
     def test_pinned_python_hash_survives_windows_line_endings(self):
         # On windows-latest, `print` ends the line with CRLF, so the hash read by bash ends in a
         # carriage return and sha256sum rejects it (the first v0.7.0 run failed this way).
-        self.assertIn("want=\"${want%$'\r'}\"", WORKFLOW)
+        self.assertIn("want=\"${want%$'\\r'}\"", WORKFLOW)
         self.assertIn('[[ "$want" =~ ^[0-9a-f]{64}$ ]]', WORKFLOW)
 
     def test_every_action_is_pinned_to_a_commit(self):
