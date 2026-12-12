@@ -29,6 +29,42 @@ class OptimizedData(unittest.TestCase):
             self.assertGreater(len(o["objective"][lang]), 40)
         self.assertAlmostEqual(o["objective"]["constraint_kwh"], 3584.8, places=1)
 
+    def test_fully_automatic_profile(self):
+        o = self.opt
+        shade, vent, ex = o["parts"]["shade"], o["parts"]["vent"], o["parts"]["exchange"]
+        self.assertEqual(shade["control"], "automatic")
+        self.assertTrue(shade["year_round"])
+        self.assertLess(shade["setpoint_c"], shade["hard_limit_c"])
+        self.assertTrue(0 <= shade["deadband_c"] <= 5 and 0 <= shade["min_minutes"] <= 240)
+        for field in ("setpoint_c", "room_heat_need_c", "hard_limit_c"):
+            self.assertTrue(10 <= shade[field] <= 50, field)
+        self.assertEqual(vent["season_mode"], "all_year")
+        self.assertIn("keep_heat_for_room", vent)
+        self.assertEqual(ex["season"], "all_year")
+        for part in (shade, vent, ex):
+            self.assertEqual((part["start"], part["end"]), ("01-01", "12-31"))
+        self.assertEqual(o["settings"]["shade"]["shade_control"], "automatic")
+        self.assertEqual(o["settings"]["vent"]["season_mode"], "all_year")
+        self.assertEqual(o["settings"]["exchange"]["exchange_season"], "all_year")
+        self.assertTrue(o["method"]["automatic"])
+        self.assertEqual(o["choice"]["shade_ctl"], "automatic")
+
+    def test_alternatives_and_tradeoffs(self):
+        alt = self.opt["alternatives"]
+        self.assertEqual(set(alt), {"calendar", "automatic", "best"})
+        self.assertFalse(alt["calendar"]["automatic"])
+        self.assertTrue(alt["automatic"]["automatic"])
+        hours = lambda a: a["year"]["hot_h"] + a["year"]["cold_h"]
+        self.assertLessEqual(hours(alt["best"]), hours(alt["automatic"]))
+        self.assertLessEqual(hours(alt["automatic"]), hours(alt["best"]) * 1.02 + 1)
+        chosen = self.opt["scenarios"]["b1s1v1x1"]["year"]
+        self.assertEqual(alt["automatic"]["year"], chosen)
+        t = self.opt["tradeoffs"]
+        sc = self.opt["scenarios"]
+        self.assertAlmostEqual(t["shade_heating_kwh"], sc["b1s1v1x1"]["year"]["heat_kwh"] - sc["b1s0v1x1"]["year"]["heat_kwh"], places=1)
+        self.assertEqual(t["exchange_hot_h"], sc["b1s1v1x1"]["year"]["hot_h"] - sc["b1s1v1x0"]["year"]["hot_h"])
+        self.assertEqual(t["vent_cold_h"], sc["b1s1v1x1"]["year"]["cold_h"] - sc["b1s1v0x1"]["year"]["cold_h"])
+
     def test_sixteen_keys_finite(self):
         expected = {"b%ds%dv%dx%d" % c for c in itertools.product((0, 1), repeat=4)}
         self.assertEqual(set(self.opt["scenarios"]), expected)
@@ -70,7 +106,7 @@ class OptimizedData(unittest.TestCase):
         with open(ROOT / "tools/models/optimize-log.csv", newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), self.opt["method"]["unique_runs"])
-        self.assertLess(len(rows), 250)
+        self.assertLess(len(rows), 1200)
         self.assertEqual(len({r["hash"] for r in rows}), len(rows))
 
 

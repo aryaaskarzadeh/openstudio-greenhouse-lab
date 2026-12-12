@@ -3,13 +3,13 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>b590dc65-ae6f-4f60-8e4b-830e7dd0ae5f</version_id>
-  <version_modified>2026-12-11T21:57:53Z</version_modified>
+  <version_id>ec825528-49a1-464c-a944-2693f35a7790</version_id>
+  <version_modified>2026-12-12T07:00:26Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
   <description>Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors. Optional minimum and maximum outdoor temperatures stop cold drafts or hot-air intake.</description>
-  <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry.</modeler_description>
+  <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.</modeler_description>
   <arguments>
     <argument>
       <name>window</name>
@@ -91,7 +91,7 @@
     <argument>
       <name>start_date</name>
       <display_name>Start (MM-DD)</display_name>
-      <description>First permitted day, MM-DD. A season may span New Year.</description>
+      <description>First permitted day, MM-DD. A season may span New Year. Ignored when the season is all_year.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -100,7 +100,7 @@
     <argument>
       <name>end_date</name>
       <display_name>End (MM-DD)</display_name>
-      <description>Last permitted day, MM-DD. Use non-leap dates.</description>
+      <description>Last permitted day, MM-DD. Use non-leap dates. Ignored when the season is all_year.</description>
       <type>String</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -133,6 +133,53 @@
       <model_dependent>false</model_dependent>
       <default_value>24</default_value>
     </argument>
+    <argument>
+      <name>season_mode</name>
+      <display_name>Season</display_name>
+      <description>dates (default) opens the vent only between the start and end dates. all_year ignores the dates: the temperature limits, wind limit and hours decide every hour of the year.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>dates</default_value>
+      <choices>
+        <choice>
+          <value>dates</value>
+          <display_name>dates</display_name>
+        </choice>
+        <choice>
+          <value>all_year</value>
+          <display_name>all_year</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>keep_heat_for_room</name>
+      <display_name>Keep the vent shut while the room needs heat</display_name>
+      <description>Off by default. On, and with a Winter Exchange in the model, the vent stays shut while the room that receives the exchange air is below the room heat need, unless the greenhouse is above 32 C. Needs the Winter Exchange step to run first.</description>
+      <type>Boolean</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>false</default_value>
+      <choices>
+        <choice>
+          <value>true</value>
+          <display_name>true</display_name>
+        </choice>
+        <choice>
+          <value>false</value>
+          <display_name>false</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>keep_heat_below_c</name>
+      <display_name>Room needs heat below (C)</display_name>
+      <description>Used only with keep_heat_for_room, 10 to 30 C. The vent stays shut while the room is below this temperature. Default 22.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>22</default_value>
+    </argument>
   </arguments>
   <outputs />
   <provenances />
@@ -161,7 +208,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>5CC187DF</checksum>
+      <checksum>1198FB1C</checksum>
     </file>
   </files>
 </measure>

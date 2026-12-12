@@ -23,6 +23,7 @@
     ]
   },
   "objective": {
+    "hours_tie": 5,
     "en": "Fewest hours in the year when the Sunspace is outside the 5 to 35 C plant-safe range (hot hours plus cold hours), as long as the Studio's whole-year heating plus cooling does not exceed the As drawn model's. Ties go to more hours in the 10 to 30 C band (differences under 10 hours count as equal), then to lower Studio heating plus cooling.",
     "fa": "کمترین تعداد ساعت‌های سال که دمای گلخانه بیرون از بازهٔ ایمن گیاه، یعنی ۵ تا ۳۵ درجه، است (ساعت‌های گرم و سرد با هم)، به شرط آنکه گرمایش و سرمایش استودیو در کل سال از مدل «همان‌طور که کشیده شده» بیشتر نشود. اگر برابر بودند، ساعت‌های بیشتر در بازهٔ ۱۰ تا ۳۰ درجه (اختلاف کمتر از ۱۰ ساعت برابر حساب می‌شود) و بعد انرژی کمتر برنده است.",
     "constraint_kwh": 3584.8,
@@ -31,16 +32,25 @@
   "method": {
     "name": "coordinate descent",
     "rounds": 3,
-    "unique_runs": 119,
-    "weather_file": "rasht.epw"
+    "unique_runs": 883,
+    "weather_file": "rasht.epw",
+    "profile": "automatic",
+    "automatic": true
   },
   "choice": {
-    "shade_ctl": 24,
+    "shade_ctl": "automatic",
+    "shade_auto_set": 28.0,
+    "shade_need": 26.0,
+    "shade_hard": 32.0,
+    "shade_db": 2.0,
+    "shade_min": 60.0,
     "shade_season": "03-23..10-31",
     "shade_hours": "0-24",
     "shade_trans": 0.1,
     "barrels": 8,
+    "vent_mode": "all_year",
     "vent_season": "01-01..12-31",
+    "vent_keep": false,
     "vent_threshold": 28.0,
     "vent_area": 3.375,
     "vent_min_out": -100.0,
@@ -48,6 +58,7 @@
     "exch_flow": 0.5,
     "exch_delta": 1.0,
     "exch_max": 26.0,
+    "exch_mode": "all_year",
     "exch_season": "10-15..04-15"
   },
   "settings": {
@@ -61,12 +72,16 @@
     "shade": {
       "solar_transmittance": 0.1,
       "solar_reflectance": 0.5,
-      "summer_start": "03-23",
-      "summer_end": "10-31",
+      "summer_start": "01-01",
+      "summer_end": "12-31",
       "shade_start_hour": 0,
       "shade_end_hour": 24,
-      "shade_control": "temperature",
-      "shade_setpoint_c": 24.0
+      "shade_control": "automatic",
+      "shade_setpoint_c": 28.0,
+      "room_heat_need_c": 26.0,
+      "shade_hard_limit_c": 32.0,
+      "shade_deadband_c": 2.0,
+      "shade_min_minutes": 60.0
     },
     "vent": {
       "window": "East Vent",
@@ -81,14 +96,16 @@
       "start_date": "01-01",
       "end_date": "12-31",
       "vent_start_hour": 8,
-      "vent_end_hour": 20
+      "vent_end_hour": 20,
+      "season_mode": "all_year"
     },
     "exchange": {
       "exchange_flow_m3s": 0.5,
       "exchange_delta_c": 1.0,
       "exchange_max_c": 26.0,
-      "winter_start": "10-15",
-      "winter_end": "04-15"
+      "winter_start": "01-01",
+      "winter_end": "12-31",
+      "exchange_season": "all_year"
     }
   },
   "parts": {
@@ -103,14 +120,19 @@
       "glass_m2": 36.2,
       "transmittance": 0.1,
       "reflectance": 0.5,
-      "start": "03-23",
-      "end": "10-31",
+      "start": "01-01",
+      "end": "12-31",
       "hours": [
         0,
         24
       ],
-      "control": "temperature",
-      "setpoint_c": 24.0
+      "control": "automatic",
+      "setpoint_c": 28.0,
+      "room_heat_need_c": 26.0,
+      "hard_limit_c": 32.0,
+      "deadband_c": 2.0,
+      "min_minutes": 60.0,
+      "year_round": true
     },
     "vent": {
       "window": "East Vent",
@@ -126,14 +148,17 @@
         8,
         20
       ],
-      "min_outdoor_c": -100.0
+      "min_outdoor_c": -100.0,
+      "season_mode": "all_year",
+      "keep_heat_for_room": false
     },
     "exchange": {
       "flow_m3s": 0.5,
       "delta_c": 1.0,
       "max_c": 26.0,
-      "start": "10-15",
-      "end": "04-15"
+      "start": "01-01",
+      "end": "12-31",
+      "season": "all_year"
     }
   },
   "history": [
@@ -147,14 +172,14 @@
     },
     {
       "round": 1,
-      "label": "coordinate descent round 1",
+      "label": "previous calendar optimum (coordinate descent, Optimized profile before the automatic controls)",
       "hot_cold_h": 48,
-      "band_h": 8012,
-      "energy_kwh": 2884.2,
+      "band_h": 8029,
+      "energy_kwh": 2335.7,
       "changed": {
-        "shade_season": [
-          "03-23..10-31",
-          "02-15..11-15"
+        "shade_ctl": [
+          "schedule",
+          24
         ],
         "shade_hours": [
           "9-17",
@@ -170,7 +195,7 @@
         ],
         "vent_threshold": [
           26.0,
-          24.0
+          28.0
         ],
         "vent_area": [
           1.125,
@@ -196,66 +221,47 @@
     },
     {
       "round": 2,
-      "label": "coordinate descent round 2",
-      "hot_cold_h": 48,
-      "band_h": 8029,
-      "energy_kwh": 2335.7,
+      "label": "automatic coordinate descent round 1",
+      "hot_cold_h": 49,
+      "band_h": 8026,
+      "energy_kwh": 2236.5,
       "changed": {
-        "shade_ctl": [
-          "schedule",
-          24
-        ],
-        "shade_season": [
-          "02-15..11-15",
-          "03-23..10-31"
-        ],
-        "vent_threshold": [
-          24.0,
+        "shade_auto_set": [
+          26.0,
           28.0
+        ],
+        "shade_need": [
+          22.0,
+          26.0
+        ],
+        "shade_db": [
+          1.0,
+          2.0
+        ],
+        "shade_min": [
+          30.0,
+          60.0
         ]
       }
     },
     {
       "round": 3,
-      "label": "coordinate descent round 3",
-      "hot_cold_h": 48,
-      "band_h": 8029,
-      "energy_kwh": 2335.7,
+      "label": "automatic coordinate descent round 2",
+      "hot_cold_h": 49,
+      "band_h": 8026,
+      "energy_kwh": 2236.5,
       "changed": {}
     },
     {
       "round": 4,
-      "label": "local grid around the best point (24 points)",
-      "hot_cold_h": 48,
-      "band_h": 8029,
-      "energy_kwh": 2335.7,
+      "label": "automatic coordinate descent grid around the best point (48 points)",
+      "hot_cold_h": 49,
+      "band_h": 8026,
+      "energy_kwh": 2236.5,
       "changed": {}
     }
   ],
   "sensitivity": [
-    {
-      "param": "vent_season",
-      "label_en": "Vent season",
-      "label_fa": "فصل دریچهٔ تابستانی",
-      "best": "01-01..12-31",
-      "next_best": {
-        "value": "02-01..11-30",
-        "feasible": true,
-        "hot_cold_h": 142,
-        "band_h": -277,
-        "energy_kwh": 68.7,
-        "peak_c": 11.2
-      },
-      "worst": {
-        "value": "06-01..09-30",
-        "feasible": true,
-        "hot_cold_h": 459,
-        "band_h": -1066,
-        "energy_kwh": 200.2,
-        "peak_c": 18.3
-      },
-      "rank": 1
-    },
     {
       "param": "shade_trans",
       "label_en": "Shade solar transmittance",
@@ -266,41 +272,18 @@
         "feasible": true,
         "hot_cold_h": 8,
         "band_h": -137,
-        "energy_kwh": 38.1,
+        "energy_kwh": 75.5,
         "peak_c": 0.6
       },
       "worst": {
         "value": 0.3,
         "feasible": true,
         "hot_cold_h": 26,
-        "band_h": -305,
-        "energy_kwh": 81.8,
+        "band_h": -310,
+        "energy_kwh": 148.2,
         "peak_c": 1.1
       },
-      "rank": 2
-    },
-    {
-      "param": "shade_hours",
-      "label_en": "Shade hours",
-      "label_fa": "ساعت‌های سایه‌بان",
-      "best": "0-24",
-      "next_best": {
-        "value": "9-17",
-        "feasible": true,
-        "hot_cold_h": 4,
-        "band_h": -108,
-        "energy_kwh": 36.3,
-        "peak_c": 0.2
-      },
-      "worst": {
-        "value": "9-17",
-        "feasible": true,
-        "hot_cold_h": 4,
-        "band_h": -108,
-        "energy_kwh": 36.3,
-        "peak_c": 0.2
-      },
-      "rank": 3
+      "rank": 1
     },
     {
       "param": "vent_area",
@@ -310,43 +293,20 @@
       "next_best": {
         "value": 2.25,
         "feasible": true,
-        "hot_cold_h": 3,
+        "hot_cold_h": 4,
         "band_h": -49,
-        "energy_kwh": -12.6,
+        "energy_kwh": 20.2,
         "peak_c": 0.4
       },
       "worst": {
         "value": 1.125,
         "feasible": true,
         "hot_cold_h": 29,
-        "band_h": -170,
-        "energy_kwh": -26.0,
+        "band_h": -157,
+        "energy_kwh": 108.6,
         "peak_c": 1.1
       },
-      "rank": 4
-    },
-    {
-      "param": "vent_min_out",
-      "label_en": "Vent stays shut below outdoor (C)",
-      "label_fa": "دریچه زیر این دمای بیرون بسته می‌ماند (°C)",
-      "best": -100.0,
-      "next_best": {
-        "value": 5.0,
-        "feasible": true,
-        "hot_cold_h": 3,
-        "band_h": -5,
-        "energy_kwh": -3.0,
-        "peak_c": 1.0
-      },
-      "worst": {
-        "value": 10.0,
-        "feasible": true,
-        "hot_cold_h": 23,
-        "band_h": -69,
-        "energy_kwh": -13.0,
-        "peak_c": 4.5
-      },
-      "rank": 5
+      "rank": 2
     },
     {
       "param": "barrels",
@@ -356,66 +316,43 @@
       "next_best": {
         "value": 6,
         "feasible": true,
-        "hot_cold_h": 2,
-        "band_h": -8,
-        "energy_kwh": 32.4,
+        "hot_cold_h": 1,
+        "band_h": -7,
+        "energy_kwh": 40.4,
         "peak_c": 0.1
       },
       "worst": {
         "value": 0,
         "feasible": true,
         "hot_cold_h": 8,
-        "band_h": -72,
-        "energy_kwh": 137.6,
+        "band_h": -80,
+        "energy_kwh": 157.4,
         "peak_c": 0.3
       },
-      "rank": 6
+      "rank": 3
     },
     {
-      "param": "shade_season",
-      "label_en": "Shade season",
-      "label_fa": "فصل سایه‌بان",
-      "best": "03-23..10-31",
+      "param": "shade_auto_set",
+      "label_en": "Automatic shade closes above sunspace (C)",
+      "label_fa": "سایه‌بان خودکار بالای این دمای گلخانه پایین می‌آید (°C)",
+      "best": 28.0,
       "next_best": {
-        "value": "02-15..11-15",
+        "value": 26.0,
         "feasible": true,
-        "hot_cold_h": 0,
-        "band_h": -2,
-        "energy_kwh": 167.9,
+        "hot_cold_h": -1,
+        "band_h": 0,
+        "energy_kwh": 130.6,
         "peak_c": 0.0
       },
       "worst": {
-        "value": "05-01..09-30",
+        "value": 30.0,
         "feasible": true,
-        "hot_cold_h": 3,
-        "band_h": -27,
-        "energy_kwh": -126.6,
-        "peak_c": 1.1
-      },
-      "rank": 7
-    },
-    {
-      "param": "exch_on",
-      "label_en": "Winter exchange on",
-      "label_fa": "تبادل هوای زمستانی روشن",
-      "best": true,
-      "next_best": {
-        "value": false,
-        "feasible": true,
-        "hot_cold_h": 0,
-        "band_h": 1,
-        "energy_kwh": 499.0,
+        "hot_cold_h": 1,
+        "band_h": -104,
+        "energy_kwh": 60.5,
         "peak_c": 0.0
       },
-      "worst": {
-        "value": false,
-        "feasible": true,
-        "hot_cold_h": 0,
-        "band_h": 1,
-        "energy_kwh": 499.0,
-        "peak_c": 0.0
-      },
-      "rank": 8
+      "rank": 4
     },
     {
       "param": "vent_threshold",
@@ -426,19 +363,88 @@
         "value": 26.0,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": -1,
-        "energy_kwh": 84.7,
+        "band_h": -9,
+        "energy_kwh": 100.6,
         "peak_c": 0.0
       },
       "worst": {
         "value": 24.0,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": -1,
-        "energy_kwh": 167.1,
+        "band_h": -14,
+        "energy_kwh": 243.4,
         "peak_c": 0.0
       },
-      "rank": 9
+      "rank": 5
+    },
+    {
+      "param": "exch_on",
+      "label_en": "Winter exchange on",
+      "label_fa": "تبادل هوای زمستانی روشن",
+      "best": true,
+      "next_best": {
+        "value": false,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -5,
+        "energy_kwh": 509.9,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": false,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -5,
+        "energy_kwh": 509.9,
+        "peak_c": 0.0
+      },
+      "rank": 6
+    },
+    {
+      "param": "exch_mode",
+      "label_en": "Exchange season mode (dates or all year)",
+      "label_fa": "نوع فصل تبادل (تاریخ یا تمام سال)",
+      "best": "all_year",
+      "next_best": {
+        "value": "dates",
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -5,
+        "energy_kwh": 13.3,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": "dates",
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -5,
+        "energy_kwh": 13.3,
+        "peak_c": 0.0
+      },
+      "rank": 7
+    },
+    {
+      "param": "shade_db",
+      "label_en": "Automatic shade deadband (C)",
+      "label_fa": "نوار مرده سایه‌بان خودکار (°C)",
+      "best": 2.0,
+      "next_best": {
+        "value": 1.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -3,
+        "energy_kwh": -5.7,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": 0.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -8,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "rank": 8
     },
     {
       "param": "exch_max",
@@ -446,22 +452,68 @@
       "label_fa": "توقف تبادل بالای دمای اتاق (°C)",
       "best": 26.0,
       "next_best": {
-        "value": 24.0,
+        "value": 25.0,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": 1,
-        "energy_kwh": 65.0,
+        "band_h": -3,
+        "energy_kwh": -0.1,
         "peak_c": 0.0
       },
       "worst": {
         "value": 22.0,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": 1,
-        "energy_kwh": 148.8,
+        "band_h": -3,
+        "energy_kwh": 124.1,
         "peak_c": 0.0
       },
+      "rank": 9
+    },
+    {
+      "param": "shade_ctl",
+      "label_en": "Shade control (schedule, setpoint in C, or automatic)",
+      "label_fa": "کنترل سایه‌بان (برنامه، دمای تنظیم به سانتی‌گراد، یا خودکار)",
+      "best": "automatic",
+      "next_best": {
+        "value": 26,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 2,
+        "energy_kwh": 35.1,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": 32,
+        "feasible": true,
+        "hot_cold_h": 7,
+        "band_h": -554,
+        "energy_kwh": 203.0,
+        "peak_c": 0.1
+      },
       "rank": 10
+    },
+    {
+      "param": "vent_min_out",
+      "label_en": "Vent stays shut below outdoor (C)",
+      "label_fa": "دریچه زیر این دمای بیرون بسته می‌ماند (°C)",
+      "best": -100.0,
+      "next_best": {
+        "value": 5.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -2,
+        "energy_kwh": 3.6,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": 10.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -11,
+        "energy_kwh": 65.1,
+        "peak_c": 0.0
+      },
+      "rank": 11
     },
     {
       "param": "exch_flow",
@@ -472,19 +524,19 @@
         "value": 0.3,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": 1,
-        "energy_kwh": 34.1,
+        "band_h": -1,
+        "energy_kwh": 28.4,
         "peak_c": 0.0
       },
       "worst": {
         "value": 0.1,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": 0,
-        "energy_kwh": 187.9,
+        "band_h": -1,
+        "energy_kwh": 184.7,
         "peak_c": 0.0
       },
-      "rank": 11
+      "rank": 12
     },
     {
       "param": "exch_delta",
@@ -496,66 +548,328 @@
         "feasible": true,
         "hot_cold_h": 0,
         "band_h": 0,
-        "energy_kwh": 97.1,
+        "energy_kwh": 95.3,
         "peak_c": 0.0
       },
       "worst": {
         "value": 3.0,
         "feasible": true,
         "hot_cold_h": 0,
-        "band_h": 0,
-        "energy_kwh": 186.8,
-        "peak_c": 0.0
-      },
-      "rank": 12
-    },
-    {
-      "param": "exch_season",
-      "label_en": "Exchange season",
-      "label_fa": "فصل تبادل هوا",
-      "best": "10-15..04-15",
-      "next_best": {
-        "value": "11-01..03-15",
-        "feasible": true,
-        "hot_cold_h": 0,
-        "band_h": 0,
-        "energy_kwh": 74.7,
-        "peak_c": 0.0
-      },
-      "worst": {
-        "value": "11-01..03-15",
-        "feasible": true,
-        "hot_cold_h": 0,
-        "band_h": 0,
-        "energy_kwh": 74.7,
+        "band_h": -1,
+        "energy_kwh": 188.4,
         "peak_c": 0.0
       },
       "rank": 13
     },
     {
-      "param": "shade_ctl",
-      "label_en": "Shade control (schedule, or setpoint in C)",
-      "label_fa": "کنترل سایه‌بان (برنامه، یا نقطهٔ تنظیم به سانتی‌گراد)",
-      "best": 24,
+      "param": "shade_need",
+      "label_en": "Room needs the sun below (C)",
+      "label_fa": "اتاق زیر این دما به گرمای آفتاب نیاز دارد (°C)",
+      "best": 26.0,
       "next_best": {
-        "value": "schedule",
+        "value": 20.0,
         "feasible": true,
         "hot_cold_h": 0,
         "band_h": 0,
-        "energy_kwh": 68.5,
+        "energy_kwh": 11.1,
         "peak_c": 0.0
       },
       "worst": {
-        "value": 32,
+        "value": 25.0,
         "feasible": true,
-        "hot_cold_h": 8,
-        "band_h": -547,
-        "energy_kwh": 66.1,
-        "peak_c": 0.1
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 11.1,
+        "peak_c": 0.0
       },
       "rank": 14
+    },
+    {
+      "param": "shade_min",
+      "label_en": "Automatic shade minimum minutes before reopening",
+      "label_fa": "حداقل دقیقه تا باز شدن دوباره سایه‌بان خودکار",
+      "best": 60.0,
+      "next_best": {
+        "value": 30.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 2.0,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": 0.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": -1,
+        "energy_kwh": -0.8,
+        "peak_c": 0.0
+      },
+      "rank": 15
+    },
+    {
+      "param": "shade_hard",
+      "label_en": "Automatic shade always closes above (C)",
+      "label_fa": "سایه‌بان خودکار بالای این دما همیشه بسته می‌شود (°C)",
+      "best": 32.0,
+      "next_best": {
+        "value": 30.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": 34.0,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "rank": 16
+    },
+    {
+      "param": "vent_mode",
+      "label_en": "Vent season mode (dates or all year)",
+      "label_fa": "نوع فصل دریچه (تاریخ یا تمام سال)",
+      "best": "all_year",
+      "next_best": {
+        "value": "dates",
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": "dates",
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "rank": 17
+    },
+    {
+      "param": "vent_keep",
+      "label_en": "Vent stays shut while the room needs heat",
+      "label_fa": "دریچه تا وقتی اتاق به گرما نیاز دارد بسته می‌ماند",
+      "best": false,
+      "next_best": {
+        "value": true,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "worst": {
+        "value": true,
+        "feasible": true,
+        "hot_cold_h": 0,
+        "band_h": 0,
+        "energy_kwh": 0.0,
+        "peak_c": 0.0
+      },
+      "rank": 18
     }
   ],
+  "tradeoffs": {
+    "shade_heating_kwh": 60.1,
+    "shade_studio_energy_kwh": -375.8,
+    "exchange_hot_h": 0,
+    "exchange_cold_h": 0,
+    "vent_cold_h": 0,
+    "vent_heating_kwh": -383.0
+  },
+  "alternatives": {
+    "calendar": {
+      "choice": {
+        "shade_ctl": 24,
+        "shade_auto_set": 26.0,
+        "shade_need": 22.0,
+        "shade_hard": 32.0,
+        "shade_db": 1.0,
+        "shade_min": 30.0,
+        "shade_season": "03-23..10-31",
+        "shade_hours": "0-24",
+        "shade_trans": 0.1,
+        "barrels": 8,
+        "vent_mode": "dates",
+        "vent_season": "01-01..12-31",
+        "vent_keep": false,
+        "vent_threshold": 28.0,
+        "vent_area": 3.375,
+        "vent_min_out": -100.0,
+        "exch_on": true,
+        "exch_flow": 0.5,
+        "exch_delta": 1.0,
+        "exch_max": 26.0,
+        "exch_mode": "dates",
+        "exch_season": "10-15..04-15"
+      },
+      "automatic": false,
+      "year": {
+        "hot_h": 39,
+        "cold_h": 9,
+        "band_h": 8029,
+        "peak_c": 36.7,
+        "min_c": 1.6,
+        "mean_c": 23.2,
+        "heat_kwh": 1900.8,
+        "cool_kwh": 434.9,
+        "exchange_h": 1840
+      },
+      "winter": {
+        "hot_h": 0,
+        "cold_h": 9,
+        "band_h": 2053,
+        "peak_c": 30.2,
+        "min_c": 1.6,
+        "mean_c": 19.2,
+        "heat_kwh": 1150.7,
+        "cool_kwh": 0.3,
+        "exchange_h": 832
+      },
+      "summer": {
+        "hot_h": 37,
+        "cold_h": 0,
+        "band_h": 1696,
+        "peak_c": 36.7,
+        "min_c": 20.4,
+        "mean_c": 28.0,
+        "heat_kwh": 0.7,
+        "cool_kwh": 374.1,
+        "exchange_h": 0
+      },
+      "peak_at": "08-04 15:00"
+    },
+    "automatic": {
+      "choice": {
+        "shade_ctl": "automatic",
+        "shade_auto_set": 28.0,
+        "shade_need": 26.0,
+        "shade_hard": 32.0,
+        "shade_db": 2.0,
+        "shade_min": 60.0,
+        "shade_season": "03-23..10-31",
+        "shade_hours": "0-24",
+        "shade_trans": 0.1,
+        "barrels": 8,
+        "vent_mode": "all_year",
+        "vent_season": "01-01..12-31",
+        "vent_keep": false,
+        "vent_threshold": 28.0,
+        "vent_area": 3.375,
+        "vent_min_out": -100.0,
+        "exch_on": true,
+        "exch_flow": 0.5,
+        "exch_delta": 1.0,
+        "exch_max": 26.0,
+        "exch_mode": "all_year",
+        "exch_season": "10-15..04-15"
+      },
+      "automatic": true,
+      "year": {
+        "hot_h": 40,
+        "cold_h": 9,
+        "band_h": 8026,
+        "peak_c": 36.7,
+        "min_c": 1.6,
+        "mean_c": 23.6,
+        "heat_kwh": 1769.7,
+        "cool_kwh": 466.8,
+        "exchange_h": 3550
+      },
+      "winter": {
+        "hot_h": 0,
+        "cold_h": 9,
+        "band_h": 2054,
+        "peak_c": 29.2,
+        "min_c": 1.6,
+        "mean_c": 19.0,
+        "heat_kwh": 1169.1,
+        "cool_kwh": 0.1,
+        "exchange_h": 807
+      },
+      "summer": {
+        "hot_h": 37,
+        "cold_h": 0,
+        "band_h": 1690,
+        "peak_c": 36.7,
+        "min_c": 20.4,
+        "mean_c": 28.2,
+        "heat_kwh": 0.0,
+        "cool_kwh": 389.7,
+        "exchange_h": 544
+      },
+      "peak_at": "08-04 15:00"
+    },
+    "best": {
+      "choice": {
+        "shade_ctl": "automatic",
+        "shade_auto_set": 28.0,
+        "shade_need": 26.0,
+        "shade_hard": 32.0,
+        "shade_db": 2.0,
+        "shade_min": 60.0,
+        "shade_season": "03-23..10-31",
+        "shade_hours": "0-24",
+        "shade_trans": 0.1,
+        "barrels": 8,
+        "vent_mode": "all_year",
+        "vent_season": "01-01..12-31",
+        "vent_keep": false,
+        "vent_threshold": 28.0,
+        "vent_area": 3.375,
+        "vent_min_out": -100.0,
+        "exch_on": true,
+        "exch_flow": 0.5,
+        "exch_delta": 1.0,
+        "exch_max": 26.0,
+        "exch_mode": "all_year",
+        "exch_season": "10-15..04-15"
+      },
+      "automatic": true,
+      "year": {
+        "hot_h": 40,
+        "cold_h": 9,
+        "band_h": 8026,
+        "peak_c": 36.7,
+        "min_c": 1.6,
+        "mean_c": 23.6,
+        "heat_kwh": 1769.7,
+        "cool_kwh": 466.8,
+        "exchange_h": 3550
+      },
+      "winter": {
+        "hot_h": 0,
+        "cold_h": 9,
+        "band_h": 2054,
+        "peak_c": 29.2,
+        "min_c": 1.6,
+        "mean_c": 19.0,
+        "heat_kwh": 1169.1,
+        "cool_kwh": 0.1,
+        "exchange_h": 807
+      },
+      "summer": {
+        "hot_h": 37,
+        "cold_h": 0,
+        "band_h": 1690,
+        "peak_c": 36.7,
+        "min_c": 20.4,
+        "mean_c": 28.2,
+        "heat_kwh": 0.0,
+        "cool_kwh": 389.7,
+        "exchange_h": 544
+      },
+      "peak_at": "08-04 15:00"
+    }
+  },
   "reference": {
     "b0s0v0x0": {
       "year": {
@@ -671,16 +985,16 @@
     "b0s0v0x1": "08-16 15:00",
     "b0s0v1x0": "08-04 15:00",
     "b0s0v1x1": "08-04 15:00",
-    "b0s1v0x0": "03-18 15:00",
-    "b0s1v0x1": "03-18 15:00",
+    "b0s1v0x0": "08-16 15:00",
+    "b0s1v0x1": "08-16 15:00",
     "b0s1v1x0": "08-04 15:00",
     "b0s1v1x1": "08-04 15:00",
     "b1s0v0x0": "08-16 15:00",
     "b1s0v0x1": "08-16 15:00",
     "b1s0v1x0": "08-04 15:00",
     "b1s0v1x1": "08-04 15:00",
-    "b1s1v0x0": "03-18 15:00",
-    "b1s1v0x1": "03-18 15:00",
+    "b1s1v0x0": "08-16 15:00",
+    "b1s1v0x1": "08-16 15:00",
     "b1s1v1x0": "08-04 15:00",
     "b1s1v1x1": "08-04 15:00"
   },
@@ -722,15 +1036,15 @@
     },
     "b0s0v0x1": {
       "year": {
-        "hot_h": 3011,
+        "hot_h": 3016,
         "cold_h": 12,
-        "band_h": 4276,
+        "band_h": 4264,
         "peak_c": 67.0,
         "min_c": -0.4,
         "mean_c": 31.0,
-        "heat_kwh": 1545.3,
-        "cool_kwh": 2269.5,
-        "exchange_h": 2019
+        "heat_kwh": 1531.0,
+        "cool_kwh": 2402.5,
+        "exchange_h": 3255
       },
       "winter": {
         "hot_h": 316,
@@ -744,15 +1058,15 @@
         "exchange_h": 894
       },
       "summer": {
-        "hot_h": 1314,
+        "hot_h": 1315,
         "cold_h": 0,
-        "band_h": 374,
+        "band_h": 371,
         "peak_c": 67.0,
         "min_c": 21.2,
         "mean_c": 40.1,
         "heat_kwh": 0.0,
-        "cool_kwh": 1098.3,
-        "exchange_h": 0
+        "cool_kwh": 1119.6,
+        "exchange_h": 330
       }
     },
     "b0s0v1x0": {
@@ -792,15 +1106,15 @@
     },
     "b0s0v1x1": {
       "year": {
-        "hot_h": 206,
+        "hot_h": 207,
         "cold_h": 13,
         "band_h": 7185,
         "peak_c": 40.1,
         "min_c": -0.4,
         "mean_c": 23.9,
-        "heat_kwh": 1888.8,
-        "cool_kwh": 861.2,
-        "exchange_h": 1854
+        "heat_kwh": 1866.4,
+        "cool_kwh": 900.9,
+        "exchange_h": 3273
       },
       "winter": {
         "hot_h": 0,
@@ -814,155 +1128,155 @@
         "exchange_h": 779
       },
       "summer": {
-        "hot_h": 187,
+        "hot_h": 188,
         "cold_h": 0,
-        "band_h": 1127,
+        "band_h": 1126,
         "peak_c": 40.1,
-        "min_c": 20.9,
-        "mean_c": 30.0,
-        "heat_kwh": 0.1,
-        "cool_kwh": 674.3,
-        "exchange_h": 0
+        "min_c": 21.0,
+        "mean_c": 30.1,
+        "heat_kwh": 0.0,
+        "cool_kwh": 690.9,
+        "exchange_h": 469
       }
     },
     "b0s1v0x0": {
       "year": {
-        "hot_h": 1291,
-        "cold_h": 12,
-        "band_h": 6133,
-        "peak_c": 60.3,
+        "hot_h": 872,
+        "cold_h": 13,
+        "band_h": 6113,
+        "peak_c": 44.4,
         "min_c": -0.4,
-        "mean_c": 25.3,
-        "heat_kwh": 2253.8,
-        "cool_kwh": 578.8,
+        "mean_c": 24.3,
+        "heat_kwh": 2510.0,
+        "cool_kwh": 588.0,
         "exchange_h": 0
       },
       "winter": {
-        "hot_h": 309,
-        "cold_h": 12,
-        "band_h": 1519,
-        "peak_c": 58.2,
+        "hot_h": 11,
+        "cold_h": 13,
+        "band_h": 1670,
+        "peak_c": 37.7,
         "min_c": -0.4,
-        "mean_c": 22.0,
-        "heat_kwh": 1334.6,
-        "cool_kwh": 3.7,
+        "mean_c": 18.3,
+        "heat_kwh": 1530.0,
+        "cool_kwh": 0.0,
         "exchange_h": 0
       },
       "summer": {
-        "hot_h": 550,
+        "hot_h": 565,
         "cold_h": 0,
-        "band_h": 1215,
+        "band_h": 1163,
         "peak_c": 44.4,
-        "min_c": 19.2,
-        "mean_c": 30.4,
-        "heat_kwh": 1.0,
-        "cool_kwh": 473.8,
+        "min_c": 19.5,
+        "mean_c": 30.7,
+        "heat_kwh": 0.0,
+        "cool_kwh": 482.1,
         "exchange_h": 0
       }
     },
     "b0s1v0x1": {
       "year": {
-        "hot_h": 1304,
-        "cold_h": 12,
-        "band_h": 6131,
-        "peak_c": 60.4,
+        "hot_h": 824,
+        "cold_h": 14,
+        "band_h": 6538,
+        "peak_c": 44.4,
         "min_c": -0.4,
-        "mean_c": 25.4,
-        "heat_kwh": 1774.3,
-        "cool_kwh": 1182.6,
-        "exchange_h": 1854
+        "mean_c": 23.6,
+        "heat_kwh": 2257.0,
+        "cool_kwh": 674.0,
+        "exchange_h": 2409
       },
       "winter": {
-        "hot_h": 316,
-        "cold_h": 12,
-        "band_h": 1517,
-        "peak_c": 58.4,
+        "hot_h": 6,
+        "cold_h": 14,
+        "band_h": 1801,
+        "peak_c": 37.2,
         "min_c": -0.4,
-        "mean_c": 22.2,
-        "heat_kwh": 1046.1,
-        "cool_kwh": 376.1,
-        "exchange_h": 894
+        "mean_c": 17.3,
+        "heat_kwh": 1390.4,
+        "cool_kwh": 16.8,
+        "exchange_h": 594
       },
       "summer": {
-        "hot_h": 550,
+        "hot_h": 559,
         "cold_h": 0,
-        "band_h": 1215,
+        "band_h": 1194,
         "peak_c": 44.4,
-        "min_c": 19.2,
-        "mean_c": 30.4,
-        "heat_kwh": 1.0,
-        "cool_kwh": 473.8,
-        "exchange_h": 0
+        "min_c": 19.3,
+        "mean_c": 30.6,
+        "heat_kwh": 0.0,
+        "cool_kwh": 485.9,
+        "exchange_h": 354
       }
     },
     "b0s1v1x0": {
       "year": {
-        "hot_h": 43,
+        "hot_h": 44,
         "cold_h": 13,
-        "band_h": 7954,
+        "band_h": 7939,
         "peak_c": 37.0,
         "min_c": -0.4,
-        "mean_c": 22.3,
-        "heat_kwh": 2483.4,
-        "cool_kwh": 442.7,
+        "mean_c": 22.8,
+        "heat_kwh": 2386.6,
+        "cool_kwh": 462.2,
         "exchange_h": 0
       },
       "winter": {
         "hot_h": 0,
         "cold_h": 13,
-        "band_h": 1970,
-        "peak_c": 30.3,
+        "band_h": 1972,
+        "peak_c": 30.2,
         "min_c": -0.4,
         "mean_c": 17.9,
-        "heat_kwh": 1478.6,
-        "cool_kwh": 0.1,
+        "heat_kwh": 1480.7,
+        "cool_kwh": 0.0,
         "exchange_h": 0
       },
       "summer": {
-        "hot_h": 40,
+        "hot_h": 41,
         "cold_h": 0,
-        "band_h": 1722,
+        "band_h": 1706,
         "peak_c": 37.0,
-        "min_c": 18.5,
-        "mean_c": 27.5,
-        "heat_kwh": 1.0,
-        "cool_kwh": 379.0,
+        "min_c": 18.8,
+        "mean_c": 27.7,
+        "heat_kwh": 0.1,
+        "cool_kwh": 387.3,
         "exchange_h": 0
       }
     },
     "b0s1v1x1": {
       "year": {
-        "hot_h": 43,
+        "hot_h": 44,
         "cold_h": 13,
-        "band_h": 7957,
+        "band_h": 7946,
         "peak_c": 37.0,
         "min_c": -0.4,
-        "mean_c": 22.5,
-        "heat_kwh": 2029.4,
-        "cool_kwh": 443.9,
-        "exchange_h": 1712
+        "mean_c": 22.8,
+        "heat_kwh": 1929.2,
+        "cool_kwh": 464.7,
+        "exchange_h": 2766
       },
       "winter": {
         "hot_h": 0,
         "cold_h": 13,
-        "band_h": 1973,
-        "peak_c": 30.3,
+        "band_h": 1975,
+        "peak_c": 29.3,
         "min_c": -0.4,
-        "mean_c": 18.2,
-        "heat_kwh": 1214.7,
-        "cool_kwh": 0.4,
-        "exchange_h": 779
+        "mean_c": 18.0,
+        "heat_kwh": 1229.0,
+        "cool_kwh": 0.0,
+        "exchange_h": 766
       },
       "summer": {
-        "hot_h": 40,
+        "hot_h": 41,
         "cold_h": 0,
-        "band_h": 1722,
+        "band_h": 1707,
         "peak_c": 37.0,
-        "min_c": 18.5,
-        "mean_c": 27.5,
-        "heat_kwh": 1.0,
-        "cool_kwh": 379.0,
-        "exchange_h": 0
+        "min_c": 18.6,
+        "mean_c": 27.6,
+        "heat_kwh": 0.0,
+        "cool_kwh": 388.2,
+        "exchange_h": 245
       }
     },
     "b1s0v0x0": {
@@ -1002,15 +1316,15 @@
     },
     "b1s0v0x1": {
       "year": {
-        "hot_h": 3273,
+        "hot_h": 3282,
         "cold_h": 9,
-        "band_h": 3982,
+        "band_h": 3959,
         "peak_c": 63.3,
         "min_c": 1.7,
-        "mean_c": 31.6,
-        "heat_kwh": 1377.4,
-        "cool_kwh": 2090.1,
-        "exchange_h": 2348
+        "mean_c": 31.7,
+        "heat_kwh": 1362.6,
+        "cool_kwh": 2270.9,
+        "exchange_h": 3673
       },
       "winter": {
         "hot_h": 242,
@@ -1024,15 +1338,15 @@
         "exchange_h": 989
       },
       "summer": {
-        "hot_h": 1588,
+        "hot_h": 1589,
         "cold_h": 0,
-        "band_h": 195,
+        "band_h": 186,
         "peak_c": 63.3,
-        "min_c": 22.7,
+        "min_c": 22.8,
         "mean_c": 40.8,
         "heat_kwh": 0.0,
-        "cool_kwh": 1088.5,
-        "exchange_h": 0
+        "cool_kwh": 1119.0,
+        "exchange_h": 309
       }
     },
     "b1s0v1x0": {
@@ -1074,13 +1388,13 @@
       "year": {
         "hot_h": 255,
         "cold_h": 9,
-        "band_h": 6981,
+        "band_h": 6976,
         "peak_c": 39.9,
         "min_c": 1.6,
         "mean_c": 24.8,
-        "heat_kwh": 1734.3,
-        "cool_kwh": 839.1,
-        "exchange_h": 2076
+        "heat_kwh": 1709.6,
+        "cool_kwh": 902.7,
+        "exchange_h": 3830
       },
       "winter": {
         "hot_h": 0,
@@ -1096,153 +1410,153 @@
       "summer": {
         "hot_h": 238,
         "cold_h": 0,
-        "band_h": 890,
+        "band_h": 887,
         "peak_c": 39.9,
-        "min_c": 22.1,
-        "mean_c": 30.8,
+        "min_c": 22.3,
+        "mean_c": 30.9,
         "heat_kwh": 0.0,
-        "cool_kwh": 663.4,
-        "exchange_h": 0
+        "cool_kwh": 689.2,
+        "exchange_h": 524
       }
     },
     "b1s1v0x0": {
       "year": {
-        "hot_h": 1020,
+        "hot_h": 683,
         "cold_h": 9,
-        "band_h": 6299,
-        "peak_c": 54.7,
-        "min_c": 1.7,
-        "mean_c": 25.7,
-        "heat_kwh": 2185.8,
-        "cool_kwh": 545.2,
+        "band_h": 6216,
+        "peak_c": 42.4,
+        "min_c": 1.6,
+        "mean_c": 25.0,
+        "heat_kwh": 2374.2,
+        "cool_kwh": 560.7,
         "exchange_h": 0
       },
       "winter": {
-        "hot_h": 233,
+        "hot_h": 4,
         "cold_h": 9,
-        "band_h": 1630,
-        "peak_c": 53.6,
-        "min_c": 1.7,
-        "mean_c": 22.5,
-        "heat_kwh": 1308.1,
-        "cool_kwh": 1.9,
+        "band_h": 1811,
+        "peak_c": 35.8,
+        "min_c": 1.6,
+        "mean_c": 19.4,
+        "heat_kwh": 1466.9,
+        "cool_kwh": 0.0,
         "exchange_h": 0
       },
       "summer": {
-        "hot_h": 482,
+        "hot_h": 501,
         "cold_h": 0,
-        "band_h": 1120,
+        "band_h": 1071,
         "peak_c": 42.4,
-        "min_c": 20.7,
-        "mean_c": 30.7,
-        "heat_kwh": 0.7,
-        "cool_kwh": 456.7,
+        "min_c": 21.6,
+        "mean_c": 31.0,
+        "heat_kwh": 0.0,
+        "cool_kwh": 465.0,
         "exchange_h": 0
       }
     },
     "b1s1v0x1": {
       "year": {
-        "hot_h": 1034,
+        "hot_h": 626,
         "cold_h": 9,
-        "band_h": 6269,
-        "peak_c": 55.0,
-        "min_c": 1.7,
-        "mean_c": 25.8,
-        "heat_kwh": 1631.2,
-        "cool_kwh": 1001.3,
-        "exchange_h": 2079
+        "band_h": 6810,
+        "peak_c": 42.4,
+        "min_c": 1.6,
+        "mean_c": 24.2,
+        "heat_kwh": 2152.7,
+        "cool_kwh": 606.6,
+        "exchange_h": 2897
       },
       "winter": {
-        "hot_h": 242,
+        "hot_h": 0,
         "cold_h": 9,
-        "band_h": 1621,
-        "peak_c": 53.9,
-        "min_c": 1.7,
-        "mean_c": 22.7,
-        "heat_kwh": 974.5,
-        "cool_kwh": 279.0,
-        "exchange_h": 989
+        "band_h": 1999,
+        "peak_c": 34.5,
+        "min_c": 1.6,
+        "mean_c": 18.1,
+        "heat_kwh": 1340.8,
+        "cool_kwh": 4.7,
+        "exchange_h": 605
       },
       "summer": {
-        "hot_h": 482,
+        "hot_h": 494,
         "cold_h": 0,
-        "band_h": 1120,
+        "band_h": 1103,
         "peak_c": 42.4,
-        "min_c": 20.7,
-        "mean_c": 30.7,
-        "heat_kwh": 0.7,
-        "cool_kwh": 456.7,
-        "exchange_h": 0
+        "min_c": 21.3,
+        "mean_c": 30.9,
+        "heat_kwh": 0.0,
+        "cool_kwh": 477.6,
+        "exchange_h": 585
       }
     },
     "b1s1v1x0": {
       "year": {
-        "hot_h": 39,
+        "hot_h": 40,
         "cold_h": 9,
-        "band_h": 8030,
+        "band_h": 8021,
         "peak_c": 36.7,
         "min_c": 1.6,
-        "mean_c": 23.1,
-        "heat_kwh": 2401.0,
-        "cool_kwh": 433.7,
+        "mean_c": 23.6,
+        "heat_kwh": 2291.1,
+        "cool_kwh": 455.3,
         "exchange_h": 0
       },
       "winter": {
         "hot_h": 0,
         "cold_h": 9,
-        "band_h": 2054,
-        "peak_c": 30.2,
+        "band_h": 2055,
+        "peak_c": 30.0,
         "min_c": 1.6,
         "mean_c": 18.9,
-        "heat_kwh": 1438.6,
+        "heat_kwh": 1439.1,
         "cool_kwh": 0.0,
         "exchange_h": 0
       },
       "summer": {
         "hot_h": 37,
         "cold_h": 0,
-        "band_h": 1696,
+        "band_h": 1690,
         "peak_c": 36.7,
-        "min_c": 20.4,
-        "mean_c": 28.0,
-        "heat_kwh": 0.7,
-        "cool_kwh": 374.1,
+        "min_c": 20.8,
+        "mean_c": 28.2,
+        "heat_kwh": 0.0,
+        "cool_kwh": 382.7,
         "exchange_h": 0
       }
     },
     "b1s1v1x1": {
       "year": {
-        "hot_h": 39,
+        "hot_h": 40,
         "cold_h": 9,
-        "band_h": 8029,
+        "band_h": 8026,
         "peak_c": 36.7,
         "min_c": 1.6,
-        "mean_c": 23.2,
-        "heat_kwh": 1900.8,
-        "cool_kwh": 434.9,
-        "exchange_h": 1840
+        "mean_c": 23.6,
+        "heat_kwh": 1769.7,
+        "cool_kwh": 466.8,
+        "exchange_h": 3550
       },
       "winter": {
         "hot_h": 0,
         "cold_h": 9,
-        "band_h": 2053,
-        "peak_c": 30.2,
+        "band_h": 2054,
+        "peak_c": 29.2,
         "min_c": 1.6,
-        "mean_c": 19.2,
-        "heat_kwh": 1150.7,
-        "cool_kwh": 0.3,
-        "exchange_h": 832
+        "mean_c": 19.0,
+        "heat_kwh": 1169.1,
+        "cool_kwh": 0.1,
+        "exchange_h": 807
       },
       "summer": {
         "hot_h": 37,
         "cold_h": 0,
-        "band_h": 1696,
+        "band_h": 1690,
         "peak_c": 36.7,
         "min_c": 20.4,
-        "mean_c": 28.0,
-        "heat_kwh": 0.7,
-        "cool_kwh": 374.1,
-        "exchange_h": 0
+        "mean_c": 28.2,
+        "heat_kwh": 0.0,
+        "cool_kwh": 389.7,
+        "exchange_h": 544
       }
     }
   }

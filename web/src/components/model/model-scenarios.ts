@@ -133,8 +133,11 @@ export function biggestEffect(data: ScenarioData, parts: PartsState, season: Sea
 }
 
 /** Honest trade-offs: for each part that is on, the year-round metrics it makes worse than the same set without it. */
-export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabels, fa: boolean): string[] {
-  const out: string[] = [];
+/** Each line has its text and, when the part lowers Studio heating + cooling overall, the net sentence (shown green). */
+export type TradeoffLine = { text: string; net?: string };
+
+export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabels, fa: boolean): TradeoffLine[] {
+  const out: TradeoffLine[] = [];
   for (const part of PART_ORDER) {
     if (!parts[part]) continue;
     const without = metricsFor(data, { ...parts, [part]: false }, "year");
@@ -147,8 +150,24 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
       if (b - a < 2 || b - a < 0.01 * a) continue;
       if (b <= a) continue;
       const temp = part === "shade" && data.parts.shade.control === "temperature";
-      const why = tpl(L.tpl[`why_${part}_${id}${temp ? "_temp" : ""}`] ?? L.tpl[`why_${part}_${id}`] ?? "", { setpoint: fmtNum(data.parts.shade.setpoint_c ?? 0, 0, fa) });
-      out.push(
+      const auto = part === "shade" && data.parts.shade.control === "automatic";
+      const why = tpl(L.tpl[`why_${part}_${id}${auto ? "_auto" : temp ? "_temp" : ""}`] ?? L.tpl[`why_${part}_${id}`] ?? "", { setpoint: fmtNum(data.parts.shade.setpoint_c ?? 0, 0, fa) });
+      let net: string | undefined;
+      if (id === "heat" || id === "cool") {
+        const other = id === "heat" ? "cool" : "heat";
+        const odef = METRICS.find((m) => m.id === other)!;
+        const oa = round(without[odef.field], odef.decimals);
+        const ob = round(withIt[odef.field], odef.decimals);
+        const total = round(b + ob - (a + oa), 0);
+        if (total < 0 && ob < oa)
+          net = tpl(L.tpl.tradeoffNet, {
+            metric: tpl(L.tpl[`metric_${other}`], {}),
+            other: fmtNum(ob - oa, 0, fa, true),
+            net: fmtNum(total, 0, fa, true),
+          }).trim();
+      }
+      out.push({
+        text:
         tpl(L.tpl.tradeoff, {
           part: cap(L.tpl[`part_${part}`] ?? part, fa),
           metric: tpl(L.tpl[`metric_${id}`], { high: fmtNum(data.limits.high_c, 0, fa), low: fmtNum(data.limits.low_c, 0, fa) }),
@@ -158,7 +177,8 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
           unit: unitOf(def, L),
           why,
         }).trim(),
-      );
+        net,
+      });
     }
   }
   return out.slice(0, 4);
@@ -207,9 +227,12 @@ export function sizeLines(data: ScenarioData, model: ModelData, parts: PartsStat
   const hoursOf = (h: [number, number]) => (h[0] === 0 && h[1] === 24 ? L.tpl.allDay! : tpl(L.tpl.hoursRange, { h0: fmtHour(h[0], fa), h1: fmtHour(h[1], fa) }));
   if (parts.shade) {
     const byTemp = p.shade.control === "temperature" && p.shade.setpoint_c !== undefined;
+    const auto = p.shade.control === "automatic" && p.shade.setpoint_c !== undefined;
     lines.push({
       part: "shade",
-      text: tpl(L.tpl[byTemp ? "sizeShadeTemp" : "sizeShade"], {
+      text: tpl(L.tpl[auto ? "sizeShadeAuto" : byTemp ? "sizeShadeTemp" : "sizeShade"], {
+        need: n(p.shade.room_heat_need_c ?? 0),
+        hard: n(p.shade.hard_limit_c ?? 0),
         area: n(p.shade.glass_m2, 1),
         sides: shadeSides(model, L),
         pct: n(Math.round(p.shade.transmittance * 100)),
@@ -229,9 +252,11 @@ export function sizeLines(data: ScenarioData, model: ModelData, parts: PartsStat
           area: n(p.vent.area_m2, 3),
           above: n(p.vent.threshold_c),
           delta: n(p.vent.delta_c),
-          dates: dates(p.vent.start, p.vent.end),
+          dates: p.vent.season_mode === "all_year" ? L.tpl.allYear! : dates(p.vent.start, p.vent.end),
           hours: hoursOf(p.vent.hours),
-        }) + (minOut !== undefined && minOut > -50 ? ` ${tpl(L.tpl.sizeVentMin, { min: n(minOut) })}` : ""),
+        }) +
+        (minOut !== undefined && minOut > -50 ? ` ${tpl(L.tpl.sizeVentMin, { min: n(minOut) })}` : "") +
+        (p.vent.keep_heat_for_room ? ` ${tpl(L.tpl.sizeVentKeep, { need: n(p.vent.keep_heat_below_c ?? 0) })}` : ""),
     });
   }
   if (parts.exchange)
@@ -241,8 +266,7 @@ export function sizeLines(data: ScenarioData, model: ModelData, parts: PartsStat
         flow: n(p.exchange.flow_m3s, 2),
         delta: n(p.exchange.delta_c),
         max: n(p.exchange.max_c),
-        from: fmtDate(p.exchange.start, L),
-        to: fmtDate(p.exchange.end, L),
+        when: p.exchange.season === "all_year" ? L.tpl.allYear! : tpl(L.tpl.datesRange, { from: fmtDate(p.exchange.start, L), to: fmtDate(p.exchange.end, L) }),
         hours: n(current?.exchange_h ?? 0),
         season: season === "summer" ? L.tpl.seasonSummer! : L.tpl.seasonWinter!,
       }),

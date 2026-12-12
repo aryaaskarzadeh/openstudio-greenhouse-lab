@@ -56,10 +56,12 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       tradeoff: "{part}: whole-year {metric} {from} {arrow} {to} {unit}. {why}",
       metric_heat: "Studio heating",
       metric_cool: "Studio cooling",
+      tradeoffNet: "But {metric} {other} kWh, so {net} kWh heating + cooling in total.",
       metric_hot: "sunspace hours above {high} °C",
       metric_cold: "sunspace hours below {low} °C",
       why_shade_heat: "It also shades in spring and autumn, when the sun was helping.",
       why_shade_heat_temp: "It still blocks sun in spring and autumn whenever the sunspace is above {setpoint} °C, and that sun was helping.",
+      why_shade_heat_auto: "It also closes whenever the sunspace is above {setpoint} °C and the room is already warm enough, so some winter and shoulder-season sun is blocked.",
       vsTutorial: "vs tutorial settings:",
       cmpHot: "{from} {arrow} {to} h above {high} °C",
       cmpEnergy: "{from} {arrow} {to} kWh Studio heating + cooling",
@@ -70,9 +72,11 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       sizeBarrels: "{count} × {liters} L water, Ø {diam} m, along the back wall",
       sizeShade: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. {dates}, {hours}",
       sizeShadeTemp: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. Comes down only when the sunspace is above {setpoint} °C: {dates}, {hours}",
+      sizeShadeAuto: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. Automatic, all year: it closes when the sunspace is above {setpoint} °C and the room does not need the heat (room at or above {need} °C), and always above {hard} °C.",
       sizeVent: "{name}, {area} m² clear opening. Opens above {above} °C when outdoors is at least {delta} °C cooler. {dates}, {hours}.",
       sizeVentMin: "Stays shut when outdoors is below {min} °C.",
-      sizeExchange: "{flow} m³/s each way when the sunspace is {delta} °C warmer, until the room reaches {max} °C. {from}–{to}. Hours it ran this season: {hours}",
+      sizeVentKeep: "Also stays shut while the room is below {need} °C, unless the sunspace is above 32 °C.",
+      sizeExchange: "{flow} m³/s each way when the sunspace is {delta} °C warmer, until the room reaches {max} °C. {when}. Hours it ran this season: {hours}",
     },
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     sides: { south: "south", west: "west", east: "east", north: "north", roof: "roof" },
@@ -123,10 +127,12 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       tradeoff: "{part}: {metric} در کل سال {from} {arrow} {to} {unit}. {why}",
       metric_heat: "گرمایش اتاق",
       metric_cool: "سرمایش اتاق",
+      tradeoffNet: "اما {metric} ⁦{other} kWh⁩ تغییر می‌کند، پس در مجموع ⁦{net} kWh⁩ گرمایش + سرمایش.",
       metric_hot: "ساعت‌های گلخانه بالای ⁦{high} °C⁩",
       metric_cold: "ساعت‌های گلخانه زیر ⁦{low} °C⁩",
       why_shade_heat: "سایه‌بان در بهار و پاییز هم سایه می‌اندازد، وقتی آفتاب کمک می‌کرد.",
       why_shade_heat_temp: "سایه‌بان در بهار و پاییز هم، هر وقت گلخانه از ⁦{setpoint} °C⁩ گرم‌تر شود، آفتاب را می‌گیرد، در حالی که آن آفتاب کمک می‌کرد.",
+      why_shade_heat_auto: "سایه‌بان هر وقت گلخانه از ⁦{setpoint} °C⁩ گرم‌تر باشد و اتاق به اندازهٔ کافی گرم باشد هم بسته می‌شود، پس بخشی از آفتاب زمستان و فصل‌های میانی را می‌گیرد.",
       vsTutorial: "نسبت به تنظیمات آموزش:",
       cmpHot: "{from} {arrow} {to} ساعت بالای ⁦{high} °C⁩",
       cmpEnergy: "{from} {arrow} ⁦{to} kWh⁩ گرمایش و سرمایش اتاق",
@@ -137,9 +143,11 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       sizeBarrels: "{count} × {liters} لیتر آب، قطر {diam} متر، کنار دیوار پشتی",
       sizeShade: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. {dates}، {hours}",
       sizeShadeTemp: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. فقط وقتی گلخانه از ⁦{setpoint} °C⁩ گرم‌تر باشد پایین می‌آید: {dates}، {hours}",
+      sizeShadeAuto: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. خودکار و در تمام سال: وقتی گلخانه از ⁦{setpoint} °C⁩ گرم‌تر است و اتاق به گرما نیاز ندارد (اتاق ⁦{need} °C⁩ یا بیشتر) بسته می‌شود، و بالاتر از ⁦{hard} °C⁩ همیشه بسته است.",
       sizeVent: "{name}، {area} مترمربع بازشوی خالص. وقتی هوای بیرون دست‌کم ⁦{delta} °C⁩ خنک‌تر باشد، بالای ⁦{above} °C⁩ باز می‌شود. {dates}، {hours}.",
       sizeVentMin: "وقتی هوای بیرون زیر ⁦{min} °C⁩ باشد بسته می‌ماند.",
-      sizeExchange: "{flow} مترمکعب بر ثانیه در هر جهت، وقتی گلخانه ⁦{delta} °C⁩ گرم‌تر است، تا وقتی اتاق به ⁦{max} °C⁩ برسد. {from} تا {to}. ساعت‌هایی که در این فصل کار کرد: {hours}",
+      sizeVentKeep: "تا وقتی اتاق زیر ⁦{need} °C⁩ است هم بسته می‌ماند، مگر گلخانه از ⁦۳۲ °C⁩ گرم‌تر شود.",
+      sizeExchange: "{flow} مترمکعب بر ثانیه در هر جهت، وقتی گلخانه ⁦{delta} °C⁩ گرم‌تر است، تا وقتی اتاق به ⁦{max} °C⁩ برسد. {when}. ساعت‌هایی که در این فصل کار کرد: {hours}",
     },
     months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
     sides: { south: "جنوب", west: "غرب", east: "شرق", north: "شمال", roof: "بام" },
@@ -267,9 +275,26 @@ export function ModelView({ model, lang = "en", exchange = false, compact = fals
       ? `${n(ob.count)} بشکهٔ ${n(ob.liters_each)} لیتری در دو ردیف کنار دیوار پشتی، گرمای روز را به‌صورت جرم حرارتی ذخیره می‌کنند.`
       : `${ob.count} × ${ob.liters_each} L water barrels in two rows by the back wall store the day's heat as thermal mass.`
     : "";
+  // Automatic controls of the optimized profile: the numbers come from its JSON.
+  const os = optimized?.parts.shade;
+  const ov = optimized?.parts.vent;
+  const auto = os?.control === "automatic" && os.setpoint_c !== undefined;
+  const shadeOptDesc = auto
+    ? fa
+      ? `پردهٔ غلتکی خودکار بیرون شیشهٔ ثابت، در تمام سال و بدون تاریخ: وقتی گلخانه از ⁦${n(os.setpoint_c ?? 0)} °C⁩ گرم‌تر است و اتاق به گرمای آفتاب نیاز ندارد (اتاق ⁦${n(os.room_heat_need_c ?? 0)} °C⁩ یا بیشتر) پایین می‌آید، و بالاتر از ⁦${n(os.hard_limit_c ?? 0)} °C⁩ همیشه پایین است. روزهای زمستان به‌ندرت آن را فعال می‌کنند، برای همین در تصویر در تابستان پایین و در زمستان بالاست.`
+      : `Automatic roller screen outside the fixed glass, all year, no dates: it closes when the sunspace is above ${os.setpoint_c} °C and the room does not need the heat (room at or above ${os.room_heat_need_c} °C), and always above ${os.hard_limit_c} °C. Winter days rarely trigger it, so the scene shows it down in summer and up in winter.`
+    : undefined;
+  const ventOptDesc =
+    ov && ov.season_mode === "all_year"
+      ? fa
+        ? `بازشو بدون تاریخ و در تمام سال خودکار باز می‌شود: بالاتر از ⁦${n(ov.threshold_c)} °C⁩ و وقتی بیرون دست‌کم ⁦${n(ov.delta_c)} °C⁩ خنک‌تر است${ov.keep_heat_for_room ? ` و تا وقتی اتاق زیر ⁦${n(ov.keep_heat_below_c ?? 0)} °C⁩ است بسته می‌ماند` : ""}. در تصویر هر دو فصل باز نشان داده می‌شود، چون در زمستان فقط روزهای گرم آن را باز می‌کنند.`
+        : `Opens by itself all year, no dates: above ${ov.threshold_c} °C when outdoors is at least ${ov.delta_c} °C cooler${ov.keep_heat_for_room ? `, and stays shut while the room is below ${ov.keep_heat_below_c} °C` : ""}. The scene shows it opening in both seasons, since only warm winter days open it.`
+      : undefined;
   const labels: ViewerLabels = {
     ...t,
     barrels: barrelsLabel,
+    shadeOptimized: shadeOptDesc ? { desc: shadeOptDesc } : undefined,
+    ventOptimized: ventOptDesc ? { desc: ventOptDesc } : undefined,
     barrelsOptimized: ob ? { label: optLabel, desc: optDesc } : undefined,
     sc: scenarios ? { lang, ...scenarioText[lang] } : undefined,
     dir: t.dir,

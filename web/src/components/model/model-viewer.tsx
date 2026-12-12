@@ -349,6 +349,8 @@ export function ModelViewer({
     }
     if (tip.part === "sun") return season === "summer" ? labels.parts.sunSummer : labels.parts.sun;
     if (tip.part === "barrels" && isOpt && labels.barrelsOptimized) return { name: labels.parts.barrels.name, desc: labels.barrelsOptimized.desc };
+    if (tip.part === "shade" && isOpt && labels.shadeOptimized) return { name: labels.parts.shade.name, desc: labels.shadeOptimized.desc };
+    if (tip.part === "vent" && isOpt && labels.ventOptimized) return { name: labels.parts.vent.name, desc: labels.ventOptimized.desc };
     return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
   })();
 
