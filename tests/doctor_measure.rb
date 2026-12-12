@@ -89,7 +89,7 @@ def run_doctor(model, values = {}, epw: EPW, steps: [])
 end
 
 def check_files(doc, dir)
-  check(doc['tool'] == 'greenhouse_doctor' && doc['version'] == '0.6.0', 'doctor.json header')
+  check(doc['tool'] == 'greenhouse_doctor' && doc['version'] == '0.7.0', 'doctor.json header')
   check(%w[error warning info].all? { |s| doc['counts'][s].is_a?(Integer) }, 'doctor.json counts')
   doc['findings'].each do |f|
     %w[en fa].each do |l|
