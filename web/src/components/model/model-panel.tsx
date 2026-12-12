@@ -7,6 +7,7 @@ import { cn } from "cn";
 import {
   biggestEffect,
   COMPACT,
+  compareYear,
   fmtNum,
   fmtValue,
   METRICS,
@@ -20,9 +21,30 @@ import {
   unitOf,
   BASE_KEY,
 } from "./model-scenarios";
-import type { Metrics, ModelData, PartsState, ScenarioData, ScenarioLabels, Season } from "./model-types";
+import type { Metrics, ModelData, PartsState, ProfileId, ScenarioData, ScenarioLabels, Season } from "./model-types";
 
 const ICONS = { barrels: Droplets, shade: Blinds, vent: Wind, exchange: ArrowRightLeft } as const;
+
+/** Which settings the parts use: the tutorial's, or the tuned ones. Switches work within either. */
+export function ProfileSwitch({ profile, onChange, labels }: { profile: ProfileId; onChange: (p: ProfileId) => void; labels: ScenarioLabels }) {
+  const seg = (active: boolean) =>
+    cn(
+      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-fd-primary",
+      active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
+    );
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-fd-border px-3 py-2">
+      <span className="text-xs font-medium text-fd-muted-foreground">{labels.profile.label}</span>
+      <div role="radiogroup" aria-label={labels.profile.label} className="inline-flex max-w-full flex-wrap rounded-lg bg-fd-muted/70 p-0.5">
+        {(["tutorial", "optimized"] as const).map((id) => (
+          <button key={id} type="button" role="radio" aria-checked={profile === id} className={seg(profile === id)} onClick={() => onChange(id)}>
+            {labels.profile[id]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** Four on/off switches, one per Greenhouse Lab part. */
 export function PartSwitches({ parts, onToggle, labels, exchange }: { parts: PartsState; onToggle: (k: PartKey) => void; labels: ScenarioLabels; exchange: boolean }) {
@@ -135,6 +157,7 @@ function Cell({ row, L, drawn }: { row: Row; L: ScenarioLabels; drawn: boolean }
 /** The numbers behind the model: this season and the whole year, each against As drawn. */
 export function NumbersPanel({
   data,
+  tutorial,
   model,
   parts,
   season,
@@ -144,6 +167,8 @@ export function NumbersPanel({
   compact = false,
 }: {
   data: ScenarioData;
+  /** Given when `data` is the optimized profile: the tutorial settings to compare with. */
+  tutorial?: ScenarioData;
   model: ModelData;
   parts: PartsState;
   season: Season;
@@ -173,6 +198,13 @@ export function NumbersPanel({
   const sentence = biggestEffect(data, parts, season, exchange, L, fa);
   const notes = compact ? [] : tradeoffs(data, parts, L, fa);
   const sizes = compact ? [] : sizeLines(data, model, parts, season, seasonNow as Metrics, ventName, L);
+  const cmp = !compact && tutorial ? compareYear(data, tutorial, parts) : [];
+  const cmpText = (c: (typeof cmp)[number]) =>
+    L.tpl[c.id === "hot" ? "cmpHot" : "cmpEnergy"]!
+      .replace("{from}", fmtNum(c.from, 0, fa))
+      .replace("{to}", fmtNum(c.to, 0, fa))
+      .replace("{arrow}", fa ? "←" : "→")
+      .replace("{high}", fmtNum(data.limits.high_c, 0, fa));
   const seasonName = season === "summer" ? L.tpl.seasonSummer : L.tpl.seasonWinter;
   const months = season === "summer" ? L.panel.summerMonths : L.panel.winterMonths;
 
@@ -201,6 +233,18 @@ export function NumbersPanel({
       {sentence ? (
         <p className="mt-3 border-t border-fd-border pt-3 text-sm leading-relaxed text-fd-foreground" aria-live="polite">
           {sentence}
+        </p>
+      ) : null}
+
+      {cmp.length ? (
+        <p className="mt-2 text-xs leading-relaxed text-fd-muted-foreground">
+          <span className="font-medium text-fd-foreground">{L.tpl.vsTutorial} </span>
+          {cmp.map((c, i) => (
+            <span key={c.id}>
+              {i ? " · " : ""}
+              <span className={cn("font-medium", c.tone === "good" ? GOOD : BAD)}>{cmpText(c)}</span>
+            </span>
+          ))}
         </p>
       ) : null}
 
@@ -233,6 +277,14 @@ export function NumbersPanel({
             })}
           </ul>
         </div>
+      ) : null}
+
+      {tutorial && !compact ? (
+        <p className="mt-3 text-xs">
+          <Link href={L.panel.findHref} className="font-medium text-fd-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
+            {L.panel.find}
+          </Link>
+        </p>
       ) : null}
 
       {compact ? (

@@ -37,6 +37,21 @@ export type Metrics = {
 
 export type Period = "year" | "winter" | "summer";
 
+/** Which settings the numbers and the drawing follow: the tutorial's, or the tuned ones. */
+export type ProfileId = "tutorial" | "optimized";
+
+/** What the 3D scene needs to know about a profile. */
+export type SceneProfile = {
+  /** Water barrels shown. */
+  barrels: number;
+  /** Vent clear area over gross glass area (0.25 tutorial, 0.75 optimized); sets how far it swings. */
+  ventFraction: number;
+  /** Share of the summer swing the vent shows in winter (0 when it is closed in winter). */
+  ventWinter: number;
+  /** Winter exchange flow each way, m3/s: more flow, more and faster arrows. */
+  flow: number;
+};
+
 /** data/models/<model>-scenarios.json, made by tools/models/run_scenarios.py. */
 export type ScenarioData = {
   model: string;
@@ -46,8 +61,8 @@ export type ScenarioData = {
   seasons: { winter: string[]; summer: string[] };
   parts: {
     barrels: { count: number; liters_each: number; diameter_m: number };
-    shade: { glass_m2: number; transmittance: number; start: string; end: string; hours: [number, number] };
-    vent: { window: string; area_m2: number; open_fraction: number; threshold_c: number; delta_c: number; start: string; end: string; hours: [number, number] };
+    shade: { glass_m2: number; transmittance: number; start: string; end: string; hours: [number, number]; control?: "schedule" | "temperature"; setpoint_c?: number };
+    vent: { window: string; area_m2: number; open_fraction: number; threshold_c: number; delta_c: number; start: string; end: string; hours: [number, number]; min_outdoor_c?: number };
     exchange: { flow_m3s: number; delta_c: number; max_c: number; start: string; end: string };
   };
   /** Keyed b{0|1}s{0|1}v{0|1}x{0|1}. */
@@ -58,7 +73,8 @@ export type ScenarioData = {
 export type ScenarioLabels = {
   lang: "en" | "fa";
   switches: { label: string; barrels: string; shade: string; vent: string; exchange: string };
-  presets: { custom: string };
+  presets: { custom: string; optimized: string };
+  profile: { label: string; tutorial: string; optimized: string };
   panel: {
     title: string;
     thisSeason: string;
@@ -74,6 +90,8 @@ export type ScenarioLabels = {
     sizes: string;
     tradeoffs: string;
     finePrint: string;
+    findHref: string;
+    find: string;
   };
   /** Sentence and size templates use {tokens}; see model-scenarios.ts. */
   tpl: Record<string, string>;
@@ -92,6 +110,8 @@ export type ViewerLabels = {
   drag: string;
   zones: Record<string, string>;
   barrels: string;
+  /** The barrels' label and tooltip text when the optimized profile is active. */
+  barrelsOptimized?: { label: string; desc: string };
   shade: string;
   vent: string;
   north: string;
@@ -126,6 +146,7 @@ export type SceneHandle = {
   setParts(parts: PartsState): void;
   setRoof(on: boolean): void;
   setSeason(season: Season): void;
+  setProfile(profile: SceneProfile, barrelsLabel: string): void;
   setHighlight(part: PartId | null): void;
   /** Screen position (px, relative to the stage) of a part's anchor, or null. */
   anchorOf(part: PartId): { x: number; y: number } | null;

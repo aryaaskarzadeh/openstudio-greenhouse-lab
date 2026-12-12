@@ -118,3 +118,49 @@ export function transferPlan(model: ModelData): XferPlan | null {
     at: (a, z, d) => [ox + ux * a + nx * d, oy + uy * a + ny * d, z],
   };
 }
+
+/**
+ * Where the water barrels stand, in model metres (x, y of each centre), against the back wall (+y).
+ * Up to four stand in one evenly spaced row. More go in two: the wall row takes the outermost
+ * places that leave the transfer openings clear, and the rest stand in a row in front, centred.
+ */
+export function barrelSlots(x0: number, x1: number, y1: number, count: number, diameterM: number, plan: XferPlan | null): [number, number][] {
+  const r = diameterM / 2;
+  const yWall = y1 - r - 0.1;
+  const n = Math.max(1, Math.round(count));
+  if (n <= 4) return Array.from({ length: n }, (_, i) => [x0 + ((i + 1) * (x1 - x0)) / (n + 1), yWall] as [number, number]);
+  const pitch = diameterM + 0.08;
+  const lo = x0 + 0.15;
+  const hi = x1 - 0.15;
+  // Stretches of the wall row that the (low) transfer openings do not cover, when the wall runs along x.
+  const blocked: [number, number][] = [];
+  if (plan && Math.abs(plan.u[0]) > 0.99)
+    for (const o of plan.openings) {
+      const c = plan.at(o.a, 0, 0)[0];
+      blocked.push([c - plan.ow / 2 - 0.1, c + plan.ow / 2 + 0.1]);
+    }
+  blocked.sort((a, b) => a[0] - b[0]);
+  const free: [number, number][] = [];
+  let at = lo;
+  for (const [b0, b1] of blocked) {
+    if (b0 > at) free.push([at, Math.min(b0, hi)]);
+    at = Math.max(at, b1);
+  }
+  if (at < hi) free.push([at, hi]);
+  const wall: number[] = [];
+  for (const [a, b] of free) {
+    const k = Math.floor((b - a + 0.08) / pitch);
+    const start = (a + b) / 2 - ((k - 1) * pitch) / 2;
+    for (let i = 0; i < k; i++) wall.push(start + i * pitch);
+  }
+  const mid = (x0 + x1) / 2;
+  wall.sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid));
+  const nWall = Math.min(wall.length, Math.ceil(n / 2));
+  const out: [number, number][] = wall.slice(0, nWall).map((x) => [x, yWall]);
+  const rest = n - nWall;
+  const yFront = yWall - pitch;
+  const span = Math.max(0, hi - lo - diameterM);
+  const step = rest > 1 ? Math.min(pitch, span / (rest - 1)) : 0;
+  for (let i = 0; i < rest; i++) out.push([mid + (i - (rest - 1) / 2) * step, yFront]);
+  return out;
+}

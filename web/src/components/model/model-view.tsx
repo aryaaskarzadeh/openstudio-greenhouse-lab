@@ -12,7 +12,8 @@ const models = {
 const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
   en: {
     switches: { label: "Greenhouse Lab parts", barrels: "Water barrels", shade: "Shade", vent: "Summer vent", exchange: "Winter exchange" },
-    presets: { custom: "Custom" },
+    presets: { custom: "Custom", optimized: "Optimized" },
+    profile: { label: "Settings", tutorial: "Tutorial settings", optimized: "Optimized settings" },
     panel: {
       title: "What the switches do, in numbers",
       thisSeason: "This season",
@@ -36,7 +37,9 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       sizes: "What each part is",
       tradeoffs: "Trade-offs",
       finePrint:
-        "Simulated for Studio 01 with TMYx 2011–2025 Rasht (OpenStudio 3.11 / EnergyPlus 25.2). Winter = Dec–Feb, summer = Jun–Aug. Each combination is a separate annual run.",
+        "Simulated for Studio 01 with TMYx 2011–2025 Rasht (OpenStudio 3.11 / EnergyPlus 25.2). Winter = Dec–Feb, summer = Jun–Aug. Each combination is a separate annual run. All changes are against As drawn.",
+      findHref: localePath("en", "/docs/recommended-settings"),
+      find: "How these settings were found →",
     },
     tpl: {
       unitH: "h",
@@ -56,9 +59,19 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       metric_hot: "sunspace hours above {high} °C",
       metric_cold: "sunspace hours below {low} °C",
       why_shade_heat: "It also shades in spring and autumn, when the sun was helping.",
+      why_shade_heat_temp: "It still blocks sun in spring and autumn whenever the sunspace is above {setpoint} °C, and that sun was helping.",
+      vsTutorial: "vs tutorial settings:",
+      cmpHot: "{from} {arrow} {to} h above {high} °C",
+      cmpEnergy: "{from} {arrow} {to} kWh Studio heating + cooling",
+      allYear: "all year",
+      allDay: "all day",
+      datesRange: "{from}–{to}",
+      hoursRange: "{h0}–{h1}",
       sizeBarrels: "{count} × {liters} L water, Ø {diam} m, along the back wall",
-      sizeShade: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. {from}–{to}, {h0}–{h1}",
-      sizeVent: "{name}, {area} m² clear opening. Opens above {above} °C when outdoors is at least {delta} °C cooler. {from}–{to}, {h0}–{h1}",
+      sizeShade: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. {dates}, {hours}",
+      sizeShadeTemp: "Covers {area} m² of glass ({sides}). Lets {pct}% of the sun through. Comes down only when the sunspace is above {setpoint} °C: {dates}, {hours}",
+      sizeVent: "{name}, {area} m² clear opening. Opens above {above} °C when outdoors is at least {delta} °C cooler. {dates}, {hours}.",
+      sizeVentMin: "Stays shut when outdoors is below {min} °C.",
       sizeExchange: "{flow} m³/s each way when the sunspace is {delta} °C warmer, until the room reaches {max} °C. {from}–{to}. Hours it ran this season: {hours}",
     },
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -66,7 +79,8 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
   },
   fa: {
     switches: { label: "اجزای Greenhouse Lab", barrels: "بشکه‌های آب", shade: "سایه‌بان", vent: "دریچهٔ تابستانی", exchange: "تبادل زمستانی" },
-    presets: { custom: "سفارشی" },
+    presets: { custom: "سفارشی", optimized: "بهینه" },
+    profile: { label: "تنظیمات", tutorial: "تنظیمات آموزش", optimized: "تنظیمات بهینه" },
     panel: {
       title: "کلیدها چه می‌کنند، با عدد",
       thisSeason: "این فصل",
@@ -90,7 +104,9 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       sizes: "هر جزء چیست",
       tradeoffs: "بده‌بستان‌ها",
       finePrint:
-        "شبیه‌سازی برای استودیو ۰۱ با فایل اقلیم TMYx 2011–2025 رشت (OpenStudio 3.11 / EnergyPlus 25.2). زمستان = دسامبر تا فوریه، تابستان = ژوئن تا اوت. هر ترکیب یک اجرای سالانهٔ جداست.",
+        "شبیه‌سازی برای استودیو ۰۱ با فایل اقلیم TMYx 2011–2025 رشت (OpenStudio 3.11 / EnergyPlus 25.2). زمستان = دسامبر تا فوریه، تابستان = ژوئن تا اوت. هر ترکیب یک اجرای سالانهٔ جداست. همهٔ تغییرها نسبت به «بدون تغییر» است.",
+      findHref: localePath("fa", "/docs/recommended-settings"),
+      find: "این تنظیمات چگونه پیدا شد ←",
     },
     tpl: {
       unitH: "ساعت",
@@ -110,9 +126,19 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       metric_hot: "ساعت‌های گلخانه بالای ⁦{high} °C⁩",
       metric_cold: "ساعت‌های گلخانه زیر ⁦{low} °C⁩",
       why_shade_heat: "سایه‌بان در بهار و پاییز هم سایه می‌اندازد، وقتی آفتاب کمک می‌کرد.",
+      why_shade_heat_temp: "سایه‌بان در بهار و پاییز هم، هر وقت گلخانه از ⁦{setpoint} °C⁩ گرم‌تر شود، آفتاب را می‌گیرد، در حالی که آن آفتاب کمک می‌کرد.",
+      vsTutorial: "نسبت به تنظیمات آموزش:",
+      cmpHot: "{from} {arrow} {to} ساعت بالای ⁦{high} °C⁩",
+      cmpEnergy: "{from} {arrow} ⁦{to} kWh⁩ گرمایش و سرمایش اتاق",
+      allYear: "تمام سال",
+      allDay: "تمام شبانه‌روز",
+      datesRange: "{from} تا {to}",
+      hoursRange: "ساعت {h0} تا {h1}",
       sizeBarrels: "{count} × {liters} لیتر آب، قطر {diam} متر، کنار دیوار پشتی",
-      sizeShade: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. {from} تا {to}، ساعت {h0} تا {h1}",
-      sizeVent: "{name}، {area} مترمربع بازشوی خالص. وقتی هوای بیرون دست‌کم ⁦{delta} °C⁩ خنک‌تر باشد، بالای ⁦{above} °C⁩ باز می‌شود. {from} تا {to}، ساعت {h0} تا {h1}",
+      sizeShade: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. {dates}، {hours}",
+      sizeShadeTemp: "{area} مترمربع از شیشه را می‌پوشاند ({sides}). {pct}٪ آفتاب را عبور می‌دهد. فقط وقتی گلخانه از ⁦{setpoint} °C⁩ گرم‌تر باشد پایین می‌آید: {dates}، {hours}",
+      sizeVent: "{name}، {area} مترمربع بازشوی خالص. وقتی هوای بیرون دست‌کم ⁦{delta} °C⁩ خنک‌تر باشد، بالای ⁦{above} °C⁩ باز می‌شود. {dates}، {hours}.",
+      sizeVentMin: "وقتی هوای بیرون زیر ⁦{min} °C⁩ باشد بسته می‌ماند.",
       sizeExchange: "{flow} مترمکعب بر ثانیه در هر جهت، وقتی گلخانه ⁦{delta} °C⁩ گرم‌تر است، تا وقتی اتاق به ⁦{max} °C⁩ برسد. {from} تا {to}. ساعت‌هایی که در این فصل کار کرد: {hours}",
     },
     months: ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر"],
@@ -221,6 +247,8 @@ export function ModelView({ model, lang = "en", exchange = false, compact = fals
   const data = JSON.parse(readFileSync(join(dir, `${model}.json`), "utf8")) as ModelData;
   const scPath = join(dir, `${model}-scenarios.json`);
   const scenarios = existsSync(scPath) ? (JSON.parse(readFileSync(scPath, "utf8")) as ScenarioData) : undefined;
+  const optPath = join(dir, `${model}-optimized.json`);
+  const optimized = scenarios && existsSync(optPath) ? (JSON.parse(readFileSync(optPath, "utf8")) as ScenarioData) : undefined;
   const t = text[lang];
   const fa = lang === "fa";
   // The barrel count and volume come from the simulated runs when there are any (the drawing then matches them).
@@ -232,9 +260,17 @@ export function ModelView({ model, lang = "en", exchange = false, compact = fals
   const barrelsDesc = fa
     ? `${n(count)} بشکهٔ ${n(liters)} لیتری کنار دیوار پشتی، گرمای روز را به‌صورت جرم حرارتی ذخیره می‌کنند.`
     : `${count} × ${liters} L water barrels along the back wall store the day's heat as thermal mass.`;
+  const ob = optimized?.parts.barrels;
+  const optLabel = ob ? (fa ? `${n(ob.count)} × ${n(ob.liters_each)} لیتر آب` : `${ob.count} × ${ob.liters_each} L water`) : "";
+  const optDesc = ob
+    ? fa
+      ? `${n(ob.count)} بشکهٔ ${n(ob.liters_each)} لیتری در دو ردیف کنار دیوار پشتی، گرمای روز را به‌صورت جرم حرارتی ذخیره می‌کنند.`
+      : `${ob.count} × ${ob.liters_each} L water barrels in two rows by the back wall store the day's heat as thermal mass.`
+    : "";
   const labels: ViewerLabels = {
     ...t,
     barrels: barrelsLabel,
+    barrelsOptimized: ob ? { label: optLabel, desc: optDesc } : undefined,
     sc: scenarios ? { lang, ...scenarioText[lang] } : undefined,
     dir: t.dir,
     title: models[model][lang],
@@ -253,5 +289,5 @@ export function ModelView({ model, lang = "en", exchange = false, compact = fals
       sunSummer: { ...t.parts.sunSummer },
     },
   };
-  return <ModelViewer model={data} labels={labels} exchange={exchange} scenarios={scenarios} compact={compact} />;
+  return <ModelViewer model={data} labels={labels} exchange={exchange} scenarios={scenarios} optimized={optimized} compact={compact} />;
 }

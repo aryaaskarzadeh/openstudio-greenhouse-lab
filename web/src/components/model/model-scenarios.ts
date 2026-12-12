@@ -1,8 +1,21 @@
-import type { Metrics, ModelData, PartsState, Period, ScenarioData, ScenarioLabels, Season } from "./model-types";
+import type { Metrics, ModelData, PartsState, Period, ScenarioData, ScenarioLabels, SceneProfile, Season } from "./model-types";
 
 export const NONE: PartsState = { barrels: false, shade: false, vent: false, exchange: false };
 /** "With Greenhouse Lab": the three tutorial lessons (run 4). The winter exchange is optional and off. */
 export const LAB: PartsState = { barrels: true, shade: true, vent: true, exchange: false };
+
+/** "Optimized": every part on (the exchange only where the model has it). */
+export const allOn = (exchange: boolean): PartsState => ({ barrels: true, shade: true, vent: true, exchange });
+/** How much of its summer swing a year-round vent shows in winter: a hint, since it is temperature-gated. */
+export const WINTER_VENT_HINT = 0.4;
+
+export const yearRoundVent = (v: ScenarioData["parts"]["vent"]) => v.start === "01-01" && v.end === "12-31";
+
+/** What the 3D scene needs from a profile's data. */
+export function sceneProfile(d: ScenarioData): SceneProfile {
+  const v = d.parts.vent;
+  return { barrels: Math.max(1, Math.round(d.parts.barrels.count)), ventFraction: v.open_fraction, ventWinter: yearRoundVent(v) ? WINTER_VENT_HINT : 0, flow: d.parts.exchange.flow_m3s };
+}
 
 export const PART_ORDER = ["barrels", "shade", "vent", "exchange"] as const;
 export type PartKey = (typeof PART_ORDER)[number];
@@ -133,7 +146,8 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
       const b = round(withIt[def.field], def.decimals);
       if (b - a < 2 || b - a < 0.01 * a) continue;
       if (b <= a) continue;
-      const why = L.tpl[`why_${part}_${id}`] ?? "";
+      const temp = part === "shade" && data.parts.shade.control === "temperature";
+      const why = tpl(L.tpl[`why_${part}_${id}${temp ? "_temp" : ""}`] ?? L.tpl[`why_${part}_${id}`] ?? "", { setpoint: fmtNum(data.parts.shade.setpoint_c ?? 0, 0, fa) });
       out.push(
         tpl(L.tpl.tradeoff, {
           part: cap(L.tpl[`part_${part}`] ?? part, fa),
@@ -189,33 +203,37 @@ export function sizeLines(data: ScenarioData, model: ModelData, parts: PartsStat
       part: "barrels",
       text: tpl(L.tpl.sizeBarrels, { count: n(p.barrels.count), liters: n(p.barrels.liters_each), diam: n(p.barrels.diameter_m, 2) }),
     });
-  if (parts.shade)
+  const dates = (a: string, b: string) => (a === "01-01" && b === "12-31" ? L.tpl.allYear! : tpl(L.tpl.datesRange, { from: fmtDate(a, L), to: fmtDate(b, L) }));
+  const hoursOf = (h: [number, number]) => (h[0] === 0 && h[1] === 24 ? L.tpl.allDay! : tpl(L.tpl.hoursRange, { h0: fmtHour(h[0], fa), h1: fmtHour(h[1], fa) }));
+  if (parts.shade) {
+    const byTemp = p.shade.control === "temperature" && p.shade.setpoint_c !== undefined;
     lines.push({
       part: "shade",
-      text: tpl(L.tpl.sizeShade, {
+      text: tpl(L.tpl[byTemp ? "sizeShadeTemp" : "sizeShade"], {
         area: n(p.shade.glass_m2, 1),
         sides: shadeSides(model, L),
         pct: n(Math.round(p.shade.transmittance * 100)),
-        from: fmtDate(p.shade.start, L),
-        to: fmtDate(p.shade.end, L),
-        h0: fmtHour(p.shade.hours[0], fa),
-        h1: fmtHour(p.shade.hours[1], fa),
+        setpoint: n(p.shade.setpoint_c ?? 0),
+        dates: dates(p.shade.start, p.shade.end),
+        hours: hoursOf(p.shade.hours),
       }),
     });
-  if (parts.vent)
+  }
+  if (parts.vent) {
+    const minOut = p.vent.min_outdoor_c;
     lines.push({
       part: "vent",
-      text: tpl(L.tpl.sizeVent, {
-        name: ventName,
-        area: n(p.vent.area_m2, 3),
-        above: n(p.vent.threshold_c),
-        delta: n(p.vent.delta_c),
-        from: fmtDate(p.vent.start, L),
-        to: fmtDate(p.vent.end, L),
-        h0: fmtHour(p.vent.hours[0], fa),
-        h1: fmtHour(p.vent.hours[1], fa),
-      }),
+      text:
+        tpl(L.tpl.sizeVent, {
+          name: ventName,
+          area: n(p.vent.area_m2, 3),
+          above: n(p.vent.threshold_c),
+          delta: n(p.vent.delta_c),
+          dates: dates(p.vent.start, p.vent.end),
+          hours: hoursOf(p.vent.hours),
+        }) + (minOut !== undefined && minOut > -50 ? ` ${tpl(L.tpl.sizeVentMin, { min: n(minOut) })}` : ""),
     });
+  }
   if (parts.exchange)
     lines.push({
       part: "exchange",
@@ -230,4 +248,23 @@ export function sizeLines(data: ScenarioData, model: ModelData, parts: PartsStat
       }),
     });
   return lines;
+}
+
+export type Compare = { id: "hot" | "energy"; from: number; to: number; tone: "good" | "bad" | "none" };
+
+/** Optimized against the tutorial settings for the same switches, over the whole year: hot hours and Studio heating + cooling. */
+export function compareYear(opt: ScenarioData, tut: ScenarioData, parts: PartsState): Compare[] {
+  const a = metricsFor(tut, parts, "year");
+  const b = metricsFor(opt, parts, "year");
+  if (!a || !b) return [];
+  const out: Compare[] = [];
+  const add = (id: Compare["id"], from: number, to: number, decimals: number) => {
+    const f = round(from, decimals);
+    const t = round(to, decimals);
+    if (f === t) return;
+    out.push({ id, from: f, to: t, tone: t < f ? "good" : "bad" });
+  };
+  add("hot", a.hot_h, b.hot_h, 0);
+  add("energy", a.heat_kwh + a.cool_kwh, b.heat_kwh + b.cool_kwh, 0);
+  return out;
 }
