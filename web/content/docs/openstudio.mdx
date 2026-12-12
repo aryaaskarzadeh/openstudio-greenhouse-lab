@@ -1,0 +1,268 @@
+---
+title: What is OpenStudio?
+description: A plain-language guide to OpenStudio, the free building energy modelling platform that Greenhouse Lab runs on. Its parts, the modelling workflow, what you can study with it, its limits, a glossary and the official links.
+icon: Layers
+---
+
+import { Building2, Sprout, GraduationCap, Cpu, Terminal, AppWindow, Puzzle, FileJson, Library, LayoutTemplate, ChartSpline, PenTool, BookCheck } from "lucide-react";
+
+**OpenStudio** is a free, open-source platform for **whole-building energy modelling**. You describe a building in it (its shape, walls and glass, the people and equipment inside, its heating and cooling) and it hands that description to **EnergyPlus**, the simulation engine that works out temperatures, airflows and energy use hour by hour for a full year. Greenhouse Lab is a set of OpenStudio **measures**, so everything on this site runs inside OpenStudio.
+
+<Callout title="In one sentence">
+OpenStudio is the workshop where you build and change the model; EnergyPlus is the engine that does the physics; measures are reusable scripts that change the model or report on it.
+</Callout>
+
+## Why it matters to you
+
+<Cards>
+  <Card icon={<Building2 />} title="Architects with an attached sunspace">
+    Test whether the sunspace heats the house in winter or overheats it in summer, and compare thermal mass, shade and vent openings before anything is built.
+  </Card>
+  <Card icon={<Sprout />} title="Greenhouse growers">
+    See how many hours the crop sits outside its temperature range over a typical year, and which change (a screen, a vent, water storage) buys the most hours back.
+  </Card>
+  <Card icon={<GraduationCap />} title="Researchers and students">
+    Run reproducible, scriptable studies on a validated, documented engine, and share the exact workflow file so others can repeat them.
+  </Card>
+</Cards>
+
+## What OpenStudio is
+
+- **Open source and free.** The OpenStudio SDK is released under a permissive BSD-style licence, and so is EnergyPlus. There is no paid edition.
+- **Cross-platform.** It runs on Windows, macOS and Linux.
+- **Led by a US national laboratory.** The SDK is led by NLR, the **National Laboratory of the Rockies**, and developed with Argonne, Lawrence Berkeley, Oak Ridge and Pacific Northwest national laboratories. NLR was called **NREL** (National Renewable Energy Laboratory) until the U.S. Department of Energy renamed it on 1 December 2025, so older pages, papers and forum answers still say NREL.
+- **A layer on top of EnergyPlus.** OpenStudio does not calculate heat flows itself. It keeps the model in its own format (`.osm`), translates it into an EnergyPlus input file (`.idf`) and runs EnergyPlus. For advanced daylighting it can also drive **Radiance** through a measure.
+- **Two organisations, one family.** NLR maintains the SDK and command line. The desktop **OpenStudio Application** and the **SketchUp Plug-in** are maintained by the **OpenStudio Coalition**, a group funded by its members.
+
+### Current versions
+
+Checked on 12 December 2026 against the official GitHub releases.
+
+| Component | Latest stable | Notes |
+| --- | --- | --- |
+| OpenStudio SDK and CLI | **3.11.0** (15 Jan 2026) | Bundles EnergyPlus **25.2.0**. A 4.0.0 alpha is a preview only. |
+| OpenStudio Application | **1.11.1** (17 Jun 2026) | Built on SDK 3.11.0. 1.12.0 is at release candidate 2. |
+| EnergyPlus (standalone) | **26.2.0** (30 Sep 2026) | Newer than the one inside OpenStudio. You do not need it to use OpenStudio. |
+
+Each OpenStudio release is tied to **one** EnergyPlus version and runs only that one, so a standalone EnergyPlus install never "upgrades" OpenStudio. The [Downloads page](/docs/downloads#openstudio-and-energyplus) lists every version, with the ones Greenhouse Lab is tested on.
+
+## The parts
+
+<Cards>
+  <Card icon={<Cpu />} title="OpenStudio SDK">
+    The core library. It holds the model, checks it and translates it for EnergyPlus. You can script it in Ruby, Python, C# or C++.
+  </Card>
+  <Card icon={<Terminal />} title="Command line (CLI)">
+    The `openstudio` program. <code dir="ltr" style={{ whiteSpace: "nowrap" }}>openstudio run -w workflow.osw</code> runs a whole study without any window, which is how batch runs and servers work.
+  </Card>
+  <Card icon={<AppWindow />} title="OpenStudio Application">
+    The free desktop app from the OpenStudio Coalition. Tabs for site and weather, schedules, constructions, loads, geometry, zones, HVAC, outputs, measures, running and results.
+  </Card>
+  <Card icon={<PenTool />} title="SketchUp Plug-in">
+    Draw spaces, surfaces and windows in SketchUp, then open the model in the Application. Also from the Coalition.
+  </Card>
+  <Card icon={<Puzzle />} title="Measures">
+    Small, reusable scripts with typed inputs (a folder with `measure.rb` or `measure.py` and `measure.xml`). They change a model or report on results, the same way every time.
+  </Card>
+  <Card icon={<FileJson />} title="Workflows (OSW)">
+    A JSON file that names the seed model, the weather file and the measures to apply, in order, with their arguments. One file describes one run.
+  </Card>
+  <Card icon={<Library />} title="Building Component Library (BCL)">
+    An online library of shared measures and components at bcl.nlr.gov. The Application can search and download from it.
+  </Card>
+  <Card icon={<ChartSpline />} title="Parametric Analysis Tool (PAT)">
+    A desktop app that applies measures with different argument values to create many design variations, runs them and compares the results.
+  </Card>
+</Cards>
+
+Measures written in **Python** have been supported next to Ruby since SDK 3.7.0, and the two can be mixed in one workflow. Bundled with the CLI is **openstudio-standards**, a Ruby library that creates typical buildings, builds code-baseline models and checks a model against a code or standard.
+
+### The three kinds of measure
+
+| Kind | Acts on, and when | Typical use |
+| --- | --- | --- |
+| **Model measure** | The OpenStudio model (`.osm`), before translation | Add thermal mass, change glazing, add a window control, set schedules |
+| **EnergyPlus measure** | The EnergyPlus input (`.idf`), after translation and before simulation | Use an EnergyPlus object that OpenStudio does not wrap yet |
+| **Reporting measure** | The results (`.sql`), after simulation | Request extra outputs and write tables, charts or an HTML report |
+
+In code, each one is a class that extends `ModelMeasure`, `EnergyPlusMeasure` or `ReportingMeasure`.
+
+## How it fits together
+
+<OpenStudioDiagram lang="en" />
+
+## The modelling workflow
+
+The Application's tabs follow roughly this order. A measure can do any of these steps for you, which is what [Greenhouse Geometry](/docs/measures/greenhouse-geometry) and [Greenhouse Preset](/docs/measures/greenhouse-preset) do for greenhouses.
+
+<Steps>
+<Step>
+
+### Geometry
+
+Draw spaces and their surfaces: walls, roofs, floors, windows and doors. Use the SketchUp Plug-in, the Application's Geometry tab, an imported model, or a measure that builds geometry from dimensions. Group spaces into **thermal zones**: each zone has one air temperature.
+
+</Step>
+<Step>
+
+### Constructions and materials
+
+Give every surface a layered construction: glass, glazing film, polycarbonate, masonry, insulation. Sets of defaults can be assigned per building, story or space type.
+
+</Step>
+<Step>
+
+### Schedules
+
+Describe when things happen: occupancy, lighting, setpoints, shade positions, vent availability. Schedules are hourly or sub-hourly profiles over the year.
+
+</Step>
+<Step>
+
+### Loads and space types
+
+Add people, lights, equipment, infiltration and outdoor air. Space types let you set these once and reuse them.
+
+</Step>
+<Step>
+
+### HVAC
+
+Choose how zones are heated, cooled and ventilated: from simple ideal air loads, which report the heating and cooling a zone needs, to full air and plant loops. Unconditioned zones such as many sunspaces need none.
+
+</Step>
+<Step>
+
+### Weather and site
+
+Attach an **EPW** weather file (8,760 hourly records of temperature, humidity, sun and wind for one location) and the matching design days (`.ddy`) used for equipment sizing.
+
+</Step>
+<Step>
+
+### Simulation settings and outputs
+
+Pick the run period, the timesteps per hour and the output variables you want (for example zone air temperature every hour).
+
+</Step>
+<Step>
+
+### Run
+
+Apply the measures and run EnergyPlus from the Run Simulation tab, the CLI or PAT. A one-zone model for a year usually takes seconds to a minute.
+
+</Step>
+<Step>
+
+### Results
+
+Read the Results Summary, the EnergyPlus HTML tables, the `.sql` output and any reports from reporting measures. Check `eplusout.err` for warnings: the [Error explainer](/docs/tools/error-explainer) reads it for you.
+
+</Step>
+</Steps>
+
+## What you can model
+
+| Question | What OpenStudio and EnergyPlus give you |
+| --- | --- |
+| **Energy use** | Annual and monthly heating, cooling, fan and lighting energy, by end use and fuel. |
+| **Comfort and overheating** | Hourly zone air and operative temperatures, unmet setpoint hours, and standard comfort indices for occupied spaces. |
+| **Daylight and solar gains** | Solar gains through every window, shading by overhangs and neighbours, daylighting controls, and annual daylight metrics through Radiance. |
+| **Natural ventilation** | Wind- and stack-driven openings with temperature, wind and schedule limits, or a full **AirflowNetwork** for airflow between zones. |
+| **Thermal mass** | Heavy constructions and internal mass (for example water or masonry) that store heat by day and release it at night. |
+| **HVAC sizing** | Autosized heating and cooling capacities and airflows from design days, and detailed systems with plant loops. |
+| **Parametric studies** | Many variations of one model, through PAT, a batch of OSW files or a script, for sensitivity, optimisation and teaching. |
+
+## How Greenhouse Lab plugs in
+
+Greenhouse Lab adds six measures that do the greenhouse-specific work for you. Five are model measures and one is a reporting measure; you apply them from the Application's Measures tab, a workflow file or the CLI.
+
+| Measure | Kind | What it does |
+| --- | --- | --- |
+| [Greenhouse Geometry](/docs/measures/greenhouse-geometry) | Model | Builds a lean-to, gable, Quonset, gothic or Venlo greenhouse from its dimensions. |
+| [Greenhouse Preset](/docs/measures/greenhouse-preset) | Model | Applies a sourced cover, crop setpoints, air leakage and a night screen to greenhouse zones you drew yourself. |
+| [Model Doctor](/docs/measures/model-doctor) | Model | Checks the model before a run for the weather, geometry, ground, glazing, airflow and EMS problems that break a run. |
+| [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade) | Model | Adds water, concrete, brick or stone, and an optional seasonal shade on fixed glass. |
+| [Summer Window](/docs/measures/summer-window) | Model | Opens a real operable window when it is warmer inside than outside and the wind permits. |
+| [Performance Report](/docs/measures/performance-report) | Reporting | Lines up each zone's hourly temperature, airflow, schedules and loads, and suggests the next test. |
+
+<Cards>
+  <Card icon={<LayoutTemplate />} title="Template library" href="/docs/templates">
+    Eleven ready greenhouse and sunspace models with the measures already in their workflow.
+  </Card>
+  <Card icon={<BookCheck />} title="Greenhouse modelling guide" href="/docs/modelling-guide">
+    Ground coupling, air between zones, ventilation and covers, without the usual traps.
+  </Card>
+  <Card icon={<AppWindow />} title="Companion app" href="/docs/tools/companion-app">
+    A guided study from model to report, without opening OpenStudio's tabs yourself.
+  </Card>
+</Cards>
+
+New to all of it? [Install](/docs/installation) the measures, then follow the [Studio 01 tutorial](/docs/quickstart).
+
+## Limits and gotchas
+
+<Accordions>
+  <Accordion title="Versions must match">
+    A model saved in a newer OpenStudio version will not open in an older one, and each OpenStudio release runs only its own EnergyPlus version. Keep one OpenStudio version per project, and say which one you used when you share results.
+  </Accordion>
+  <Accordion title="One air temperature per zone">
+    EnergyPlus treats the air in a zone as fully mixed. A tall greenhouse has no warm layer under the roof unless you split it into stacked zones. Read zone temperatures as averages.
+  </Accordion>
+  <Accordion title="Plants are not modelled">
+    EnergyPlus has no crop model: no transpiration, growth or yield. Moisture and latent cooling from plants must be approximated; the [modelling guide](/docs/modelling-guide#latent) shows how.
+  </Accordion>
+  <Accordion title="Natural ventilation is simplified">
+    Opening-area models estimate airflow from wind and stack effect; they are not CFD. AirflowNetwork is more detailed but needs careful inputs. Check airflow results against a hand calculation at least once.
+  </Accordion>
+  <Accordion title="The ground and the weather file drive the answer">
+    Floor heat loss depends on the ground model (Kiva, slab or simple ground temperatures), and every result depends on the EPW. Use a weather file close to the site and note its source.
+  </Accordion>
+  <Accordion title="Warnings are easy to miss">
+    A run can finish with serious warnings in `eplusout.err`. Read them before trusting a number. Run [Model Doctor](/docs/measures/model-doctor) before the simulation and the [Error explainer](/docs/tools/error-explainer) after it.
+  </Accordion>
+  <Accordion title="Outputs can grow large">
+    Hourly or timestep outputs for many variables make big `.sql` files. Request what you need.
+  </Accordion>
+  <Accordion title="Display units">
+    The Application can show SI or IP units. Measure inputs state their own units; check them before typing a value.
+  </Accordion>
+</Accordions>
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **OSM** | OpenStudio Model, the project file you edit. |
+| **IDF** | Input Data File, the text input EnergyPlus reads. OpenStudio writes it for you. |
+| **EPW** | EnergyPlus Weather file: one year of hourly weather for one place. |
+| **DDY** | Design-day file with the extreme days used to size equipment. |
+| **OSW** | OpenStudio Workflow, a JSON list of the model, weather and measure steps. |
+| **SQL output** | The `eplusout.sql` database with every result of a run. |
+| **Measure** | A reusable script with inputs that changes a model or reports on it. |
+| **BCL** | Building Component Library, the online store of free measures and components. |
+| **Space** | A room or area with its own surfaces and loads. |
+| **Thermal zone** | One or more spaces that share one air temperature and one HVAC control. |
+| **Space type** | A reusable set of loads and schedules, such as "office" or "greenhouse bay". |
+| **Construction** | The layers of material that make up a surface. |
+| **Schedule** | A value over time, such as a setpoint, occupancy or a vent's availability. |
+| **Autosize** | Let EnergyPlus calculate a capacity or flow from the design days. |
+| **Unmet hours** | Hours when a zone's temperature is outside its setpoint. |
+| **Timestep** | The calculation interval inside an hour, often 4 to 6 per hour. |
+
+## Official links
+
+- [OpenStudio SDK documentation](https://natlabrockies.github.io/OpenStudio-user-documentation/): user guide, measure writing guide and reference.
+- [Command line interface and OSW format](https://natlabrockies.github.io/OpenStudio-user-documentation/reference/command_line_interface/)
+- [Measure writing guide](https://natlabrockies.github.io/OpenStudio-user-documentation/reference/measure_writing_guide/)
+- [OpenStudio Application interface guide](https://openstudiocoalition.org/reference/openstudio_application_interface/) and the [OpenStudio Coalition](https://openstudiocoalition.org/)
+- [Building Component Library](https://bcl.nlr.gov/)
+- [OpenStudio SDK on GitHub](https://github.com/NatLabRockies/OpenStudio), [OpenStudio Application](https://github.com/openstudiocoalition/OpenStudioApplication), [Parametric Analysis Tool](https://github.com/NatLabRockies/OpenStudio-PAT) and [openstudio-standards](https://github.com/NatLabRockies/openstudio-standards)
+- [EnergyPlus](https://energyplus.net/) and [EnergyPlus on GitHub](https://github.com/NatLabRockies/EnergyPlus)
+- [Unmet Hours](https://unmethours.com/), the community Q&A for building energy modelling
+
+<Accordions>
+  <Accordion title="Sources for this page">
+    Checked on 12 December 2026. Versions and release dates: the GitHub releases of [OpenStudio](https://github.com/NatLabRockies/OpenStudio/releases), [OpenStudio Application](https://github.com/openstudiocoalition/OpenStudioApplication/releases) (the 1.11.0 notes name SDK 3.11.0 and EnergyPlus 25.2.0) and [EnergyPlus](https://github.com/NatLabRockies/EnergyPlus/releases). Python measures: the [3.7.0 release notes](https://github.com/NatLabRockies/OpenStudio/releases/tag/v3.7.0). Scope, partner laboratories and languages: the [OpenStudio README](https://github.com/NatLabRockies/OpenStudio). Measure types: the [measure writing guide](https://natlabrockies.github.io/OpenStudio-user-documentation/reference/measure_writing_guide/). OSW structure: the [CLI reference](https://natlabrockies.github.io/OpenStudio-user-documentation/reference/command_line_interface/). Radiance: the [Radiance reference](https://natlabrockies.github.io/OpenStudio-user-documentation/reference/refguide_radiance/). The rename to NLR: [NLR history](https://www.nlr.gov/about/history). Licences: the LICENSE files of both repositories. openstudio-standards: its [README](https://github.com/NatLabRockies/openstudio-standards).
+  </Accordion>
+</Accordions>

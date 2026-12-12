@@ -3,6 +3,7 @@
   "pages": [
     "---Get started---",
     "index",
+    "openstudio",
     "installation",
     "downloads",
     "quickstart",

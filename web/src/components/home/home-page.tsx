@@ -409,6 +409,7 @@ export function HomePage({ lang }: { lang: Locale }) {
           </RevealItem>
           <RevealItem className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
             <MoreLink href={path("/docs/installation")}>{t.install.guide}</MoreLink>
+            <MoreLink href={path("/docs/openstudio")}>{t.install.whatIsOs}</MoreLink>
             <a
               href="/install.py"
               download

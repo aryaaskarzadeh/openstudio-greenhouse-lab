@@ -9,6 +9,7 @@ import { MeasureArguments } from "@/components/docs/measure-arguments";
 import { InstallTabs } from "@/components/home/install-tabs";
 import { InstallCommand } from "@/components/docs/install-command";
 import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
+import { OpenStudioDiagram } from "@/components/docs/openstudio-diagram";
 import { WorldTable } from "@/components/docs/world-table";
 import { ModelView } from "@/components/model/model-view";
 import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
@@ -23,6 +24,7 @@ export function getMDXComponents(components?: MDXComponents) {
     InstallTabs,
     InstallCommand,
     WorldTable,
+    OpenStudioDiagram,
     Figure,
     Kbd,
     UiPath,
