@@ -1,4 +1,3 @@
-GC.disable # OpenStudio SWIG objects and REXML can crash the embedded Ruby during garbage collection
 require 'json'
 require 'tmpdir'
 require 'rexml/document'
@@ -15,6 +14,21 @@ File.write(EPW, "LOCATION,Rasht,GIL,IRN,Synthetic test,401540,37.32,49.62,3.5,-2
 
 def check(cond, msg)
   raise msg unless cond
+end
+
+# A measure run makes its OSRunner capture std::cout and std::cerr, saving the stream
+# buffer in use, which may belong to the previous runner. Only incrementStep, reset or the
+# destructor restore them, and a test runner has no workflow step to increment. Runners freed
+# out of order by Ruby then write into a buffer that is already gone: heap corruption, seen
+# as a segfault in OSRunner::restoreStreams or an abort when OpenStudio exits (Linux).
+# So every run is closed here: keep a copy of the result, then reset the runner, which
+# restores the streams in order. OSRunner#result returns a copy that survives the reset.
+Finished = Struct.new(:result)
+
+def finish(runner)
+  result = runner.result
+  runner.reset
+  Finished.new(result)
 end
 
 def typed(arg, v)
@@ -34,7 +48,8 @@ def apply_measure(measure, model, values)
     args[id] = x
   end
   ok = measure.run(model, runner, args)
-  warn "ERR: #{runner.result.errors.map(&:logMessage)}" unless ok
+  done = finish(runner)
+  warn "ERR: #{done.result.errors.map(&:logMessage)}" unless ok
   ok
 end
 
@@ -66,6 +81,7 @@ def run_doctor(model, values = {}, epw: EPW, steps: [])
   dir = Dir.mktmpdir('run', TMP)
   before = model.to_s
   ok = Dir.chdir(dir) { doctor.run(model, runner, args) }
+  runner = finish(runner)
   check(model.to_s == before, 'The doctor changed the model')
   doc = JSON.parse(File.read(File.join(dir, 'doctor.json'), encoding: 'UTF-8'))
   check_files(doc, dir)
@@ -106,8 +122,19 @@ def check_clean(doc, label)
   check(!doc['findings'].any? { |f| f['id'] == 'check-failed' }, "#{label}: a check failed: #{doc['findings'].select { |f| f['id'] == 'check-failed' }.map { |f| "#{f['object']} #{f['details']['message']}" }.join('; ')}")
 end
 
+# site/Studio-01.osm is saved by SDK 3.11. An older SDK cuts its OS:Sizing:Zone fields on
+# load, and SDK 3.10 on Linux then aborts at exit (heap corruption) after every check passed.
+# Older SDKs load template T01 instead: the same Studio 01 saved at 3.10
+# (tests/test_templates.py checks that its surfaces, windows and vertices are identical).
+STUDIO_OSM =
+  if Gem::Version.new(OpenStudio.openStudioVersion) < Gem::Version.new('3.11.0')
+    File.join(ROOT, 'templates', 'T01_attached_sunspace', 'T01_attached_sunspace.osm')
+  else
+    File.join(ROOT, 'site', 'Studio-01.osm')
+  end
+
 def studio
-  OpenStudio::Model::Model.load(File.join(ROOT, 'site', 'Studio-01.osm')).get
+  OpenStudio::Model::Model.load(STUDIO_OSM).get
 end
 
 # ---------------------------------------------------------------- catalog and arguments

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "id": "T04",
+  "slug": "T04_bedding_toronto",
+  "name": {
+    "en": "Heated bedding-plant house (gothic, double PE)",
+    "fa": "گلخانهٔ گرمایش‌دار گل فصلی (گوتیک، پلی‌اتیلن دولایه)"
+  },
+  "summary": {
+    "en": "A freestanding 9.1 × 54.9 m gothic house of inflated double PE, heated for bedding plants and hanging baskets through a cold Toronto spring. The template for heating-energy questions.",
+    "fa": "گلخانه‌ای مستقل و گوتیک به ابعاد ۹٫۱ در ۵۴٫۹ متر با پوشش دولایهٔ بادشده، که برای گل‌های فصلی و گلدان‌های آویز در بهار سرد تورنتو گرم می‌شود. الگوی مناسب پرسش‌های انرژی گرمایش."
+  },
+  "users": [
+    "growers"
+  ],
+  "form": "gothic",
+  "cover": "double_pe",
+  "crop": "bedding_flowers",
+  "infiltration": "new_double_film",
+  "climate": {
+    "key": "toronto",
+    "label": {
+      "en": "Toronto, Canada",
+      "fa": "تورنتو، کانادا"
+    },
+    "file": "CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/CAN_Canada/ON_Ontario/CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 9.14,
+    "length_m": 54.9,
+    "spans": 1,
+    "gutter_height_m": 1.22,
+    "ridge_height_m": 3.76
+  },
+  "geometry": {
+    "form": "gothic",
+    "span_m": 9.14,
+    "length_m": 54.9,
+    "spans": 1,
+    "gutter_height_m": 1.22,
+    "ridge_height_m": 3.76,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_soil",
+    "cover": "double_pe",
+    "crop": "bedding_flowers",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_double_film",
+    "screen": "none"
+  },
+  "greenhouse_zones": [
+    "Greenhouse"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_pe",
+        "cover_scope": "all_glazing",
+        "crop": "bedding_flowers",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "none"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 22.3,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 15.6,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 15.6,
+        "plant_maximum_c": 21.1
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Frantz et al. (2010) Virtual Grower, HortTechnology 20(4)",
+      "url": "https://ars.usda.gov/ARSUserFiles/50820500/GPRG/2010PublicationsandSummaries/VirtualGrowerSoftware%5BArticle%5D.pdf"
+    },
+    {
+      "title": "Gothic Arch Greenhouses: Gothic high tunnel (manufacturer)",
+      "url": "https://gothicarchgreenhouses.com/gothic-high-tunnel"
+    }
+  ],
+  "choices": [
+    "Length 54.9 m: the Virtual Grower single-span double PE house; width 9.14 m, sidewall 1.22 m and apex 3.76 m: Gothic Arch Greenhouses (manufacturer) 30 ft model.",
+    "Vent: the highest back facet; stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating."
+  ],
+  "results": {
+    "floor_area_m2": 501.8,
+    "volume_m3": 1335.7,
+    "peak_c": 34.7,
+    "min_c": 15.6,
+    "hours_above_35": 0,
+    "hours_below_5": 0,
+    "heating_kwh": 136044,
+    "heating_kwh_m2": 271.1,
+    "cooling_kwh": 0,
+    "infiltration_ach": 1.16,
+    "vent_ach_mean": 6.61,
+    "vent_ach_max": 180.3,
+    "vent_open_hours": 2726,
+    "vent_ach_open_median": 14.6,
+    "vent_ach_open_p95": 70.9,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 11,
+    "covers_rated": {
+      "Greenhouse Lab Double Inflated Pe Film": {
+        "u_w_m2k": 3.132,
+        "shgc": 0.775,
+        "visible_transmittance": 0.768
+      }
+    },
+    "seconds": 6,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

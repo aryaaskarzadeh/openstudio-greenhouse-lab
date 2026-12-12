@@ -1,0 +1,52 @@
+{
+  "seed_file": "../T04_bedding_toronto.osm",
+  "weather_file": "CAN_ON_Bishop-Toronto.City.AP.712650_TMYx.2011-2025.epw",
+  "steps": [
+    {
+      "measure_dir_name": "greenhouse_preset",
+      "name": "Greenhouse Lab - Greenhouse Preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_pe",
+        "cover_scope": "all_glazing",
+        "crop": "bedding_flowers",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "none"
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Greenhouse Vent",
+        "clear_area_m2": 64.92,
+        "threshold": 22.3,
+        "delta": 1.0,
+        "height": 0.23,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_performance_report",
+      "name": "Greenhouse Lab - Performance Report",
+      "arguments": {
+        "minimum_c": 15.6,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 15.6,
+        "plant_maximum_c": 21.1
+      }
+    }
+  ],
+  "measure_paths": [
+    "../../../measures"
+  ]
+}

@@ -106,8 +106,10 @@ class Zipper:
         self.zip.close()
 
 
-def check_safe(archive, studio_hash):
-    """The safety rules of build_site.py: a .osm file only if it is the pinned Studio 01 model."""
+def check_safe(archive, studio_hash, template_hashes=None):
+    """The safety rules of build_site.py: a .osm file only if it is the pinned Studio 01 model
+    or a template model whose SHA-256 templates/catalog.json records."""
+    template_hashes = template_hashes or {}
     with zipfile.ZipFile(archive) as z:
         if z.testzip():
             raise SystemExit(f"{archive}: corrupt archive")
@@ -115,8 +117,16 @@ def check_safe(archive, studio_hash):
             path = PurePosixPath(name)
             suffix = path.suffix.lower()
             if suffix == ".osm":
-                ok = path.name == "Studio-01.osm" and z.getinfo(name).file_size <= 100_000 and \
-                    hashlib.sha256(z.read(name).replace(b"\r\n", b"\n")).hexdigest() == studio_hash
+                template = "/".join(path.parts[-3:])
+                limit = 2_000_000 if template in template_hashes else 100_000
+                # Check the size before reading, so an oversized member is never loaded.
+                if z.getinfo(name).file_size > limit:
+                    raise SystemExit(f"{archive}: unexpected model {name}")
+                digest = hashlib.sha256(z.read(name).replace(b"\r\n", b"\n")).hexdigest()
+                if template in template_hashes:
+                    ok = digest == template_hashes[template]
+                else:
+                    ok = path.name == "Studio-01.osm" and digest == studio_hash
                 if not ok:
                     raise SystemExit(f"{archive}: unexpected model {name}")
             elif suffix in UNSAFE_SUFFIXES or ".git" in path.parts:
@@ -266,7 +276,9 @@ def main():
     try:
         tree, files = export_tree(work)
         sys.path.insert(0, str(tree))
-        studio_hash = importlib.import_module("build_site").STUDIO_HASH
+        build_site_module = importlib.import_module("build_site")
+        studio_hash = build_site_module.STUDIO_HASH
+        template_hashes = build_site_module.template_hashes(tree)
         sys.path.remove(str(tree))
 
         source = out / "openstudio-greenhouse-lab-source.zip"
@@ -284,7 +296,7 @@ def main():
 
     assets = sorted(p.name for p in out.iterdir())
     for name in assets:
-        check_safe(out / name, studio_hash)
+        check_safe(out / name, studio_hash, template_hashes)
     lines = [f"{sha256_file(out / name)}  {name}" for name in assets]
     (out / "Greenhouse-Lab-SHA256.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))

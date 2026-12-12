@@ -10,7 +10,9 @@ def apply_measure(measure, model, values)
     raise "Cannot set #{id}" unless x.setValue(v)
     args[id]=x
   end
-  ok=measure.run(model,runner,args); warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]; ok
+  ok=measure.run(model,runner,args); warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]
+  runner.reset # restore std::cout/std::cerr captured by the run, in order (see tests/template_measures.rb)
+  ok
 end
 m=OpenStudio::Model::Model.new
 points=OpenStudio::Point3dVector.new

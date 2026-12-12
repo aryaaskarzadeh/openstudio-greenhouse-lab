@@ -1,0 +1,31 @@
+---
+title: Template library
+description: Eleven ready greenhouse and sunspace models for OpenStudio, from a home conservatory to a Venlo glasshouse, each with sourced covers, crop setpoints and air leakage, the measures already in its workflow, and its annual results.
+icon: LayoutTemplate
+---
+
+Start a correct model in minutes instead of drawing one. Each template is an OpenStudio model saved at **3.10**, so it opens in OpenStudio Application 1.10 and later, with a `workflow.osw` whose Greenhouse Lab measures are already set up. Download the ZIP, unzip it, open the `.osm`, choose the weather file on the Site tab and run.
+
+- **Every number has a source.** Covers, crop temperatures, screens, air leakage and dimensions come from `templates/data/` in the repository, each with the page it was read from. Where nothing was found, the template says what it chose.
+- **Every template has been simulated.** All eleven ran for a full year with the TMYx weather of their city, on OpenStudio 3.11 (EnergyPlus 25.2) and 3.10 (EnergyPlus 25.1), with identical results and no severe errors. The key results are on each card.
+- **Every zone is convex.** Multi-span houses have one zone per span, so the solar distribution stays valid (see the [modelling guide](/docs/modelling-guide#solar-distribution)).
+
+Each ZIP holds the model, its `workflow.osw` with the measures beside it, `README.en.md` and `README.fa.md`, `template.json` with every input and result, and a preview. Weather files are not included: the README links the right TMYx file on climate.onebuilding.org.
+
+<TemplateGallery lang="en" />
+
+## Make your own
+
+Both measures come with the [one-command installer](/docs/installation) and the measures ZIP, and inside every template ZIP.
+
+- **New geometry.** Apply [Greenhouse Geometry](/docs/measures/greenhouse-geometry) to an empty model. It draws a lean-to, gable, Quonset, gothic or Venlo house from its dimensions, with a soil floor, a vent window per span, the cover, the crop setpoints and the air leakage. No SketchUp needed.
+- **Your own geometry.** Apply [Greenhouse Preset](/docs/measures/greenhouse-preset) to a model you drew. It sets the cover, the crop's day and night heating, the air leakage class and an optional night screen.
+- **Rebuild the library.** `python templates/tools/build_templates.py build` regenerates every model from its `template.json`, and `run` simulates them and checks the results.
+
+## All results
+
+Annual results with each template's own weather. Heating is ideal heating to the crop setpoints. The windows do the cooling, so the peak temperatures show how far natural ventilation alone goes. Crop transpiration is not modelled, so summer peaks are those of an empty or young crop.
+
+<TemplateResultsTable lang="en" />
+
+The ventilation column is the median of the hours when the vent is open. The hourly peaks, in each template's README, come from storm-wind hours, when the EnergyPlus wind-and-stack equation gives very high rates for large vents. The [modelling guide](/docs/modelling-guide#ventilation) explains why.

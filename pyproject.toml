@@ -22,4 +22,4 @@ package-dir = {"persian_sunspace.native" = "measures"}
 
 [tool.setuptools.package-data]
 persian_sunspace = ["*.rb", "eplus_err_rules.json", "web/*.html", "web/*.css", "web/*.js"]
-"persian_sunspace.native" = ["*/measure.rb", "*/measure.xml", "persian_sunspace_retrofit/resources/retrofit.rb"]
+"persian_sunspace.native" = ["*/measure.rb", "*/measure.xml", "persian_sunspace_retrofit/resources/retrofit.rb", "greenhouse_geometry/resources/*", "greenhouse_preset/resources/*"]

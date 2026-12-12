@@ -1,0 +1,97 @@
+{
+  "seed_file": "../T05_gutter_tomato_tehran.osm",
+  "weather_file": "IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2011-2025.epw",
+  "steps": [
+    {
+      "measure_dir_name": "greenhouse_preset",
+      "name": "Greenhouse Lab - Greenhouse Preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_pe",
+        "cover_scope": "all_glazing",
+        "crop": "tomato",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "none"
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Span 1 Vent",
+        "clear_area_m2": 37.9,
+        "threshold": 27.9,
+        "delta": 1.0,
+        "height": 0.18,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Span 2 Vent",
+        "clear_area_m2": 37.9,
+        "threshold": 27.9,
+        "delta": 1.0,
+        "height": 0.18,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Span 3 Vent",
+        "clear_area_m2": 37.9,
+        "threshold": 27.9,
+        "delta": 1.0,
+        "height": 0.18,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Span 4 Vent",
+        "clear_area_m2": 37.9,
+        "threshold": 27.9,
+        "delta": 1.0,
+        "height": 0.18,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_performance_report",
+      "name": "Greenhouse Lab - Performance Report",
+      "arguments": {
+        "minimum_c": 16.7,
+        "maximum_c": 35.0,
+        "focus_zone": "Span 2",
+        "room_zone": "None",
+        "plant_minimum_c": 16.7,
+        "plant_maximum_c": 29.4
+      }
+    }
+  ],
+  "measure_paths": [
+    "../../../measures"
+  ]
+}
