@@ -8,7 +8,9 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, ViewerLabels } from "./model-types";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { HoverInfo, ModelData, ModelSurface, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
+import { surfaceKey, transferPlan } from "./model-xfer";
 
 type V = THREE.Vector3;
 const V3 = THREE.Vector3;
@@ -128,6 +130,9 @@ function makePalette(host: HTMLElement, dark: boolean) {
     glass: c(dark ? "#8cc7e0" : "#a8d8ec").lerp(primary, 0.08),
     glassAlpha: dark ? 0.34 : 0.3,
     frame: c(dark ? "#14161a" : "#3a3e43"),
+    xferFrame: c(dark ? "#4a4f56" : "#5a5f66"),
+    louvre: c(dark ? "#a8adb4" : "#8d9298"),
+    warm: c("#ff8a3d"),
     door: c(dark ? "#8b9097" : "#b9a98f"),
     screen: c(dark ? "#6b6760" : "#4a4743"),
     cassette: c(dark ? "#8a867e" : "#57534d"),
@@ -277,6 +282,8 @@ type Lbl = {
   anchor: () => V;
   normal?: V;
   lab?: boolean;
+  /** Shown only in this season. */
+  season?: Season;
   occlude: boolean;
   alpha: number;
   /** Keep the label this many pixels inside the top edge of the canvas. */
@@ -290,6 +297,7 @@ type Opts = {
   labels: ViewerLabels;
   lab: boolean;
   roof: boolean;
+  season: Season;
   onHover: (h: HoverInfo | null) => void;
   /** The GPU dropped the WebGL context; the caller should fall back to the drawing. */
   onContextLost?: () => void;
@@ -349,6 +357,8 @@ export function createScene(o: Opts): SceneHandle {
   const ventMat = new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const frameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
   const ventFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  const xferFrameMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
+  const louvreMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide });
   const doorMat = new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide, ...poly });
   const weave = weaveTexture(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const screenMat = new THREE.MeshStandardMaterial({ map: weave, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
@@ -406,13 +416,17 @@ export function createScene(o: Opts): SceneHandle {
   const target = new V3(cx, zmax * 0.38, -cy);
   const SLAB = 0.14;
 
+  let wallSolid: THREE.Mesh | null = null;
+  let wallHoled: THREE.Mesh | null = null;
   const base: ModelSurface[] = [];
   const subs: ModelSurface[] = [];
   const seen = new Set<string>();
+  // The wall the sunspace shares with a conditioned room: it can carry transfer openings.
+  const plan = transferPlan(model);
   for (const s of model.surfaces) {
     if (["Wall", "Floor", "RoofCeiling"].includes(s.kind)) {
       // The same interior wall is exported once per side; draw it once.
-      const key = s.points.map((p) => p.map((c) => c.toFixed(2)).join(",")).sort().join("|");
+      const key = surfaceKey(s);
       if (seen.has(key)) continue;
       seen.add(key);
       base.push(s);
@@ -472,6 +486,25 @@ export function createScene(o: Opts): SceneHandle {
     } else world.add(mesh);
     tag(mesh, `zone:${s.zone}`, true);
     edgeOf(built.geo, roofy ? roofLineMat : lineMat, mesh);
+    if (plan && surfaceKey(s) === surfaceKey(plan.wall)) {
+      // The same wall with the transfer openings cut out: swapped in with Greenhouse Lab, so the
+      // shared wall is drawn once at any time.
+      const cut = plan.openings.map((q) => {
+        const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
+        const [z0, z1] = [q.zc - plan.oh / 2, q.zc + plan.oh / 2];
+        return [plan.at(a0, z0, 0), plan.at(a0, z1, 0), plan.at(a1, z1, 0), plan.at(a1, z0, 0)].map(to3);
+      });
+      const holed = planar(pts, [...holes, ...cut]);
+      const hm = new THREE.Mesh(holed.geo, mat);
+      hm.castShadow = true;
+      hm.receiveShadow = true;
+      hm.visible = false;
+      world.add(hm);
+      tag(hm, `zone:${s.zone}`, true);
+      edgeOf(holed.geo, lineMat, hm);
+      wallSolid = mesh;
+      wallHoled = hm;
+    }
   }
 
   // Windows, doors and the operable vent. Each sits in a frame at the top-centre of its opening.
@@ -741,36 +774,126 @@ export function createScene(o: Opts): SceneHandle {
     }
   }
 
-  // Airflow arrows that drift out of the open vent (With mode only).
-  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number; lat: number };
-  const flows: Flow[] = [];
-  const vent0 = vents[0];
-  const ventTop = vent0 ? Math.max(...wins.filter((q) => q.s.kind === "OperableWindow").flatMap((q) => q.pts.map((p) => p.y))) : 0;
-  const ventU = vent0 ? new V3().setFromMatrixColumn(basis(vent0.n), 0) : new V3();
+  // Transfer openings in the shared wall (With mode): a slim frame and louvre flaps in each hole.
+  type Louvre = { pivot: THREE.Group; sign: number };
+  const louvres: Louvre[] = [];
+  const xfer = new THREE.Group();
+  xfer.visible = false;
+  labGroup.add(xfer);
+  if (plan) {
+    const toSunV = new V3(plan.toSun[0], 0, -plan.toSun[1]);
+    const q = new THREE.Quaternion().setFromRotationMatrix(basis(toSunV));
+    const FT = 0.03;
+    const FD = 0.1;
+    const nSlat = 4;
+    const band = plan.oh / nSlat;
+    for (const op of plan.openings) {
+      const g = new THREE.Group();
+      g.position.copy(to3(plan.at(op.a, op.zc, 0)));
+      g.quaternion.copy(q);
+      const bar = (x: number, y: number, w: number, h: number) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, FD), xferFrameMat);
+        m.position.set(x, y, 0);
+        tag(m, "transfer");
+        g.add(m);
+      };
+      bar(0, plan.oh / 2 + FT / 2, plan.ow + 2 * FT, FT);
+      bar(0, -plan.oh / 2 - FT / 2, plan.ow + 2 * FT, FT);
+      bar(-plan.ow / 2 - FT / 2, 0, FT, plan.oh);
+      bar(plan.ow / 2 + FT / 2, 0, FT, plan.oh);
+      for (let k = 0; k < nSlat; k++) {
+        const pivot = new THREE.Group();
+        pivot.position.y = -plan.oh / 2 + band * (k + 0.5);
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(plan.ow - 0.004, band * 1.14, 0.01), louvreMat);
+        tag(slat, "transfer");
+        pivot.add(slat);
+        g.add(pivot);
+        // High openings tilt their flaps one way, low openings the other.
+        louvres.push({ pivot, sign: op.kind === "high" ? 1 : -1 });
+      }
+      xfer.add(g);
+    }
+    const hi = plan.openings.find((o2) => o2.kind === "high" && o2.a > 0) ?? plan.openings[0];
+    if (hi) anchors.set("transfer", to3(plan.at(hi.a, hi.zc, 0.12)));
+  }
+
+  // Airflow arrows (With mode): each path is a curve with a few chevrons running along it.
+  type Flow = { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number };
+  type FlowPath = { curve: THREE.CatmullRomCurve3; flows: Flow[]; kind: Season; cool: boolean; speed: number };
+  const paths: FlowPath[] = [];
   const flowGroup = new THREE.Group();
   flowGroup.visible = false;
-  if (vent0) {
-    const chev = new THREE.Shape([
-      new THREE.Vector2(0.1, 0),
-      new THREE.Vector2(-0.04, 0.12),
-      new THREE.Vector2(-0.11, 0.12),
-      new THREE.Vector2(0.03, 0),
-      new THREE.Vector2(-0.11, -0.12),
-      new THREE.Vector2(-0.04, -0.12),
-    ]);
-    const chevGeo = new THREE.ShapeGeometry(chev);
-    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(vent0.n, new V3().crossVectors(UP, vent0.n), UP));
-    const nFlow = 4;
-    for (let i = 0; i < nFlow; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+  labGroup.add(flowGroup);
+  // A chevron in two crossing planes, so it reads from any side.
+  const chevShape = new THREE.Shape([
+    new THREE.Vector2(0.1, 0),
+    new THREE.Vector2(-0.04, 0.12),
+    new THREE.Vector2(-0.11, 0.12),
+    new THREE.Vector2(0.03, 0),
+    new THREE.Vector2(-0.11, -0.12),
+    new THREE.Vector2(-0.04, -0.12),
+  ]);
+  const chevFlat = new THREE.ShapeGeometry(chevShape);
+  const chevCross = chevFlat.clone().rotateX(Math.PI / 2);
+  const chevGeo = mergeGeometries([chevFlat, chevCross]) ?? chevFlat;
+  if (chevGeo !== chevFlat) chevFlat.dispose();
+  chevCross.dispose();
+  const addPath = (pts: V[], kind: Season, cool: boolean, n: number, scale: number, speed = 0.2) => {
+    const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+    const fl: Flow[] = [];
+    for (let i = 0; i < n; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: cool ? pal.cool : 0xff8a3d, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(chevGeo, mat);
-      mesh.quaternion.copy(q);
-      mesh.scale.setScalar(1.7);
+      mesh.scale.setScalar(scale);
       mesh.renderOrder = 7;
       flowGroup.add(mesh);
-      flows.push({ mesh, mat, phase: (i * 0.37) % 1, lat: (i - (nFlow - 1) / 2) * 0.5 });
+      fl.push({ mesh, mat, phase: i / n });
     }
-    labGroup.add(flowGroup);
+    paths.push({ curve, flows: fl, kind, cool, speed });
+  };
+  if (plan) {
+    // Winter loop through each pair: warm air up the glass and through the high opening, along the
+    // ceiling, then cooler air down the room and back through the low opening to the floor.
+    const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
+    const hiZ = plan.openings.find((o2) => o2.kind === "high")?.zc ?? plan.zHi - 0.4;
+    const loZ = plan.openings.find((o2) => o2.kind === "low")?.zc ?? plan.zLo + 0.25;
+    const dS = plan.depthSun;
+    const dR = Math.min(plan.depthRoom, 3);
+    const mid = (plan.zLo + plan.zHi) / 2;
+    for (const a of [...new Set(plan.openings.map((o2) => o2.a))]) {
+      const aw = a - 0.2;
+      const ac = a + 0.2;
+      addPath(
+        [P(aw, plan.zLo + 0.9, dS * 0.85), P(aw, mid + 0.2, dS * 0.62), P(aw, hiZ - 0.1, 0.55), P(aw, hiZ, 0), P(aw, hiZ + 0.02, -0.7), P(aw, hiZ + 0.05, -1.5), P(aw, hiZ, -dR * 0.8)],
+        "winter",
+        false,
+        7,
+        1.25,
+        0.11,
+      );
+      addPath(
+        [P(ac, hiZ - 0.1, -dR * 0.8), P(ac, mid, -dR * 0.7), P(ac, loZ + 0.5, -1.2), P(ac, loZ, -0.45), P(ac, loZ, 0), P(ac, loZ, 0.5), P(ac, loZ, Math.min(dS * 0.5, 1.4))],
+        "winter",
+        true,
+        7,
+        1.25,
+        0.11,
+      );
+    }
+  }
+  // Summer: single-sided ventilation at the vent. Warm air leaves at the top, cooler air comes in at the bottom.
+  const vent0 = vents[0];
+  if (vent0) {
+    const ventPts = wins.filter((q) => q.s.kind === "OperableWindow").flatMap((q) => q.pts);
+    const vTop = Math.max(...ventPts.map((p) => p.y));
+    const vBot = Math.min(...ventPts.map((p) => p.y));
+    const vu = new V3().setFromMatrixColumn(basis(vent0.n), 0);
+    const vn = vent0.n;
+    const at = (lat: number, y: number, out: number) => vent0.centre.clone().addScaledVector(vn, out).addScaledVector(vu, lat).setY(y);
+    for (const lat of [-0.5, 0.5]) {
+      addPath([at(lat, vTop - 0.45, -0.9), at(lat, vTop - 0.3, -0.2), at(lat, vTop - 0.15, 0.5), at(lat, vTop + 0.05, 1.2), at(lat, vTop + 0.35, 1.9)], "summer", false, 4, 1.5);
+      addPath([at(lat * 0.8, vBot + 0.9, 1.9), at(lat * 0.8, vBot + 0.5, 1.1), at(lat * 0.8, vBot + 0.28, 0.4), at(lat * 0.8, vBot + 0.28, -0.4), at(lat * 0.8, vBot + 0.35, -1.0)], "summer", true, 3, 1.5);
+    }
   }
 
   for (const z of model.zones) {
@@ -848,36 +971,39 @@ export function createScene(o: Opts): SceneHandle {
   scene.add(compass);
   const northTip = new V3(0, 0, -1.3).applyAxisAngle(UP, compass.rotation.y).add(compassPos);
 
-  // The sun: south-south-east, 40 degrees up. A glyph, a ray to the roof, and a tick on the compass.
-  const az = THREE.MathUtils.degToRad(22);
-  const el = THREE.MathUtils.degToRad(40);
-  const sunDir = new V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-  const sunDist = Math.max(bw, bd) * 1.15 + 2;
-  const sunPos = target.clone().addScaledVector(sunDir, sunDist);
+  // The sun at noon (Rasht, about 37 degrees north): south-south-east and 30 degrees up in winter,
+  // 72 degrees up in summer. A glyph, a ray to the roof, and a tick on the compass.
+  const SUN = {
+    winter: { az: THREE.MathUtils.degToRad(22), el: THREE.MathUtils.degToRad(30) },
+    summer: { az: THREE.MathUtils.degToRad(12), el: THREE.MathUtils.degToRad(72) },
+  };
+  const sunDir = new V3();
+  const sunPos = new V3();
+  const sunDist0 = Math.max(bw, bd) * 1.15 + 2;
+  const roofCentre = new V3(cx, zmax + SLAB, -cy);
   const glow = glowTexture();
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, toneMapped: false }));
   sunSprite.scale.setScalar(2.1);
-  sunSprite.position.copy(sunPos);
   sunSprite.renderOrder = 6;
   tag(sunSprite, "sun");
   scene.add(sunSprite);
-  anchors.set("sun", sunPos.clone());
-  const rayGeo = new THREE.BufferGeometry().setFromPoints([sunPos.clone().addScaledVector(sunDir, -0.7), new V3(cx, zmax + SLAB, -cy)]);
+  const rayGeo = new THREE.BufferGeometry();
+  rayGeo.setAttribute("position", new THREE.Float32BufferAttribute(6, 3));
+  rayGeo.setAttribute("lineDistance", new THREE.Float32BufferAttribute(2, 1));
   const rayMat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.22, gapSize: 0.2, transparent: true, opacity: 0.6, toneMapped: false, depthWrite: false });
   const ray = new THREE.Line(rayGeo, rayMat);
-  ray.computeLineDistances();
+  ray.frustumCulled = false;
   scene.add(ray);
   const tick = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), new THREE.MeshBasicMaterial({ color: 0xffb938, toneMapped: false, depthWrite: false }));
   tick.rotation.x = -Math.PI / 2;
-  tick.position.set(Math.sin(az) * 0.68, 0.02, Math.cos(az) * 0.68).add(compassPos);
   tick.renderOrder = 3;
   scene.add(tick);
+  anchors.set("sun", sunPos);
 
   // ---- lights ----------------------------------------------------------------------------------
   const hemi = new THREE.HemisphereLight(0xffffff, 0xb8b4aa, 1);
   scene.add(hemi);
   const sunLight = new THREE.DirectionalLight(0xffffff, 1);
-  sunLight.position.copy(target).addScaledVector(sunDir, 40);
   sunLight.target.position.copy(target);
   sunLight.castShadow = true;
   const sm = coarse ? 1024 : 2048;
@@ -906,6 +1032,9 @@ export function createScene(o: Opts): SceneHandle {
     ventMat.color.copy(pal.glass).lerp(pal.primary, 0.35);
     ventMat.opacity = Math.min(0.5, pal.glassAlpha + 0.1);
     frameMat.color.copy(pal.frame);
+    xferFrameMat.color.copy(pal.xferFrame);
+    louvreMat.color.copy(pal.louvre);
+    for (const p of paths) for (const f of p.flows) f.mat.color.copy(p.cool ? pal.cool : pal.warm);
     ventFrameMat.color.copy(pal.primary);
     doorMat.color.copy(pal.door);
     screenMat.color.copy(pal.screen);
@@ -944,7 +1073,9 @@ export function createScene(o: Opts): SceneHandle {
     el.dir = rtl && /[؀-ۿ]/.test(text) ? "rtl" : "ltr";
     el.style.opacity = "0";
     labelLayer.appendChild(el);
-    lbls.push({ el, anchor, occlude: true, alpha: 0, ...extra });
+    const l: Lbl = { el, anchor, occlude: true, alpha: 0, ...extra };
+    lbls.push(l);
+    return l;
   };
   const roofTop = zmax + SLAB;
   let roofP = o.roof ? 1 : 0;
@@ -961,7 +1092,19 @@ export function createScene(o: Opts): SceneHandle {
   if (widest && shadeAnchor) addLabel(labels.shade, LABEL_TAG, () => shadeAnchor.clone().addScaledVector(widest.n, 0.35), { normal: widest.n, lab: true });
   const barrelAnchor = anchors.get("barrels");
   if (barrelAnchor) addLabel(labels.barrels, LABEL_TAG, () => barrelAnchor, { lab: true });
-  addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, -1.15, 0)), { occlude: false, keepTop: 40 });
+  if (plan) {
+    const P = (a: number, z: number, d: number) => to3(plan.at(a, z, d));
+    const hiO = plan.openings.find((q) => q.kind === "high");
+    const loO = plan.openings.find((q) => q.kind === "low");
+    const [aA, aB] = [Math.min(...plan.openings.map((q) => q.a)), Math.max(...plan.openings.map((q) => q.a))];
+    // On the wall plane, so the tags read from both sides of it.
+    if (hiO) {
+      addLabel(labels.warmIn, LABEL_TAG, () => P(aA, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
+      addLabel(labels.transfer, LABEL_TAG, () => P(aB, hiO.zc - 0.42, -0.06), { lab: true, season: "winter" });
+    }
+    if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { lab: true, season: "winter" });
+  }
+  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().add(new V3(0, -1.15, 0)), { occlude: false, keepTop: 40 });
   addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false });
   addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false });
   addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false });
@@ -1029,7 +1172,7 @@ export function createScene(o: Opts): SceneHandle {
   function setHighlight(part: PartId | null) {
     if (part === highlight) return;
     highlight = part;
-    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, screenMat, cassetteMat, railMat, hemMat, shellMat, waterMat];
+    const mats: THREE.MeshStandardMaterial[] = [glassMat, ventMat, frameMat, ventFrameMat, xferFrameMat, louvreMat, screenMat, cassetteMat, railMat, hemMat, shellMat, waterMat];
     for (const m of mats) m.emissive.setScalar(0);
     for (const z of zoneMats.values()) for (const m of [z.wall, z.floor, z.roof]) m.emissive.setScalar(0);
     const on = (list: THREE.MeshStandardMaterial[], k = 0.32) => {
@@ -1040,6 +1183,7 @@ export function createScene(o: Opts): SceneHandle {
     };
     if (part === "glass") on([glassMat, frameMat], 0.4);
     else if (part === "vent") on([ventMat, ventFrameMat], 0.4);
+    else if (part === "transfer") on([louvreMat, xferFrameMat], 0.45);
     else if (part === "barrels") on([shellMat, waterMat], 0.35);
     else if (part === "shade") on([screenMat, cassetteMat, railMat, hemMat], 0.4);
     else if (part?.startsWith("zone:")) {
@@ -1175,6 +1319,36 @@ export function createScene(o: Opts): SceneHandle {
   // ---- animation state --------------------------------------------------------------------------
   let labP = o.lab ? 1 : 0;
   let labTarget = labP;
+  let seasonP = o.season === "summer" ? 1 : 0;
+  let seasonTarget = seasonP;
+  let sunApplied = -1;
+  let sunText = "";
+  const X_AXIS = new V3(1, 0, 0);
+  const tmpT = new V3();
+  const louvreOpen = THREE.MathUtils.degToRad(62);
+  const louvreShut = THREE.MathUtils.degToRad(10);
+
+  /** The sun's place for a season blend (0 winter, 1 summer): glyph, ray, compass tick and the light. */
+  function applySun(sp: number) {
+    const az = lerp(SUN.winter.az, SUN.summer.az, sp);
+    const el = lerp(SUN.winter.el, SUN.summer.el, sp);
+    sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    sunPos.copy(target).addScaledVector(sunDir, lerp(sunDist0, sunDist0 * 0.5, sp));
+    sunSprite.position.copy(sunPos);
+    sunLight.position.copy(target).addScaledVector(sunDir, 40);
+    const pos = rayGeo.attributes.position as THREE.BufferAttribute;
+    pos.setXYZ(0, sunPos.x - sunDir.x * 0.7, sunPos.y - sunDir.y * 0.7, sunPos.z - sunDir.z * 0.7);
+    pos.setXYZ(1, roofCentre.x, roofCentre.y, roofCentre.z);
+    pos.needsUpdate = true;
+    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).setX(1, Math.hypot(sunPos.x - sunDir.x * 0.7 - roofCentre.x, sunPos.y - sunDir.y * 0.7 - roofCentre.y, sunPos.z - sunDir.z * 0.7 - roofCentre.z));
+    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).needsUpdate = true;
+    tick.position.set(Math.sin(az) * 0.68, 0.02, Math.cos(az) * 0.68).add(compassPos);
+    const text = sp > 0.5 ? labels.sunSummer : labels.sun;
+    if (text !== sunText) {
+      sunText = text;
+      sunLbl.el.textContent = text;
+    }
+  }
   const hingeMax = THREE.MathUtils.degToRad(35);
   let flowT = 0;
   let flowAcc = 0;
@@ -1186,6 +1360,28 @@ export function createScene(o: Opts): SceneHandle {
       b.group.visible = e > 0.002;
       b.group.position.y = -b.h * (1 - e);
     });
+    // Season: 0 is winter (shade up, vent shut, exchange openings open), 1 is summer.
+    const sd = easeInOutCubic(seasonP);
+    if (sunApplied !== seasonP) {
+      sunApplied = seasonP;
+      applySun(sd);
+    }
+    const xv = labP > 0.04 && !!plan;
+    xfer.visible = xv;
+    if (wallSolid && wallHoled) {
+      wallHoled.visible = xv;
+      wallSolid.visible = !xv;
+    }
+    if (xv) {
+      const ang = lerp(louvreOpen, louvreShut, sd);
+      for (const l of louvres) l.pivot.rotation.x = l.sign * ang;
+    }
+    const charge = (1 - sd) * clamp01((labP - 0.6) / 0.4);
+    waterMat.color.copy(pal.water).lerp(pal.warm, 0.32 * charge);
+    if (highlight !== "barrels") {
+      waterMat.emissive.copy(pal.warm);
+      waterMat.emissiveIntensity = charge * (0.16 + 0.09 * Math.sin(flowT * 2.4));
+    }
     const se = easeInOutCubic(clamp01((labP - 0.22) / 0.55));
     const hw = easeOutCubic(clamp01(se / 0.25));
     const fe = easeInOutCubic(clamp01((se - 0.2) / 0.8));
@@ -1193,9 +1389,9 @@ export function createScene(o: Opts): SceneHandle {
       s.group.visible = se > 0.002;
       s.cassette.scale.setScalar(Math.max(0.001, hw));
       for (const r of s.rails) r.scale.y = Math.max(0.001, hw);
-      const fl = s.len * fe;
-      s.fabric.visible = fe > 0.002;
-      s.hem.visible = fe > 0.002;
+      const fl = s.len * fe * sd;
+      s.fabric.visible = fl > 0.01;
+      s.hem.visible = fl > 0.01;
       s.fabric.scale.set(s.w, Math.max(0.001, fl), 1);
       s.fabric.position.y = s.top - fl / 2;
       s.hem.position.y = s.top - fl;
@@ -1208,18 +1404,25 @@ export function createScene(o: Opts): SceneHandle {
       s.uv.needsUpdate = true;
     }
     const ve = easeInOutCubic(clamp01((labP - 0.45) / 0.5));
-    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve;
-    // Airflow arrows: only once the vent is fully open.
+    for (const v of vents) v.hinge.rotation.x = -hingeMax * ve * sd;
+    // Airflow arrows: only once the openings are in place, and the vent fully open for the summer ones.
     const fa = clamp01((labP - 0.95) / 0.05);
-    flowGroup.visible = fa > 0.01;
-    if (flowGroup.visible && vent0) {
-      const t0 = reduced ? 0 : flowT;
-      for (const f of flows) {
-        const t = (t0 * 0.22 + f.phase) % 1;
-        tmp2.copy(vent0.centre).addScaledVector(vent0.n, 0.18 + t * 1.5).addScaledVector(ventU, f.lat);
-        tmp2.y = ventTop - 0.35 + t * 0.3;
-        f.mesh.position.copy(tmp2);
-        f.mat.opacity = fa * 0.7 * Math.sin(Math.PI * t) ** 1.5;
+    const wa = fa * clamp01(1 - seasonP * 10);
+    const sa = fa * clamp01((seasonP - 0.9) * 10);
+    flowGroup.visible = wa > 0.01 || sa > 0.01;
+    if (flowGroup.visible) {
+      for (const p of paths) {
+        const pa = p.kind === "winter" ? wa : sa;
+        for (const f of p.flows) {
+          const t = reduced ? (f.phase + 0.5 / p.flows.length) % 1 : (flowT * p.speed + f.phase) % 1;
+          const op = pa * 0.85 * Math.sin(Math.PI * t) ** 1.2;
+          f.mesh.visible = op > 0.01;
+          if (!f.mesh.visible) continue;
+          p.curve.getPointAt(t, f.mesh.position);
+          p.curve.getTangentAt(t, tmpT);
+          f.mesh.quaternion.setFromUnitVectors(X_AXIS, tmpT);
+          f.mat.opacity = op;
+        }
       }
     }
     // Roof: lifts off and fades.
@@ -1244,6 +1447,7 @@ export function createScene(o: Opts): SceneHandle {
     for (const l of lbls) {
       const a = l.anchor();
       let want = l.lab ? (labTarget > 0.5 ? 1 : 0) : 1;
+      if (l.season && (l.season === "winter") !== (seasonTarget < 0.5)) want = 0;
       tmp.copy(a).project(camera);
       const sx = (tmp.x * 0.5 + 0.5) * width;
       let sy = (-tmp.y * 0.5 + 0.5) * height;
@@ -1310,8 +1514,12 @@ export function createScene(o: Opts): SceneHandle {
       roofP = reduced ? roofTarget : roofTarget > roofP ? Math.min(roofTarget, roofP + dt / 0.8) : Math.max(roofTarget, roofP - dt / 0.8);
       dirty = true;
     }
+    if (seasonP !== seasonTarget) {
+      seasonP = reduced ? seasonTarget : seasonTarget > seasonP ? Math.min(seasonTarget, seasonP + dt / 1.3) : Math.max(seasonTarget, seasonP - dt / 1.3);
+      dirty = true;
+    }
     // Airflow arrows need continuous rendering, but only in With mode, at about 30 fps.
-    if (flows.length && !reduced && labP === 1 && labTarget === 1) {
+    if (paths.length && !reduced && labP === 1 && labTarget === 1) {
       flowAcc += dt;
       if (flowAcc >= 0.03) {
         flowT += flowAcc;
@@ -1355,6 +1563,10 @@ export function createScene(o: Opts): SceneHandle {
       roofTarget = on ? 1 : 0;
       dirty = true;
     },
+    setSeason(season) {
+      seasonTarget = season === "summer" ? 1 : 0;
+      dirty = true;
+    },
     setHighlight,
     anchorOf(part) {
       const a = anchors.get(part);
@@ -1395,6 +1607,8 @@ export function createScene(o: Opts): SceneHandle {
         (m as THREE.MeshBasicMaterial).map?.dispose();
         m.dispose();
       }
+      xferFrameMat.dispose();
+      louvreMat.dispose();
       tile.dispose();
       glow.dispose();
       envTarget.dispose();

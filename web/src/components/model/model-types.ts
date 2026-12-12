@@ -14,9 +14,11 @@ export type ModelData = {
 };
 
 /** A thing the visitor can hover: a building part, or a zone ("zone:<name>"). */
-export type PartId = "glass" | "vent" | "barrels" | "shade" | "sun" | `zone:${string}`;
+export type PartId = "glass" | "vent" | "barrels" | "shade" | "transfer" | "sun" | `zone:${string}`;
 
 export type PartText = { name: string; desc: string };
+
+export type Season = "winter" | "summer";
 
 export type ViewerLabels = {
   title: string;
@@ -29,7 +31,6 @@ export type ViewerLabels = {
   shade: string;
   vent: string;
   north: string;
-  area: string;
   conditioned: string;
   free: string;
   /** "rtl" for Persian: text in overlays only; the scene is direction-neutral. */
@@ -39,10 +40,18 @@ export type ViewerLabels = {
   zoomIn: string;
   zoomOut: string;
   reset: string;
+  /** The sun's label tag in winter and in summer. */
   sun: string;
+  sunSummer: string;
+  season: { label: string; winter: string; summer: string };
+  transfer: string;
+  warmIn: string;
+  coolBack: string;
+  /** One line under the canvas: what the model shows now. */
+  captions: { drawn: string; winter: string; summer: string };
   grid: string;
   unavailable: string;
-  parts: { glass: PartText; vent: PartText; barrels: PartText; shade: PartText; sun: PartText };
+  parts: { glass: PartText; vent: PartText; barrels: PartText; shade: PartText; transfer: PartText; sun: PartText; sunSummer: PartText };
 };
 
 export type HoverInfo = { part: PartId; x: number; y: number };
@@ -50,6 +59,7 @@ export type HoverInfo = { part: PartId; x: number; y: number };
 export type SceneHandle = {
   setLab(on: boolean): void;
   setRoof(on: boolean): void;
+  setSeason(season: Season): void;
   setHighlight(part: PartId | null): void;
   /** Screen position (px, relative to the stage) of a part's anchor, or null. */
   anchorOf(part: PartId): { x: number; y: number } | null;

@@ -3,7 +3,8 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
-import type { HoverInfo, ModelData, PartId, SceneHandle, ViewerLabels } from "./model-types";
+import type { HoverInfo, ModelData, PartId, SceneHandle, Season, ViewerLabels } from "./model-types";
+import { transferPlan } from "./model-xfer";
 
 export type { ModelData, ModelSurface, ViewerLabels, PartId } from "./model-types";
 
@@ -86,6 +87,20 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
         }
       }
     }
+    const plan = lab ? transferPlan(model) : null;
+    if (plan) {
+      for (const [i, q] of plan.openings.entries()) {
+        const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
+        const [z0, z1] = [q.zc - plan.oh / 2, q.zc + plan.oh / 2];
+        list.push({
+          key: `xfer-${i}`,
+          pts: [plan.at(a0, z0, 0.02), plan.at(a0, z1, 0.02), plan.at(a1, z1, 0.02), plan.at(a1, z0, 0.02)],
+          style: { fill: mix(78, FG, "transparent"), stroke: mix(50, FG, "transparent") },
+          opacity: 0.9,
+          bias: -0.08,
+        });
+      }
+    }
     if (lab) {
       const floor = model.surfaces.find((s) => s.kind === "Floor" && s.zone === sunZone);
       if (floor) {
@@ -157,6 +172,7 @@ type Tip = { part: PartId };
 export function ModelViewer({ model, labels, product = true }: { model: ModelData; labels: ViewerLabels; product?: boolean }) {
   const [withLab, setWithLab] = useState(product);
   const [roof, setRoof] = useState(false);
+  const [season, setSeason] = useState<Season>("winter");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -165,8 +181,8 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
   const tipEl = useRef<HTMLDivElement>(null);
   const tipPos = useRef({ x: 0, y: 0 });
   const handle = useRef<SceneHandle | null>(null);
-  const latest = useRef({ withLab, roof });
-  latest.current = { withLab, roof };
+  const latest = useRef({ withLab, roof, season });
+  latest.current = { withLab, roof, season };
 
   const placeTip = useCallback(() => {
     const el = tipEl.current;
@@ -203,6 +219,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
           labels,
           lab: latest.current.withLab,
           roof: latest.current.roof,
+          season: latest.current.season,
           onContextLost: () => {
             handle.current?.dispose();
             handle.current = null;
@@ -246,6 +263,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
 
   useEffect(() => handle.current?.setLab(withLab), [withLab, ready]);
   useEffect(() => handle.current?.setRoof(roof), [roof, ready]);
+  useEffect(() => handle.current?.setSeason(season), [season, ready]);
   useLayoutEffect(() => {
     if (tip) placeTip();
   }, [tip, placeTip]);
@@ -254,7 +272,8 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
   const hasVent = model.surfaces.some((s) => s.kind === "OperableWindow");
   const hasGlass = model.surfaces.some((s) => s.kind.includes("Window") && s.kind !== "OperableWindow");
   const hasShade = model.surfaces.some((s) => s.kind === "FixedWindow" && s.zone === sunZone);
-  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
+  const hasTransfer = useMemo(() => transferPlan(model) !== null, [model]);
+  const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, withLab && hasTransfer ? "transfer" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
 
   // Chips and zone cells drive the same highlight and tooltip as hovering the 3D parts.
   const show = (part: PartId) => {
@@ -284,8 +303,11 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
       const z = model.zones.find((q) => q.name === name);
       return { name: labels.zones[name] ?? name, desc: z ? `${z.floor_area_m2} m² · ${z.conditioned ? labels.conditioned : labels.free}` : "" };
     }
+    if (tip.part === "sun") return season === "summer" ? labels.parts.sunSummer : labels.parts.sun;
     return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
   })();
+
+  const caption = !withLab ? labels.captions.drawn : hasTransfer ? labels.captions[season] : null;
 
   const seg = (active: boolean) =>
     cn(
@@ -305,6 +327,14 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
           </button>
           <button type="button" role="radio" aria-checked={withLab} className={seg(withLab)} onClick={() => setWithLab(true)}>
             {labels.with}
+          </button>
+        </div>
+        <div role="radiogroup" aria-label={labels.season.label} className="inline-flex rounded-lg bg-fd-muted/70 p-0.5">
+          <button type="button" role="radio" aria-checked={season === "winter"} className={seg(season === "winter")} onClick={() => setSeason("winter")}>
+            {labels.season.winter}
+          </button>
+          <button type="button" role="radio" aria-checked={season === "summer"} className={seg(season === "summer")} onClick={() => setSeason("summer")}>
+            {labels.season.summer}
           </button>
         </div>
         <button type="button" aria-pressed={roof} className={cn(seg(roof), "border border-fd-border")} onClick={() => setRoof((r) => !r)}>
@@ -364,7 +394,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
                 className="rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none"
                 {...hoverProps(p)}
               >
-                {labels.parts[p as keyof ViewerLabels["parts"]].name}
+                {(p === "sun" && season === "summer" ? labels.parts.sunSummer : labels.parts[p as keyof ViewerLabels["parts"]]).name}
               </button>
             ))}
           </div>
@@ -378,10 +408,12 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
               </span>
             </div>
           ))}
-          <div className="bg-fd-card px-3 py-2 sm:col-span-2">
-            <span className="text-fd-muted-foreground">{withLab ? `${labels.barrels} · ${labels.shade} · ${labels.vent}` : labels.area}</span>
-          </div>
         </div>
+        {caption ? (
+          <p className="border-t border-fd-border px-3 py-2 leading-relaxed text-fd-muted-foreground" aria-live="polite">
+            {caption}
+          </p>
+        ) : null}
       </figcaption>
     </figure>
   );
