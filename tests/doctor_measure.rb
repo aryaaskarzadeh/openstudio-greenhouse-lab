@@ -106,8 +106,19 @@ def check_clean(doc, label)
   check(!doc['findings'].any? { |f| f['id'] == 'check-failed' }, "#{label}: a check failed: #{doc['findings'].select { |f| f['id'] == 'check-failed' }.map { |f| "#{f['object']} #{f['details']['message']}" }.join('; ')}")
 end
 
+# site/Studio-01.osm is saved by SDK 3.11. An older SDK cuts its OS:Sizing:Zone fields on
+# load, and SDK 3.10 on Linux then aborts at exit (heap corruption) after every check passed.
+# Older SDKs load template T01 instead: the same Studio 01 saved at 3.10
+# (tests/test_templates.py checks that its surfaces, windows and vertices are identical).
+STUDIO_OSM =
+  if Gem::Version.new(OpenStudio.openStudioVersion) < Gem::Version.new('3.11.0')
+    File.join(ROOT, 'templates', 'T01_attached_sunspace', 'T01_attached_sunspace.osm')
+  else
+    File.join(ROOT, 'site', 'Studio-01.osm')
+  end
+
 def studio
-  OpenStudio::Model::Model.load(File.join(ROOT, 'site', 'Studio-01.osm')).get
+  OpenStudio::Model::Model.load(STUDIO_OSM).get
 end
 
 # ---------------------------------------------------------------- catalog and arguments

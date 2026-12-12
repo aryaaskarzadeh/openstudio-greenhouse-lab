@@ -84,10 +84,16 @@ jobs:
           sudo apt-get install -y -qq "$deb"
           openstudio --version | grep -q "^${SDK}+${BUILD}"
       - name: Ruby measure tests
+        # One process per file, and every file runs: a native crash in one cannot hide the others.
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          failed=()
           for test in tests/*.rb; do
             echo "::group::$test"
-            openstudio "$test"
+            openstudio "$test" || failed+=("$test (exit $?)")
             echo "::endgroup::"
           done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed on OpenStudio $(openstudio --version): ${failed[*]}"
+            exit 1
+          fi
