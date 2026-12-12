@@ -16,6 +16,8 @@ def load(name):
 class OptimizedData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not (ROOT / "web/data/models/studio-01-optimized.json").exists():
+            raise unittest.SkipTest("web/ not present: Windows bundle")
         cls.opt = load("studio-01-optimized.json")
         cls.tut = load("studio-01-scenarios.json")
 
