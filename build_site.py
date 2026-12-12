@@ -143,6 +143,57 @@ def build_review(root, output, footer):
         add(z, output/'START.txt', 'START.txt')
         add(z, output/'measures.json', 'measures.json')
 
+def template_hashes(root):
+    """{'templates/<slug>/<slug>.osm': sha256} of the template models listed in templates/catalog.json."""
+    catalog = json.loads((root/'templates/catalog.json').read_text(encoding='utf-8'))
+    out = {}
+    for t in catalog['templates']:
+        slug = t['slug']
+        if not re.fullmatch(r'T\d{2}_[a-z0-9_]{1,60}', slug) or t['osm'] != f'{slug}/{slug}.osm':
+            raise ValueError('Unexpected template entry')
+        out[f'templates/{slug}/{slug}.osm'] = t['osm_sha256']
+    return out
+
+
+TEMPLATE_MEASURES = ('greenhouse_geometry', 'greenhouse_preset')
+
+
+def build_templates(root, output):
+    """One ZIP per template (model, workflow with its measures, READMEs), the previews and the catalog."""
+    catalog = json.loads((root/'templates/catalog.json').read_text(encoding='utf-8'))
+    hashes = template_hashes(root)
+    target = output/'templates'
+    target.mkdir(exist_ok=True)
+    def add(z, data, name):
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, data)
+    for t in catalog['templates']:
+        slug = t['slug']
+        folder = root/'templates'/slug
+        osm = (folder/(slug+'.osm')).read_bytes().replace(b'\r\n', b'\n')
+        if len(osm) > 2_000_000 or hashlib.sha256(osm).hexdigest() != hashes[f'templates/{slug}/{slug}.osm']:
+            raise ValueError('Template model does not match the catalog: '+slug)
+        osw = json.loads((folder/slug/'workflow.osw').read_text(encoding='utf-8'))
+        osw.pop('measure_paths', None)  # the ZIP carries the measures beside the workflow
+        measures = list(dict.fromkeys([s['measure_dir_name'] for s in osw['steps']] + list(TEMPLATE_MEASURES)))
+        with zipfile.ZipFile(target/(slug+'.zip'), 'w') as z:
+            add(z, osm, f'{slug}/{slug}.osm')
+            add(z, (json.dumps(osw, indent=2, ensure_ascii=False)+'\n').encode('utf-8'), f'{slug}/{slug}/workflow.osw')
+            for m in measures:
+                base = root/'measures'/m
+                for path in sorted(base.rglob('*')):
+                    if path.is_file() and not path.is_symlink() and path.suffix in ('.rb', '.xml', '.json'):
+                        add(z, path.read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{slug}/measures/{m}/'+path.relative_to(base).as_posix())
+            for name in ('README.en.md', 'README.fa.md', 'template.json', 'preview.svg'):
+                add(z, (folder/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{name}')
+            for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
+                add(z, (root/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{name}')
+        shutil.copyfile(folder/'preview.svg', target/(slug+'.svg'))
+    (target/'index.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=1)+'\n', encoding='utf-8', newline='\n')
+
+
 STUDIO_HASH = "3bf2115d575e492ef61249483b42ced01da0def1f074e7215f15562257899c9f"
 
 def local_metadata(path):
@@ -285,6 +336,7 @@ def build(source, windows, output):
     build_reference(root,output,origin)
     build_review(root,output,footer)
     build_installer(root,output)
+    build_templates(root,output)
     # The OpenStudio setup helper, served beside install.py on the same origin.
     # Its doctor compares My Measures with the measures published here.
     shipped = {}
@@ -313,11 +365,17 @@ def build(source, windows, output):
         page=page.replace('href="OpenStudio-Greenhouse-Lab-Windows-x64.zip"',f'href="{repo}/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip"')
         index.write_text(page,encoding='utf-8', newline='\n')
         return
+    templates = template_hashes(root)
     for archive,dest in [(source,'openstudio-greenhouse-lab-source.zip'),(windows,'OpenStudio-Greenhouse-Lab-Windows-x64.zip')]:
         with zipfile.ZipFile(archive) as z:
             def unsafe(name):
                 path = Path(name)
                 if path.suffix.lower()=='.osm':
+                    template = '/'.join(path.parts[-3:])
+                    if template in templates:
+                        if z.getinfo(name).file_size>2_000_000:
+                            return True
+                        return hashlib.sha256(z.read(name).replace(b'\r\n',b'\n')).hexdigest()!=templates[template]
                     if path.parts[-2:]!=('site','Studio-01.osm') or z.getinfo(name).file_size>100_000:
                         return True
                     return hashlib.sha256(z.read(name).replace(b'\r\n',b'\n')).hexdigest()!=STUDIO_HASH

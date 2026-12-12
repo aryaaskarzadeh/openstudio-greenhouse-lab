@@ -11,6 +11,7 @@ import { InstallCommand } from "@/components/docs/install-command";
 import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
 import { WorldTable } from "@/components/docs/world-table";
 import { ModelView } from "@/components/model/model-view";
+import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
 import { ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
 
 /** Components available in every docs page, as in dimah-s3's `mdx.tsx`. */
@@ -29,6 +30,8 @@ export function getMDXComponents(components?: MDXComponents) {
     ReleaseTable,
     SetupCommand,
     ToolCards,
+    TemplateGallery,
+    TemplateResultsTable,
     ...AccordionComponents,
     ...TabsComponents,
     ...CardComponents,

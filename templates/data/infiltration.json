@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "title": "Greenhouse infiltration classes (air changes per hour)",
+  "basis": "The model rate is the midpoint of the ASAE EP406 range for normal wind; EP406's footnote says wind exposure raises the rate and shelter lowers it. UGA B792 is listed as a cross-check: it agrees for old glass but rates new film tighter and new glass leakier than EP406. The rate is applied as a constant SpaceInfiltration:DesignFlowRate in air changes per hour.",
+  "accessed": "2026-12-12",
+  "sources": {
+    "asae-ep406": {"title": "ANSI/ASAE EP406.4 JAN03, Heating, Ventilating and Cooling Greenhouses, Table 2", "url": "https://ceac.arizona.edu/sites/default/files/ASAE%20-.pdf"},
+    "uga-b792": {"title": "UGA Extension B792: Greenhouses, heating, cooling and ventilation, Table 2", "url": "https://fieldreport.caes.uga.edu/publications/B792/greenhouses-heating-cooling-and-ventilation/"},
+    "mil-hdbk-1003-19": {"title": "MIL-HDBK-1003/19, Design procedures for passive solar buildings (sunspace reference designs)", "url": "https://ufgscriteria.tpub.com/3_440_03/3_440_030082.htm"}
+  },
+  "classes": [
+    {"id": "new_double_film", "name": {"en": "New double plastic film", "fa": "فیلم پلاستیکی دولایهٔ نو"},
+     "range": [0.75, 1.5], "source": "asae-ep406", "ach": 1.125, "derived": "midpoint",
+     "cross_check": {"range": [0.5, 1.0], "source": "uga-b792"}},
+    {"id": "new_glass", "name": {"en": "New glass or fibreglass", "fa": "شیشه یا فایبرگلاس نو"},
+     "range": [0.5, 1.0], "source": "asae-ep406", "ach": 0.75, "derived": "midpoint",
+     "cross_check": {"range": [0.75, 1.0], "source": "uga-b792"}},
+    {"id": "old_glass_good", "name": {"en": "Old glass, good maintenance", "fa": "شیشهٔ قدیمی، با نگهداری خوب"},
+     "range": [1.0, 2.0], "source": "asae-ep406", "ach": 1.5, "derived": "midpoint",
+     "cross_check": {"range": [1.0, 2.0], "source": "uga-b792"}},
+    {"id": "old_glass_poor", "name": {"en": "Old glass or old frame, poor maintenance", "fa": "شیشه یا سازهٔ قدیمی، با نگهداری ضعیف"},
+     "range": [2.0, 4.0], "source": "asae-ep406", "ach": 3.0, "derived": "midpoint",
+     "cross_check": {"range": [2.0, 4.0], "source": "uga-b792"}},
+    {"id": "sunspace_reference", "name": {"en": "Attached sunspace (reference design assumption)", "fa": "گلخانهٔ چسبیده به خانه (فرض طراحی مرجع)"},
+     "range": [0.5, 0.5], "source": "mil-hdbk-1003-19", "ach": 0.5, "derived": "stated",
+     "note": "An assumption for reference designs, not a measurement."}
+  ]
+}

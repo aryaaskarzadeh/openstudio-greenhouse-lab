@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "title": "Opaque materials for frames, walls and floors",
+  "basis": "Copied verbatim from the EnergyPlus dataset ASHRAE_2005_HOF_Materials.idf, except the soil, which uses the default soil of EnergyPlus Foundation:Kiva:Settings. Layer thicknesses are those of the dataset objects; the insulated wall is a modelling assembly of two dataset layers.",
+  "accessed": "2026-12-12",
+  "sources": {
+    "eplus-hof": {"title": "EnergyPlus dataset ASHRAE_2005_HOF_Materials.idf (BSD-3-Clause, see THIRD_PARTY_NOTICES.md)", "url": "https://github.com/NREL/EnergyPlus/blob/develop/datasets/ASHRAE_2005_HOF_Materials.idf"},
+    "eplus-kiva": {"title": "EnergyPlus Input Output Reference: Foundation:Kiva:Settings defaults", "url": "https://bigladdersoftware.com/epx/docs/26-2/input-output-reference/group-advanced-surface-concepts.html"},
+    "mobtaker-2019": {"title": "Mobtaker et al. (2019) passive solar greenhouse with an insulated north wall, NW Iran (Renewable Energy 135)", "url": "https://econpapers.repec.org/RePEc:eee:renene:v:135:y:2019:i:c:p:88-97"}
+  },
+  "materials": [
+    {"id": "metal_frame", "name": "F08 Metal surface", "roughness": "Smooth", "thickness_m": 0.0008, "conductivity_w_mk": 45.28, "density_kg_m3": 7824, "specific_heat_j_kgk": 500, "source": "eplus-hof"},
+    {"id": "brick_100", "name": "M01 100mm brick", "roughness": "MediumRough", "thickness_m": 0.1016, "conductivity_w_mk": 0.89, "density_kg_m3": 1920, "specific_heat_j_kgk": 790, "source": "eplus-hof"},
+    {"id": "insulation_50", "name": "I02 50mm insulation board", "roughness": "MediumRough", "thickness_m": 0.0508, "conductivity_w_mk": 0.03, "density_kg_m3": 43, "specific_heat_j_kgk": 1210, "source": "eplus-hof"},
+    {"id": "concrete_100", "name": "M14a 100mm heavyweight concrete", "roughness": "MediumRough", "thickness_m": 0.1016, "conductivity_w_mk": 1.95, "density_kg_m3": 2240, "specific_heat_j_kgk": 900, "source": "eplus-hof"},
+    {"id": "soil_100", "name": "Soil 100 mm (Kiva default soil)", "roughness": "Rough", "thickness_m": 0.1, "conductivity_w_mk": 1.73, "density_kg_m3": 1842, "specific_heat_j_kgk": 419, "source": "eplus-kiva",
+     "note": "Kiva's default soil properties; the 100 mm layer is the top of the soil inside the greenhouse, under which Kiva models the ground in two dimensions."}
+  ],
+  "assemblies": {
+    "frame": {"layers": ["metal_frame"], "use": "the opaque part of every glazed face (glazing bars, gutters)"},
+    "insulated_wall": {"layers": ["brick_100", "insulation_50"], "use": "the north (back) wall of a lean-to or passive solar greenhouse", "context_source": "mobtaker-2019"},
+    "floor_soil": {"layers": ["soil_100"], "use": "bare soil floor on Kiva ground"},
+    "floor_concrete": {"layers": ["concrete_100"], "use": "concrete floor"}
+  }
+}

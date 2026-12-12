@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "T01",
+  "slug": "T01_attached_sunspace",
+  "form": "studio",
+  "name": {
+    "en": "Attached sunspace on a studio (Studio 01)",
+    "fa": "گلخانهٔ چسبیده به استودیو (استودیو ۰۱)"
+  },
+  "summary": {
+    "en": "The realistic Studio 01 teaching model: a glazed lean-to sunspace on the south of a heated studio in Rasht, with water barrels, a shaded glass roof and a summer vent. Start here to design a sunspace on a house.",
+    "fa": "مدل آموزشی واقع‌گرای استودیو ۰۱: گلخانه‌ای شیشه‌ای و یک‌طرفه در جنوب استودیویی گرمایش‌دار در رشت، با بشکه‌های آب، سقف شیشه‌ای سایه‌دار و دریچهٔ تهویهٔ تابستانی. برای طراحی گلخانهٔ چسبیده به خانه از اینجا شروع کنید."
+  },
+  "users": [
+    "architects",
+    "researchers"
+  ],
+  "cover": null,
+  "crop": null,
+  "infiltration": null,
+  "climate": {
+    "key": "rasht",
+    "label": {
+      "en": "Rasht, Iran",
+      "fa": "رشت، ایران"
+    },
+    "file": "IRN_GI_Rasht.Intl.AP.407190_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/GI_Gilan/IRN_GI_Rasht.Intl.AP.407190_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 2.5,
+    "length_m": 8.0,
+    "spans": 1,
+    "gutter_height_m": 2.4,
+    "ridge_height_m": 3.0
+  },
+  "greenhouse_zones": [
+    "Sunspace"
+  ],
+  "workflow": [
+    {
+      "measure": "persian_sunspace_retrofit",
+      "arguments": {
+        "sunspace_zone": "Sunspace",
+        "mass_type": "water",
+        "count": 2,
+        "seasonal_shade": true,
+        "shade_start_hour": 9,
+        "shade_end_hour": 17
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "arguments": {
+        "window": "East Vent",
+        "fraction": 0.25,
+        "threshold": 26.0,
+        "delta": 1.0,
+        "clear_area_m2": 1.125,
+        "vent_start_hour": 8,
+        "vent_end_hour": 20
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 5.0,
+        "maximum_c": 35.0,
+        "focus_zone": "Sunspace",
+        "room_zone": "Studio",
+        "room_minimum_c": 20.0,
+        "room_maximum_c": 28.0,
+        "report_language": "English"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Greenhouse Lab Studio 01 teaching model (this repository)",
+      "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/Studio-01.osm"
+    }
+  ],
+  "choices": [
+    "Identical to site/Studio-01.osm (infiltration 0.5 ACH studio and 1.5 ACH sunspace, 100 mm concrete topping, 16 °C ground, glazed lean-to roof, north window), saved at OpenStudio 3.10.",
+    "Workflow inputs are the Studio 01 example of the measure reference (site/studio-settings.json)."
+  ],
+  "notes": {
+    "en": "The sunspace is free-running; the studio is heated and cooled (20–28 °C). Same model as the tutorial, so its lessons and the world comparison apply.",
+    "fa": "گلخانه بدون گرمایش و سرمایش کار می‌کند و استودیو بین ۲۰ تا ۲۸ درجه گرم و سرد می‌شود. همان مدل آموزش سایت است، پس درس‌ها و مقایسهٔ جهانی دربارهٔ آن هم صدق می‌کند."
+  },
+  "results": {
+    "floor_area_m2": 20.0,
+    "volume_m3": 54.0,
+    "peak_c": 58.7,
+    "min_c": 0.2,
+    "hours_above_35": 735,
+    "hours_below_5": 10,
+    "heating_kwh": 0,
+    "heating_kwh_m2": 0.0,
+    "cooling_kwh": 0,
+    "infiltration_ach": 1.54,
+    "vent_ach_mean": 2.67,
+    "vent_ach_max": 61.9,
+    "vent_open_hours": 1311,
+    "vent_ach_open_median": 15.3,
+    "vent_ach_open_p95": 39.4,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 10,
+    "covers_rated": {
+      "Studio Glazing": {
+        "u_w_m2k": 2.502,
+        "shgc": 0.551,
+        "visible_transmittance": 0.662
+      }
+    },
+    "other_zones": {
+      "Studio": {
+        "heating_kwh": 2242,
+        "cooling_kwh": 537,
+        "peak_c": 27.0,
+        "min_c": 21.0
+      }
+    },
+    "seconds": 6,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0
+    }
+  }
+}
