@@ -233,8 +233,43 @@ console.log('PASS summary block, summary JSON values and download');
   n.compareFile.files=[{name,size:text.length,text:()=>Promise.resolve(text)}];await n.compareFile.onchange();
   assert.match(n.compareStatus.textContent,pattern);assert.equal(n.compareStatus.dataset.state,'error');assert.equal(n.compareResults.hidden,true);
  }
+ // A summary JSON of the wrong shape names the field instead of failing inside the page.
+ const load=async(name,text)=>{n.compareFile.files=[{name,size:text.length,text:()=>Promise.resolve(text)}];await n.compareFile.onchange()};
+ for(const [mutate,pattern] of [[x=>{x.limits_c='5-35'},/expected shape \(limits_c\)/],[x=>{x.plant_band_c=[10]},/expected shape \(plant_band_c\)/],
+   [x=>{x.periods[0].focus_zone.peak_c='hot'},/periods\[0\]\.focus_zone\.peak_c/],[x=>{x.periods[0].monthly={}},/periods\[0\]\.monthly/],
+   [x=>{x.periods[0].values.sensible_heating_kwh=[1]},/values\.sensible_heating_kwh/],[x=>{x.periods[0].focus_zone=null},/focus_zone/]]){
+  const bad=JSON.parse(ownJson);mutate(bad);await load('bad.json',JSON.stringify(bad));
+  assert.match(n.compareStatus.textContent,pattern);assert.equal(n.compareStatus.dataset.state,'error');assert.equal(n.compareResults.hidden,true);
+ }
+ // A different (hostile) focus zone: values shown as text, verdicts hidden, a clear warning.
+ const hostile='<img src=x onerror=alert(1)> & "B"',hz=JSON.parse(ownJson);hz.periods[0].focus_zone.zone=hostile;hz.periods[0].period='Other <b>';
+ await load('<script>.json',JSON.stringify(hz));
+ assert.equal(n.compareResults.hidden,false);assert.equal(n.compareStatus.dataset.state,'error');assert.match(n.compareStatus.textContent,/Different focus zones/);
+ assert.ok(n.compareStatus.textContent.includes(hostile));assert.match(n.compareStatus.textContent,/no period named/);
+ assert.ok(n.compareName.textContent.includes('<script>.json'));
+ for(const r of n.compareRows.children)assert.equal(r.children[4].textContent,'—');
+ // A version-1 summary (no monthly block) hides the monthly comparison.
+ const v1=JSON.parse(ownJson);for(const s of v1.periods)delete s.monthly;await load('v1.json',JSON.stringify(v1));
+ assert.equal(n.compareMonths.hidden,true);assert.equal(n.compareMonthsTitle.hidden,true);assert.match(n.compareStatus.textContent,/0 worse/);
+ await load('own.json',ownJson);assert.equal(n.compareMonths.hidden,false);
+ // CSV: sub-hourly, repeated hours and a missing focus zone are refused with a reason.
+ const fzName=P.zones[fi].name,head='Date/Time,"'+fzName.replace(/"/g,'""')+':Zone Mean Air Temperature [C](Hourly)"\n';
+ for(const [rows,pattern] of [['01/01 01:15:00,5\n',/not on the hour/],['01/01 01:00:00,5\n01/01 01:00:00,6\n',/at least one whole hour/],['01/01 02:00:00,5\n01/01 01:00:00,6\n',/at least one whole hour/]]){
+  await load('sub.csv',head+rows);assert.match(n.compareStatus.textContent,pattern);assert.equal(n.compareStatus.dataset.state,'error');
+ }
+ await load('other.csv','Date/Time,"<i>OTHER</i>:Zone Mean Air Temperature [C](Hourly)"\n01/01 01:00:00,5\n');
+ assert.match(n.compareStatus.textContent,/no zone named/);assert.ok(n.compareStatus.textContent.includes('<i>OTHER</i>'));
+ // Hostile zone names in the new sections stay text.
+ // Hostile zone names stay text: the page never parses strings as HTML, and the new sections show them literally.
+ assert.doesNotMatch(code,/\.(?:inner|outer)HTML\b|insertAdjacentHTML|document\.write/);
+ if(!real){
+  const evil='<img src=x onerror=alert(1)>';evaluate(`period().zones[period().focus||0].name=${JSON.stringify(evil)};summaries.clear()`);n.high.oninput();
+  assert.ok(n.monthScope.textContent.includes(evil));assert.ok(n.verdict.textContent.includes(evil));
+  assert.ok(evaluate('variableCsv(period(),"temp",-1)').includes('<img src=x onerror=alert(1)>:Zone Mean Air Temperature'));
+  evaluate(`period().zones[period().focus||0].name='Bay A';summaries.clear()`);n.high.oninput();
+ }
  // A CSV from EnergyPlus: quotes, CRLF, J energy, 24:00 interval end.
- const e1='\uFEFFDate/Time,"BAY A:Zone Mean Air Temperature [C](Hourly)","BAY A:Zone Air System Sensible Heating Energy [J](Hourly)"\r\n 01/01  23:00:00,40,7200000\r\n 01/01  24:00:00,20,0\r\n';
+ const FZ=fzName.toUpperCase().replace(/"/g,'""'),e1='\uFEFFDate/Time,"'+FZ+':Zone Mean Air Temperature [C](Hourly)","'+FZ+':Zone Air System Sensible Heating Energy [J](Hourly)"\r\n 01/01  23:00:00,40,7200000\r\n 01/01  24:00:00,20,0\r\n';
  const eb=rd(evaluate(`(()=>{const p=parseCsvRun(${JSON.stringify(e1)});return {dates:p.dates,heat:p.zones[0].heat,temp:p.zones[0].temp}})()`));
  assert.deepEqual(eb.dates,['01-01 22:00','01-01 23:00']);assert.deepEqual(eb.heat,[2,0]);
  n.compareClear.onclick();assert.equal(n.compareResults.hidden,true);assert.equal(n.compareStatus.textContent,'');
@@ -258,9 +293,10 @@ console.log('PASS summary block, summary JSON values and download');
  assert.equal(document.documentElement.dir,'rtl');setLang(false);
  if(!real){
   // Hand-checked against the five-hour mock: Bay A 12,37,39,19 (Jan) and 4 (Feb), limits 5-35, plant band 10-30.
+  // Room heating in January has a missing hour, so its sum is null (a dash), as in the loads section.
   const m=rd(evaluate('monthlyStats(period(),period().zones[0],5,35,period().zones[1])'));
-  assert.deepEqual(m,[{month:'01',hours:4,hours_above_limit:2,hours_below_limit:0,degree_hours_above_limit:6,degree_hours_below_limit:0,plant_band_hours:2,minimum_c:12,mean_c:26.75,peak_c:39,vent_hours:0,heating_kwh:8,cooling_kwh:3},
-   {month:'02',hours:1,hours_above_limit:0,hours_below_limit:1,degree_hours_above_limit:0,degree_hours_below_limit:1,plant_band_hours:0,minimum_c:4,mean_c:4,peak_c:4,vent_hours:0,heating_kwh:0,cooling_kwh:3}]);
+  assert.deepEqual(m,[{month:'01',hours:4,valid_hours:4,hours_above_limit:2,hours_below_limit:0,degree_hours_above_limit:6,degree_hours_below_limit:0,plant_band_hours:2,minimum_c:12,mean_c:26.75,peak_c:39,vent_hours:0,heating_kwh:null,cooling_kwh:3},
+   {month:'02',hours:1,valid_hours:1,hours_above_limit:0,hours_below_limit:1,degree_hours_above_limit:0,degree_hours_below_limit:1,plant_band_hours:0,minimum_c:4,mean_c:4,peak_c:4,vent_hours:0,heating_kwh:0,cooling_kwh:3}]);
   assert.equal(n.verdict.textContent.replace(/ /g,' '),'Bay A is in the plant band (10–30 °C) for 40% of 5 h. Main risk: overheating — 2 h above 35 °C (peak 39.0 °C on 01-01 03:00).');
   const cards=n.glanceBody.children;
   assert.equal(cards.length,5);
@@ -275,7 +311,8 @@ console.log('PASS summary block, summary JSON values and download');
   // With a room: verdict sentence and room card; monthly heating comes from the room.
   evaluate("period().room=1;period().zones[1].band=[20,28];summaries.clear()");n.high.oninput();
   assert.match(n.verdict.textContent.replace(/ /g,' '),/ Room needs 8\.00 kWh heating and 6\.00 kWh cooling\.$/);
-  assert.equal(JSON.parse(evaluate('summaryJson()')).periods[0].monthly[0].heating_kwh,8);
+  // January room heating has a missing hour (null); its cooling is complete (1+0+2+0).
+  {const m0=JSON.parse(evaluate('summaryJson()')).periods[0].monthly[0];assert.equal(m0.heating_kwh,null);assert.equal(m0.cooling_kwh,3)}
   assert.match(find(n.glanceBody,e=>e.children&&e.children[0]&&/^Room: heating/.test(e.children[0].textContent)).textContent,/8\.00 · 6\.00 kWh/);
   evaluate("delete period().room;delete period().zones[1].band;summaries.clear()");n.high.oninput();
   // Monthly table: one row per month, totals, and the selected month highlighted.
@@ -284,7 +321,7 @@ console.log('PASS summary block, summary JSON values and download');
   n.month.selectedIndex=2;n.month.oninput();assert.equal(n.monthRows.children[1]['aria-current'],'true');assert.equal(n.monthRows.children[0]['aria-current'],undefined);
   assert.ok(Array.from(n.exportRange.options).some(o=>o.value==='month'));
   n.month.selectedIndex=0;n.month.oninput();
-  const mc=capture(()=>n.monthCsv.onclick());assert.match(mc.name,/^Greenhouse-monthly-/);assert.equal(mc.text.split('\r\n')[0],'\uFEFFmonth,hours,hours_above_limit,hours_below_limit,degree_hours_above_limit,degree_hours_below_limit,plant_band_hours,minimum_c,mean_c,peak_c,vent_hours,heating_kwh,cooling_kwh');
+  const mc=capture(()=>n.monthCsv.onclick());assert.match(mc.name,/^Greenhouse-monthly-/);assert.equal(mc.text.split('\r\n')[0],'\uFEFFmonth,hours,valid_hours,hours_above_limit,hours_below_limit,degree_hours_above_limit,degree_hours_below_limit,plant_band_hours,minimum_c,mean_c,peak_c,vent_hours,heating_kwh,cooling_kwh');
  }
  setLang(wasFa);
  console.log('PASS executive summary, monthly stats, compare runs, export, shade card and palette');

@@ -1,0 +1,452 @@
+{
+  "greenhouse_doctor": {
+    "check_zone": {
+      "choices": [],
+      "default_value": "auto",
+      "model_dependent": true,
+      "required": false,
+      "type": "Choice"
+    },
+    "expect_free_running": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "true",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    },
+    "message_language": {
+      "choices": [
+        "English",
+        "Persian"
+      ],
+      "default_value": "English",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "stop_on_errors": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "false",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    }
+  },
+  "greenhouse_performance_report": {
+    "focus_zone": {
+      "choices": [],
+      "default_value": "Auto",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "maximum_c": {
+      "choices": [],
+      "default_value": "35",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "minimum_c": {
+      "choices": [],
+      "default_value": "5",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "plant_maximum_c": {
+      "choices": [],
+      "default_value": "30",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "plant_minimum_c": {
+      "choices": [],
+      "default_value": "10",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "report_language": {
+      "choices": [
+        "English",
+        "Persian"
+      ],
+      "default_value": "English",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "room_maximum_c": {
+      "choices": [],
+      "default_value": "28",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "room_minimum_c": {
+      "choices": [],
+      "default_value": "20",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "room_zone": {
+      "choices": [],
+      "default_value": "None",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    }
+  },
+  "greenhouse_window_control": {
+    "clear_area_m2": {
+      "choices": [],
+      "default_value": "0",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "delta": {
+      "choices": [],
+      "default_value": "1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "end_date": {
+      "choices": [],
+      "default_value": "09-30",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "fraction": {
+      "choices": [],
+      "default_value": "0.5",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "height": {
+      "choices": [],
+      "default_value": "1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "keep_heat_below_c": {
+      "choices": [],
+      "default_value": "22",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "keep_heat_for_room": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "false",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    },
+    "max_outdoor_c": {
+      "choices": [],
+      "default_value": "100",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "min_outdoor_c": {
+      "choices": [],
+      "default_value": "-100",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "season_mode": {
+      "choices": [
+        "dates",
+        "all_year"
+      ],
+      "default_value": "dates",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "start_date": {
+      "choices": [],
+      "default_value": "06-01",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "threshold": {
+      "choices": [],
+      "default_value": "26",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "vent_end_hour": {
+      "choices": [],
+      "default_value": "24",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "vent_start_hour": {
+      "choices": [],
+      "default_value": "0",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "wind_limit": {
+      "choices": [],
+      "default_value": "12",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "window": {
+      "choices": [],
+      "default_value": null,
+      "model_dependent": true,
+      "required": true,
+      "type": "Choice"
+    }
+  },
+  "persian_sunspace_retrofit": {
+    "count": {
+      "choices": [],
+      "default_value": "4",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "diameter_m": {
+      "choices": [],
+      "default_value": "0.58",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "exchange_delta_c": {
+      "choices": [],
+      "default_value": "2",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "exchange_flow_m3s": {
+      "choices": [],
+      "default_value": "0.15",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "exchange_max_c": {
+      "choices": [],
+      "default_value": "24",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "exchange_season": {
+      "choices": [
+        "dates",
+        "all_year"
+      ],
+      "default_value": "dates",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "exchange_zone": {
+      "choices": [],
+      "default_value": "",
+      "model_dependent": false,
+      "required": false,
+      "type": "String"
+    },
+    "liters_each": {
+      "choices": [],
+      "default_value": "200",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "mass_type": {
+      "choices": [
+        "none",
+        "water",
+        "concrete",
+        "brick",
+        "stone"
+      ],
+      "default_value": "water",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "replace_existing": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "false",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    },
+    "room_heat_need_c": {
+      "choices": [],
+      "default_value": "22",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "seasonal_shade": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "false",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    },
+    "shade_control": {
+      "choices": [
+        "schedule",
+        "temperature",
+        "automatic"
+      ],
+      "default_value": "schedule",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "shade_deadband_c": {
+      "choices": [],
+      "default_value": "1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "shade_end_hour": {
+      "choices": [],
+      "default_value": "24",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "shade_hard_limit_c": {
+      "choices": [],
+      "default_value": "32",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "shade_min_minutes": {
+      "choices": [],
+      "default_value": "30",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "shade_setpoint_c": {
+      "choices": [],
+      "default_value": "27",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "shade_start_hour": {
+      "choices": [],
+      "default_value": "0",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "solar_reflectance": {
+      "choices": [],
+      "default_value": "0.5",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "solar_transmittance": {
+      "choices": [],
+      "default_value": "0.1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "summer_end": {
+      "choices": [],
+      "default_value": "10-31",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "summer_start": {
+      "choices": [],
+      "default_value": "03-23",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "sunspace_zone": {
+      "choices": [],
+      "default_value": null,
+      "model_dependent": true,
+      "required": true,
+      "type": "Choice"
+    },
+    "water_mixing": {
+      "choices": [
+        "solid",
+        "mixed"
+      ],
+      "default_value": "solid",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "winter_end": {
+      "choices": [],
+      "default_value": "03-15",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    },
+    "winter_exchange": {
+      "choices": [
+        "true",
+        "false"
+      ],
+      "default_value": "false",
+      "model_dependent": false,
+      "required": true,
+      "type": "Boolean"
+    },
+    "winter_start": {
+      "choices": [],
+      "default_value": "11-01",
+      "model_dependent": false,
+      "required": true,
+      "type": "String"
+    }
+  }
+}

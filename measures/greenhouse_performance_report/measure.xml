@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>b81992ea-0460-42ff-9a76-6b9dd70d99af</version_id>
-  <version_modified>2026-12-12T11:54:11Z</version_modified>
+  <version_id>c2e36a40-88e8-4fcc-904d-c5d9316146e4</version_id>
+  <version_modified>2026-12-12T15:58:01Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
@@ -23,7 +23,7 @@
     <argument>
       <name>minimum_c</name>
       <display_name>Greenhouse: Lower limit (°C)</display_name>
-      <description>Hours with air below this count as cold risk. -50 to 80 °C, below the upper limit. Default 5. Changes only the report, never the thermostat.</description>
+      <description>Hours with air below this count as cold risk, in °C. Must be below the upper limit; values outside -50 to 80 °C give a warning. Default 5. Changes only the report, never the thermostat.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -32,7 +32,7 @@
     <argument>
       <name>maximum_c</name>
       <display_name>Greenhouse: Upper limit (°C)</display_name>
-      <description>Hours with air above this count as overheating risk. -50 to 80 °C, above the lower limit. Default 35.</description>
+      <description>Hours with air above this count as overheating risk, in °C. Must be above the lower limit; values outside -50 to 80 °C give a warning (100, for example, turns the count off). Default 35.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -41,7 +41,7 @@
     <argument>
       <name>plant_minimum_c</name>
       <display_name>Plant band: Lower edge (°C)</display_name>
-      <description>Lower edge of the band the crop grows well in. -50 to 80 °C, below the upper edge. Default 10. Used for the hours in the plant band.</description>
+      <description>Lower edge of the band the crop grows well in, in °C. Must be below the upper edge; values outside -50 to 80 °C give a warning. Default 10. Used for the hours in the plant band.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -50,7 +50,7 @@
     <argument>
       <name>plant_maximum_c</name>
       <display_name>Plant band: Upper edge (°C)</display_name>
-      <description>Upper edge of the plant band. -50 to 80 °C, above the lower edge. Default 30. Use your crop's range.</description>
+      <description>Upper edge of the plant band, in °C. Must be above the lower edge; values outside -50 to 80 °C give a warning. Default 30. Use your crop's range.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -68,7 +68,7 @@
     <argument>
       <name>room_minimum_c</name>
       <display_name>Room: Lower limit (°C)</display_name>
-      <description>Comfort lower limit for the room. -50 to 80 °C, below the room upper limit. Default 20. Ignored when Room: Zone is None.</description>
+      <description>Comfort lower limit for the room, in °C. Must be below the room upper limit; values outside -50 to 80 °C give a warning. Default 20. Ignored when Room: Zone is None.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -77,7 +77,7 @@
     <argument>
       <name>room_maximum_c</name>
       <display_name>Room: Upper limit (°C)</display_name>
-      <description>Comfort upper limit for the room. -50 to 80 °C, above the room lower limit. Default 28. Ignored when Room: Zone is None.</description>
+      <description>Comfort upper limit for the room, in °C. Must be above the room lower limit; values outside -50 to 80 °C give a warning. Default 28. Ignored when Room: Zone is None.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -130,7 +130,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>6897EE7A</checksum>
+      <checksum>6DB22CD7</checksum>
     </file>
   </files>
 </measure>

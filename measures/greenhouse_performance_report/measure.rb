@@ -46,7 +46,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
         # The automatic shade (EMS) acts on the windows of the lab shading control.
         if auto_shade && info[:labShade]
           info[:autoShade] = true
-          info[:shadedWindows] = subs.select { |w| w.shadingControls.any? { |c| c.nameString.start_with?('Persian Toolkit Seasonal Exterior Shade') } }.map(&:nameString)
+          info[:shadedWindows] = subs.select { |w| w.shadingControls.any? { |c| c.nameString.start_with?('Persian Toolkit Seasonal Exterior Shade') } }.map(&:nameString).sort
         end
       end
       info[:ventGuard] = true if vent_guard && info[:labWindow]
@@ -59,19 +59,19 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     [:string, 'focus_zone', 'Greenhouse: Zone (Auto or name)', 'Auto',
      'Thermal zone the report opens on and summarises. Auto picks the zone with a Greenhouse Lab vent or shade, otherwise the first zone. Names match ignoring case; an unknown name falls back to Auto with a warning. Default Auto.'],
     [:double, 'minimum_c', 'Greenhouse: Lower limit (°C)', 5.0,
-     'Hours with air below this count as cold risk. -50 to 80 °C, below the upper limit. Default 5. Changes only the report, never the thermostat.'],
+     'Hours with air below this count as cold risk, in °C. Must be below the upper limit; values outside -50 to 80 °C give a warning. Default 5. Changes only the report, never the thermostat.'],
     [:double, 'maximum_c', 'Greenhouse: Upper limit (°C)', 35.0,
-     'Hours with air above this count as overheating risk. -50 to 80 °C, above the lower limit. Default 35.'],
+     'Hours with air above this count as overheating risk, in °C. Must be above the lower limit; values outside -50 to 80 °C give a warning (100, for example, turns the count off). Default 35.'],
     [:double, 'plant_minimum_c', 'Plant band: Lower edge (°C)', 10.0,
-     'Lower edge of the band the crop grows well in. -50 to 80 °C, below the upper edge. Default 10. Used for the hours in the plant band.'],
+     'Lower edge of the band the crop grows well in, in °C. Must be below the upper edge; values outside -50 to 80 °C give a warning. Default 10. Used for the hours in the plant band.'],
     [:double, 'plant_maximum_c', 'Plant band: Upper edge (°C)', 30.0,
-     "Upper edge of the plant band. -50 to 80 °C, above the lower edge. Default 30. Use your crop's range."],
+     "Upper edge of the plant band, in °C. Must be above the lower edge; values outside -50 to 80 °C give a warning. Default 30. Use your crop's range."],
     [:string, 'room_zone', 'Room: Zone (None or name)', 'None',
      'An adjoining room judged against its own limits, for example Studio. None judges every zone against the greenhouse limits. An unknown name falls back to None with a warning. Default None.'],
     [:double, 'room_minimum_c', 'Room: Lower limit (°C)', 20.0,
-     'Comfort lower limit for the room. -50 to 80 °C, below the room upper limit. Default 20. Ignored when Room: Zone is None.'],
+     'Comfort lower limit for the room, in °C. Must be below the room upper limit; values outside -50 to 80 °C give a warning. Default 20. Ignored when Room: Zone is None.'],
     [:double, 'room_maximum_c', 'Room: Upper limit (°C)', 28.0,
-     'Comfort upper limit for the room. -50 to 80 °C, above the room lower limit. Default 28. Ignored when Room: Zone is None.']
+     'Comfort upper limit for the room, in °C. Must be above the room lower limit; values outside -50 to 80 °C give a warning. Default 28. Ignored when Room: Zone is None.']
   ].freeze
 
   def arguments(model = nil)
@@ -113,27 +113,42 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     requests
   end
 
+  # Hourly mean of `Surface Shading Device Is On Time Fraction` over the given windows
+  # (SQL keys may be upper-case), or nil when none has a full-length series.
+  def shade_on(sql, env, windows, size)
+    keys = sql.availableKeyValues(env, 'Hourly', SHADE_ON).map { |k| [k.upcase, k] }.to_h
+    found = Array(windows).map do |w|
+      actual = keys[w.to_s.upcase]
+      next nil unless actual
+      ts = sql.timeSeries(env, 'Hourly', SHADE_ON, actual)
+      next nil if ts.empty?
+      vals = ts.get.values.to_a
+      vals.size == size ? vals.map { |v| v.finite? ? v : nil } : nil
+    end.compact
+    return nil if found.empty?
+    (0...size).map { |i| vals = found.map { |a| a[i] }.compact; vals.empty? ? nil : (vals.sum / vals.size).round(6) }
+  end
+
   def run(runner, args)
     super(runner, args)
     return false unless runner.validateUserArguments(arguments, args)
     low, high = %w[minimum_c maximum_c].map { |id| runner.getDoubleArgumentValue(id, args) }
-    in_range = ->(v) { v.finite? && v >= -50.0 && v <= 80.0 }
-    unless in_range.call(low) && in_range.call(high) && low < high
-      raise "Greenhouse limits: the lower limit (#{low} °C) must be below the upper limit (#{high} °C), both between -50 and 80 °C."
+    # Limits only need to be finite and in order, as before; a value outside the usual
+    # -50 to 80 °C range (for example 100 to switch the overheating count off) only warns.
+    check_pair = lambda do |label, lo, hi, lower, upper|
+      raise "#{label}: the #{lower} (#{lo} °C) must be a number below the #{upper} (#{hi} °C)." unless lo.finite? && hi.finite? && lo < hi
+      runner.registerWarning("#{label}: #{lo} to #{hi} °C is outside the usual -50 to 80 °C range; check that this is intended.") unless [lo, hi].all? { |v| v.between?(-50.0, 80.0) }
     end
+    check_pair.call('Greenhouse limits', low, high, 'lower limit', 'upper limit')
     raise 'EnergyPlus SQL results not found. Run the simulation with this reporting measure in the workflow.' if runner.lastEnergyPlusSqlFile.empty?
     sql = runner.lastEnergyPlusSqlFile.get
     focus,room,language=%w[focus_zone room_zone report_language].map{|id|runner.getStringArgumentValue(id,args).strip}
     room_low,room_high=%w[room_minimum_c room_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
     plant_low,plant_high=%w[plant_minimum_c plant_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
-    unless in_range.call(plant_low) && in_range.call(plant_high) && plant_low < plant_high
-      raise "Plant band: the lower edge (#{plant_low} °C) must be below the upper edge (#{plant_high} °C), both between -50 and 80 °C."
-    end
+    check_pair.call('Plant band', plant_low, plant_high, 'lower edge', 'upper edge')
     room=nil if room.empty? || room.casecmp('None').zero?
     focus=nil if focus.empty? || focus.casecmp('Auto').zero?
-    if room && !(in_range.call(room_low) && in_range.call(room_high) && room_low < room_high)
-      raise "Room limits: the lower limit (#{room_low} °C) must be below the upper limit (#{room_high} °C), both between -50 and 80 °C."
-    end
+    check_pair.call('Room limits', room_low, room_high, 'lower limit', 'upper limit') if room
     controls = inventory(runner)
     periods = []
     missing = {}
@@ -143,7 +158,6 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       keys = sql.availableKeyValues(env, 'Hourly', NAMES[1])
       weather_key = sql.availableKeyValues(env, 'Hourly', NAMES[0]).first
       available = NAMES.map { |name| sql.availableKeyValues(env, 'Hourly', name).map { |k| [k.upcase,k] }.to_h }
-      shade_keys = sql.availableKeyValues(env, 'Hourly', SHADE_ON).map { |k| [k.upcase, k] }.to_h
       dates = nil
       values = lambda do |i, key|
         next nil if key.nil?
@@ -153,14 +167,6 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
         next nil if ts.empty?
         next nil unless ts.get.values.size == dates.size
         ts.get.values.to_a.map { |v| v.finite? ? ([2,3].include?(i) ? v / 3600000.0 : v).round(6) : nil }
-      end
-      # One hourly series by exact SQL key, or nil when it is absent or the wrong length.
-      read_series = lambda do |name, actual|
-        ts = sql.timeSeries(env, 'Hourly', name, actual)
-        next nil if ts.empty?
-        vals = ts.get.values.to_a
-        next nil unless vals.size == dates.size
-        vals.map { |v| v.finite? ? v.round(6) : nil }
       end
       zones = []
       keys.each do |key|
@@ -180,9 +186,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
                   wind: values.call(7,key), hsp: values.call(8,key), csp: values.call(9,key),
                   allowed: values.call(10,ctrl[:season]), screen: values.call(10,ctrl[:shade]), local: values.call(11,key)}
         if ctrl[:autoShade]
-          # Average the on-fraction of the windows under the automatic shade control.
-          found = Array(ctrl[:shadedWindows]).map { |w| (actual = shade_keys[w.to_s.upcase]) && read_series.call(SHADE_ON, actual) }.compact
-          zones.last[:shadeOn] = (0...dates.size).map { |i| vals = found.map { |a| a[i] }.compact; vals.empty? ? nil : (vals.sum / vals.size).round(6) } unless found.empty?
+          on = shade_on(sql, env, ctrl[:shadedWindows], dates.size)
+          zones.last[:shadeOn] = on if on
         end
       end
       next if zones.empty?
@@ -203,7 +208,9 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       periods << {name: env, dates: dates, outside: values.call(0,weather_key), zones: zones, focus: index || 0, room: room_index}
     end
     raise 'No hourly weather-file results. Add this reporting measure before running, and simulate a weather-file run period (design days are not reported).' if periods.empty?
-    data = JSON.generate({periods: periods, low: low, high: high, plantLow: plant_low, plantHigh: plant_high, persian: language=='Persian'}).gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }
+    # Escape markup characters and the JavaScript line terminators U+2028/U+2029.
+    data = JSON.generate({periods: periods, low: low, high: high, plantLow: plant_low, plantHigh: plant_high, persian: language=='Persian'})
+             .gsub('<') { '\u003c' }.gsub('>') { '\u003e' }.gsub('&') { '\u0026' }.gsub("\u2028") { '\u2028' }.gsub("\u2029") { '\u2029' }
     html = TEMPLATE.sub('__GREENHOUSE_DATA__') { data }
     File.write('report.html', html)
     register_results(runner, periods.first, low, high, plant_low, plant_high)
@@ -266,8 +273,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   <title>Greenhouse Lab Performance Report</title>
   <style>
   *{box-sizing:border-box;min-width:0}
-  :root{--paper:#ffffff;--soft:#f6f7f6;--ink:#171717;--muted:#5c5c5c;--line:#e5e5e5;--track:#ececec;--accent:#176849;--accent-strong:#11553b;--wash:#ecf7f0;--heat:#c0362a;--cool:#1f66c7;--outdoor:#8a8a8a;--band:rgba(23,104,73,.09);--warn:#8a5a00;--onaccent:#ffffff;--shadow:0 1px 2px rgba(0,0,0,.05);color-scheme:light}
-  :root[data-theme=dark]{--paper:#0a0a0a;--soft:#151515;--ink:#fafafa;--muted:#a3a3a3;--line:#2a2a2a;--track:#262626;--accent:#79d7aa;--accent-strong:#a3e6c4;--wash:#183326;--heat:#f07a6f;--cool:#72aaf5;--outdoor:#9e9e9e;--band:rgba(121,215,170,.10);--warn:#e0b25a;--onaccent:#0a0a0a;--shadow:none;color-scheme:dark}
+  :root{--paper:#ffffff;--soft:#f6f7f6;--ink:#171717;--muted:#5c5c5c;--line:#e5e5e5;--track:#ececec;--accent:#176849;--accent-strong:#11553b;--wash:#ecf7f0;--heat:#c0362a;--cool:#1f66c7;--heat-soft:#d9685c;--cool-soft:#5f8fd8;--outdoor:#8a8a8a;--band:rgba(23,104,73,.09);--warn:#8a5a00;--onaccent:#ffffff;--shadow:0 1px 2px rgba(0,0,0,.05);color-scheme:light}
+  :root[data-theme=dark]{--paper:#0a0a0a;--soft:#151515;--ink:#fafafa;--muted:#a3a3a3;--line:#2a2a2a;--track:#262626;--accent:#79d7aa;--accent-strong:#a3e6c4;--wash:#183326;--heat:#f07a6f;--cool:#72aaf5;--heat-soft:#a04d44;--cool-soft:#4a6fa8;--outdoor:#9e9e9e;--band:rgba(121,215,170,.10);--warn:#e0b25a;--onaccent:#0a0a0a;--shadow:none;color-scheme:dark}
   body{margin:0 auto;padding:0 28px 32px;max-width:1160px;font:15px/1.6 Geist,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
   :lang(fa) body{font-family:Vazir,Vazirmatn,Tahoma,sans-serif;line-height:1.9}
   header,.row,.tools,.legend,.status,.pair,.brandrow,#toc,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -283,7 +290,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   :lang(fa) h1{letter-spacing:normal;line-height:1.5}
   h2{font-size:20px;line-height:1.5;font-weight:650;letter-spacing:-.015em}
   :lang(fa) h2{letter-spacing:normal}
-  #reportMeta{font-size:14px;color:var(--muted)}.printonly{display:none}
+  #reportMeta{font-size:14px;color:var(--muted)}#monthScope bdi,#loadScope bdi{white-space:nowrap}.printonly{display:none}
   .muted,label,footer,#episode,.legend,#dateRange,#loadMessage,#loadScope,.help,#monthScope,#exportInfo,#compareName{font-size:14px;color:var(--muted)}
   #toc{gap:6px 18px;margin:16px 0 4px;padding:10px 0;border-block:1px solid var(--line);font-size:14px}
   .tools{gap:7px}
@@ -306,7 +313,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   .legend{gap:8px 18px;margin:12px 0}.legend span:before,.key:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-inline-end:7px}
   .legend .ko:before{background:var(--outdoor)}.legend .kb:before{width:14px;border-radius:3px;background:var(--band);border:1px solid var(--accent)}
   .legend .kh:before,.legend .kc:before{background:none;border-top:2px dashed var(--heat);height:4px;width:18px;border-radius:0}.legend .kc:before{border-top-color:var(--cool)}
-  .legend .b0:before{background:var(--cool)}.legend .b1:before{background:var(--cool);opacity:.45}.legend .b2:before{background:var(--accent)}.legend .b3:before{background:var(--heat);opacity:.45}.legend .b4:before{background:var(--heat)}
+  .legend .b0:before{background:var(--cool)}.legend .b1:before{background:var(--cool-soft)}.legend .b2:before{background:var(--accent)}.legend .b3:before{background:var(--heat-soft)}.legend .b4:before{background:var(--heat)}
   .legend .b0:before,.legend .b1:before,.legend .b2:before,.legend .b3:before,.legend .b4:before{border-radius:3px;border:0;height:10px;width:14px}
   #chart{cursor:crosshair;width:100%;display:block;height:300px}#monthChart{width:100%;display:block;height:230px}#hover{font-size:14px;min-height:26px;margin:6px 0}
   #guide{--signal:var(--accent)}#guide[data-state=hot]{--signal:var(--heat)}#guide[data-state=cold]{--signal:var(--cool)}
@@ -359,10 +366,10 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   @media(max-width:580px){body{padding:0 14px 20px}section,.cards,section.filters{padding:14px;margin:14px 0}.cards{font-size:13px;gap:10px}.cards article+article{padding-inline-start:10px}h2{font-size:18px}.eyebrow{margin-top:18px}.tools{width:100%;gap:6px}.tools button{padding:7px 9px;font-size:13px;min-height:40px}select,input{font-size:16px;padding:7px}.filters label:first-child,.filters label:nth-child(2){grid-column:1/-1}.compact,.compact select{width:100%}.compact span{flex-basis:100%}#readings{grid-template-columns:1fr 1fr;column-gap:8px}#readings bdi{font-size:15px}.summary{gap:6px}.summary>div{padding:9px;font-size:14px}.summary strong{font-size:16px}.pair{grid-template-columns:44px 1fr 1fr;gap:8px;font-size:13px}.pair>span{flex-direction:column-reverse;gap:6px;align-items:start}.pair bdi{min-width:0}.pair meter{width:100%;flex:none}.status{gap:6px 14px}.status strong{font-size:25px}#chart{height:245px}#monthChart{height:210px}#events{font-size:14px}.legend{gap:8px 13px}.context{margin-top:12px}#toc{gap:2px 14px}#toc a{padding:6px 0}.row .muted{flex-basis:100%}#glanceBody{grid-template-columns:1fr}.kpi .v{font-size:26px}.controls label,.controls label.file{flex-basis:100%}.controls button,#export button,#export select{min-height:44px;width:100%}#export select{min-width:0}input[type=file]{width:100%}}
   @page{size:A4;margin:12mm}
   @media print{
-  :root,:root[data-theme=dark]{--paper:#ffffff;--soft:#f6f7f6;--ink:#171717;--muted:#5c5c5c;--line:#d4d4d4;--track:#ececec;--accent:#176849;--accent-strong:#11553b;--wash:#ecf7f0;--heat:#c0362a;--cool:#1f66c7;--outdoor:#8a8a8a;--band:rgba(23,104,73,.09);--warn:#8a5a00;--shadow:none;color-scheme:light}
+  :root,:root[data-theme=dark]{--paper:#ffffff;--soft:#f6f7f6;--ink:#171717;--muted:#5c5c5c;--line:#d4d4d4;--track:#ececec;--accent:#176849;--accent-strong:#11553b;--wash:#ecf7f0;--heat:#c0362a;--cool:#1f66c7;--heat-soft:#d9685c;--cool-soft:#5f8fd8;--outdoor:#8a8a8a;--band:rgba(23,104,73,.09);--warn:#8a5a00;--shadow:none;color-scheme:light}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{padding:0;font-size:10.5pt;max-width:none}
-  header .tools,#toc,.filters,.skip,#overview,#export,.controls,button,input,.row.context a,#hint,#events,#reportMeta,#guide .compact,.switch{display:none!important}
+  header .tools,#toc,.filters,.skip,#overview,#export,.controls,button,input,.row.context a,#hint,#events,#reportMeta,#guide .compact,#loads .compact,.switch{display:none!important}
   .printonly{display:block;font-size:10pt;color:var(--muted);margin:2px 0 8px}
   header .mark.md{display:none}header .mark.lg{display:block}
   .printfoot{display:flex!important;align-items:center;gap:8px;margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
@@ -372,6 +379,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   .scroll{overflow:visible}
   h2,h3{break-after:avoid}
   #chart{height:260px}#monthChart{height:200px}
+  .keep{break-inside:avoid}
   #compare.noprint{display:none}
   }
   </style></head><body>
@@ -394,9 +402,9 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   <div class="legend" id="monthLegend"></div>
   <canvas id="monthChart" role="img" width="1160" height="230"></canvas>
   <div class="scroll" tabindex="0" role="region" aria-labelledby="monthTitle"><table id="monthTable"><caption data-fa="ساعت‌ها و انرژی هر ماه برای زون دمای انتخاب‌شده">Hours and energy per month for the selected temperature zone</caption><thead id="monthHead"></thead><tbody id="monthRows"></tbody><tfoot id="monthFoot"></tfoot></table></div></section>
-  <section id="hourly" aria-labelledby="hourlyTitle"><div class="row"><h2 id="hourlyTitle" data-fa="دمای ساعتی">Hourly temperature</h2><button id="zoom" type="button">Inspect 48 hours</button></div>
+  <section id="hourly" aria-labelledby="hourlyTitle"><div class="keep"><div class="row"><h2 id="hourlyTitle" data-fa="دمای ساعتی">Hourly temperature</h2><button id="zoom" type="button">Inspect 48 hours</button></div>
   <div class="legend"><span class="kz" data-fa="زون انتخابی">Selected zone</span><span class="ko" data-fa="بیرون">Outdoors</span><span class="kb" data-fa="بازهٔ گیاه">Plant band</span><span class="kh" data-fa="حد بالا">Upper limit</span><span class="kc" data-fa="حد پایین">Lower limit</span><bdi>°C</bdi></div>
-  <canvas id="chart" role="img" tabindex="0" aria-describedby="hint hover" width="1160" height="350"></canvas><div id="hover"></div>
+  <canvas id="chart" role="img" tabindex="0" aria-describedby="hint hover" width="1160" height="350"></canvas></div><div id="hover"></div>
   <div class="row"><span id="hint" class="help" data-fa="برای بررسی یک ساعت، روی نمودار بزنید یا از کلیدهای چپ و راست استفاده کنید.">Click the chart or use the left and right arrow keys to inspect an hour.</span><a href="#loads" data-fa="بار گرمایش و سرمایش ↓">Heating and cooling ↓</a></div></section>
   <section id="guide" aria-labelledby="guideTitle"><div class="row"><h2 id="guideTitle" data-fa="راهنمای معمار">Design review</h2><label class="compact"><span data-fa="انتخاب رخداد">Episode</span><select id="events"></select></label></div>
   <div id="diagnosis" class="status" aria-live="polite"></div><div id="episode"></div><p id="priority"></p><div id="readings"></div><div id="advice"></div>
@@ -512,8 +520,9 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   function hourStats(p,z,lz,lo,hi,ids,month){
     const [pl,ph]=plantBand(),T=series(p,z.temp),V=series(p,z.vent),S=series(p,z.shadeOn);
     const t=ids.map(i=>T[i]).filter(num),has=t.length>0;
-    const sum=a=>{const v=ids.map(i=>a[i]).filter(num);return v.length?r2(total(v)):null};
-    const o={month,hours:ids.length,
+    // Like the loads section: a sum with any missing hour is shown as a dash (null).
+    const sum=a=>{const v=ids.map(i=>a[i]);return v.length&&v.every(num)?r2(total(v)):null};
+    const o={month,hours:ids.length,valid_hours:t.length,
       hours_above_limit:has?t.filter(v=>v>hi).length:null,hours_below_limit:has?t.filter(v=>v<lo).length:null,
       degree_hours_above_limit:has?r2(total(t.map(v=>Math.max(v-hi,0)))):null,degree_hours_below_limit:has?r2(total(t.map(v=>Math.max(lo-v,0)))):null,
       plant_band_hours:has?t.filter(v=>v>=pl&&v<=ph).length:null,
@@ -572,7 +581,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     const [pl,ph]=s.plant_band_c,[lo,hi]=f.limits_c,H=f.valid_hours,N=s.hours,r=s.room_zone;
     body.textContent='';
     $('glanceScope').textContent=tr('Weather period · ','دورهٔ شبیه‌سازی · ')+p.name+' · '+nf(N)+' h';
-    $('reportMeta').textContent=[p.name,z.name,nf(N)+' h',tr('limits ','حدود دما ')+lo+'–'+hi+' °C',tr('plant band ','بازهٔ گیاه ')+pl+'–'+ph+' °C'].join(' · ');
+    $('reportMeta').textContent=[p.name,z.name,nf(N)+' h',tr('limits ','حدود دما ')+iso(lo+'–'+hi+' °C'),tr('plant band ','بازهٔ گیاه ')+iso(pl+'–'+ph+' °C')].join(' · ');
     function card(o){
       const a=part(body,'article','','kpi'+(o.tone?' '+o.tone:''));
       part(a,'h3',o.label);
@@ -847,8 +856,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   const dark=()=>document.documentElement.dataset?.theme==='dark';
   // Canvas colours come from the CSS variables in a browser; the literals are the mock/fallback.
   function palette(){
-    const d=dark(),c=d?{ink:'#fafafa',muted:'#a3a3a3',line:'#2a2a2a',accent:'#79d7aa',heat:'#f07a6f',cool:'#72aaf5',outdoor:'#9e9e9e',band:'rgba(121,215,170,.10)',paper:'#0a0a0a'}
-      :{ink:'#171717',muted:'#5c5c5c',line:'#e5e5e5',accent:'#176849',heat:'#c0362a',cool:'#1f66c7',outdoor:'#8a8a8a',band:'rgba(23,104,73,.09)',paper:'#ffffff'};
+    const d=dark(),c=d?{ink:'#fafafa',muted:'#a3a3a3',line:'#2a2a2a',accent:'#79d7aa',heat:'#f07a6f',cool:'#72aaf5','heat-soft':'#a04d44','cool-soft':'#4a6fa8',outdoor:'#9e9e9e',band:'rgba(121,215,170,.10)',paper:'#0a0a0a'}
+      :{ink:'#171717',muted:'#5c5c5c',line:'#e5e5e5',accent:'#176849',heat:'#c0362a',cool:'#1f66c7','heat-soft':'#d9685c','cool-soft':'#5f8fd8',outdoor:'#8a8a8a',band:'rgba(23,104,73,.09)',paper:'#ffffff'};
     if(typeof window!=='undefined'&&typeof getComputedStyle==='function'){
       const cs=getComputedStyle(document.documentElement);
       for(const k of Object.keys(c)){const v=cs.getPropertyValue('--'+k).trim();if(v)c[k]=v}
@@ -901,7 +910,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       const y=base-(base-top)*k/4;ctx.fillStyle=C.line;ctx.fillRect(left,y,right-left,1);
       ctx.fillStyle=C.muted;ctx.textAlign='right';ctx.fillText(k*25+'%',left-6,y+4);
     }
-    const fills=[C.cool,C.cool,C.accent,C.heat,C.heat],alpha=[1,.45,1,.45,1];
+    const fills=[C.cool,C['cool-soft'],C.accent,C['heat-soft'],C.heat],alpha=[1,1,1,1,1];
     rows.forEach((r,j)=>{
       const x=left+slot*j+(slot-bw)/2;let y=base;
       bins[j].c.forEach((count,b)=>{
@@ -912,9 +921,9 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     });
     ctx.globalAlpha=1;
     canvas.setAttribute('aria-label',tr('Share of hours per month by temperature range for '+z.name+'. Plant band share over the period: '+
-      (all.hours_above_limit===null?'no data':Math.round(100*all.plant_band_hours/Math.max(1,all.hours))+'%')+'.',
+      (all.hours_above_limit===null?'no data':Math.round(100*all.plant_band_hours/Math.max(1,all.valid_hours))+'%')+'.',
       'سهم ساعت‌ها در هر ماه بر پایهٔ بازهٔ دما برای '+z.name+'. سهم بازهٔ گیاه در کل دوره: '+
-      (all.hours_above_limit===null?'بدون داده':Math.round(100*all.plant_band_hours/Math.max(1,all.hours))+'٪')+'.'));
+      (all.hours_above_limit===null?'بدون داده':Math.round(100*all.plant_band_hours/Math.max(1,all.valid_hours))+'٪')+'.'));
     // Table.
     const hasVent=rows.some(r=>r.vent_hours!==undefined),hasShade=rows.some(r=>r.shade_down_hours!==undefined);
     const heads=[['Month','ماه'],['Hours','ساعت'],['Hours above limit','ساعت بالای حد'],['Hours below limit','ساعت زیر حد'],['°C·h above','درجه‌ساعت بالای حد'],['°C·h below','درجه‌ساعت زیر حد'],
@@ -929,7 +938,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       const first=part(row,'th',label);first.setAttribute('scope','row');
       const cell=text=>{part(part(row,'td',''),'bdi',text)};
       cell(n0(r.hours));cell(n0(r.hours_above_limit));cell(n0(r.hours_below_limit));cell(n1(r.degree_hours_above_limit));cell(n1(r.degree_hours_below_limit));
-      cell(num(r.plant_band_hours)?nf(r.plant_band_hours)+' ('+Math.round(100*r.plant_band_hours/Math.max(1,r.hours))+'%)':'—');
+      cell(num(r.plant_band_hours)?nf(r.plant_band_hours)+' ('+Math.round(100*r.plant_band_hours/Math.max(1,r.valid_hours))+'%)':'—');
       cell(n1(r.minimum_c));cell(n1(r.mean_c));cell(n1(r.peak_c));
       if(hasVent)cell(n0(r.vent_hours));if(hasShade)cell(n0(r.shade_down_hours));
       cell(kwhText(r.heating_kwh));cell(kwhText(r.cooling_kwh));
@@ -989,13 +998,20 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     const list=[...zones.values()].filter(z=>z.temp);
     if(!list.length)throw bad('No Zone Mean Air Temperature column was found. Export it at hourly frequency.','ستون Zone Mean Air Temperature پیدا نشد. آن را با گام ساعتی خروجی بگیرید.');
     const leap=rows.some(r=>/^\s*(?:\d{4}[-/])?0?2[/-]29\s/.test(r[0]));
-    const dates=[];
+    const dates=[];let prev=0;
     rows.slice(1).forEach((cells,n)=>{
       if(cells.length!==heads.length)throw bad('Row '+(n+2)+' has '+cells.length+' fields but the header has '+heads.length+'.','ردیف '+(n+2)+' دارای '+cells.length+' ستون است، ولی سرایند '+heads.length+' ستون دارد.');
-      const m=/^\s*(?:\d{4}[-/])?(\d{1,2})[-/](\d{1,2})[T ]+(\d{1,2}):\d{2}(?::\d{2})?\s*$/.exec(cells[0]);
+      const m=/^\s*(?:\d{4}[-/])?(\d{1,2})[-/](\d{1,2})[T ]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(cells[0]);
       if(!m)throw bad('Row '+(n+2)+': the time "'+cells[0].slice(0,30)+'" is not MM/DD HH:MM:SS.','ردیف '+(n+2)+': زمان «'+cells[0].slice(0,30)+'» به شکل MM/DD HH:MM:SS نیست.');
       // Interval end to the report's interval-start label (24:00 stays on the same day at 23:00).
+      if(m[4]!=='00'||(m[5]&&m[5]!=='00'))
+        throw bad('Row '+(n+2)+': the time '+cells[0].trim().slice(0,30)+' is not on the hour. Export the variables at hourly frequency.','ردیف '+(n+2)+': زمان '+cells[0].trim().slice(0,30)+' سر ساعت نیست. متغیرها را با گام ساعتی خروجی بگیرید.');
       const t=Date.UTC(leap?2000:2001,+m[1]-1,+m[2],+m[3])-3600000;
+      // Hours must move forward in whole hours (a run may skip hours, or cross New Year).
+      const wrap=dates.length&&dates[dates.length-1]==='12-31 23:00'&&/^01-01 00:00/.test(new Date(t).toISOString().slice(5,16).replace('T',' '));
+      if(n&&!wrap&&!(t-prev>=3600000&&(t-prev)%3600000===0))
+        throw bad('Row '+(n+2)+': the time is not at least one whole hour after the previous row (sub-hourly, repeated or out of order). Load one hourly run.','ردیف '+(n+2)+': زمان دست‌کم یک ساعت کامل پس از ردیف قبل نیست (زیرساعتی، تکراری یا نامرتب). یک اجرای ساعتی بارگذاری کنید.');
+      prev=t;
       dates.push(new Date(t).toISOString().slice(5,16).replace('T',' '));
       for(const c of cols){
         let v=cells[c.index].trim();
@@ -1008,10 +1024,42 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     // Focus and room zones follow this report's names, so the same rooms are compared.
     const A=period(),byName=nm=>list.findIndex(z=>z.name.trim().toLowerCase()===String(nm||'').trim().toLowerCase());
     const fz=A.zones[A.focus||0],rz=Number.isInteger(A.room)?A.zones[A.room]:null;
-    let focus=byName(fz.name);if(focus<0)focus=0;
+    const focus=byName(fz.name);
+    if(focus<0)throw bad('The CSV has no zone named '+fz.name+' (it has '+list.map(z=>z.name).join(', ')+'). Compare runs of the same model, or switch this report to a zone both runs share.',
+      'در CSV زونی به نام '+fz.name+' نیست (زون‌های آن: '+list.map(z=>z.name).join('، ')+'). دو اجرای یک مدل را مقایسه کنید.');
     let room=rz?byName(rz.name):-1;
     if(room>=0&&rz.band)list[room].band=rz.band;
     return {name:'CSV',dates,outside,zones:list,focus,room:room>=0?room:null};
+  }
+  // A summary JSON from another run is untrusted: check its shape before any field is used.
+  function checkSummary(j){
+    const fail=where=>{throw bad('The summary JSON is not in the expected shape ('+where+'). Load the file saved by "Download summary JSON".',
+      'ساختار JSON خلاصه درست نیست ('+where+'). فایلی را بارگذاری کنید که دکمهٔ «دانلود JSON خلاصه» ذخیره کرده است.')};
+    const pair=(a,where)=>{if(!(Array.isArray(a)&&a.length===2&&a.every(num)))fail(where)};
+    const obj=(o,where)=>{if(!o||typeof o!=='object'||Array.isArray(o))fail(where)};
+    const nums=(o,where)=>{for(const [k,v] of Object.entries(o))if(typeof v==='number'?!num(v):v!==null&&k!=='zone'&&k!=='month'&&k!=='limits_c')fail(where+'.'+k)};
+    const zone=(z,where)=>{obj(z,where);if(typeof z.zone!=='string')fail(where+'.zone');pair(z.limits_c,where+'.limits_c');nums(z,where)};
+    pair(j.limits_c,'limits_c');pair(j.plant_band_c,'plant_band_c');
+    j.periods.forEach((s,i)=>{
+      const at='periods['+i+']';obj(s,at);
+      if(typeof s.period!=='string')fail(at+'.period');if(!num(s.hours))fail(at+'.hours');
+      pair(s.plant_band_c,at+'.plant_band_c');zone(s.focus_zone,at+'.focus_zone');
+      if(s.room_zone!==null&&s.room_zone!==undefined)zone(s.room_zone,at+'.room_zone');
+      obj(s.values,at+'.values');nums(s.values,at+'.values');
+      if(s.monthly!==undefined){
+        if(!Array.isArray(s.monthly))fail(at+'.monthly');
+        s.monthly.forEach((m,k)=>{obj(m,at+'.monthly['+k+']');if(typeof m.month!=='string')fail(at+'.monthly['+k+'].month');nums(m,at+'.monthly['+k+']')});
+      }
+    });
+  }
+  // The period of run B shown beside this report's period: same name, else same position, else the first.
+  function pickPeriod(j){
+    const name=period().name,idx=+$('env').value;
+    const byName=j.periods.find(x=>x.period===name);
+    const s=byName||j.periods[idx]||j.periods[0];
+    Object.defineProperty(s,'source',{value:j,configurable:true});
+    Object.defineProperty(s,'matched',{value:!!byName,configurable:true});
+    return s;
   }
   function parseRun(text,fileName){
     text=String(text).replace(/^﻿/,'');
@@ -1020,10 +1068,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       let j;try{j=JSON.parse(text)}catch{throw bad('This is not valid JSON. Load the summary JSON exported by a Greenhouse Lab report.','این فایل JSON معتبر نیست. JSON خلاصه را که گزارش Greenhouse Lab خروجی داده است بارگذاری کنید.')}
       if(!j||typeof j.schema!=='string'||!j.schema.startsWith('greenhouse-lab-summary/')||!Array.isArray(j.periods)||!j.periods.length)
         throw bad('This JSON is not a Greenhouse Lab summary (schema greenhouse-lab-summary/…).','این JSON خلاصهٔ Greenhouse Lab نیست (طرح greenhouse-lab-summary/…).');
-      const s=j.periods.find(x=>x&&x.period===period().name)||j.periods[+$('env').value]||j.periods[0];
-      if(!s||typeof s.focus_zone!=='object'||!s.focus_zone||typeof s.values!=='object'||!s.values)
-        throw bad('The summary JSON has no focus zone or values for this period.','در JSON خلاصه برای این دوره زون اصلی یا مقدارها وجود ندارد.');
-      return s;
+      checkSummary(j);
+      return pickPeriod(j);
     }
     return summarize(parseCsvRun(text));
   }
@@ -1065,17 +1111,26 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     status.dataset.state='';
     if(!cmp){status.textContent='';return}
     if(cmp.error){status.dataset.state='error';status.textContent=cmp.error.en?tr(cmp.error.en,cmp.error.fa):cmp.error.message;return}
+    if(cmp.B.source)cmp.B=pickPeriod(cmp.B.source);
     const A=cachedSummary(period()),B=cmp.B,rows=compareRows(A,B),count=k=>rows.filter(r=>r.verdict===k).length;
+    // Different focus zones: keep both columns, but a better/worse verdict would mislead.
+    const sameZone=String(A.focus_zone.zone).trim().toLowerCase()===String(B.focus_zone.zone||'').trim().toLowerCase();
+    if(!sameZone){
+      for(const r of rows)r.verdict='none';
+      status.dataset.state='error';
+      status.textContent=tr('Different focus zones: '+A.focus_zone.zone+' in this report, '+B.focus_zone.zone+' in the loaded run. Both are shown, but verdicts are hidden. Compare runs of the same model.',
+        'زون اصلی دو اجرا یکی نیست: '+iso(A.focus_zone.zone)+' در این گزارش و '+iso(B.focus_zone.zone)+' در اجرای بارگذاری‌شده. هر دو نشان داده می‌شوند، اما ارزیابی بهتر یا بدتر پنهان است. دو اجرای یک مدل را مقایسه کنید.');
+    }
     const notes=[],la=A.focus_zone.limits_c,lb=B.focus_zone.limits_c||[],pa=A.plant_band_c,pb=B.plant_band_c||[];
     if(la.join()!==lb.join()||pa.join()!==pb.join())
       notes.push(tr('The loaded run uses limits '+lb.join('–')+' °C and plant band '+pb.join('–')+' °C (this report: '+la.join('–')+' and '+pa.join('–')+' °C), so the numbers are not directly comparable.',
         'اجرای بارگذاری‌شده از حدود '+iso(lb.join('–')+' °C')+' و بازهٔ گیاه '+iso(pb.join('–')+' °C')+' استفاده کرده است (این گزارش: '+iso(la.join('–')+' و '+pa.join('–')+' °C')+')، پس عددها را نمی‌توان مستقیم مقایسه کرد.'));
-    if(String(A.focus_zone.zone).trim().toLowerCase()!==String(B.focus_zone.zone||'').trim().toLowerCase())
-      notes.push(tr('The focus zones differ: '+A.focus_zone.zone+' here, '+B.focus_zone.zone+' in the loaded run.','زون اصلی فرق دارد: '+iso(A.focus_zone.zone)+' در این گزارش و '+iso(B.focus_zone.zone)+' در اجرای بارگذاری‌شده.'));
+    if(B.source&&!B.matched)notes.push(tr('The loaded run has no period named '+A.period+'; its period '+B.period+' is used.','اجرای بارگذاری‌شده دوره‌ای به نام '+iso(A.period)+' ندارد؛ دورهٔ '+iso(B.period)+' آن به کار رفته است.'));
     if(A.hours!==B.hours)notes.push(tr('The runs cover '+nf(A.hours)+' and '+nf(B.hours)+' hours.','دو اجرا '+iso(nf(A.hours))+' و '+iso(nf(B.hours))+' ساعت را پوشش می‌دهند.'));
-    status.dataset.state=notes.length?'warn':'ok';
+    if(sameZone){status.dataset.state=notes.length?'warn':'ok';
     status.textContent=tr('Compared '+rows.length+' metrics: '+count('better')+' better, '+count('worse')+' worse, '+count('same')+' unchanged. ',
-      iso(rows.length)+' شاخص مقایسه شد: '+iso(count('better'))+' بهتر، '+iso(count('worse'))+' بدتر، '+iso(count('same'))+' بدون تغییر. ')+notes.join(' ');
+      iso(rows.length)+' شاخص مقایسه شد: '+iso(count('better'))+' بهتر، '+iso(count('worse'))+' بدتر، '+iso(count('same'))+' بدون تغییر. ')+notes.join(' ');}
+    else if(notes.length)status.textContent+=' '+notes.join(' ');
     const name=$('compareName');name.textContent=tr('Loaded run (B) · ','اجرای بارگذاری‌شده (B) · ');part(name,'bdi',[cmp.label,B.period,B.focus_zone.zone].filter(Boolean).join(' · '));
     const body=$('compareRows');body.textContent='';
     for(const r of rows){
@@ -1084,8 +1139,10 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       const [en,ir]=VERDICT[r.verdict];part(row,'td',tr(en,ir),r.verdict);
     }
     const mt=$('compareMonths');mt.textContent='';
-    const ma=A.monthly,mb=B.monthly;
-    if(Array.isArray(ma)&&Array.isArray(mb)){
+    const ma=A.monthly,mb=B.monthly,both=Array.isArray(ma)&&Array.isArray(mb)&&mb.length>0;
+    // A version-1 summary has no monthly block: hide the monthly comparison.
+    $('compareMonthsTitle').hidden=!both;mt.hidden=!both;
+    if(both){
       const by=new Map(mb.map(m=>[m.month,m])),head=part(part(mt,'thead',''),'tr','');
       [['Month','ماه'],['Plant band h (A)','ساعت بازهٔ گیاه (A)'],['Plant band h (B)','ساعت بازهٔ گیاه (B)'],['Hours above (A)','ساعت بالای حد (A)'],['Hours above (B)','ساعت بالای حد (B)']]
         .forEach(([en,ir])=>part(head,'th',tr(en,ir)).setAttribute('scope','col'));
@@ -1161,7 +1218,7 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     const cards=$('cards'),chart=$('chart'),ctx=chart.getContext('2d');
     cards.textContent='';$('hover').textContent='';view=null;ctx.clearRect(0,0,chart.width,chart.height);$('loads').hidden=true;
     $('guide').hidden=true;$('zoom').disabled=true;$('overview').hidden=true;$('monthly').hidden=true;
-    $('printMeta').textContent=[p.name,z.name,tr('limits ','حدود دما ')+low+'–'+high+' °C',m.selectedIndex?m.options[m.selectedIndex].text:tr('all months','همهٔ ماه‌ها')].join(' · ');
+    $('printMeta').textContent=[p.name,z.name,tr('limits ','حدود دما ')+iso(low+'–'+high+' °C'),m.selectedIndex?m.options[m.selectedIndex].text:tr('all months','همهٔ ماه‌ها')].join(' · ');
     renderCompare();
     if(!num(low)||!num(high)||!(low<high)){cards.textContent=tr('Check temperature limits','حدود دما را بررسی کنید');return;}
     limits.set(limitKey(+$('zone').value),[low,high]);

@@ -23,7 +23,8 @@ def report(data):
     template = textwrap.dedent(src.split("TEMPLATE = <<~'HTML'\n", 1)[1].split("\n  HTML", 1)[0])
     # Same escaping as measure.rb, so model names cannot break the page.
     payload = (json.dumps(data, ensure_ascii=False)
-               .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+               .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+               .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
     return template.replace("__GREENHOUSE_DATA__", payload)
 
 
@@ -39,6 +40,21 @@ class ReportTitleTest(unittest.TestCase):
         start, end = text.find("<title>"), text.find("</title>")
         self.assertTrue(0 <= start < end, "no <title> in the parsed report")
         self.assertEqual(text[start + 7:end], TITLE)
+
+    def test_hostile_names_keep_the_page_well_formed_and_the_data_intact(self):
+        zone = "Z  </script>]]><!--&amp;\"'گلخانه"
+        period = "P </script><!--]]>&amp; 'q' \"d\" فصل"
+        data = {"periods": [{"name": period, "dates": ["01-01 01:00"], "outside": [1],
+                             "zones": [{"name": zone, "temp": [20]}]}], "low": 5, "high": 35}
+        html = report(data)
+        doc = xml.dom.minidom.parseString(html.encode("utf-8"))
+        text = doc.toxml()
+        start, end = text.find("<title>"), text.find("</title>")
+        self.assertEqual(text[start + 7:end], TITLE)
+        self.assertNotIn(" ", html)
+        self.assertNotIn(" ", html)
+        decoded, _ = json.JSONDecoder().raw_decode(html.split("const data=", 1)[1])
+        self.assertEqual(decoded, data)
 
     def test_template_rules(self):
         html = report({"periods": [], "low": 5, "high": 35})
