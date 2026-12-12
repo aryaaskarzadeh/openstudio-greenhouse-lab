@@ -44,7 +44,7 @@ jobs:
       - name: Check the export
         run: |
           for page in index.html fa.html docs.html fa/docs.html docs/quickstart.html fa/docs/quickstart.html \
-            install.py install.py.sha256 openstudio.py og.png world/index.json review.html annual.html csv.html measures.json llms.txt sitemap.xml robots.txt api/search; do
+            install.py install.py.sha256 openstudio.py og.png world/index.json templates/index.json docs/templates.html fa/docs/modelling-guide.html review.html annual.html csv.html measures.json llms.txt sitemap.xml robots.txt api/search; do
             test -s "web/out/$page" || { echo "missing $page"; exit 1; }
           done
           test ! -e web/out/guide.html

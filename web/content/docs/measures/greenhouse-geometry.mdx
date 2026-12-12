@@ -1,0 +1,47 @@
+---
+title: Greenhouse Geometry
+description: Draw a lean-to, gable, Quonset, gothic or Venlo greenhouse from its dimensions, one convex zone per span, with a Kiva floor, vents, cover, crop setpoints and air leakage. No SketchUp needed.
+icon: Shapes
+---
+
+`OpenStudio Measures → Greenhouse Lab - Greenhouse Geometry` · folder `greenhouse_geometry`
+
+A model measure for an **empty** model. It refuses to run if the model already has spaces; for a model you drew yourself, use [Greenhouse Preset](/docs/measures/greenhouse-preset). It is the measure behind every [template](/docs/templates) except Studio 01.
+
+## What it builds
+
+- **Forms.** `lean_to` (glazed front and roof against a solid back wall), `gable`, `quonset` (a round arch, or an elliptical one when the rise is more than half the span), `gothic` (two arcs meeting at a point) and `venlo` (gable spans, repeated). Arches are made of flat facets.
+- **One convex zone per span.** Spans sit side by side and are joined by `Construction:AirBoundary` walls up to the gutter, with simple mixing between them. Each zone is checked for convexity, and the solar distribution is set to `FullInteriorAndExterior` for one span and `FullExterior` for several ([why](/docs/modelling-guide#solar-distribution)).
+- **Windows with three or four vertices.** Each glazed face is a thin metal frame surface holding one window scaled to `glazed_fraction` of its area. End walls are split into vertical strips so every window stays valid in EnergyPlus.
+- **One vent per span.** It is an `OperableWindow` named `<zone> Vent`, ready for the [Summer Window](/docs/measures/summer-window).
+- **A floor on Kiva.** It is bare soil or concrete, and its exposed perimeter leaves out the edges shared with another span ([why](/docs/modelling-guide#ground)).
+- **Cover, crop, heating, air leakage and night screen.** These come from the same sourced library as the Greenhouse Preset.
+
+The geometry is drawn with the ridge along x and then rotated, so `azimuth_deg` = 180 puts the front to the south and the ridge east–west. Zones are named `Greenhouse`, `Span 1` … `Span n` or `Sunspace`.
+
+## Inputs
+
+| Input | Default | Help |
+| --- | --- | --- |
+| `form`<br/>Greenhouse form | `gable` | Cross-section: lean_to (glazed front and roof, solid back wall), gable, quonset (round arch), gothic (pointed arch) or venlo (gable-shaped spans, repeated). Choices: `lean_to`, `gable`, `quonset`, `gothic`, `venlo` |
+| `span_m`<br/>Span width (m) | `9.1` | Width of one span across the ridge, up to 200 m. For lean_to: depth from the glazed front to the back wall. |
+| `length_m`<br/>Length (m) | `30.5` | Length along the ridge, up to 200 m. |
+| `spans`<br/>Number of spans | `1` | Number of side-by-side spans, 1 to 20. lean_to must have 1 span. Spans are separated by air-boundary walls and each span is its own thermal zone. |
+| `gutter_height_m`<br/>Gutter height (m) | `2.4` | Sidewall (eave, gutter) height. May be 0 for quonset and gothic arches that start on the ground, but not for several spans. For lean_to: height of the front wall; 0 makes the roof start at the ground (triangular end walls). |
+| `ridge_height_m`<br/>Ridge height (m) | `4` | Height at the ridge; must exceed the gutter height. For lean_to: height at the back wall. For gothic, a rise (ridge minus gutter) below half the span gives a flatter pointed arch whose arcs are centred on the opposite side wall line. |
+| `azimuth_deg`<br/>Front azimuth (deg) | `180` | Compass direction the long front side faces, clockwise from north. 180 means the front faces south and the ridge runs east-west. For lean_to: direction of the glazed front. |
+| `arch_facets`<br/>Arch facets | `8` | Quonset and gothic only: number of flat facets of the arch, 4 to 24. Rounded up to an even number. |
+| `back_wall`<br/>Lean-to back wall | `insulated` | Lean-to only. insulated is an exterior insulated wall; adiabatic has no heat exchange with the outside (shared wall with a heated building). Choices: `insulated`, `adiabatic` |
+| `glazed_fraction`<br/>Glazed fraction | `0.9` | Each exterior face holds an opaque frame surface and one window scaled to this fraction of the face area, 0.5 to 0.98. This is a modelling choice, not measured data. |
+| `vent`<br/>Vent position | `roof` | Marks one window per zone as the operable vent. roof: the leeward roof window (highest back facet of an arch). side: the back side wall window (lowest back facet for arches that start on the ground); spans without an exterior side wall use the roof vent. none: no operable window. Choices: `roof`, `side`, `none` |
+| `floor`<br/>Floor | `kiva_soil` | kiva_soil and kiva_concrete use an EnergyPlus Kiva ground model with the exposed perimeter of each span. ground uses the EnergyPlus ground-contact floor (Site:GroundTemperature:BuildingSurface values) with a concrete floor. Choices: `kiva_soil`, `kiva_concrete`, `ground` |
+| `cover`<br/>Glazing cover | `double_pe` | Glazing material applied to all windows. |
+| `crop`<br/>Crop | `none` | Crop whose temperature setpoints are used. none is allowed only with hvac free_running. |
+| `hvac`<br/>Heating and cooling | `free_running` | free_running has no heating or cooling. ideal_heating adds ideal-loads heating only. ideal_heating_cooling adds ideal-loads heating and cooling. The ideal modes need a crop. Choices: `free_running`, `ideal_heating`, `ideal_heating_cooling` |
+| `day_start_hour`<br/>Day starts at hour (0-23) | `6` | First hour of the day setpoint and of the open screen, 0 to 23. |
+| `day_end_hour`<br/>Day ends at hour (1-24) | `18` | Hour at which the day ends, 1 to 24. It must be later than the start hour. |
+| `infiltration`<br/>Infiltration class | `new_double_film` | Constant air-change rate for the building condition. |
+| `screen`<br/>Night energy screen | `none` | Interior screen closed outside the day hours on the roof windows. none adds no screen. |
+| `name_prefix`<br/>Name prefix | `` | Text put in front of the space and zone names. Default names are Greenhouse for one span, Span 1 to Span n for several spans and Sunspace for lean_to. |
+
+The cover, crop, infiltration and screen choices are the ids of `templates/data/` (see the [Preset](/docs/measures/greenhouse-preset#choices) for what each one is).

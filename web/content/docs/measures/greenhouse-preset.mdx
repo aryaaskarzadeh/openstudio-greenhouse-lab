@@ -1,0 +1,76 @@
+---
+title: Greenhouse Preset
+description: Apply a sourced cover, crop setpoints, an air leakage class and a night screen to the greenhouse zones of a model you drew yourself, and set a valid solar distribution.
+icon: Wand
+---
+
+`OpenStudio Measures → Greenhouse Lab - Greenhouse Preset` · folder `greenhouse_preset`
+
+A model measure for your own geometry, from SketchUp, FloorspaceJS or any OSM. It changes the zone you choose, or every zone. Every template runs it as its first step, so you can change the crop or the cover of a template in the Measures tab and run again.
+
+- **Cover.** Sets the construction of every exterior window, skylight and glass door (or only roof glazing with `cover_scope` = `roof_only`). Films are entered so that EnergyPlus counts their long-wave loss ([why](/docs/modelling-guide#covers)).
+- **Crop.** Sets the heating setpoint to the crop's day value from `day_start_hour` to `day_end_hour` and to its night value otherwise. `ideal_heating` adds an ideal loads system with cooling switched off, so the windows do the cooling. `ideal_heating_cooling` also cools to the crop's ceiling. `free_running` removes thermostats and ideal loads.
+- **Air leakage.** Replaces the infiltration of the zone's spaces with one constant air-change rate.
+- **Night screen.** Adds an interior shade on the fixed roof windows, closed outside the day hours. Operable vents stay clear.
+- **Solar distribution.** With `auto` it sets `FullInteriorAndExterior` only when every zone is convex and no air boundary is used.
+
+Running it again replaces what it made before; it does not stack objects.
+
+## Choices [#choices]
+
+Every value comes from `templates/data/` with its source.
+
+| Cover | What it is |
+| --- | --- |
+| `single_glass` | Clear float glass 3 mm (EnergyPlus dataset) |
+| `low_iron_glass` | Low-iron horticultural glass 4 mm (EnergyPlus dataset) |
+| `double_glass` | Double glazing, clear 3 mm + 13 mm air |
+| `single_pe` | Single PE film 0.15 mm |
+| `double_pe` | Double inflated PE film, 0.15 + 0.10 mm with a 75 mm air gap |
+| `pc_twinwall_8mm` | Twin-wall polycarbonate 8 mm (Palram: U 3.3, SHGC 0.81, light 80 %) |
+| `pc_triplewall_16mm` | Triple-wall polycarbonate 16 mm (Palram: U 2.3, SHGC 0.77, light 76 %) |
+
+| Crop | Heating day / night (°C) | Source |
+| --- | --- | --- |
+| `tomato` Tomato | 23.9 / 16.7 | [New England Vegetable Management Guide](https://nevegetable.org/crops/tomato-greenhouse-and-high-tunnel) |
+| `cucumber` Cucumber | 23.9 / 15.6 | [University of Alaska Fairbanks Cooperative Extension](https://www.uaf.edu/ces/publications/database/gardening/growing-cucumbers-greenhouses.php) |
+| `cucumber_high_tunnel` Cucumber, high tunnel | 25.0 / 17.8 | [Purdue Extension ID-521](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/id-521-w.html) |
+| `lettuce` Lettuce (minimum heating) | 15.0 / 10.0 | [University of Kentucky CCD-CP-63](https://ccd.uky.edu/sites/default/files/2026-02/ccd-cp-63_hydrolettuce-updated_accessible.pdf) |
+| `lettuce_cornell` Lettuce, hydroponic (Cornell research setpoints) | 24.0 / 19.0 | [Both, A. J. (2003) Ten years of hydroponic lettuce research (Cornell CEA)](https://www.haifa-group.com/sites/default/files/2024-03/AJBothTenYearsofHydroponicLettuceResearch2003.pdf) |
+| `leafy_greens_cool` Cool-season leafy greens (spinach, chard) | 10.0 / 7.2 | [Colorado State University Extension](https://extension.colostate.edu/resource/growing-vegetables-in-a-hobby-greenhouse/) |
+| `strawberry` Strawberry | 20.0 / 10.0 | [Ohio State University Controlled Environment Berry Production](https://u.osu.edu/indoorberry/environment/) |
+| `bedding_flowers` Bedding plants and hanging baskets | 18.3 / 15.6 | [Purdue CEA](https://www.purdue.edu/hla/sites/cea/article/temperature-effects-on-plant-quality/) |
+| `poinsettia` Poinsettia (standard regime) | 23.9 / 19.4 | [Purdue HLA](https://www.purdue.edu/hla/sites/hla-happenings/article/poinsettias-cultivars-can-take-cooler-temperatures-save-growers/) |
+| `home_cool` Home sunspace, cool (frost-free) | 5.0 / 5.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+| `home_intermediate` Home sunspace, intermediate | 10.0 / 10.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+| `home_warm` Home sunspace, warm | 15.0 / 10.0 | [RHS](https://www.rhs.org.uk/prevention-protection/overwintering-in-conservatories) |
+
+Heating uses the lower end of the cited day and night ranges. The templates open their vents at the higher of the crop's upper day temperature and the day setpoint + 4 °C (ASAE EP406).
+
+| Air leakage | ACH | EP406 range |
+| --- | --- | --- |
+| `new_double_film` New double plastic film | 1.125 | 0.75–1.5 |
+| `new_glass` New glass or fibreglass | 0.75 | 0.5–1.0 |
+| `old_glass_good` Old glass, good maintenance | 1.5 | 1.0–2.0 |
+| `old_glass_poor` Old glass or old frame, poor maintenance | 3.0 | 2.0–4.0 |
+| `sunspace_reference` Attached sunspace (reference design assumption) | 0.5 | 0.5–0.5 |
+
+| Screen | Solar transmittance | Solar reflectance |
+| --- | --- | --- |
+| `energy_screen` Energy screen, medium reflect and transmit | 0.4 | 0.5 |
+| `blackout_screen` Heavy screen, high reflect and low transmit | 0.1 | 0.8 |
+
+## Inputs
+
+| Input | Default | Help |
+| --- | --- | --- |
+| `zone`<br/>Thermal zone | `*All zones*` | Zone to change, or all thermal zones of the model. |
+| `cover`<br/>Glazing cover | `keep` | Replaces the construction of exterior glazing with the chosen cover material. keep leaves the current glazing unchanged. |
+| `cover_scope`<br/>Cover scope | `all_glazing` | all_glazing changes every exterior window, skylight and glass door of the zone. roof_only changes only glazing on roof surfaces. Choices: `all_glazing`, `roof_only` |
+| `crop`<br/>Crop | `keep` | Crop whose temperature setpoints are used. keep changes no setpoints. none is allowed only with hvac keep or free_running. |
+| `hvac`<br/>Heating and cooling | `keep` | keep leaves the HVAC and only updates an existing thermostat. free_running removes the thermostat and ideal-loads systems. ideal_heating adds ideal-loads heating only. ideal_heating_cooling adds ideal-loads heating and cooling. The ideal modes need a crop. Choices: `keep`, `free_running`, `ideal_heating`, `ideal_heating_cooling` |
+| `day_start_hour`<br/>Day starts at hour (0-23) | `6` | First hour of the day setpoint and of the open screen, 0 to 23. Before this hour the night setpoint applies and the screen may close. |
+| `day_end_hour`<br/>Day ends at hour (1-24) | `18` | Hour at which the day ends, 1 to 24. It must be later than the start hour. |
+| `infiltration`<br/>Infiltration class | `keep` | Replaces space infiltration with a constant air-change rate for the chosen building condition. keep leaves infiltration unchanged. |
+| `screen`<br/>Night energy screen | `keep` | Interior night screen on the non-operable roof windows. none removes the screens made by this toolkit. keep leaves them unchanged. |
+| `solar_distribution`<br/>Solar distribution | `auto` | auto sets FullInteriorAndExterior when every zone is convex and no air boundary is used, and FullExterior otherwise. keep does not touch the setting. Choices: `keep`, `auto` |

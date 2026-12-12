@@ -16,6 +16,7 @@ type Results = {
   infiltration_ach?: number;
   vent_ach_mean?: number;
   vent_ach_max?: number;
+  vent_ach_open_median?: number;
   floor_area_m2?: number;
 };
 type Template = {
@@ -49,8 +50,8 @@ const t = {
     min: "Lowest °C",
     heating: "Heating kWh/m²",
     hot: "Hours above 35 °C",
-    vent: "Peak vent ACH",
-    ventShort: "Vent ACH max",
+    vent: "Vent ACH, median open hour",
+    ventShort: "Vent ACH (median open)",
     none: "Not simulated yet",
     download: "Download ZIP",
     source: "Source",
@@ -76,8 +77,8 @@ const t = {
     min: "کمینه (°C)",
     heating: "گرمایش kWh/m²",
     hot: "ساعات بالای ۳۵ درجه",
-    vent: "بیشینهٔ تهویهٔ پنجره (ACH)",
-    ventShort: "بیشینهٔ تهویه (ACH)",
+    vent: "تهویهٔ پنجره، میانهٔ ساعت باز (ACH)",
+    ventShort: "تهویه، میانهٔ ساعت باز (ACH)",
     none: "هنوز شبیه‌سازی نشده",
     download: "دانلود ZIP",
     source: "منبع",
@@ -121,7 +122,7 @@ function Card({ tpl, lang }: { tpl: Template; lang: Locale }) {
         [l.min, r.min_c],
         [l.heating, r.heating_kwh_m2],
         [l.hot, r.hours_above_35],
-        [l.vent, r.vent_ach_max],
+        [l.vent, r.vent_ach_open_median],
       ]
     : [];
 
@@ -212,7 +213,7 @@ export function TemplateResultsTable({ lang = "en" }: { lang?: Locale }) {
         <tbody>
           {catalog().map((tpl) => {
             const r = tpl.results;
-            const nums = [r?.peak_c, r?.min_c, r?.heating_kwh_m2, r?.hours_above_35, r?.vent_ach_max];
+            const nums = [r?.peak_c, r?.min_c, r?.heating_kwh_m2, r?.hours_above_35, r?.vent_ach_open_median];
             return (
               <tr key={tpl.id} className="border-t border-fd-border">
                 <td className="px-3 py-2 font-mono text-xs">
