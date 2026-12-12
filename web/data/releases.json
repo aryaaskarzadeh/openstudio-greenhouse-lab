@@ -647,46 +647,52 @@
  },
  "greenhouse_lab": {
   "repo": "aryaaskarzadeh/openstudio-greenhouse-lab",
-  "version": "0.6.0",
-  "tag": "v0.6.0",
+  "version": "0.7.0",
+  "tag": "v0.7.0",
   "date": "2026-12-12",
-  "page": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/tag/v0.6.0",
+  "page": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/tag/v0.7.0",
   "assets": [
    {
     "name": "Greenhouse-Lab-Full-Source.zip",
-    "size": 5240274,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-Full-Source.zip",
-    "sha256": "be88c9f60e59ba127310fc190c04b80f378118a3ea56c4410fda059aec6d2b5d"
+    "size": 7087627,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/Greenhouse-Lab-Full-Source.zip",
+    "sha256": "2e3e95e65b964517d1d754da48488d00746d629826039a9ca342bfc6a73463b8"
    },
    {
     "name": "Greenhouse-Lab-OpenStudio-Measures.zip",
-    "size": 58644,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-OpenStudio-Measures.zip",
-    "sha256": "58b986430feeff13f8f24fc4b9931056270caf59839d5135eea954413c161704"
+    "size": 136583,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/Greenhouse-Lab-OpenStudio-Measures.zip",
+    "sha256": "648b001bf4a977de44bee318da63a44a4578a5fa641b2cd8e1e7876af43fccaa"
    },
    {
     "name": "Greenhouse-Lab-SHA256.txt",
-    "size": 514,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/Greenhouse-Lab-SHA256.txt",
-    "sha256": "e8aa9061ac5c14957c6a5c4d7f4e6a19eb8601f0381ea969e940be8efe13a364"
+    "size": 618,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/Greenhouse-Lab-SHA256.txt",
+    "sha256": "ea58989bc0822b378c4dce1e029591c6adc0b04b0f29c2fa0c1ae55489972ea8"
+   },
+   {
+    "name": "greenhouse_lab-0.7.0-py3-none-any.whl",
+    "size": 497209,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/greenhouse_lab-0.7.0-py3-none-any.whl",
+    "sha256": "8af7ecb24c5b2f344829c86144be3883b91d308d5df9632348be45c3ce701fb5"
    },
    {
     "name": "openstudio-greenhouse-lab-site.zip",
-    "size": 8475123,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/openstudio-greenhouse-lab-site.zip",
-    "sha256": "17f08aeba760d491b7cad9f52609f10d950aca417224665b45d25580d2e7417d"
+    "size": 13840268,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/openstudio-greenhouse-lab-site.zip",
+    "sha256": "bda4ccc2787a8e55724e5191ece9734a85f5d4a5258d8a44e405751e60dccab3"
    },
    {
     "name": "openstudio-greenhouse-lab-source.zip",
-    "size": 5240274,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/openstudio-greenhouse-lab-source.zip",
-    "sha256": "be88c9f60e59ba127310fc190c04b80f378118a3ea56c4410fda059aec6d2b5d"
+    "size": 7087627,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/openstudio-greenhouse-lab-source.zip",
+    "sha256": "2e3e95e65b964517d1d754da48488d00746d629826039a9ca342bfc6a73463b8"
    },
    {
     "name": "OpenStudio-Greenhouse-Lab-Windows-x64.zip",
-    "size": 14765859,
-    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.6.0/OpenStudio-Greenhouse-Lab-Windows-x64.zip",
-    "sha256": "8f2fdc258308dcd5021b40aef6a76d14c67a71adebf7245d5c57dd025328dcb8"
+    "size": 15615068,
+    "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/download/v0.7.0/OpenStudio-Greenhouse-Lab-Windows-x64.zip",
+    "sha256": "0058efd293ef326cf486227e26bdc6a929f0ae5c2a6b6b98f69eea118829efa7"
    }
   ]
  }
