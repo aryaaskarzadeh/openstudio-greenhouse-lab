@@ -39,6 +39,7 @@ class LauncherSource(unittest.TestCase):
         self.assertNotIn("/c ", self.source)
 
 
+@unittest.skipUnless((ROOT / "tools/releases").is_dir(), "tools/ is not in this bundle")
 class IconAndVersion(unittest.TestCase):
     def test_committed_icon_is_what_the_script_makes(self):
         make_icon = load("tools/releases/make_icon.py", "make_icon")

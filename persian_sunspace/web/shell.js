@@ -21,6 +21,7 @@ function showView(name){
   current=name;
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='view-'+name);
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  if(['home','settings','about'].includes(name))A.clearStatus();
   if(name==='home')renderHome();
   if(name==='settings')loadSettings();
   if(name==='about')renderAbout();
@@ -128,12 +129,13 @@ function resetStudy(){Object.assign(W,{step:1,model:null,weather:null,checkKey:'
   $('st-model-info').hidden=true;$('st-weather-info').hidden=true;$('st-zones').hidden=true;$('st1-next').disabled=true;
   $('st-run-log').hidden=true;$('st-run-failure').hidden=true;$('st-run-bar').hidden=true;$('st-run-message').textContent='';$('st4-next').hidden=true;$('st-run-start').disabled=false;
   $('st-report-frame').hidden=true;$('st-report-frame').removeAttribute('src');}
+const HINTS={1:['Choose your model and weather file.','مدل و فایل آب‌وهوا را انتخاب کنید.'],2:['Checking the model before the run.','بررسی مدل پیش از اجرا.'],3:['Choose the settings for this study.','تنظیمات این مطالعه را انتخاب کنید.'],4:['Ready to run.','آمادهٔ اجرا.'],5:['The study is ready to review.','مطالعه آمادهٔ بررسی است.']};
+function stepHint(){const h=HINTS[W.step];A.status(L(h[0],h[1]));}
 function setStep(n){
   W.step=n;
   document.querySelectorAll('.step').forEach(s=>s.hidden=s.id!=='step-'+n);
   document.querySelectorAll('#stepper li').forEach(li=>{const k=+li.dataset.step;li.classList.toggle('current',k===n);li.classList.toggle('done',k<n);});
-  const hint={1:['Choose your model and weather file.','مدل و فایل آب‌وهوا را انتخاب کنید.'],2:['Checking the model before the run.','بررسی مدل پیش از اجرا.'],3:['Choose the settings for this study.','تنظیمات این مطالعه را انتخاب کنید.'],4:['Ready to run.','آمادهٔ اجرا.'],5:['The study is ready to review.','مطالعه آمادهٔ بررسی است.']}[n];
-  A.status(L(hint[0],hint[1]));
+  stepHint();
   if(n===2)startCheck();
   if(n===3)prepareSettings();
   if(n===4)prepareRun();
@@ -326,7 +328,7 @@ $('st-run-start').onclick=async()=>{
     });
     W.result=j.result||{steps:[],explain:null};W.job=null;
     if(j.status==='complete'){bar.firstElementChild.style.width='100%';setStep(5);}
-    else{W.failMessage=L(j.message,j.message_fa||j.message);renderFailure();}
+    else{W.failMessage=L(j.message,j.message_fa||j.message);$('st-run-message').textContent='';A.status(W.failMessage,true);renderFailure();$('st-run-failure').scrollIntoView({block:'start'});}
   }catch(e){fail(e);}
   bar.classList.remove('indeterminate');$('st-run-cancel').hidden=true;$('st4-back').disabled=false;$('st-run-start').disabled=false;
 };
@@ -366,7 +368,7 @@ function reportUrl(){return '/api/study/'+W.studyId+'/report';}
 function showReport(){const f=$('st-report-frame');f.src=reportUrl();f.hidden=false;}
 $('st-show-report').onclick=showReport;
 $('st-open-report-window').onclick=()=>root.open(reportUrl(),'_blank');
-$('st-show-charts').onclick=async()=>{try{A.loadData(await A.api('/api/study/'+W.studyId+'/data'));}catch(e){fail(e);}};
+$('st-show-charts').onclick=async()=>{try{A.status(L('Reading the results…','در حال خواندن نتایج…'));A.loadData(await A.api('/api/study/'+W.studyId+'/data'));}catch(e){fail(e);}};
 $('st-compare').onclick=()=>A.setTab('model');
 
 /* ---------- settings ---------- */
@@ -413,6 +415,7 @@ $('about-update').onclick=async()=>{
 function placeholders(){document.querySelectorAll('[data-ph-en]').forEach(i=>i.placeholder=intl.lang==='fa'?i.dataset.phFa:i.dataset.phEn);}
 document.addEventListener('toolkit-language',()=>{
   placeholders();renderStatusBar();
+  if(current==='study'&&!$('status').classList.contains('error'))stepHint();
   if(W.check&&W.step===2)renderFindings();
   if(W.rec&&W.step===3)summaries();
   if(W.step===4&&W.result&&!$('st-run-failure').hidden)renderFailure();

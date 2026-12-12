@@ -64,6 +64,7 @@ article,details,#charts{background:var(--surface);border:1px solid var(--line);b
 .two,.three{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.three{grid-template-columns:repeat(3,1fr)}.two>*,.three>*{min-width:0}
 .badge{display:inline-block;font-size:12px;background:var(--ok-bg);color:var(--ok);border-radius:20px;padding:2px 12px}
 #status,.note{background:var(--ok-bg);border-inline-start:4px solid var(--brand);padding:10px 16px;border-radius:6px;margin-bottom:14px;color:var(--text)}
+#status:empty,.note:empty{display:none}
 #status.error,.note.bad{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
 .alert{padding:10px 14px;border-inline-start:4px solid #cc982d;background:var(--warn-bg);margin:8px 0;border-radius:4px}
 .drop{background:var(--surface);border:2px dashed var(--field-line);border-radius:12px;padding:28px;text-align:center;margin-bottom:18px}.drop label{font-size:19px;font-weight:700}.drop.drag{background:var(--ok-bg)}

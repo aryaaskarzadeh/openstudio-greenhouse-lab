@@ -317,5 +317,6 @@ function relocalize(){
 if(root.EMBEDDED_DATA){document.body.classList.add('embedded');$('view-results').hidden=false;$('drop').hidden=true;$('tab-model').hidden=true;$('close-app').hidden=true;$('save-report').textContent=localize('چاپ / ذخیرهٔ PDF');$('offline-note').textContent=localize('گزارش مستقل؛ داده‌ها داخل همین فایل‌اند.');loadData(root.EMBEDDED_DATA);}else api('/api/status').then(d=>{engine=d.openstudio;$('engine').textContent=engine?localize('OpenStudio آمادهٔ اجراست.'):localize('OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.');canRun();}).catch(e=>status(e.message,true));
 function applyWeather(d){weatherId=d.id;season=null;describeInputs();canRun();}
 function setEngine(on){engine=!!on;$('engine').textContent=engine?localize('OpenStudio آمادهٔ اجراست.'):localize('OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.');canRun();}
-root.GLApp={api,upload,loadData,status,setTab,fa,localize,applyModel,applyWeather,setEngine,zoneDefaults,textEl,empty,intl};
+function clearStatus(){lastStatus=null;$('status').textContent='';$('status').classList.remove('error');}
+root.GLApp={api,upload,loadData,status,clearStatus,setTab,fa,localize,applyModel,applyWeather,setEngine,zoneDefaults,textEl,empty,intl};
 })(typeof window==='undefined'?globalThis:window);
