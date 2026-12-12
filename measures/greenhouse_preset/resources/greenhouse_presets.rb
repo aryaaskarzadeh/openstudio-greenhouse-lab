@@ -222,8 +222,16 @@ module GreenhouseLabPresets
     zones.each do |zone|
       zone_spaces(zone).each do |space|
         space.spaceInfiltrationDesignFlowRates.each(&:remove)
-        if space.spaceType.is_initialized && !space.spaceType.get.spaceInfiltrationDesignFlowRates.empty?
-          warnings << "Space type of '#{space.nameString}' carries its own infiltration; it was not changed."
+        # Other infiltration objects on the space would add to the new rate: remove them too.
+        others = space.spaceInfiltrationEffectiveLeakageAreas.to_a + space.spaceInfiltrationFlowCoefficients.to_a
+        unless others.empty?
+          warnings << "Removed #{others.size} other infiltration object(s) (effective leakage area or flow coefficient) from '#{space.nameString}' so infiltration is not counted twice."
+          others.each(&:remove)
+        end
+        if space.spaceType.is_initialized
+          st = space.spaceType.get
+          n = st.spaceInfiltrationDesignFlowRates.size + st.spaceInfiltrationEffectiveLeakageAreas.size + st.spaceInfiltrationFlowCoefficients.size
+          warnings << "Space type '#{st.nameString}' of '#{space.nameString}' carries #{n} infiltration object(s); they were not changed and add to the new rate." if n > 0
         end
         inf = OpenStudio::Model::SpaceInfiltrationDesignFlowRate.new(model)
         inf.setName("#{PREFIX}Infiltration #{space.nameString}")
@@ -263,11 +271,20 @@ module GreenhouseLabPresets
     if crop && hvac == 'ideal_heating_cooling' && crop['cooling_c'].nil?
       raise ArgumentError, "Crop '#{id}' has no cooling setpoint in the data (it is not cooled). Use hvac ideal_heating or choose another crop."
     end
-    result = { thermostats: 0, ideal_loads: 0 }
+    if crop && crop['cooling_c'] && [crop['heating_day_c'], crop['heating_night_c']].max > crop['cooling_c']
+      raise ArgumentError, "Crop '#{id}' heats above its cooling setpoint (#{crop['heating_day_c']} > #{crop['cooling_c']} C); fix the crop data."
+    end
+    result = { thermostats: 0, ideal_loads: 0, warnings: [] }
     zones.each do |zone|
       zname = zone.nameString
       if hvac == 'free_running'
         ideal_loads(zone).each(&:remove)
+        other = zone.equipment.reject { |e| e.to_ZoneHVACIdealLoadsAirSystem.is_initialized }
+        if !other.empty? || !zone.airLoopHVACs.empty?
+          # Real HVAC needs its thermostat: leave the zone conditioned rather than break the system.
+          result[:warnings] << "Zone '#{zname}' has other HVAC equipment; its thermostat was kept and it is not free-running."
+          next
+        end
         t = zone.thermostatSetpointDualSetpoint
         t.get.remove if t.is_initialized
         next

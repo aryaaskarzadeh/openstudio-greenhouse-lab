@@ -13,7 +13,7 @@ GLASS_LAYER = DATA['covers']['single_glass']['layers'].first
 POOR_ACH = DATA['infiltration']['old_glass_poor']['ach']
 GOOD_ACH = DATA['infiltration']['new_double_film']['ach']
 TOMATO = DATA['crops']['tomato']
-LETTUCE = DATA['crops']['lettuce_cornell']
+LETTUCE = DATA['crops']['lettuce']
 POINSETTIA = DATA['crops']['poinsettia']
 SCREEN = DATA['screens']['energy_screen']
 PRESET_DIR = File.expand_path('../measures/greenhouse_preset', __dir__)
@@ -280,7 +280,7 @@ check(close?(cool, 60.0), 'ideal_heating cooling setpoint should be 60 C')
 ideal = box.getZoneHVACIdealLoadsAirSystems.first
 check(ideal.coolingLimit == 'LimitCapacity' && ideal.maximumTotalCoolingCapacity.get == 0.0, 'ideal_heating has zero cooling capacity')
 check(ideal.dehumidificationControlType == 'None' && ideal.humidificationControlType == 'None', 'ideal loads humidity control')
-ok, = run_measure(preset, box, 'crop' => 'lettuce_cornell', 'hvac' => 'ideal_heating_cooling', 'day_start_hour' => 8, 'day_end_hour' => 20)
+ok, = run_measure(preset, box, 'crop' => 'lettuce', 'hvac' => 'ideal_heating_cooling', 'day_start_hour' => 8, 'day_end_hour' => 20)
 check(ok && close?(heating_value(zone, 3), LETTUCE['heating_night_c']) && close?(heating_value(zone, 6), LETTUCE['heating_night_c']) && close?(heating_value(zone, 12), LETTUCE['heating_day_c']), 'lettuce hours 8-20')
 cool = zone.thermostatSetpointDualSetpoint.get.coolingSetpointTemperatureSchedule.get.to_ScheduleRuleset.get.defaultDaySchedule.values.first
 check(close?(cool, LETTUCE['cooling_c']) && box.getZoneHVACIdealLoadsAirSystems.first.coolingLimit == 'NoLimit', 'ideal_heating_cooling uses crop cooling setpoint and no limit')
@@ -373,4 +373,50 @@ end
 check(workspace.getObjectsByType(OpenStudio::IddObjectType.new('Foundation:Kiva')).size == 2, 'two Foundation:Kiva objects')
 puts 'PASS: forward translation of a 2-span gable has no errors and contains Foundation:Kiva and Construction:AirBoundary'
 
+# ------------------------------------------------------------------ review fixes
+# Warnings reach the runner: ground floor, other infiltration objects, HVAC kept for free_running.
+model = OpenStudio::Model::Model.new
+ok, runner = run_measure(GreenhouseLabGeometry.new, model, 'floor' => 'ground')
+check(ok && runner.result.warnings.any? { |w| w.logMessage.include?('Site:GroundTemperature:BuildingSurface') }, 'ground floor warns about ground temperatures')
+
+leaky = box_model
+space = leaky.getSpaces.first
+ela = OpenStudio::Model::SpaceInfiltrationEffectiveLeakageArea.new(leaky)
+ela.setSpace(space)
+fc = OpenStudio::Model::SpaceInfiltrationFlowCoefficient.new(leaky)
+fc.setSpace(space)
+ok, runner = run_measure(GreenhouseLabPreset.new, leaky, 'infiltration' => 'new_glass')
+check(ok && leaky.getSpaceInfiltrationEffectiveLeakageAreas.empty? && leaky.getSpaceInfiltrationFlowCoefficients.empty?, 'other infiltration objects removed')
+check(runner.result.warnings.any? { |w| w.logMessage.include?('counted twice') }, 'removal of other infiltration objects is a runner warning')
+check(leaky.getSpaceInfiltrationDesignFlowRates.size == 1, 'one design flow rate left')
+
+hvac = box_model
+zone = hvac.getThermalZones.first
+ok, = run_measure(GreenhouseLabPreset.new, hvac, 'crop' => 'tomato', 'hvac' => 'ideal_heating')
+check(ok, 'ideal heating before the HVAC test')
+heater = OpenStudio::Model::ZoneHVACUnitHeater.new(hvac, hvac.alwaysOnDiscreteSchedule,
+  OpenStudio::Model::FanConstantVolume.new(hvac, hvac.alwaysOnDiscreteSchedule),
+  OpenStudio::Model::CoilHeatingElectric.new(hvac, hvac.alwaysOnDiscreteSchedule))
+heater.addToThermalZone(zone)
+ok, runner = run_measure(GreenhouseLabPreset.new, hvac, 'crop' => 'none', 'hvac' => 'free_running')
+check(ok && zone.thermostatSetpointDualSetpoint.is_initialized, 'free_running keeps the thermostat of a zone with real HVAC')
+check(GreenhouseLabPresets.ideal_loads(zone).empty?, 'free_running still removes ideal loads')
+check(runner.result.warnings.any? { |w| w.logMessage.include?('other HVAC equipment') }, 'free_running warns when HVAC is kept')
+
+# Heating above cooling in the data is refused.
+data = GreenhouseLabPresets.data
+data['crops']['inverted_test'] = { 'name' => 'Inverted', 'heating_day_c' => 24.0, 'heating_night_c' => 19.0, 'vent_c' => 24.0, 'cooling_c' => 23.9 }
+begin
+  GreenhouseLabPresets.apply_crop(box_model, box_model.getThermalZones, 'inverted_test', 'ideal_heating', 6, 18)
+  check(false, 'inverted setpoints accepted')
+rescue ArgumentError => e
+  check(e.message.include?('heats above its cooling setpoint'), 'inverted setpoints message')
+ensure
+  data['crops'].delete('inverted_test')
+end
+data['crops'].each do |id, c|
+  next if c['cooling_c'].nil?
+  check([c['heating_day_c'], c['heating_night_c']].max <= c['cooling_c'], "crop #{id} heats above its cooling setpoint")
+end
+puts 'PASS: runner warnings (ground floor, other infiltration, kept HVAC), free_running with real HVAC, and heating never above cooling'
 puts 'ALL PASS: template measures'

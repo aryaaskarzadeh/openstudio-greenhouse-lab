@@ -3,9 +3,12 @@
   python templates/tools/build_templates.py build --openstudio C:/openstudioapplication-1.10.0/bin/openstudio.exe
       Regenerate the measures' data file, every template model (saved by SDK 3.10),
       workflow.osw, preview.svg, the two READMEs and templates/catalog.json.
-  python templates/tools/build_templates.py run --openstudio PATH --epw-dir DIR [--only T03,T05] [--jobs 3] [--record]
+  python templates/tools/build_templates.py run --openstudio PATH --epw-dir DIR [--only T03,T05] [--jobs 3]
+          [--compare-with PATH_OF_ANOTHER_SDK] [--record]
       Run every template with `openstudio run -w` on a copy in a temporary folder,
       check that the results are sane and, with --record, store them in template.json.
+      --compare-with runs them on a second SDK too and records whether the results agree
+      (results.also_run); the library is recorded with 3.11 and compared with 3.10.
       DIR holds the TMYx weather files named <climate key>.epw (tools/world/fetch_epw.py).
   python templates/tools/build_templates.py docs
       Rewrite the READMEs and catalog.json from template.json only.
@@ -521,27 +524,57 @@ def sdk_version(openstudio):
     return out.split('+')[0]
 
 
-def run(openstudio, epw_dir, only, jobs, record, keep):
-    chosen = [t for t in templates() if not only or t['id'] in only]
+# Results that must agree between the two SDKs (rounded as recorded).
+COMPARED = ('peak_c', 'min_c', 'hours_above_35', 'hours_below_5', 'heating_kwh', 'cooling_kwh',
+            'infiltration_ach', 'vent_ach_mean', 'vent_ach_open_median', 'vent_ach_max')
+
+
+def run_all(openstudio, chosen, epw_dir, jobs, keep):
     sdk = sdk_version(openstudio)
-    failed = False
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        for t, res, error, work in pool.map(lambda t: run_one(openstudio, t, epw_dir, keep), chosen):
-            if error:
-                print(f"FAIL {t['id']}: {error}")
-                failed = True
-                continue
-            res['sdk'] = sdk
-            problems = check_sane(t, res)
-            print(f"{'FAIL' if problems else 'OK  '} {t['id']} {json.dumps(res, ensure_ascii=False)}")
-            for p in problems:
-                print('     ' + p)
-            failed |= bool(problems)
-            if record and not problems:
-                path = folder(t) / 'template.json'
-                data = load_json(path)
-                data['results'] = res
-                write_json(path, data)
+        for t, res, error, _ in pool.map(lambda t: run_one(openstudio, t, epw_dir, keep), chosen):
+            if res is not None:
+                res['sdk'] = sdk
+            yield t, res, error
+
+
+def run(openstudio, epw_dir, only, jobs, record, keep, compare_with=None):
+    """Run the templates; with compare_with, run them again on a second SDK and record whether
+    the results agree (results.also_run). --record without --compare-with drops also_run."""
+    chosen = [t for t in templates() if not only or t['id'] in only]
+    second = {}
+    if compare_with:
+        for t, res, error in run_all(compare_with, chosen, epw_dir, jobs, keep):
+            second[t['id']] = res if not error else {'error': error}
+    failed = False
+    for t, res, error in run_all(openstudio, chosen, epw_dir, jobs, keep):
+        if error:
+            print(f"FAIL {t['id']}: {error}")
+            failed = True
+            continue
+        problems = check_sane(t, res)
+        other = second.get(t['id'])
+        if other is not None:
+            if 'error' in other:
+                problems.append('second SDK: ' + other['error'])
+            else:
+                differ = [k for k in COMPARED if other.get(k) != res.get(k)]
+                res['also_run'] = {'sdk': other['sdk'], 'energyplus': other['energyplus'],
+                                   'same_results': not differ, 'severe_errors': other['severe_errors'],
+                                   'compared': list(COMPARED)}
+                if differ:
+                    print(f"     {t['id']} differs on {other['sdk']}: " + ', '.join(f"{k} {res.get(k)} vs {other.get(k)}" for k in differ))
+                if other['severe_errors']:
+                    problems.append(f"second SDK {other['sdk']} reported a Severe error")
+        print(f"{'FAIL' if problems else 'OK  '} {t['id']} {json.dumps(res, ensure_ascii=False)}")
+        for p_ in problems:
+            print('     ' + p_)
+        failed |= bool(problems)
+        if record and not problems:
+            path = folder(t) / 'template.json'
+            data = load_json(path)
+            data['results'] = res
+            write_json(path, data)
     if record:
         write_docs()
     return 1 if failed else 0
@@ -559,12 +592,14 @@ def main():
     r.add_argument('--jobs', type=int, default=3)
     r.add_argument('--record', action='store_true')
     r.add_argument('--keep', action='store_true', help='keep the run folders')
+    r.add_argument('--compare-with', help='a second openstudio CLI (another SDK) whose results must agree')
     sub.add_parser('docs')
     a = p.parse_args()
     if a.cmd == 'build':
         build(a.openstudio)
     elif a.cmd == 'run':
-        sys.exit(run(a.openstudio, a.epw_dir, set(filter(None, a.only.split(','))), a.jobs, a.record, a.keep))
+        sys.exit(run(a.openstudio, a.epw_dir, set(filter(None, a.only.split(','))), a.jobs, a.record, a.keep,
+                     a.compare_with))
     else:
         write_docs()
 

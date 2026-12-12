@@ -684,14 +684,14 @@ OS:SubSurface,
   0.1, 0.0972, 2.4233;                    !- X,Y,Z Vertex 4 {m}
 
 OS:Output:Variable,
-  {7920472d-29e7-4516-97f3-f1f1d3f691fd}, !- Handle
+  {afd05f2a-a906-4837-b923-abf2072110c3}, !- Handle
   Output Variable 1,                      !- Name
   ,                                       !- Key Value
   Zone Infiltration Current Density Air Change Rate, !- Variable Name
   Hourly;                                 !- Reporting Frequency
 
 OS:Output:Variable,
-  {fd02d632-4a9e-45bf-b989-d4aab93e3aba}, !- Handle
+  {69885834-1227-4fca-b8e7-d268b39d732e}, !- Handle
   Output Variable 2,                      !- Name
   ,                                       !- Key Value
   Zone Ventilation Current Density Air Change Rate, !- Variable Name

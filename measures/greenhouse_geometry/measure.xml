@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_lab_geometry</name>
   <uid>d8e54ba1-c449-439b-a25b-29c755cf4187</uid>
-  <version_id>0a0d5560-e6d3-47fb-9560-53405d7333d6</version_id>
-  <version_modified>2026-12-12T10:57:14Z</version_modified>
+  <version_id>5507e9cc-c06a-429b-9c75-772b75845fc0</version_id>
+  <version_modified>2026-12-12T11:33:40Z</version_modified>
   <xml_checksum>2AAB946C</xml_checksum>
   <class_name>GreenhouseLabGeometry</class_name>
   <display_name>Greenhouse Lab - Greenhouse Geometry</display_name>
@@ -403,19 +403,19 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>734DD551</checksum>
+      <checksum>8A057AD6</checksum>
     </file>
     <file>
       <filename>greenhouse_data.json</filename>
       <filetype>json</filetype>
       <usage_type>resource</usage_type>
-      <checksum>27ADA145</checksum>
+      <checksum>10A68F89</checksum>
     </file>
     <file>
       <filename>greenhouse_presets.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>0D156BC1</checksum>
+      <checksum>7B644608</checksum>
     </file>
   </files>
 </measure>

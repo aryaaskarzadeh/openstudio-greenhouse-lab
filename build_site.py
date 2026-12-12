@@ -158,6 +158,28 @@ def template_hashes(root):
 TEMPLATE_MEASURES = ('greenhouse_geometry', 'greenhouse_preset')
 
 
+def measure_files(root, folder):
+    """measure.xml and the script and resource files its manifest lists; nothing else in the folder."""
+    if not re.fullmatch(r'[a-z0-9_]{1,64}', folder):
+        raise ValueError('Unsafe measure folder: '+folder)
+    base = root/'measures'/folder
+    if base.is_symlink() or not (base/'measure.xml').is_file():
+        raise ValueError('Unknown measure: '+folder)
+    names = ['measure.xml']
+    for item in local_metadata(base/'measure.xml').findall('files/file'):
+        name, usage = item.findtext('filename') or '', item.findtext('usage_type')
+        if usage not in ('script', 'resource'):
+            continue  # tests and documentation stay out of the ZIP
+        if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}', name) or '..' in name:
+            raise ValueError('Unsafe measure file name: '+name)
+        names.append(name if usage == 'script' else 'resources/'+name)
+    for name in names:
+        path = base/name
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(base.resolve()):
+            raise ValueError('Missing or unsafe measure file: '+folder+'/'+name)
+    return names
+
+
 def build_templates(root, output):
     """One ZIP per template (model, workflow with its measures, READMEs), the previews and the catalog."""
     catalog = json.loads((root/'templates/catalog.json').read_text(encoding='utf-8'))
@@ -182,10 +204,8 @@ def build_templates(root, output):
             add(z, osm, f'{slug}/{slug}.osm')
             add(z, (json.dumps(osw, indent=2, ensure_ascii=False)+'\n').encode('utf-8'), f'{slug}/{slug}/workflow.osw')
             for m in measures:
-                base = root/'measures'/m
-                for path in sorted(base.rglob('*')):
-                    if path.is_file() and not path.is_symlink() and path.suffix in ('.rb', '.xml', '.json'):
-                        add(z, path.read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{slug}/measures/{m}/'+path.relative_to(base).as_posix())
+                for name in measure_files(root, m):
+                    add(z, (root/'measures'/m/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{slug}/measures/{m}/{name}')
             for name in ('README.en.md', 'README.fa.md', 'template.json', 'preview.svg'):
                 add(z, (folder/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{name}')
             for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):

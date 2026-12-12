@@ -382,6 +382,10 @@ class GreenhouseLabGeometry < OpenStudio::Measure::ModelMeasure
     summary['infiltration_ach'] = inf[:ach]
     crop = lib.apply_crop(model, zones, o['crop'], o['hvac'], o['day_start_hour'], o['day_end_hour'])
     summary['ideal_loads'] = crop[:ideal_loads]
+    summary['warnings'] = inf[:warnings] + crop[:warnings]
+    if o['floor'] == 'ground'
+      summary['warnings'] << 'The floor uses the Ground boundary: set Site:GroundTemperature:BuildingSurface for your site, otherwise EnergyPlus uses 18 C in every month.'
+    end
     summary['screen_windows'] = lib.apply_screen(model, zones, o['screen'], o['day_start_hour'], o['day_end_hour'])
     summary['solar_distribution'] = lib.set_solar_distribution(model)
     spaces = zones.flat_map { |z| z.spaces.to_a }
@@ -405,6 +409,7 @@ class GreenhouseLabGeometry < OpenStudio::Measure::ModelMeasure
       validate(o)
       apply(model.clone.to_Model, o) # dry run: any error leaves the real model untouched
       summary = apply(model, o, ->(msg) { runner.registerInfo(msg) })
+      summary['warnings'].each { |w| runner.registerWarning(w) }
       runner.registerValue('zones', summary['zones'].length.to_f)
       runner.registerValue('floor_area_m2', summary['floor_area_m2'])
       runner.registerValue('glazed_area_m2', summary['glazed_area_m2'])

@@ -98,7 +98,7 @@ class GreenhouseLabPreset < OpenStudio::Measure::ModelMeasure
       summary['infiltration'] = opts['infiltration']
       summary['infiltration_ach'] = r[:ach]
       summary['infiltration_spaces'] = r[:count]
-      summary['warnings'] = r[:warnings]
+      (summary['warnings'] ||= []).concat(r[:warnings])
       log&.call("Infiltration #{opts['infiltration']} (#{r[:ach]} ACH) set on #{r[:count]} spaces.")
     end
     unless opts['crop'] == 'keep' && opts['hvac'] == 'keep'
@@ -108,6 +108,7 @@ class GreenhouseLabPreset < OpenStudio::Measure::ModelMeasure
       summary['hvac'] = opts['hvac']
       summary['thermostats'] = r[:thermostats]
       summary['ideal_loads'] = r[:ideal_loads]
+      (summary['warnings'] ||= []).concat(r[:warnings])
       log&.call("Crop #{crop}, hvac #{opts['hvac']}: #{r[:thermostats]} thermostats, #{r[:ideal_loads]} ideal-loads systems.")
     end
     unless opts['screen'] == 'keep'
@@ -130,6 +131,7 @@ class GreenhouseLabPreset < OpenStudio::Measure::ModelMeasure
       validate(opts)
       apply(model.clone.to_Model, opts) # dry run: any error leaves the real model untouched
       summary = apply(model, opts, ->(msg) { runner.registerInfo(msg) })
+      (summary['warnings'] || []).each { |w| runner.registerWarning(w) }
       %w[cover_windows infiltration_spaces thermostats ideal_loads screen_windows].each do |k|
         runner.registerValue(k, summary[k].to_f) if summary.key?(k)
       end

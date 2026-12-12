@@ -148,13 +148,25 @@
         "visible_transmittance": 0.768
       }
     },
-    "seconds": 21,
+    "seconds": 24,
     "sdk": "3.11.0",
     "also_run": {
       "sdk": "3.10.0",
       "energyplus": "25.1.0",
       "same_results": true,
-      "severe_errors": 0
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
     }
   }
 }

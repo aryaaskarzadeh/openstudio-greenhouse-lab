@@ -117,12 +117,16 @@ def check_safe(archive, studio_hash, template_hashes=None):
             path = PurePosixPath(name)
             suffix = path.suffix.lower()
             if suffix == ".osm":
-                digest = hashlib.sha256(z.read(name).replace(b"\r\n", b"\n")).hexdigest()
                 template = "/".join(path.parts[-3:])
+                limit = 2_000_000 if template in template_hashes else 100_000
+                # Check the size before reading, so an oversized member is never loaded.
+                if z.getinfo(name).file_size > limit:
+                    raise SystemExit(f"{archive}: unexpected model {name}")
+                digest = hashlib.sha256(z.read(name).replace(b"\r\n", b"\n")).hexdigest()
                 if template in template_hashes:
-                    ok = z.getinfo(name).file_size <= 2_000_000 and digest == template_hashes[template]
+                    ok = digest == template_hashes[template]
                 else:
-                    ok = path.name == "Studio-01.osm" and z.getinfo(name).file_size <= 100_000 and digest == studio_hash
+                    ok = path.name == "Studio-01.osm" and digest == studio_hash
                 if not ok:
                     raise SystemExit(f"{archive}: unexpected model {name}")
             elif suffix in UNSAFE_SUFFIXES or ".git" in path.parts:
