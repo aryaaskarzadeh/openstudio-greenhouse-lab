@@ -133,8 +133,11 @@ export function biggestEffect(data: ScenarioData, parts: PartsState, season: Sea
 }
 
 /** Honest trade-offs: for each part that is on, the year-round metrics it makes worse than the same set without it. */
-export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabels, fa: boolean): string[] {
-  const out: string[] = [];
+/** Each line has its text and, when the part lowers Studio heating + cooling overall, the net sentence (shown green). */
+export type TradeoffLine = { text: string; net?: string };
+
+export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabels, fa: boolean): TradeoffLine[] {
+  const out: TradeoffLine[] = [];
   for (const part of PART_ORDER) {
     if (!parts[part]) continue;
     const without = metricsFor(data, { ...parts, [part]: false }, "year");
@@ -149,7 +152,22 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
       const temp = part === "shade" && data.parts.shade.control === "temperature";
       const auto = part === "shade" && data.parts.shade.control === "automatic";
       const why = tpl(L.tpl[`why_${part}_${id}${auto ? "_auto" : temp ? "_temp" : ""}`] ?? L.tpl[`why_${part}_${id}`] ?? "", { setpoint: fmtNum(data.parts.shade.setpoint_c ?? 0, 0, fa) });
-      out.push(
+      let net: string | undefined;
+      if (id === "heat" || id === "cool") {
+        const other = id === "heat" ? "cool" : "heat";
+        const odef = METRICS.find((m) => m.id === other)!;
+        const oa = round(without[odef.field], odef.decimals);
+        const ob = round(withIt[odef.field], odef.decimals);
+        const total = round(b + ob - (a + oa), 0);
+        if (total < 0 && ob < oa)
+          net = tpl(L.tpl.tradeoffNet, {
+            metric: tpl(L.tpl[`metric_${other}`], {}),
+            other: fmtNum(ob - oa, 0, fa, true),
+            net: fmtNum(total, 0, fa, true),
+          }).trim();
+      }
+      out.push({
+        text:
         tpl(L.tpl.tradeoff, {
           part: cap(L.tpl[`part_${part}`] ?? part, fa),
           metric: tpl(L.tpl[`metric_${id}`], { high: fmtNum(data.limits.high_c, 0, fa), low: fmtNum(data.limits.low_c, 0, fa) }),
@@ -159,7 +177,8 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
           unit: unitOf(def, L),
           why,
         }).trim(),
-      );
+        net,
+      });
     }
   }
   return out.slice(0, 4);

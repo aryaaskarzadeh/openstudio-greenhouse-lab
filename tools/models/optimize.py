@@ -52,6 +52,8 @@ SPACE = {
     "shade_auto_set": ([22.0, 24.0, 26.0, 28.0, 30.0], "Automatic shade closes above sunspace (C)", "سایه‌بان خودکار بالای این دمای گلخانه پایین می‌آید (°C)"),
     "shade_need": ([20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0], "Room needs the sun below (C)", "اتاق زیر این دما به گرمای آفتاب نیاز دارد (°C)"),
     "shade_hard": ([30.0, 32.0, 34.0], "Automatic shade always closes above (C)", "سایه‌بان خودکار بالای این دما همیشه بسته می‌شود (°C)"),
+    "shade_db": ([0.0, 0.5, 1.0, 2.0], "Automatic shade deadband (C)", "نوار مرده سایه‌بان خودکار (°C)"),
+    "shade_min": ([0.0, 15.0, 30.0, 60.0], "Automatic shade minimum minutes before reopening", "حداقل دقیقه تا باز شدن دوباره سایه‌بان خودکار"),
     "shade_season": (["03-23..10-31", "05-01..09-30", "04-01..10-15", "02-15..11-15", "01-01..12-31"], "Shade season", "فصل سایه‌بان"),
     "shade_hours": (["9-17", "0-24"], "Shade hours", "ساعت‌های سایه‌بان"),
     "shade_trans": ([0.1, 0.2, 0.3], "Shade solar transmittance", "عبور خورشیدی سایه‌بان"),
@@ -71,15 +73,15 @@ SPACE = {
 }
 ORDER = list(SPACE)
 EXCH_SUB = ("exch_flow", "exch_delta", "exch_max", "exch_mode", "exch_season")
-AUTO_SUB = ("shade_auto_set", "shade_need", "shade_hard")
-START = {"shade_ctl": "schedule", "shade_auto_set": 26.0, "shade_need": 22.0, "shade_hard": 32.0,
+AUTO_SUB = ("shade_auto_set", "shade_need", "shade_hard", "shade_db", "shade_min")
+START = {"shade_ctl": "schedule", "shade_auto_set": 26.0, "shade_need": 22.0, "shade_hard": 32.0, "shade_db": 1.0, "shade_min": 30.0,
          "shade_season": "03-23..10-31", "shade_hours": "9-17", "shade_trans": 0.1,
          "barrels": 2, "vent_mode": "dates", "vent_season": "06-01..09-30", "vent_keep": False,
          "vent_threshold": 26.0, "vent_area": 1.125,
          "vent_min_out": -100.0, "exch_on": True, "exch_flow": 0.15, "exch_delta": 2.0, "exch_max": 24.0,
          "exch_mode": "dates", "exch_season": "11-01..03-15"}
 # Inputs added with the automatic controls. Rows logged before them have the defaults below.
-NEW_DEFAULTS = {n: START[n] for n in ("shade_auto_set", "shade_need", "shade_hard", "vent_mode", "vent_keep", "exch_mode")}
+NEW_DEFAULTS = {n: START[n] for n in ("shade_auto_set", "shade_need", "shade_hard", "shade_db", "shade_min", "vent_mode", "vent_keep", "exch_mode")}
 # The calendar optimum found before the automatic controls existed (the previous Optimized profile).
 CALENDAR = dict(START, shade_ctl=24, shade_season="03-23..10-31", shade_hours="0-24", shade_trans=0.1, barrels=8,
                 vent_season="01-01..12-31", vent_threshold=28.0, vent_area=3.375, vent_min_out=-100.0,
@@ -141,7 +143,8 @@ def to_cfg(p):
                  shade_control="automatic" if auto else "temperature" if temp else "schedule",
                  shade_setpoint_c=p["shade_auto_set"] if auto else float(p["shade_ctl"]) if temp else 27.0)
     if auto:
-        shade.update(room_heat_need_c=p["shade_need"], shade_hard_limit_c=p["shade_hard"])
+        shade.update(room_heat_need_c=p["shade_need"], shade_hard_limit_c=p["shade_hard"],
+                     shade_deadband_c=p["shade_db"], shade_min_minutes=p["shade_min"])
     vent = dict(rs.VENT, clear_area_m2=p["vent_area"], fraction=round(p["vent_area"] / VENT_GROSS_M2, 4),
                 threshold=p["vent_threshold"], min_outdoor_c=p["vent_min_out"], start_date=v0, end_date=v1)
     if p["vent_mode"] == "all_year":
@@ -164,7 +167,11 @@ def canon(p, key):
     new = False
     if s:
         if p["shade_ctl"] == "automatic":
-            names += ["shade_ctl", "shade_trans"] + list(AUTO_SUB)
+            # the deadband and minimum time are part of the key only when they differ from the measure defaults,
+            # so rows simulated with the defaults stay valid
+            names += ["shade_ctl", "shade_trans", "shade_auto_set", "shade_need", "shade_hard"]
+            if (p["shade_db"], p["shade_min"]) != (1.0, 30.0):
+                names += ["shade_db", "shade_min"]
             new = True
         else:
             names += ["shade_ctl", "shade_season", "shade_hours", "shade_trans"]
@@ -209,11 +216,14 @@ def peak_at(sql):
     return "%02d-%02d %02d:00" % (row[0], row[1], row[2])
 
 
-def rank_key(res, limit):
+def rank_key(res, limit, hours_tie=0):
     y = res["year"]
     energy = round(y["heat_kwh"] + y["cool_kwh"], 1)
     over = max(0.0, round(energy - limit, 1))
-    return (over > 0, over, y["hot_h"] + y["cold_h"], -round(y["band_h"] / BAND_TIE_H), energy)
+    hours = y["hot_h"] + y["cold_h"]
+    if hours_tie:
+        hours //= hours_tie  # hours in the same bucket count as equal (default 0: every hour counts)
+    return (over > 0, over, hours, -round(y["band_h"] / BAND_TIE_H), energy)
 
 
 class Study:
@@ -229,6 +239,7 @@ class Study:
         self.cache = {}    # hash -> result
         self.executed = 0
         self.limit = None
+        self.hours_tie = 0
         self.load_log()
 
     def hash(self, p, key):
@@ -306,7 +317,7 @@ class Study:
         return [self.cache[h] for h in hashes]
 
     def score(self, res):
-        return rank_key(res, self.limit)
+        return rank_key(res, self.limit, self.hours_tie)
 
 
 def describe(p, q):
@@ -435,9 +446,11 @@ def main():
     ap.add_argument("--max-rounds", type=int, default=4)
     ap.add_argument("--profile", choices=("automatic", "best", "calendar"), default="automatic",
                     help="which result becomes the Optimized profile (default: the fully automatic one)")
+    ap.add_argument("--hours-tie", type=int, default=0, help="hot + cold hours in the same bucket of this many hours count as equal (default 0: exact)")
     ap.add_argument("--keep-runs", action="store_true", help="keep each run folder (large)")
     a = ap.parse_args()
     st = Study(a.openstudio, a.epw, a.out, a.jobs, a.log, a.keep_runs)
+    st.hours_tie = a.hours_tie
 
     drawn_p = dict(START)
     asdrawn = st.evaluate([(drawn_p, "b0s0v0x0")], "reference as drawn")[0]
@@ -495,7 +508,8 @@ def main():
     parts["shade"]["setpoint_c"] = chosen["shade"]["shade_setpoint_c"]
     if chosen["shade"]["shade_control"] == "automatic":
         parts["shade"].update(room_heat_need_c=chosen["shade"]["room_heat_need_c"],
-                              hard_limit_c=chosen["shade"]["shade_hard_limit_c"], year_round=True)
+                              hard_limit_c=chosen["shade"]["shade_hard_limit_c"], deadband_c=chosen["shade"]["shade_deadband_c"],
+                              min_minutes=chosen["shade"]["shade_min_minutes"], year_round=True)
     parts["vent"]["min_outdoor_c"] = chosen["vent"]["min_outdoor_c"]
     parts["vent"]["season_mode"] = chosen["vent"].get("season_mode", "dates")
     parts["vent"]["keep_heat_for_room"] = bool(chosen["vent"].get("keep_heat_for_room", False))
@@ -523,6 +537,7 @@ def main():
         "limits": {"high_c": rs.HIGH_C, "low_c": rs.LOW_C, "band_c": list(rs.BAND_C)},
         "seasons": rs.SEASONS,
         "objective": {
+            "hours_tie": a.hours_tie,
             "en": ("Fewest hours in the year when the Sunspace is outside the 5 to 35 C plant-safe range (hot hours plus cold hours), "
                    "as long as the Studio's whole-year heating plus cooling does not exceed the As drawn model's. "
                    "Ties go to more hours in the 10 to 30 C band (differences under 10 hours count as equal), then to lower Studio heating plus cooling."),

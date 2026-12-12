@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>5a5acd2c-0e4f-4f40-b12b-187ae5a1fdaa</version_id>
-  <version_modified>2026-12-12T06:58:18Z</version_modified>
+  <version_id>1092badb-4e62-46b6-b65c-aee5ed22ff43</version_id>
+  <version_modified>2026-12-12T07:35:41Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -245,6 +245,24 @@
       <default_value>32</default_value>
     </argument>
     <argument>
+      <name>shade_deadband_c</name>
+      <display_name>Automatic shade: deadband before reopening (C)</display_name>
+      <description>Only for automatic shade control, 0 to 5 C, default 1. Once closed, the shade reopens only when the sunspace falls below the setpoint minus this value, or the room falls below its heat need minus this value. It stops the shade from moving every few minutes.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>1</default_value>
+    </argument>
+    <argument>
+      <name>shade_min_minutes</name>
+      <display_name>Automatic shade: minimum minutes before reopening</display_name>
+      <description>Only for automatic shade control, 0 to 240 minutes, default 30. After the shade changes state it is not reopened until this many minutes have passed. Closing above the hard limit never waits.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>30</default_value>
+    </argument>
+    <argument>
       <name>winter_exchange</name>
       <display_name>Exchange air with the adjoining zone in winter</display_name>
       <description>Off by default. On winter days, warm sunspace air flows to the adjoining zone through high openings and cooler room air returns through low openings. Modelled as two balanced ZoneMixing objects with a fixed flow.</description>
@@ -369,13 +387,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>EEF3CA0A</checksum>
+      <checksum>DEB62BD7</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>4F906281</checksum>
+      <checksum>F6CCA20E</checksum>
     </file>
   </files>
 </measure>

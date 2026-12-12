@@ -8,9 +8,9 @@ The [tutorial](/docs/quickstart) uses round, easy-to-explain inputs and calendar
 
 ## What each part does by itself
 
-- **Shade (`shade_control` = `automatic`).** It closes whenever the sunspace is above 26 °C and the room does not need the heat (the room is at or above 25 °C), and always above 32 °C. It works all year.
+- **Shade (`shade_control` = `automatic`).** It closes whenever the sunspace is above 28 °C and the room does not need the heat (the room is at or above 26 °C), and always above 32 °C. It reopens only when the sunspace is below 26 °C (a 2 °C deadband) and at least 60 minutes have passed. It works all year.
 - **Vent (`season_mode` = `all_year`).** It opens whenever the sunspace is above 28 °C, indoors is at least 1 °C warmer than outdoors and the wind allows, in any month, between 8:00 and 20:00.
-- **Exchange (`exchange_season` = `all_year`).** It moves warm sunspace air into the room whenever the sunspace is at least 1 °C warmer than the room and the room is below 26 °C, in any month.
+- **Exchange (`exchange_season` = `all_year`).** It moves warm sunspace air into the room whenever the sunspace is at least 1 °C warmer than the room and the room is below 26 °C, in any month. The flow is 0.5 m³/s each way.
 - **Barrels.** Eight 200 L barrels. They have no controller: they smooth the day by themselves.
 
 ## The goal
@@ -25,9 +25,10 @@ The [tutorial](/docs/quickstart) uses round, easy-to-explain inputs and calendar
 | --- | --- | --- |
 | Barrels: number of 200 L units | 2 | **8** |
 | Shade: control | `schedule` | **`automatic`** |
-| Shade: closes above sunspace (`shade_setpoint_c`) | not used | **26 °C** |
-| Shade: room needs the sun below (`room_heat_need_c`) | not used | **25 °C** |
+| Shade: closes above sunspace (`shade_setpoint_c`) | not used | **28 °C** |
+| Shade: room needs the sun below (`room_heat_need_c`) | not used | **26 °C** |
 | Shade: always closes above (`shade_hard_limit_c`) | not used | **32 °C** |
+| Shade: deadband, minimum minutes (`shade_deadband_c`, `shade_min_minutes`) | not used | **2 °C, 60 min** |
 | Shade: season and hours | 03-23 to 10-31, 9 to 17 | **none: all year, all day** |
 | Shade: solar transmittance, reflectance | 0.1, 0.5 | 0.1, 0.5 |
 | Vent: season (`season_mode`) | `dates` 06-01 to 09-30 | **`all_year`** |
@@ -36,13 +37,13 @@ The [tutorial](/docs/quickstart) uses round, easy-to-explain inputs and calendar
 | Vent: hours of day | 8 to 20 | 8 to 20 |
 | Vent: keep heat for the room (`keep_heat_for_room`) | not used | off |
 | Exchange: season (`exchange_season`) | `dates` 11-01 to 03-15 | **`all_year`** |
-| Exchange: flow each way | 0.15 m³/s | **0.3 m³/s** |
+| Exchange: flow each way | 0.15 m³/s | **0.5 m³/s** |
 | Exchange: sunspace warmer than room by | 2 °C | **1 °C** |
 | Exchange: stops when the room is above | 24 °C | **26 °C** |
 
 The vent window is East Vent, whose gross glass area is 4.5 m². The winter exchange is optional; the recommendation assumes you use it. Set the controls in [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade#automatic-control) and [Summer Window](/docs/measures/summer-window#automatic-control).
 
-One value needs a note. The measure default for `room_heat_need_c` is 22 °C, but with the exchange on, the room is already 22 °C or more whenever the sunspace is hot, so 22 °C never lets the sun in. Raising it to 25 °C saved about 250 kWh of Studio heating and cooling in this model and cost no plant hours. Check it in your own model.
+Two values need a note. The measure default for `room_heat_need_c` is 22 °C, but with the exchange on, the room is already 22 °C or more whenever the sunspace is hot, so 22 °C never lets the sun in; in this model 26 °C worked best. And the deadband and minimum time exist so the shade does not move every few minutes: with them the shade changes state 332 times a year instead of 1,650. Check both in your own model.
 
 ## Before and after
 
@@ -50,32 +51,32 @@ All four parts on, whole-year Sunspace hours and Studio energy. **Tutorial** is 
 
 | Whole year | As drawn | Tutorial | Tutorial + exchange | Calendar | Automatic |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Hours above 35 °C | 2998 | 735 | 741 | 39 | **39** |
+| Hours above 35 °C | 2998 | 735 | 741 | 39 | **40** |
 | Hours below 5 °C | 12 | 10 | 10 | 9 | **9** |
-| Hours in the 10 to 30 °C band | 4280 | 6471 | 6459 | 8029 | **8029** |
+| Hours in the 10 to 30 °C band | 4280 | 6471 | 6459 | 8029 | **8026** |
 | Annual peak | 67.0 °C (Aug 16) | 58.7 °C (Mar 18) | 58.7 °C (Mar 18) | 36.7 °C (Aug 4) | **36.7 °C (Aug 4)** |
 | Annual minimum | −0.4 °C | 0.2 °C | 0.2 °C | 1.6 °C | 1.6 °C |
-| Studio heating | 2039.4 kWh | 2242.3 kWh | 1954.3 kWh | 1900.8 kWh | 1912.9 kWh |
-| Studio cooling | 1545.4 kWh | 537.4 kWh | 539.2 kWh | 434.9 kWh | 451.2 kWh |
-| Studio heating + cooling | 3584.8 kWh | 2779.7 kWh | 2493.5 kWh | 2335.7 kWh | **2364.1 kWh** |
+| Studio heating | 2039.4 kWh | 2242.3 kWh | 1954.3 kWh | 1900.8 kWh | 1769.7 kWh |
+| Studio cooling | 1545.4 kWh | 537.4 kWh | 539.2 kWh | 434.9 kWh | 466.8 kWh |
+| Studio heating + cooling | 3584.8 kWh | 2779.7 kWh | 2493.5 kWh | 2335.7 kWh | **2236.5 kWh** |
 
 | Winter (Dec to Feb) | As drawn | Tutorial + exchange | Calendar | Automatic |
 | --- | ---: | ---: | ---: | ---: |
 | Hours above 35 °C | 309 | 294 | 0 | **0** |
 | Hours below 5 °C | 12 | 10 | 9 | 9 |
-| Studio heating | 1334.6 kWh | 1124.4 kWh | 1150.7 kWh | 1206.2 kWh |
+| Studio heating | 1334.6 kWh | 1124.4 kWh | 1150.7 kWh | 1169.1 kWh |
 
 | Summer (Jun to Aug) | As drawn | Tutorial + exchange | Calendar | Automatic |
 | --- | ---: | ---: | ---: | ---: |
 | Hours above 35 °C | 1314 | 94 | 37 | **37** |
 | Peak | 67.0 °C | 38.5 °C | 36.7 °C | 36.7 °C |
-| Studio cooling | 1098.3 kWh | 435.3 kWh | 374.1 kWh | 383.8 kWh |
+| Studio cooling | 1098.3 kWh | 435.3 kWh | 374.1 kWh | 389.7 kWh |
 
 What this shows:
 
-- **Automatic matches the calendar optimum on the plants.** The same 48 hot or cold hours and the same 8029 hours in the band, with no date anywhere. It costs 28.4 kWh more Studio energy a year (1.2 %), and uses 34 % less than the As drawn model's 3584.8 kWh.
-- **Nothing is hand-timed.** The best calendar setting already used a year-round vent. What changes is the shade and the exchange: the shade follows the sun and the room instead of 03-23 to 10-31, and the exchange runs in any month.
-- **Best of all the settings tried.** One mixed setting did slightly better on energy, 2329.6 kWh, by keeping the shade on a 03-23 to 10-31 season at 24 °C and the vent on dates. It has the same 48 hours and 8027 hours in the band. Automatic is 34.5 kWh (1.5 %) behind it, so the automatic profile is the recommended one.
+- **Automatic matches the calendar optimum on the plants and uses less energy.** 49 hot or cold hours against 48, and 8026 hours in the band against 8029, with no date anywhere. Studio heating plus cooling is 99.2 kWh (4.2 %) lower than the calendar setting and 37 % lower than the As drawn model's 3584.8 kWh. One hour of difference is within the noise of a single-year simulation, so hours within the same group of 5 count as equal in this search (`--hours-tie 5`).
+- **Nothing is hand-timed.** The shade follows the sun and the room, the vent follows the temperatures and the exchange runs in any month. Only the vent's 8:00 to 20:00 daily window is a time setting.
+- **Calendar and automatic now agree.** The search from the calendar setting with everything free finds nothing better than the automatic one, so the automatic profile is also the best found overall.
 
 ## Trade-offs, checked with numbers
 
@@ -83,11 +84,11 @@ These are whole-year differences between runs of the automatic profile with one 
 
 | Question | Result |
 | --- | --- |
-| Does the shade still add Studio heating? | **Yes, about the same as before.** Heating 1742.9 kWh without the shade, 1912.9 kWh with it: **+170.0 kWh**. The calendar profile had +166.5 kWh. The shade also saves 438.0 kWh of cooling, so Studio heating plus cooling is 268.0 kWh lower with it. |
-| Does the exchange add hot hours? | **No.** 40 hours above 35 °C without the exchange, 39 with it, and no change in cold hours. It saves 393.9 kWh of heating. |
-| Does the vent add cold hours or heating? | **No.** 9 hours below 5 °C with and without it. Studio heating is 271.3 kWh lower with the vent on, and hours above 35 °C drop from 604 to 39. |
+| Does the shade still add Studio heating? | **A little.** Heating 1709.6 kWh without the shade, 1769.7 kWh with it: **+60.1 kWh** (the calendar profile had +166.5 kWh). The shade also saves 435.9 kWh of cooling, so Studio heating plus cooling is 375.8 kWh lower with it. |
+| Does the exchange add hot hours? | **No.** 40 hours above 35 °C with and without the exchange, and the same 9 cold hours. It saves 521.4 kWh of heating. |
+| Does the vent add cold hours or heating? | **No.** 9 hours below 5 °C with and without it. Studio heating is 383.0 kWh lower with the vent on, and hours above 35 °C drop from 626 to 40. |
 
-So two of the three trade-offs are gone and one remains: **the shade's heating penalty is about 170 kWh a year**, not fixed by the automatic rule. The rule does keep the shade up on cold sunny days: in a verification run, every one of the 1280 timesteps when the sunspace was above 26 °C and the room below 25 °C had the shade up, mostly from October to April, while the shade was down in every hot Jul to Aug afternoon timestep checked (1163 of 1163). The penalty remains because the room is above 25 °C, thanks to the exchange, on many sunny days that the sun would otherwise have warmed. A higher room limit lets more sun in but starts to cost plant hours: in a test run with 28 °C the year had 57 hot or cold hours and 694.5 kWh of cooling, against 48 hours and 441 kWh.
+So two of the three trade-offs are gone and the third is small: **the shade still costs about 60 kWh of heating a year**, and returns seven times that in cooling. The shade stays up in winter: it is down only 34 hours in December to February and 2 % of the time in January, February, March, November and December, against 71 to 80 % in June to August. In a verification run it was down for all 1,168 of the Jul to Aug 13:00 to 17:00 timesteps when the sunspace was above 30 °C. The deadband and minimum time cut its state changes from 1,650 to 332 a year; with the first, untuned thresholds they cost 62.6 kWh, and the search then retuned the thresholds.
 
 ## What mattered most
 
@@ -95,24 +96,27 @@ After the search, every input was changed one at a time from the recommended val
 
 | Input | Recommended | Best alternative | Change in hot + cold hours | Change in band hours | Change in Studio kWh |
 | --- | --- | --- | ---: | ---: | ---: |
-| Shade transmittance | 0.1 | 0.2 | +9 | −135 | +57.0 |
-| Vent clear area | 3.375 m² | 2.25 m² | +3 | −46 | +53.7 |
-| Barrels | 8 | 6 | +2 | −9 | +29.4 |
-| Exchange | on | off | +1 | +2 | +384.0 |
-| Exchange stops above room | 26 °C | 24 °C | +1 | +1 | −74.2 |
-| Shade: room needs sun below | 25 °C | 24 °C | 0 | −5 | +176.1 |
-| Shade: closes above sunspace | 26 °C | 24 °C | 0 | −2 | +103.1 |
+| Shade transmittance | 0.1 | 0.2 | +8 | −137 | +75.5 |
+| Vent clear area | 3.375 m² | 2.25 m² | +4 | −49 | +20.2 |
+| Barrels | 8 | 6 | +1 | −7 | +40.4 |
+| Shade: closes above sunspace | 28 °C | 26 °C | −1 | 0 | +130.6 |
+| Vent opens above | 28 °C | 26 °C | 0 | −9 | +100.6 |
+| Exchange | on | off | 0 | −5 | +509.9 |
+| Exchange season | all year | dates | 0 | −5 | +13.3 |
+| Shade: deadband | 2 °C | 1 °C | 0 | −3 | −5.7 |
+| Shade: room needs sun below | 26 °C | 20 °C | 0 | 0 | +11.1 |
 
-- **The plant hours barely move with the controller settings.** The thresholds change hours by 0 to 3. The big movers are the shade's transmittance and the vent size.
-- **The room limit of the shade is the one that matters for energy.** Moving it from 25 to 24 °C costs 176 kWh.
-- **With the exchange all year, a lower cap saves energy.** A cap of 24 °C instead of 26 °C saves 74 kWh for 1 more hour: the cap should be near the room's heating need, as the [measure page](/docs/measures/thermal-mass-and-shade#winter-air-exchange) explains.
+- **The plant hours barely move with the controller settings.** The thresholds change hours by 0 to 1. The big movers are the shade's transmittance and the vent size.
+- **Energy depends on the thresholds.** Closing the shade at 26 °C instead of 28 °C costs 131 kWh, and opening the vent at 26 °C instead of 28 °C costs 101 kWh, for no gain in hours.
+- **The exchange is about energy.** Switching it off costs 510 kWh and changes hot and cold hours by none.
+- **The deadband is nearly free.** A 1 °C deadband instead of 2 °C is within 6 kWh, and 30 minutes instead of 60 within 2 kWh, so you can choose them for the motor, not the energy.
 - **The room-heat guard on the vent did nothing here.** Switching `keep_heat_for_room` on changed no number, because the vent opens only above 28 °C and the sunspace is rarely that warm while the room is cold.
 
 The full ranking, with every input, is in `web/data/models/studio-01-optimized.json`.
 
 ## How it was found
 
-A coordinate-descent search: try every allowed value of one input while the others stay fixed, keep the best, and move on to the next. Three searches were run on the same objective: from the previous calendar optimum with everything free, from the best automatic setting with everything free, and the automatic one with the three switches held (shade `automatic`, vent `all_year`, exchange on with `all_year`). Each was repeated until a full round changed nothing, and followed by a small grid around the best point. Each point is one annual EnergyPlus run of the full model with the Performance Report. In all, **649 simulations** were run, each cached by a hash of its settings and logged in `tools/models/optimize-log.csv`; the 119 earlier runs were reused.
+A coordinate-descent search: try every allowed value of one input while the others stay fixed, keep the best, and move on to the next. Three searches were run on the same objective: from the previous calendar optimum with everything free, from the best automatic setting with everything free, and the automatic one with the switches held (shade `automatic`, vent `all_year`, exchange on with `all_year`). Each was repeated until a full round changed nothing, and followed by a small grid around the best point. One change from the first version of the search: hot plus cold hours in the same group of 5 count as equal (`--hours-tie 5`), because a one-hour gain was otherwise worth 400 kWh or more of Studio energy. Each point is one annual EnergyPlus run of the full model with the Performance Report. In all, **883 simulations** were run, each cached by a hash of its settings and logged in `tools/models/optimize-log.csv`.
 
 To search again, for another climate or another building:
 
@@ -120,12 +124,12 @@ To search again, for another climate or another building:
 python tools/models/optimize.py --openstudio PATH/openstudio.exe --epw YOUR.epw --out SCRATCH_DIR --json YOUR.json --log YOUR.csv
 ```
 
-Use an empty scratch folder; a rerun with the same inputs costs nothing. `--profile best` writes the overall best instead of the automatic one.
+Use an empty scratch folder; a rerun with the same inputs costs nothing. `--profile best` writes the overall best instead of the automatic one, and `--hours-tie 5` is the setting used for this page.
 
 ## Honest limits
 
 - **One building, one weather year.** These numbers are for Studio 01 with a typical year (TMYx 2011 to 2025) for Rasht. Another climate, orientation or building will give other numbers; rerun the search rather than copying the table.
 - **Lumped models.** Barrels are equivalent internal mass, the exchange is a fixed flow, and the vent is an equivalent opening. See [Validation and limits](/docs/validation).
-- **The controllers read the previous timestep.** The shade and the vent guard use the zone temperatures of the last timestep, as EnergyPlus EMS does. Real sensors have their own delay and a real motor would not move every few minutes.
+- **The controllers read the previous timestep.** The shade and the vent guard use the zone temperatures of the last timestep, as EnergyPlus EMS does. Real sensors have their own delay. The deadband and minimum time keep the shade from moving every few minutes, but 332 changes a year is still more than most motors would like.
 - **The goal is a choice.** Counting only hours outside 5 to 35 °C says nothing about yield, humidity or the comfort of the Studio's occupants. The values are limited to the lists in the search, so a better value between them may exist.
 - **More barrels need floor space and structure.** Eight 200 L barrels weigh 1.6 tonnes of water and use part of the Sunspace floor.

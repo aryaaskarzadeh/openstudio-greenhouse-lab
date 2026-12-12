@@ -160,22 +160,23 @@ raise 'Sensors wrong' unless sensors.map{|q|[q.nameString,q.keyName,q.outputVari
 acts=xm.getEnergyManagementSystemActuators
 raise 'Actuators wrong' unless acts.size==shaded.size && acts.all?{|q|q.actuatedComponentType=='Window Shading Control' && q.actuatedComponentControlType=='Control Status'} && acts.map{|q|q.actuatedComponent.get.handle.to_s}.sort==shaded.map{|q|q.handle.to_s}.sort
 prog=xm.getEnergyManagementSystemPrograms
-raise 'One program expected' unless prog.size==1
-text=prog.first.lines.join("\n")
-raise "Program text wrong: #{text}" unless text.include?('PTK_AutoShade_Tsun > 26.0') && text.include?('PTK_AutoShade_Troom >= 21.5') && text.include?('PTK_AutoShade_Tsun > 33.0') && text.scan(/= 3$/).size==shaded.size && text.scan(/= 0$/).size==shaded.size
+raise 'Two programs expected' unless prog.size==2
+text=prog.find{|q|q.nameString=='PTK_AutoShade_Program'}.lines.join("\n")
+raise "Program text wrong: #{text}" unless text.include?('PTK_AutoShade_Tsun > 26.0') && text.include?('PTK_AutoShade_Troom >= 21.5') && text.include?('PTK_AutoShade_Tsun > 33.0') && text.scan(/Window[0-9]+ = 3$/).size==shaded.size && text.scan(/Window[0-9]+ = 0$/).size==shaded.size
+raise "Deadband logic missing: #{text}" unless text.include?('PTK_AutoShade_Tsun < 25.0') && text.include?('PTK_AutoShade_Troom < 20.5') && text.include?('ELSEIF') && text.include?('PTK_AutoShade_Hold >= 30.0') && text.include?('PTK_AutoShade_State == 1') && xm.getEnergyManagementSystemGlobalVariables.map(&:nameString).sort==['PTK_AutoShade_Hold','PTK_AutoShade_State']
 mgr=xm.getEnergyManagementSystemProgramCallingManagers
-raise 'Calling manager wrong' unless mgr.size==1 && mgr.first.callingPoint=='BeginZoneTimestepBeforeInitHeatBalance' && mgr.first.programs.size==1
+raise 'Calling manager wrong' unless mgr.size==2 && mgr.find{|q|q.nameString=='PTK_AutoShade_Manager'}.callingPoint=='BeginZoneTimestepBeforeInitHeatBalance' && mgr.find{|q|q.nameString=='PTK_AutoShade_InitManager'}.callingPoint=='BeginNewEnvironment'
 sc=xm.getShadingControls.first
 raise 'Automatic shade control wrong' unless sc.shadingControlType=='OnIfScheduleAllows' && sc.shadingType=='ExteriorShade'
 sched=sc.schedule.get.to_ScheduleRuleset.get
 raise 'Automatic shade is not year-round' unless sched.scheduleRules.empty? && sched.defaultDaySchedule.values.to_a==[1] && sched.defaultDaySchedule.times.map(&:totalHours)==[24]
 idf=OpenStudio::EnergyPlus::ForwardTranslator.new.translateModel(xm)
-raise 'IDF actuators missing' unless idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).size==shaded.size && idf.getObjectsByType('EnergyManagementSystem:Program'.to_IddObjectType).size==1
+raise 'IDF actuators missing' unless idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).size==shaded.size && idf.getObjectsByType('EnergyManagementSystem:Program'.to_IddObjectType).size==2
 raise 'IDF actuator target wrong' unless idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).map{|q|q.getString(1).get}.sort==shaded.map(&:nameString).sort && idf.getObjectsByType('EnergyManagementSystem:Actuator'.to_IddObjectType).all?{|q|q.getString(2).get=='Window Shading Control' && q.getString(3).get=='Control Status'}
-raise 'Automatic shade twice' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && ems_count.call(xm)==[2,shaded.size,1,1]
-raise 'Shade not switched back' unless apply_measure(retrofit,xm,shade_opts) && ems_count.call(xm)==[0,0,0,0]
-raise 'Shade removed with keep' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && apply_measure(retrofit,xm,shade_opts.merge('seasonal_shade'=>false)) && ems_count.call(xm)[2]==1
-[{'shade_hard_limit_c'=>26.0},{'shade_hard_limit_c'=>60.0},{'room_heat_need_c'=>5.0},{'room_heat_need_c'=>35.0},{'shade_setpoint_c'=>50.0}].each do |bad|
+raise 'Automatic shade twice' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && ems_count.call(xm)==[2,shaded.size,2,2]
+raise 'Shade not switched back' unless apply_measure(retrofit,xm,shade_opts) && ems_count.call(xm)==[0,0,0,0] && xm.getEnergyManagementSystemGlobalVariables.empty?
+raise 'Shade removed with keep' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic')) && apply_measure(retrofit,xm,shade_opts.merge('seasonal_shade'=>false)) && ems_count.call(xm)[2]==2
+[{'shade_deadband_c'=>-1.0},{'shade_deadband_c'=>6.0},{'shade_min_minutes'=>-5.0},{'shade_min_minutes'=>300.0},{'shade_hard_limit_c'=>26.0},{'shade_hard_limit_c'=>60.0},{'room_heat_need_c'=>5.0},{'room_heat_need_c'=>35.0},{'shade_setpoint_c'=>50.0}].each do |bad|
   raise "Bad automatic input accepted: #{bad}" if apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic','shade_setpoint_c'=>26.0).merge(bad))
 end
 raise 'Automatic shade without a room failed' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic'})
@@ -215,5 +216,5 @@ raise "Vent guard program wrong: #{gtext}" unless gtext.include?('PTK_VentGuard_
 raise 'Vent guard twice' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true)) && guard_count.call(xm)==[2,1,1,1] && xm.getScheduleConstants.count{|q|q.nameString.end_with?('Minimum Indoor Temperature')}==1
 raise 'Vent guard not removed' unless apply_measure(vent,xm,vopts) && guard_count.call(xm)==[0,0,0,0] && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized && xm.getScheduleConstants.none?{|q|q.nameString.end_with?('Minimum Indoor Temperature')}
 raise 'Bad room need accepted' if apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>40.0))
-raise 'Argument count changed' unless retrofit.arguments(xm).size==26 && vent.arguments(xm).size==16
+raise 'Argument count changed' unless retrofit.arguments(xm).size==28 && vent.arguments(xm).size==16
 puts 'PASS: automatic EMS shade and vent guard, all-year seasons, winter exchange, dynamic window, seasonal controls, duplicate prevention, rollback and report arguments'

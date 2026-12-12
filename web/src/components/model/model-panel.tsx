@@ -256,7 +256,10 @@ export function NumbersPanel({
           </p>
           <ul className="mt-1 space-y-1 text-xs leading-relaxed text-fd-muted-foreground">
             {notes.map((n) => (
-              <li key={n}>{n}</li>
+              <li key={n.text}>
+                {n.text}
+                {n.net ? <span className={cn("font-medium", GOOD)}> {n.net}</span> : null}
+              </li>
             ))}
           </ul>
         </div>

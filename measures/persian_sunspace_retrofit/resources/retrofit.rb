@@ -113,28 +113,47 @@ module PersianRetrofit
     pick.(model.getEnergyManagementSystemPrograms).each(&:remove)
     pick.(model.getEnergyManagementSystemActuators).each(&:remove)
     pick.(model.getEnergyManagementSystemSensors).each(&:remove)
+    pick.(model.getEnergyManagementSystemGlobalVariables).each(&:remove)
   end
-  # shade_on = T_sun > setpoint AND (no room OR T_room >= need OR T_sun > hard limit), every zone timestep.
+  # Close rule: T_sun > setpoint AND (no room OR T_room >= need OR T_sun > hard limit).
+  # Open rule (hysteresis): T_sun < setpoint - deadband, or the room wants the heat: T_room < need - deadband.
+  # The shade state lives in an EMS global variable; it changes only on the close or the open rule, and an
+  # opening waits until the shade has been in its state for min_minutes (a hard-limit closing never waits).
   # The program sets the status of the Window Shading Control on every shaded window: exterior shade on (3) or off (0).
-  def self.add_auto_shade(model,sun,windows,room,setpoint,need,hard)
+  def self.add_auto_shade(model,sun,windows,room,setpoint,need,hard,deadband=1.0,min_minutes=30.0)
     remove_auto_shade(model)
     sensor=ems_sensor(model,AUTO_SHADE+'_Tsun','Zone Mean Air Temperature',sun)
-    cond="#{AUTO_SHADE}_Tsun > #{setpoint}"
+    t="#{AUTO_SHADE}_Tsun"
+    close="#{t} > #{setpoint}"
+    open="#{t} < #{(setpoint-deadband).round(6)}"
     if room
       ems_sensor(model,AUTO_SHADE+'_Troom','Zone Mean Air Temperature',room)
-      cond+=" && (#{AUTO_SHADE}_Troom >= #{need} || #{AUTO_SHADE}_Tsun > #{hard})"
+      r="#{AUTO_SHADE}_Troom"
+      close+=" && (#{r} >= #{need} || #{t} > #{hard})"
+      open+=" || #{r} < #{(need-deadband).round(6)}"
     end
+    state="#{AUTO_SHADE}_State";hold="#{AUTO_SHADE}_Hold"
+    [state,hold].each{|n|OpenStudio::Model::EnergyManagementSystemGlobalVariable.new(model,n)}
     prog=OpenStudio::Model::EnergyManagementSystemProgram.new(model);prog.setName(AUTO_SHADE+'_Program')
     names=[]
     windows.each_with_index do |w,i|
       a=OpenStudio::Model::EnergyManagementSystemActuator.new(w,'Window Shading Control','Control Status')
       a.setName("#{AUTO_SHADE}_Window#{i+1}");names<<a.nameString
     end
-    prog.addLine("IF #{cond}")
+    # Hold counts minutes since the last change of state (ZoneTimeStep is in hours).
+    ["SET #{hold} = #{hold} + ZoneTimeStep * 60","IF #{close}","  IF #{state} == 0","    SET #{state} = 1","    SET #{hold} = 0","  ENDIF",
+     "ELSEIF #{open}","  IF #{state} == 1 && #{hold} >= #{min_minutes}","    SET #{state} = 0","    SET #{hold} = 0","  ENDIF","ENDIF",
+     "IF #{state} == 1"].each{|l|prog.addLine(l)}
     names.each{|n|prog.addLine("  SET #{n} = #{EMS_ON_EXTERIOR_SHADE}")}
     prog.addLine('ELSE')
     names.each{|n|prog.addLine("  SET #{n} = 0")}
     prog.addLine('ENDIF')
+    # Global variables must be set before they are read: start every environment with the shade up.
+    init=OpenStudio::Model::EnergyManagementSystemProgram.new(model);init.setName(AUTO_SHADE+'_Init')
+    init.addLine("SET #{state} = 0");init.addLine("SET #{hold} = 0")
+    imgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);imgr.setName(AUTO_SHADE+'_InitManager')
+    raise 'EMS calling point failed.' unless imgr.setCallingPoint('BeginNewEnvironment')
+    imgr.addProgram(init)
     mgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);mgr.setName(AUTO_SHADE+'_Manager')
     raise 'EMS calling point failed.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
     mgr.addProgram(prog)
@@ -246,13 +265,16 @@ module PersianRetrofit
           need=Float(shade.fetch('room_heat_need_c',22.0));hard=Float(shade.fetch('hard_limit_c',32.0))
           raise 'Room heat need must be 10..30 C.' unless need.between?(10,30)
           raise 'Shade hard limit must be 20..50 C and above the shade setpoint.' unless hard.between?(20,50) && hard>setpoint
+          deadband=Float(shade.fetch('deadband_c',1.0));dwell=Float(shade.fetch('min_minutes',30.0))
+          raise 'Shade deadband must be 0..5 C.' unless deadband.between?(0,5)
+          raise 'Shade minimum time must be 0..240 minutes.' unless dwell.between?(0,240)
           auto_room=room_zone(model,sun,shade.fetch('room_zone',''),false)
         end
         windows.each{|s|raise 'Shade assignment failed.' unless control.addSubSurface(s)}
-        add_auto_shade(model,sun,windows,auto_room,setpoint,need,hard) if mode=='automatic'
+        add_auto_shade(model,sun,windows,auto_room,setpoint,need,hard,deadband,dwell) if mode=='automatic'
         summary[:shade]={fixed_glazing_count:windows.size,start:shade.fetch('start','03-23'),end:shade.fetch('end','10-31'),solar_transmittance:trans,solar_reflectance:reflect}
         summary[:shade].merge!(control:mode,setpoint_c:setpoint) if mode=='temperature'
-        summary[:shade].merge!(control:mode,setpoint_c:setpoint,room_heat_need_c:need,hard_limit_c:hard,room_zone:auto_room ? auto_room.nameString : nil,year_round:true) if mode=='automatic'
+        summary[:shade].merge!(control:mode,setpoint_c:setpoint,room_heat_need_c:need,hard_limit_c:hard,deadband_c:deadband,min_minutes:dwell,room_zone:auto_room ? auto_room.nameString : nil,year_round:true) if mode=='automatic'
         summary[:assumptions]<<'Seasonal retractable exterior screen. Operable windows are deliberately not covered. No frame or structural design.'
       end
     end

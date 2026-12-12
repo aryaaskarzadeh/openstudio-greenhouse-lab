@@ -35,6 +35,7 @@ class OptimizedData(unittest.TestCase):
         self.assertEqual(shade["control"], "automatic")
         self.assertTrue(shade["year_round"])
         self.assertLess(shade["setpoint_c"], shade["hard_limit_c"])
+        self.assertTrue(0 <= shade["deadband_c"] <= 5 and 0 <= shade["min_minutes"] <= 240)
         for field in ("setpoint_c", "room_heat_need_c", "hard_limit_c"):
             self.assertTrue(10 <= shade[field] <= 50, field)
         self.assertEqual(vent["season_mode"], "all_year")
@@ -105,7 +106,7 @@ class OptimizedData(unittest.TestCase):
         with open(ROOT / "tools/models/optimize-log.csv", newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), self.opt["method"]["unique_runs"])
-        self.assertLess(len(rows), 800)
+        self.assertLess(len(rows), 1200)
         self.assertEqual(len({r["hash"] for r in rows}), len(rows))
 
 
