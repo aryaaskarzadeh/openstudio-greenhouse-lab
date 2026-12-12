@@ -15,3 +15,4 @@ input[type=number]{display:block}.row h2{overflow-wrap:anywhere}
 @media print{.language{display:none}}
 
 [hidden] {display:none!important}
+.brand{display:inline-flex;align-items:center;gap:10px}header .brand svg.logo{width:28px;min-width:0;height:28px;flex:none;direction:ltr}

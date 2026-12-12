@@ -1,4 +1,10 @@
-# Greenhouse Lab for OpenStudio
+<p align="center">
+  <img src="brand/logo-lg.svg" width="96" height="96" alt="Greenhouse Lab logo">
+</p>
+
+<h1 align="center">Greenhouse Lab for OpenStudio</h1>
+
+<p align="center">Keep your plants in range, all year. Free, open-source greenhouse tools for OpenStudio.</p>
 
 [Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
 
