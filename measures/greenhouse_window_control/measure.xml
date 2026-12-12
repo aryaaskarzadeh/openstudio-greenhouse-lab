@@ -3,18 +3,18 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>ec825528-49a1-464c-a944-2693f35a7790</version_id>
-  <version_modified>2026-12-12T07:00:26Z</version_modified>
+  <version_id>27ee7c29-3ea0-4da7-88d4-45018a0a3ae1</version_id>
+  <version_modified>2026-12-12T09:41:54Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
-  <description>Select an exterior operable window and vent the greenhouse only when it is warmer than outdoors. Optional minimum and maximum outdoor temperatures stop cold drafts or hot-air intake.</description>
+  <description>Ventilate a greenhouse through an exterior operable window only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.</description>
   <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.</modeler_description>
   <arguments>
     <argument>
       <name>window</name>
-      <display_name>Exterior operable window</display_name>
-      <description>Select a window on an exterior wall in a thermal zone. Assign its glazing construction first.</description>
+      <display_name>Window: Operable window</display_name>
+      <description>Exterior operable window, on an outdoor wall of a thermal zone, that the vent opens through. Give it a glazing construction first. Required, no default.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>true</model_dependent>
@@ -26,18 +26,36 @@
       </choices>
     </argument>
     <argument>
+      <name>clear_area_m2</name>
+      <display_name>Opening: Measured clear area (m², 0 = use fraction)</display_name>
+      <description>Measured unobstructed opening in m², from above 0 up to the gross window area. 0 (default) uses Free area fraction instead.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
       <name>fraction</name>
-      <display_name>Free area fraction (0 to 1)</display_name>
-      <description>Clear area divided by gross window area, greater than 0 and at most 1. Ignored for a measured area.</description>
+      <display_name>Opening: Free area fraction (0–1)</display_name>
+      <description>Clear opening area divided by the gross window area, above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>0.5</default_value>
     </argument>
     <argument>
+      <name>height</name>
+      <display_name>Opening: Effective stack height (m)</display_name>
+      <description>Effective height difference between the openings for stack (buoyancy) flow, above 0 and up to 100 m. Default 1. Use the actual geometry.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>1</default_value>
+    </argument>
+    <argument>
       <name>threshold</name>
-      <display_name>Open above greenhouse temperature (C)</display_name>
-      <description>Minimum indoor temperature in C, from -30 to 60. Other constraints also apply.</description>
+      <display_name>Control: Open above greenhouse air (°C)</display_name>
+      <description>The vent opens only while greenhouse air is above this temperature, -30 to 60 °C. Default 26. The other Control limits also apply.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -45,35 +63,17 @@
     </argument>
     <argument>
       <name>delta</name>
-      <display_name>Minimum indoor minus outdoor temperature (C)</display_name>
-      <description>Required indoor minus outdoor temperature in C, greater than 0 and at most 30.</description>
+      <display_name>Control: Indoor warmer than outdoor by (°C)</display_name>
+      <description>The vent opens only while greenhouse air is warmer than outdoor air by at least this many °C, above 0 and up to 30. Default 1.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>1</default_value>
-    </argument>
-    <argument>
-      <name>height</name>
-      <display_name>Effective stack height (m)</display_name>
-      <description>Effective opening height difference in metres, above 0 and up to 100. Use the actual geometry.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>1</default_value>
-    </argument>
-    <argument>
-      <name>wind_limit</name>
-      <display_name>Maximum wind speed (m/s)</display_name>
-      <description>Ventilation stops above this outdoor wind speed in m/s, greater than 0 and at most 40.</description>
-      <type>Double</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>12</default_value>
     </argument>
     <argument>
       <name>min_outdoor_c</name>
-      <display_name>Minimum outdoor temperature (C)</display_name>
-      <description>Do not ventilate when outdoor air is colder than this, in C (-100 to 100). Default -100 means no limit. Use about 10 to avoid cold drafts on plants in spring and autumn.</description>
+      <display_name>Control: Outdoor air at least (°C)</display_name>
+      <description>No ventilation while outdoor air is colder than this, -100 to 100 °C, and below the outdoor upper limit. Default -100 (no limit). About 10 avoids cold drafts on plants in spring and autumn.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -81,62 +81,26 @@
     </argument>
     <argument>
       <name>max_outdoor_c</name>
-      <display_name>Maximum outdoor temperature (C)</display_name>
-      <description>Do not ventilate when outdoor air is warmer than this, in C (-100 to 100). Default 100 means no limit. Must be above the minimum.</description>
+      <display_name>Control: Outdoor air at most (°C)</display_name>
+      <description>No ventilation while outdoor air is warmer than this, -100 to 100 °C, and above the outdoor lower limit. Default 100 (no limit).</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
       <default_value>100</default_value>
     </argument>
     <argument>
-      <name>start_date</name>
-      <display_name>Start (MM-DD)</display_name>
-      <description>First permitted day, MM-DD. A season may span New Year. Ignored when the season is all_year.</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>06-01</default_value>
-    </argument>
-    <argument>
-      <name>end_date</name>
-      <display_name>End (MM-DD)</display_name>
-      <description>Last permitted day, MM-DD. Use non-leap dates. Ignored when the season is all_year.</description>
-      <type>String</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>09-30</default_value>
-    </argument>
-    <argument>
-      <name>clear_area_m2</name>
-      <display_name>Measured clear area (m2, 0 uses fraction)</display_name>
-      <description>Set 0 to use the fraction, or enter measured unobstructed area up to the gross window area.</description>
+      <name>wind_limit</name>
+      <display_name>Control: Close above wind speed (m/s)</display_name>
+      <description>Ventilation stops while the outdoor wind speed is above this, above 0 and up to 40 m/s. Default 12.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
-      <default_value>0</default_value>
-    </argument>
-    <argument>
-      <name>vent_start_hour</name>
-      <display_name>Ventilate from hour (0-23)</display_name>
-      <description>Local simulation hour, inclusive. For night ventilation try 20 to 6.</description>
-      <type>Integer</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>0</default_value>
-    </argument>
-    <argument>
-      <name>vent_end_hour</name>
-      <display_name>Ventilate until hour (1-24)</display_name>
-      <description>Exclusive hour. Use 0 to 24 for all day. Start and end must differ.</description>
-      <type>Integer</type>
-      <required>true</required>
-      <model_dependent>false</model_dependent>
-      <default_value>24</default_value>
+      <default_value>12</default_value>
     </argument>
     <argument>
       <name>season_mode</name>
-      <display_name>Season</display_name>
-      <description>dates (default) opens the vent only between the start and end dates. all_year ignores the dates: the temperature limits, wind limit and hours decide every hour of the year.</description>
+      <display_name>Season: Mode</display_name>
+      <description>dates (default) lets the vent open only between the season start and end. all_year ignores the dates, so the temperature, wind and daily-hours limits decide every hour of the year.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -153,9 +117,45 @@
       </choices>
     </argument>
     <argument>
+      <name>start_date</name>
+      <display_name>Season: Start (MM-DD)</display_name>
+      <description>First day the vent may open, as MM-DD. The season may cross New Year. Default 06-01. Ignored when Season: Mode is all_year.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>06-01</default_value>
+    </argument>
+    <argument>
+      <name>end_date</name>
+      <display_name>Season: End (MM-DD)</display_name>
+      <description>Last day the vent may open, as MM-DD. Use non-leap dates. Default 09-30. Ignored when Season: Mode is all_year.</description>
+      <type>String</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>09-30</default_value>
+    </argument>
+    <argument>
+      <name>vent_start_hour</name>
+      <display_name>Hours: Daily start (0–23)</display_name>
+      <description>First local hour of the day the vent may open, 0 to 23, inclusive. Default 0. For night ventilation try 20 to 6.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0</default_value>
+    </argument>
+    <argument>
+      <name>vent_end_hour</name>
+      <display_name>Hours: Daily end (1–24)</display_name>
+      <description>Local hour the vent may no longer open, 1 to 24, exclusive. Default 24 (all day). It must differ from the start hour.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>24</default_value>
+    </argument>
+    <argument>
       <name>keep_heat_for_room</name>
-      <display_name>Keep the vent shut while the room needs heat</display_name>
-      <description>Off by default. On, and with a Winter Exchange in the model, the vent stays shut while the room that receives the exchange air is below the room heat need, unless the greenhouse is above 32 C. Needs the Winter Exchange step to run first.</description>
+      <display_name>Room guard: Keep shut while the room needs heat</display_name>
+      <description>Off by default. On, and with an Exchange in the model (Thermal Mass and Shade), the vent stays shut while the room receiving the exchange air is below the room heat limit, unless the greenhouse is above 32 °C. Run Thermal Mass and Shade first.</description>
       <type>Boolean</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -173,8 +173,8 @@
     </argument>
     <argument>
       <name>keep_heat_below_c</name>
-      <display_name>Room needs heat below (C)</display_name>
-      <description>Used only with keep_heat_for_room, 10 to 30 C. The vent stays shut while the room is below this temperature. Default 22.</description>
+      <display_name>Room guard: Room needs heat below (°C)</display_name>
+      <description>Room temperature below which the guard keeps the vent shut, 10 to 30 °C. Default 22. Ignored when Room guard: Keep shut while the room needs heat is off, but the range is always checked.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -208,7 +208,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>1198FB1C</checksum>
+      <checksum>011D3631</checksum>
     </file>
   </files>
 </measure>

@@ -56,7 +56,7 @@ if(!process.argv[2]){
  assert.match(n.priority.textContent,/opening schedule/);
 
  assert.match(n.advice.textContent,/Start \/ End/);
- assert.match(n.advice.textContent,/summer_start/);
+ assert.match(n.advice.textContent,/Shade: Season start/);assert.match(n.advice.textContent,/all_year/);
  n.events.value=4;n.events.onchange();assert.match(n.diagnosis.textContent,/below limit/);
  assert.match(n.advice.textContent,/Glazing .*Infiltration/);
 }
@@ -121,7 +121,7 @@ console.log('PASS safe CSV export and hourly round-trip');
  assert.equal(v.focus_zone_degree_hours_below_limit,Math.round(t.reduce((a,x)=>a+Math.max(lo-x,0),0)*100)/100);
  const kwh=k=>Math.round(d0.zones.reduce((a,z)=>a+(z[k]||[]).filter(Number.isFinite).reduce((b,x)=>b+x,0),0)*100)/100;
  assert.equal(v.sensible_heating_kwh,kwh('heat'));assert.equal(v.sensible_cooling_kwh,kwh('cool'));
- assert.ok(n.glanceBody.textContent.includes(evaluate('summarize(period()).focus_zone.zone')));
+ assert.ok(n.verdict.textContent.replace(/ /g,' ').includes(evaluate('summarize(period()).focus_zone.zone')));
  assert.ok(n.glanceBody.children.length>=2);
  if(!process.argv[2]){
   assert.equal(v.focus_zone_hours_above_limit,2);assert.equal(v.focus_zone_hours_below_limit,1);
@@ -149,3 +149,143 @@ console.log('PASS safe CSV export and hourly round-trip');
 }
 console.log('PASS summary block, summary JSON values and download');
 
+
+// ---- Report v2: executive summary, monthly breakdown, compare, export, palette ----------------
+(async()=>{
+ const real=!!process.argv[2],rd=x=>JSON.parse(JSON.stringify(x));
+ // The template must not contain the old warm palette.
+ for(const c of ['#975615','#efb574','#fff7e9','#33271c'])assert.ok(!html.toLowerCase().includes(c),'old colour '+c);
+ const setLang=f=>{while(evaluate('fa')!==f)n.lang.onclick()};
+ const find=(el,pred)=>{if(pred(el))return el;for(const c of el.children||[])if(c&&typeof c==='object'){const r=find(c,pred);if(r)return r}return null};
+ const reset=()=>{
+  if(!real)evaluate("data.periods.length=1;$('env').value=0;$('env').onchange()");
+  evaluate('summaries.clear()');n.month.selectedIndex=0;
+  n.zone.value=evaluate('period().focus||0');n.zone.oninput();
+  n.low.value=evaluate('data.low');n.low.oninput();n.high.value=evaluate('data.high');n.high.oninput();
+ };
+ const wasFa=evaluate('fa');setLang(false);reset();
+ const capture=fn=>{
+  let got=null;const original=ctx.document.createElement;
+  ctx.Blob=function(parts,opts){this.text=parts.join('');this.type=opts.type};
+  ctx.URL={createObjectURL:b=>{got={text:b.text,type:b.type};return 'blob:x'},revokeObjectURL(){}};
+  ctx.setTimeout=()=>0;ctx.document.createElement=()=>({click(){got.name=this.download}});
+  try{fn()}finally{ctx.document.createElement=original}
+  return got;
+ };
+ const P=evaluate('rd=x=>JSON.parse(JSON.stringify(x));rd(period())'),lo=evaluate('data.low'),hi=evaluate('data.high');
+ const fi=P.focus||0,roomIdx=Number.isInteger(P.room)?P.room:null;
+ // monthlyStats against a brute-force count for the focus zone.
+ const rows=rd(evaluate('monthlyStats(period(),period().focus||0,data.low,data.high,period().focus||0)'));
+ const T=P.zones[fi].temp;
+ assert.equal(rows.reduce((a,r)=>a+r.hours,0),P.dates.length);
+ for(const r of rows){
+  const ids=P.dates.map((d,i)=>d.slice(0,2)===r.month?i:-1).filter(i=>i>=0),t=ids.map(i=>T[i]).filter(Number.isFinite);
+  assert.equal(r.hours,ids.length);assert.equal(r.hours_above_limit,t.filter(v=>v>hi).length);assert.equal(r.hours_below_limit,t.filter(v=>v<lo).length);
+  assert.equal(r.plant_band_hours,t.filter(v=>v>=10&&v<=30).length);assert.equal(r.peak_c,Math.round(Math.max(...t)*100)/100);
+ }
+ // The summary JSON carries the same table; the load zone is the room when there is one.
+ const exp=JSON.parse(evaluate('summaryJson()')).periods[0];
+ assert.deepEqual(exp.monthly,rd(evaluate('monthlyStats(period(),period().focus||0,data.low,data.high,period().room??(period().focus||0))')));
+ assert.equal(exp.monthly.length,new Set(P.dates.map(d=>d.slice(0,2))).size);
+ assert.ok(n.verdict.textContent.replace(/ /g,' ').includes('is in the plant band')&&/% of [\d,]+ h\./.test(n.verdict.textContent.replace(/ /g,' ')));
+ // variableCsv: header, row count, and the original hourly CSV is unchanged.
+ const vc=evaluate('variableCsv(period(),"temp",-1)').split('\r\n');
+ assert.ok(vc[0].startsWith('\uFEFFDate/Time,"'));assert.equal(vc[0].split('","').length,P.zones.filter(z=>Array.isArray(z.temp)&&z.temp.some(Number.isFinite)).length);
+ assert.equal(vc.length,P.dates.length+2);
+ assert.equal(evaluate('variableCsv(period(),"outside",-1)').split('\r\n')[0],'\uFEFFDate/Time,"Environment:Site Outdoor Air Drybulb Temperature [C](Hourly)"');
+ const legacy=(p=>{ // the pre-v2 writer, kept here as the byte-compatibility reference
+  const labels=['Date/Time'],columns=[],fields={temp:'Zone Mean Air Temperature [C]',heat:'Zone Air System Sensible Heating Energy [kWh]',
+   cool:'Zone Air System Sensible Cooling Energy [kWh]',vent:'Zone Ventilation Current Density Volume Flow Rate [m3/s]',
+   mix:'Zone Mixing Current Density Volume Flow Rate [m3/s]',gain:'Zone Windows Total Heat Gain Rate [W]',
+   hsp:'Zone Thermostat Heating Setpoint Temperature [C]',csp:'Zone Thermostat Cooling Setpoint Temperature [C]'};
+  const col=(name,series,title)=>{if(!Array.isArray(series)||series.length!==p.dates.length||!series.some(Number.isFinite))return;
+   name=name.replace(/[\x00-\x1f\uFEFF]/g,' ').trim().replace(/^[=+@\-＝＋＠－]/u,"'$&");labels.push('"'+name.replace(/"/g,'""')+':'+title+'(Hourly)"');columns.push(series)};
+  col('Environment',p.outside,'Site Outdoor Air Drybulb Temperature [C]');
+  for(const z of p.zones)for(const [k,title] of Object.entries(fields))col(z.name,z[k],title);
+  const out=[labels.join(',')];
+  p.dates.forEach((st,i)=>out.push([st.slice(0,5).replace('-','/')+' '+String(+st.slice(6,8)+1).padStart(2,'0')+':00:00',...columns.map(a=>Number.isFinite(a[i])?a[i]:'')].join(',')));
+  return '\uFEFF'+out.join('\r\n')+'\r\n';
+ })(P);
+ assert.equal(evaluate('hourlyCsv(period())'),legacy);
+ // Compare: this report's own exports must give no change.
+ const ownJson=evaluate('summaryJson()'),ownCsv=evaluate('hourlyCsv(period())');
+ for(const [text,name] of [[ownJson,'own.json'],[ownCsv,'own.csv']]){
+  const B=evaluate(`parseRun(${JSON.stringify(text)},${JSON.stringify(name)})`);
+  ctx.__B=B;const cr=rd(evaluate('compareRows(cachedSummary(period()),__B)'));
+  assert.ok(cr.length>=9);
+  for(const r of cr)assert.ok(r.verdict==='same'||r.verdict==='none','delta '+r.en+' '+r.delta+' '+name);
+ }
+ n.compareFile.files=[{name:'own.json',size:ownJson.length,text:()=>Promise.resolve(ownJson)}];
+ await n.compareFile.onchange();
+ assert.equal(n.compareResults.hidden,false);assert.match(n.compareStatus.textContent,/0 worse/);assert.ok(n.compareRows.children.length>=9);
+ assert.equal(n.compareCsv.disabled,false);
+ const cc=capture(()=>n.compareCsv.onclick());assert.equal(cc.name,'Greenhouse-comparison.csv');assert.match(cc.text,/Metric.*Verdict/);
+ // A run that is worse: more hours above the limit.
+ const j=JSON.parse(ownJson);j.periods[0].focus_zone.hours_above_limit+=10;j.periods[0].focus_zone.plant_band_hours=Math.max(0,j.periods[0].focus_zone.plant_band_hours-1);
+ n.compareFile.files=[{name:'worse.json',size:5,text:()=>Promise.resolve(JSON.stringify(j))}];await n.compareFile.onchange();
+ const rowOf=n.compareRows.children.find(r=>r.children[0].textContent==='Hours above limit');
+ assert.match(rowOf.children[4].textContent,/Worse/);assert.match(rowOf.children[3].textContent,/\+10/);assert.match(n.compareStatus.textContent,/[1-9]\d* worse/);
+ // Limits that differ produce a warning, not an error.
+ j.periods[0].focus_zone.limits_c=[0,40];n.compareFile.files=[{name:'limits.json',size:5,text:()=>Promise.resolve(JSON.stringify(j))}];await n.compareFile.onchange();
+ assert.match(n.compareStatus.textContent,/not directly comparable/);assert.equal(n.compareStatus.dataset.state,'warn');
+ // Bad files give a clear message and no results.
+ for(const [text,name,pattern] of [['not json {{','x.json',/valid JSON/],['{"schema":"other"}','x.json',/not a Greenhouse Lab summary/],['','e.csv',/empty/],['a,b\n1,2\n','x.csv',/Date\/Time/],['Date/Time,X\n01/01 01:00:00,5\n','y.csv',/Zone Mean Air Temperature/]]){
+  n.compareFile.files=[{name,size:text.length,text:()=>Promise.resolve(text)}];await n.compareFile.onchange();
+  assert.match(n.compareStatus.textContent,pattern);assert.equal(n.compareStatus.dataset.state,'error');assert.equal(n.compareResults.hidden,true);
+ }
+ // A CSV from EnergyPlus: quotes, CRLF, J energy, 24:00 interval end.
+ const e1='\uFEFFDate/Time,"BAY A:Zone Mean Air Temperature [C](Hourly)","BAY A:Zone Air System Sensible Heating Energy [J](Hourly)"\r\n 01/01  23:00:00,40,7200000\r\n 01/01  24:00:00,20,0\r\n';
+ const eb=rd(evaluate(`(()=>{const p=parseCsvRun(${JSON.stringify(e1)});return {dates:p.dates,heat:p.zones[0].heat,temp:p.zones[0].temp}})()`));
+ assert.deepEqual(eb.dates,['01-01 22:00','01-01 23:00']);assert.deepEqual(eb.heat,[2,0]);
+ n.compareClear.onclick();assert.equal(n.compareResults.hidden,true);assert.equal(n.compareStatus.textContent,'');
+ // Export.
+ const keys=Array.from(n.exportVar.options).map(o=>o.value);
+ assert.ok(keys.includes('temp')&&keys.includes('outside'));assert.equal(keys.includes('shadeOn'),evaluate('period().zones.some(z=>Array.isArray(z.shadeOn))'));
+ n.exportVar.value='temp';n.exportZone.value='-1';n.exportVar.onchange();
+ assert.match(n.exportInfo.textContent,new RegExp('^\\d+ columns × '+P.dates.length.toLocaleString('en-US')+' hours$'));
+ const ex=capture(()=>n.exportGo.onclick());assert.match(ex.name,/^Greenhouse-temp-/);assert.equal(ex.text.split('\r\n').length,P.dates.length+2);
+ // Shade card and the automatic badge, only for a zone with shadeOn.
+ evaluate("Object.assign(period().zones[period().focus||0],{shadeOn:period().dates.map((_,i)=>i%2?1:0)});period().zones[period().focus||0].control={...period().zones[period().focus||0].control,autoShade:true};summaries.clear()");
+ n.high.oninput();
+ const card=find(n.glanceBody,e=>e.children&&e.children[0]&&e.children[0].textContent==='Ventilation and shade');
+ assert.ok(card,'shade card');assert.match(card.textContent,/Automatic \(EMS\)/);assert.match(card.textContent,/shade down · mean on \d+%/);
+ assert.ok(JSON.parse(evaluate('summaryJson()')).periods[0].focus_zone.shade_down_hours>0);
+ assert.ok(Array.from(n.exportVar.options).some(o=>o.value==='shadeOn'));
+ evaluate("delete period().zones[period().focus||0].shadeOn;delete period().zones[period().focus||0].control.autoShade;summaries.clear()");n.high.oninput();
+ assert.ok(!JSON.parse(evaluate('summaryJson()')).periods[0].focus_zone.hasOwnProperty('shade_down_hours'));
+ // Persian still works end to end.
+ setLang(true);assert.match(n.verdict.textContent.replace(/ /g,' '),/بازهٔ مناسب گیاه/);
+ assert.equal(document.documentElement.dir,'rtl');setLang(false);
+ if(!real){
+  // Hand-checked against the five-hour mock: Bay A 12,37,39,19 (Jan) and 4 (Feb), limits 5-35, plant band 10-30.
+  const m=rd(evaluate('monthlyStats(period(),period().zones[0],5,35,period().zones[1])'));
+  assert.deepEqual(m,[{month:'01',hours:4,hours_above_limit:2,hours_below_limit:0,degree_hours_above_limit:6,degree_hours_below_limit:0,plant_band_hours:2,minimum_c:12,mean_c:26.75,peak_c:39,vent_hours:0,heating_kwh:8,cooling_kwh:3},
+   {month:'02',hours:1,hours_above_limit:0,hours_below_limit:1,degree_hours_above_limit:0,degree_hours_below_limit:1,plant_band_hours:0,minimum_c:4,mean_c:4,peak_c:4,vent_hours:0,heating_kwh:0,cooling_kwh:3}]);
+  assert.equal(n.verdict.textContent.replace(/ /g,' '),'Bay A is in the plant band (10–30 °C) for 40% of 5 h. Main risk: overheating — 2 h above 35 °C (peak 39.0 °C on 01-01 03:00).');
+  const cards=n.glanceBody.children;
+  assert.equal(cards.length,5);
+  assert.equal(cards[0].children[0].textContent,'Hours in plant band 10–30 °C');assert.equal(cards[0].children[1].textContent,'2 h');assert.match(cards[0].textContent,/40% of 5 h/);
+  assert.equal(cards[1].children[1].textContent,'2 h');assert.match(cards[1].textContent,/6\.0 °C·h above/);assert.match(cards[1].textContent,/What this means:.*What to try:/);
+  assert.equal(cards[2].children[1].textContent,'1 h');assert.equal(cards[3].children[1].textContent,'39.0 / 4.0 °C');
+  assert.match(cards[3].textContent,/Peak 01-01 03:00 · minimum 02-01 00:00/);assert.match(cards[4].textContent,/8\.00 · 6\.00 kWh/);
+  // The peak button selects the peak hour again after the reader moved away.
+  n.chart.onkeydown({key:'ArrowRight',preventDefault(){}});
+  const jump=find(n.glanceBody,e=>e.id==='peakJump');assert.ok(jump);n.chart.onkeydown({key:'ArrowRight',preventDefault(){}});jump.onclick();
+  assert.match(n.diagnosis.textContent,/01-01 03:00/);assert.equal(evaluate('zoomed'),false);
+  // With a room: verdict sentence and room card; monthly heating comes from the room.
+  evaluate("period().room=1;period().zones[1].band=[20,28];summaries.clear()");n.high.oninput();
+  assert.match(n.verdict.textContent.replace(/ /g,' '),/ Room needs 8\.00 kWh heating and 6\.00 kWh cooling\.$/);
+  assert.equal(JSON.parse(evaluate('summaryJson()')).periods[0].monthly[0].heating_kwh,8);
+  assert.match(find(n.glanceBody,e=>e.children&&e.children[0]&&/^Room: heating/.test(e.children[0].textContent)).textContent,/8\.00 · 6\.00 kWh/);
+  evaluate("delete period().room;delete period().zones[1].band;summaries.clear()");n.high.oninput();
+  // Monthly table: one row per month, totals, and the selected month highlighted.
+  assert.equal(n.monthRows.children.length,2);assert.match(n.monthRows.children[0].textContent,/01 · January/);
+  assert.match(n.monthFoot.textContent,/Total/);
+  n.month.selectedIndex=2;n.month.oninput();assert.equal(n.monthRows.children[1]['aria-current'],'true');assert.equal(n.monthRows.children[0]['aria-current'],undefined);
+  assert.ok(Array.from(n.exportRange.options).some(o=>o.value==='month'));
+  n.month.selectedIndex=0;n.month.oninput();
+  const mc=capture(()=>n.monthCsv.onclick());assert.match(mc.name,/^Greenhouse-monthly-/);assert.equal(mc.text.split('\r\n')[0],'\uFEFFmonth,hours,hours_above_limit,hours_below_limit,degree_hours_above_limit,degree_hours_below_limit,plant_band_hours,minimum_c,mean_c,peak_c,vent_hours,heating_kwh,cooling_kwh');
+ }
+ setLang(wasFa);
+ console.log('PASS executive summary, monthly stats, compare runs, export, shade card and palette');
+})().catch(e=>{console.error(e);process.exit(1)});
