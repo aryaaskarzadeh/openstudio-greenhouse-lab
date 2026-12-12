@@ -11,6 +11,7 @@ import { InstallCommand } from "@/components/docs/install-command";
 import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
 import { OpenStudioDiagram } from "@/components/docs/openstudio-diagram";
 import { WorldTable } from "@/components/docs/world-table";
+import { Ltr } from "@/components/ltr";
 import { ModelView } from "@/components/model/model-view";
 import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
 import { WeatherFiles } from "@/components/docs/weather-files";
@@ -28,6 +29,7 @@ export function getMDXComponents(components?: MDXComponents) {
     OpenStudioDiagram,
     Figure,
     Kbd,
+    Ltr,
     UiPath,
     ModelView,
     GreenhouseLabDownloads,

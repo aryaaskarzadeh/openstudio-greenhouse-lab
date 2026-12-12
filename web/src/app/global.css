@@ -203,3 +203,11 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* Inside tables, keep identifiers whole; the table scrolls sideways instead of breaking them mid-word. */
+:is(td, th) > code,
+:is(td, th) :not(pre) > code {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}

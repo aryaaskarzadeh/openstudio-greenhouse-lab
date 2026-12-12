@@ -23,25 +23,25 @@ icon: Shapes
 
 | ورودی | پیش‌فرض | توضیح |
 | --- | --- | --- |
-| `form`<br/>Greenhouse form | `gable` | مقطع: lean_to (جلو و سقف شیشه‌ای، دیوار پشتی توپر)، gable (شیروانی)، quonset (قوس گرد)، gothic (قوس نوک‌تیز) یا venlo (دهانه‌های شیروانی تکرارشونده). گزینه‌ها: `lean_to`, `gable`, `quonset`, `gothic`, `venlo` |
+| `form`<br/>Greenhouse form | `gable` | مقطع: lean_to (جلو و سقف شیشه‌ای، دیوار پشتی توپر)، gable (شیروانی)، quonset (قوس گرد، کوانست)، gothic (قوس نوک‌تیز، گوتیک) یا venlo (دهانه‌های شیروانی‌شکل تکرارشونده، ونلو). گزینه‌ها: `lean_to`, `gable`, `quonset`, `gothic`, `venlo` |
 | `span_m`<br/>Span width (m) | `9.1` | پهنای یک دهانه عمود بر تیزه، تا ۲۰۰ متر. برای lean_to: عمق از جلوی شیشه‌ای تا دیوار پشتی. |
 | `length_m`<br/>Length (m) | `30.5` | طول در امتداد تیزه، تا ۲۰۰ متر. |
 | `spans`<br/>Number of spans | `1` | تعداد دهانه‌های کنار هم، ۱ تا ۲۰. lean_to فقط یک دهانه دارد. دهانه‌ها با دیوار مرز هوایی جدا می‌شوند و هر کدام یک زون حرارتی است. |
-| `gutter_height_m`<br/>Gutter height (m) | `2.4` | ارتفاع دیوار کناری (لبه یا ناودان). برای قوس‌هایی که از زمین شروع می‌شوند می‌تواند صفر باشد، ولی نه برای چند دهانه. برای lean_to: ارتفاع دیوار جلو؛ صفر یعنی سقف از زمین شروع می‌شود. |
-| `ridge_height_m`<br/>Ridge height (m) | `4` | ارتفاع تیزه؛ باید بیشتر از ارتفاع ناودان باشد. برای lean_to: ارتفاع کنار دیوار پشتی. در گوتیک، اگر خیز کمتر از نصف دهانه باشد، قوس نوک‌تیز پهن‌تری ساخته می‌شود. |
+| `gutter_height_m`<br/>Gutter height (m) | `2.4` | ارتفاع دیوار کناری (لبه یا ناودان). برای قوس‌هایی که از زمین شروع می‌شوند می‌تواند صفر باشد، ولی نه برای چند دهانه. برای lean_to: ارتفاع دیوار جلو؛ صفر یعنی سقف از زمین شروع می‌شود (دیوارهای انتهایی مثلثی). |
+| `ridge_height_m`<br/>Ridge height (m) | `4` | ارتفاع تیزه؛ باید بیشتر از ارتفاع ناودان باشد. برای lean_to: ارتفاع کنار دیوار پشتی. در گوتیک، اگر خیز (تیزه منهای ناودان) کمتر از نصف دهانه باشد، قوس نوک‌تیز پهن‌تری ساخته می‌شود که کمان‌هایش مرکزشان روی خط دیوار کناری مقابل است. |
 | `azimuth_deg`<br/>Front azimuth (deg) | `180` | جهتی که ضلع بلند جلویی رو به آن است، ساعت‌گرد از شمال. ۱۸۰ یعنی جلو رو به جنوب و تیزه شرقی‌ـ‌غربی. برای lean_to: جهت جلوی شیشه‌ای. |
 | `arch_facets`<br/>Arch facets | `8` | فقط کوانست و گوتیک: تعداد وجه‌های تخت قوس، ۴ تا ۲۴، که به عدد زوج گرد می‌شود. |
 | `back_wall`<br/>Lean-to back wall | `insulated` | فقط lean_to. insulated دیوار بیرونی عایق است؛ adiabatic با بیرون تبادل گرما ندارد (دیوار مشترک با ساختمان گرم). گزینه‌ها: `insulated`, `adiabatic` |
 | `glazed_fraction`<br/>Glazed fraction | `0.9` | هر وجه بیرونی یک سطح قاب توپر و یک پنجره به این نسبت از مساحت وجه دارد، ۰٫۵ تا ۰٫۹۸. انتخاب مدل‌سازی است، نه داده‌ای اندازه‌گیری‌شده؛ ۰٫۹ با حدود ۱۰ واحد درصدی نوری که پژوهش WUR به سازهٔ ونلو نسبت می‌دهد جور است. |
-| `vent`<br/>Vent position | `roof` | در هر زون یک پنجره را دریچهٔ بازشو می‌کند. roof: پنجرهٔ سقف پشت به باد (بالاترین وجه پشتی قوس). side: پنجرهٔ دیوار کناری پشتی. none: بدون دریچه. گزینه‌ها: `roof`, `side`, `none` |
-| `floor`<br/>Floor | `kiva_soil` | kiva_soil و kiva_concrete از مدل زمین Kiva انرژی‌پلاس با محیط در معرض هر دهانه استفاده می‌کنند. ground کف تماس با زمین با دماهای Site:GroundTemperature:BuildingSurface است؛ آن دماها را خودتان تنظیم کنید. گزینه‌ها: `kiva_soil`, `kiva_concrete`, `ground` |
-| `cover`<br/>Glazing cover | `double_pe` | پوشش شیشه یا فیلم. در Preset، keep پوشش فعلی را نگه می‌دارد. |
-| `crop`<br/>Crop | `none` | محصولی که دمای گرمایش روز و شبش به کار می‌رود. none فقط با گزینهٔ بدون گرمایش. در Preset، keep دماها را تغییر نمی‌دهد. |
-| `hvac`<br/>Heating and cooling | `free_running` | free_running بدون گرمایش و سرمایش. ideal_heating فقط گرمایش ایدئال. ideal_heating_cooling گرمایش و سرمایش ایدئال. حالت‌های ایدئال محصول لازم دارند. در Preset، keep سامانه را نگه می‌دارد و فقط ترموستات موجود را به‌روز می‌کند. گزینه‌ها: `free_running`, `ideal_heating`, `ideal_heating_cooling` |
+| `vent`<br/>Vent position | `roof` | در هر زون یک پنجره را دریچهٔ بازشو می‌کند. roof: پنجرهٔ سقف پشت به باد (بالاترین وجه پشتی قوس). side: پنجرهٔ دیوار کناری پشتی (پایین‌ترین وجه پشتی برای قوس‌هایی که از زمین شروع می‌شوند)؛ دهانه‌های بدون دیوار کناری بیرونی از دریچهٔ سقفی استفاده می‌کنند. none: بدون دریچه. گزینه‌ها: `roof`, `side`, `none` |
+| `floor`<br/>Floor | `kiva_soil` | kiva_soil و kiva_concrete از مدل زمین Kiva انرژی‌پلاس با محیط در معرض هر دهانه استفاده می‌کنند. ground از کف تماس با زمین انرژی‌پلاس (مقدارهای Site:GroundTemperature:BuildingSurface) با کف بتنی استفاده می‌کند. گزینه‌ها: `kiva_soil`, `kiva_concrete`, `ground` |
+| `cover`<br/>Glazing cover | `double_pe` | جنس پوشش برای همهٔ پنجره‌ها. |
+| `crop`<br/>Crop | `none` | محصولی که دماهای تنظیم آن به کار می‌رود. none فقط با hvac برابر free_running مجاز است. |
+| `hvac`<br/>Heating and cooling | `free_running` | free_running بدون گرمایش و سرمایش. ideal_heating فقط گرمایش ایده‌آل می‌افزاید. ideal_heating_cooling گرمایش و سرمایش ایده‌آل می‌افزاید. حالت‌های ایده‌آل محصول لازم دارند. گزینه‌ها: `free_running`, `ideal_heating`, `ideal_heating_cooling` |
 | `day_start_hour`<br/>Day starts at hour (0-23) | `6` | نخستین ساعت دمای روز و باز بودن پرده، ۰ تا ۲۳. |
 | `day_end_hour`<br/>Day ends at hour (1-24) | `18` | ساعت پایان روز، ۱ تا ۲۴؛ باید بعد از ساعت شروع باشد. |
-| `infiltration`<br/>Infiltration class | `new_double_film` | نرخ ثابت تعویض هوا بر اساس وضعیت سازه (وسط بازهٔ جدول ۲ استاندارد EP406). در Preset، keep نشت فعلی را نگه می‌دارد. |
-| `screen`<br/>Night energy screen | `none` | پردهٔ داخلی روی پنجره‌های سقف که بیرون از ساعت‌های روز بسته است. none پرده نمی‌گذارد (یا پرده‌های ساخت این ابزار را برمی‌دارد). |
+| `infiltration`<br/>Infiltration class | `new_double_film` | نرخ ثابت تعویض هوا بر اساس وضعیت سازه. |
+| `screen`<br/>Night energy screen | `none` | پردهٔ داخلی روی پنجره‌های سقف که بیرون از ساعت‌های روز بسته است. none پرده نمی‌افزاید. |
 | `name_prefix`<br/>Name prefix | `` | متنی که پیش از نام فضاها و زون‌ها می‌آید. نام‌های پیش‌فرض: Greenhouse برای یک دهانه، Span 1 تا Span n برای چند دهانه و Sunspace برای lean_to. |
 
 گزینه‌های پوشش، محصول، نشت هوا و پرده شناسه‌های پوشهٔ `templates/data/` هستند (توضیح هر کدام در صفحهٔ [Preset](/fa/docs/measures/greenhouse-preset#choices) آمده است).
