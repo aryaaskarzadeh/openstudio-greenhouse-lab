@@ -1,0 +1,421 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>greenhouse_lab_geometry</name>
+  <uid>d8e54ba1-c449-439b-a25b-29c755cf4187</uid>
+  <version_id>0a0d5560-e6d3-47fb-9560-53405d7333d6</version_id>
+  <version_modified>2026-12-12T10:57:14Z</version_modified>
+  <xml_checksum>2AAB946C</xml_checksum>
+  <class_name>GreenhouseLabGeometry</class_name>
+  <display_name>Greenhouse Lab - Greenhouse Geometry</display_name>
+  <description>Generates a greenhouse (lean-to, gable, quonset, gothic or Venlo, one or more spans) from its dimensions, with cover, floor, crop setpoints, infiltration and an optional night screen.</description>
+  <modeler_description>Each span is one convex Space and ThermalZone. The ridge runs along x, spans are stacked along y, and the whole model is rotated about the origin so the front faces the chosen azimuth (Building North Axis is not used). Every exterior face except the floor and the lean-to back wall is an opaque frame surface holding one window scaled about the face centroid to the glazed fraction; this is a modelling choice, not measured data. Roof windows stay FixedWindow (not Skylight) so the Thermal Mass and Shade measure can shade them. End walls are split into vertical strips so that every window has 3 or 4 vertices. Walls between spans are matched ConstructionAirBoundary surfaces with simple mixing. The floor is a Kiva foundation (soil or concrete, with the exposed perimeter not shared with another span) or an EnergyPlus ground-contact surface. The measure refuses to run on a model that already has spaces. The solar distribution is FullInteriorAndExterior for convex zones without air boundaries and FullExterior otherwise.</modeler_description>
+  <arguments>
+    <argument>
+      <name>form</name>
+      <display_name>Greenhouse form</display_name>
+      <description>Cross-section: lean_to (glazed front and roof, solid back wall), gable, quonset (round arch), gothic (pointed arch) or venlo (gable-shaped spans, repeated).</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>gable</default_value>
+      <choices>
+        <choice>
+          <value>lean_to</value>
+          <display_name>lean_to</display_name>
+        </choice>
+        <choice>
+          <value>gable</value>
+          <display_name>gable</display_name>
+        </choice>
+        <choice>
+          <value>quonset</value>
+          <display_name>quonset</display_name>
+        </choice>
+        <choice>
+          <value>gothic</value>
+          <display_name>gothic</display_name>
+        </choice>
+        <choice>
+          <value>venlo</value>
+          <display_name>venlo</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>span_m</name>
+      <display_name>Span width (m)</display_name>
+      <description>Width of one span across the ridge, up to 200 m. For lean_to: depth from the glazed front to the back wall.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>9.1</default_value>
+    </argument>
+    <argument>
+      <name>length_m</name>
+      <display_name>Length (m)</display_name>
+      <description>Length along the ridge, up to 200 m.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>30.5</default_value>
+    </argument>
+    <argument>
+      <name>spans</name>
+      <display_name>Number of spans</display_name>
+      <description>Number of side-by-side spans, 1 to 20. lean_to must have 1 span. Spans are separated by air-boundary walls and each span is its own thermal zone.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>1</default_value>
+    </argument>
+    <argument>
+      <name>gutter_height_m</name>
+      <display_name>Gutter height (m)</display_name>
+      <description>Sidewall (eave, gutter) height. May be 0 for quonset and gothic arches that start on the ground, but not for several spans. For lean_to: height of the front wall; 0 makes the roof start at the ground (triangular end walls).</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>2.4</default_value>
+    </argument>
+    <argument>
+      <name>ridge_height_m</name>
+      <display_name>Ridge height (m)</display_name>
+      <description>Height at the ridge; must exceed the gutter height. For lean_to: height at the back wall. For gothic, a rise (ridge minus gutter) below half the span gives a flatter pointed arch whose arcs are centred on the opposite side wall line.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>4</default_value>
+    </argument>
+    <argument>
+      <name>azimuth_deg</name>
+      <display_name>Front azimuth (deg)</display_name>
+      <description>Compass direction the long front side faces, clockwise from north. 180 means the front faces south and the ridge runs east-west. For lean_to: direction of the glazed front.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>180</default_value>
+    </argument>
+    <argument>
+      <name>arch_facets</name>
+      <display_name>Arch facets</display_name>
+      <description>Quonset and gothic only: number of flat facets of the arch, 4 to 24. Rounded up to an even number.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>8</default_value>
+    </argument>
+    <argument>
+      <name>back_wall</name>
+      <display_name>Lean-to back wall</display_name>
+      <description>Lean-to only. insulated is an exterior insulated wall; adiabatic has no heat exchange with the outside (shared wall with a heated building).</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>insulated</default_value>
+      <choices>
+        <choice>
+          <value>insulated</value>
+          <display_name>insulated</display_name>
+        </choice>
+        <choice>
+          <value>adiabatic</value>
+          <display_name>adiabatic</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>glazed_fraction</name>
+      <display_name>Glazed fraction</display_name>
+      <description>Each exterior face holds an opaque frame surface and one window scaled to this fraction of the face area, 0.5 to 0.98. This is a modelling choice, not measured data.</description>
+      <type>Double</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>0.9</default_value>
+    </argument>
+    <argument>
+      <name>vent</name>
+      <display_name>Vent position</display_name>
+      <description>Marks one window per zone as the operable vent. roof: the leeward roof window (highest back facet of an arch). side: the back side wall window (lowest back facet for arches that start on the ground); spans without an exterior side wall use the roof vent. none: no operable window.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>roof</default_value>
+      <choices>
+        <choice>
+          <value>roof</value>
+          <display_name>roof</display_name>
+        </choice>
+        <choice>
+          <value>side</value>
+          <display_name>side</display_name>
+        </choice>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>floor</name>
+      <display_name>Floor</display_name>
+      <description>kiva_soil and kiva_concrete use an EnergyPlus Kiva ground model with the exposed perimeter of each span. ground uses the EnergyPlus ground-contact floor (Site:GroundTemperature:BuildingSurface values) with a concrete floor.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>kiva_soil</default_value>
+      <choices>
+        <choice>
+          <value>kiva_soil</value>
+          <display_name>kiva_soil</display_name>
+        </choice>
+        <choice>
+          <value>kiva_concrete</value>
+          <display_name>kiva_concrete</display_name>
+        </choice>
+        <choice>
+          <value>ground</value>
+          <display_name>ground</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>cover</name>
+      <display_name>Glazing cover</display_name>
+      <description>Glazing material applied to all windows.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>double_pe</default_value>
+      <choices>
+        <choice>
+          <value>single_glass</value>
+          <display_name>single_glass</display_name>
+        </choice>
+        <choice>
+          <value>low_iron_glass</value>
+          <display_name>low_iron_glass</display_name>
+        </choice>
+        <choice>
+          <value>double_glass</value>
+          <display_name>double_glass</display_name>
+        </choice>
+        <choice>
+          <value>single_pe</value>
+          <display_name>single_pe</display_name>
+        </choice>
+        <choice>
+          <value>double_pe</value>
+          <display_name>double_pe</display_name>
+        </choice>
+        <choice>
+          <value>pc_twinwall_8mm</value>
+          <display_name>pc_twinwall_8mm</display_name>
+        </choice>
+        <choice>
+          <value>pc_triplewall_16mm</value>
+          <display_name>pc_triplewall_16mm</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>crop</name>
+      <display_name>Crop</display_name>
+      <description>Crop whose temperature setpoints are used. none is allowed only with hvac free_running.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>none</default_value>
+      <choices>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+        <choice>
+          <value>tomato</value>
+          <display_name>tomato</display_name>
+        </choice>
+        <choice>
+          <value>cucumber</value>
+          <display_name>cucumber</display_name>
+        </choice>
+        <choice>
+          <value>cucumber_high_tunnel</value>
+          <display_name>cucumber_high_tunnel</display_name>
+        </choice>
+        <choice>
+          <value>lettuce</value>
+          <display_name>lettuce</display_name>
+        </choice>
+        <choice>
+          <value>lettuce_cornell</value>
+          <display_name>lettuce_cornell</display_name>
+        </choice>
+        <choice>
+          <value>leafy_greens_cool</value>
+          <display_name>leafy_greens_cool</display_name>
+        </choice>
+        <choice>
+          <value>strawberry</value>
+          <display_name>strawberry</display_name>
+        </choice>
+        <choice>
+          <value>bedding_flowers</value>
+          <display_name>bedding_flowers</display_name>
+        </choice>
+        <choice>
+          <value>poinsettia</value>
+          <display_name>poinsettia</display_name>
+        </choice>
+        <choice>
+          <value>home_cool</value>
+          <display_name>home_cool</display_name>
+        </choice>
+        <choice>
+          <value>home_intermediate</value>
+          <display_name>home_intermediate</display_name>
+        </choice>
+        <choice>
+          <value>home_warm</value>
+          <display_name>home_warm</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>hvac</name>
+      <display_name>Heating and cooling</display_name>
+      <description>free_running has no heating or cooling. ideal_heating adds ideal-loads heating only. ideal_heating_cooling adds ideal-loads heating and cooling. The ideal modes need a crop.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>free_running</default_value>
+      <choices>
+        <choice>
+          <value>free_running</value>
+          <display_name>free_running</display_name>
+        </choice>
+        <choice>
+          <value>ideal_heating</value>
+          <display_name>ideal_heating</display_name>
+        </choice>
+        <choice>
+          <value>ideal_heating_cooling</value>
+          <display_name>ideal_heating_cooling</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>day_start_hour</name>
+      <display_name>Day starts at hour (0-23)</display_name>
+      <description>First hour of the day setpoint and of the open screen, 0 to 23.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>6</default_value>
+    </argument>
+    <argument>
+      <name>day_end_hour</name>
+      <display_name>Day ends at hour (1-24)</display_name>
+      <description>Hour at which the day ends, 1 to 24. It must be later than the start hour.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>18</default_value>
+    </argument>
+    <argument>
+      <name>infiltration</name>
+      <display_name>Infiltration class</display_name>
+      <description>Constant air-change rate for the building condition.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>new_double_film</default_value>
+      <choices>
+        <choice>
+          <value>new_double_film</value>
+          <display_name>new_double_film</display_name>
+        </choice>
+        <choice>
+          <value>new_glass</value>
+          <display_name>new_glass</display_name>
+        </choice>
+        <choice>
+          <value>old_glass_good</value>
+          <display_name>old_glass_good</display_name>
+        </choice>
+        <choice>
+          <value>old_glass_poor</value>
+          <display_name>old_glass_poor</display_name>
+        </choice>
+        <choice>
+          <value>sunspace_reference</value>
+          <display_name>sunspace_reference</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>screen</name>
+      <display_name>Night energy screen</display_name>
+      <description>Interior screen closed outside the day hours on the roof windows. none adds no screen.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>none</default_value>
+      <choices>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+        <choice>
+          <value>energy_screen</value>
+          <display_name>energy_screen</display_name>
+        </choice>
+        <choice>
+          <value>blackout_screen</value>
+          <display_name>blackout_screen</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>name_prefix</name>
+      <display_name>Name prefix</display_name>
+      <description>Text put in front of the space and zone names. Default names are Greenhouse for one span, Span 1 to Span n for several spans and Sunspace for lean_to.</description>
+      <type>String</type>
+      <required>false</required>
+      <model_dependent>false</model_dependent>
+      <default_value></default_value>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>Envelope.Form</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ModelMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>734DD551</checksum>
+    </file>
+    <file>
+      <filename>greenhouse_data.json</filename>
+      <filetype>json</filetype>
+      <usage_type>resource</usage_type>
+      <checksum>27ADA145</checksum>
+    </file>
+    <file>
+      <filename>greenhouse_presets.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>resource</usage_type>
+      <checksum>0D156BC1</checksum>
+    </file>
+  </files>
+</measure>

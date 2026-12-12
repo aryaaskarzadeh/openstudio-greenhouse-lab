@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "title": "Greenhouse form dimensions",
+  "basis": "Typical sizes from the cited pages, in metres (1 ft = 0.3048 m, rounded to 0.01 m). A template uses one end of a cited range or a cited example; where nothing was found, the template says so in its 'choices'.",
+  "accessed": "2026-12-12",
+  "sources": {
+    "cornell-ht": {"title": "Cornell High Tunnels: Structures", "url": "https://blogs.cornell.edu/hightunnels/structures"},
+    "uky-structures": {"title": "University of Kentucky CCD-SP-01: Greenhouse structures", "url": "https://ccd.uky.edu/sites/default/files/2025-09/updated_ccd-sp-01_greenhouse-structures.pdf"},
+    "von-elsner-2000": {"title": "von Elsner et al. (2000) Review of structural and functional characteristics of greenhouses in European Union countries, part II", "url": "https://www.ceac.arizona.edu/sites/default/files/REVIEW%20PART%202.pdf"},
+    "gothic-mfr": {"title": "Gothic Arch Greenhouses: Gothic high tunnel (manufacturer)", "url": "https://gothicarchgreenhouses.com/gothic-high-tunnel"},
+    "okstate-hla6705": {"title": "Oklahoma State HLA-6705: Hobby greenhouses", "url": "https://pods.okstate.edu/fact-sheets/HLA-6705pod2013.pdf"},
+    "purdue-ho346": {"title": "Purdue HO-346 (Nemali): Greenhouse structures", "url": "https://edustore.purdue.edu/media/wysiwyg/downloads/pubs/HO/HO-346-W.pdf"},
+    "umass-selecting": {"title": "UMass Extension: Selecting and building a commercial greenhouse", "url": "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/selecting-building-commercial-greenhouse"},
+    "vt-spes821": {"title": "Virginia Tech SPES-821: Greenhouse glazing and structures", "url": "https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf"},
+    "virtual-grower": {"title": "Frantz et al. (2010) Virtual Grower, HortTechnology 20(4)", "url": "https://ars.usda.gov/ARSUserFiles/50820500/GPRG/2010PublicationsandSummaries/VirtualGrowerSoftware%5BArticle%5D.pdf"},
+    "wur-2018": {"title": "Kempkes et al. (2018) light transmission of a Venlo greenhouse, WUR", "url": "https://edepot.wur.nl/468912"},
+    "prospiant-venlo": {"title": "Prospiant Venlo Pro (manufacturer, 2026)", "url": "https://www.prospiant.com/wp-content/uploads/2026/01/Venlo-Pro_2026.pdf"},
+    "msu-sunspace": {"title": "Michigan State University E-1791 (1984): Sunspaces", "url": "https://archive.lib.msu.edu/DMC/extension_publications/e1791/e1791-1984.pdf"},
+    "purdue-chinese": {"title": "Purdue PPDL: Chinese-style greenhouse", "url": "https://ag.purdue.edu/department/btny/ppdl/potw-dept-folder/2022/chinese-style-greenhouse.html"},
+    "plos-2020": {"title": "PLOS ONE (2020) Liao-Shen solar greenhouse model", "url": "https://journals.plos.org/plosone/doi?id=10.1371/journal.pone.0242002"},
+    "rezaei-2026": {"title": "Rezaei (2026) Greenhouse types in Iran", "url": "https://gppj.araku.ac.ir/article_738240_8e2f5e3f5beeb897935aece656ea0990.pdf"},
+    "mobtaker-2019": {"title": "Mobtaker et al. (2019) passive solar greenhouse, NW Iran", "url": "https://econpapers.repec.org/RePEc:eee:renene:v:135:y:2019:i:c:p:88-97"},
+    "asae-ep406": {"title": "ANSI/ASAE EP406.4 JAN03 Heating, Ventilating and Cooling Greenhouses", "url": "https://ceac.arizona.edu/sites/default/files/ASAE%20-.pdf"},
+    "extension-ht-vent": {"title": "Farm Energy (extension.org): Natural ventilation in high tunnels", "url": "https://farm-energy.extension.org/natural-ventilation-in-high-tunnels/"},
+    "studio-01": {"title": "Greenhouse Lab Studio 01 teaching model (this repository)", "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/Studio-01.osm"}
+  },
+  "forms": {
+    "quonset": [
+      {"what": "width", "min_m": 3.66, "max_m": 12.19, "typical_m": 9.14, "source": "cornell-ht", "original": "usually 12 to 40 feet wide; 30 feet wide is common"},
+      {"what": "sidewall", "min_m": 1.22, "max_m": 1.83, "source": "cornell-ht", "original": "straight, 4- to 6-foot-tall sidewalls"},
+      {"what": "plan", "min_m": [4.27, 9.14], "max_m": [9.14, 29.26], "source": "uky-structures", "original": "from 14' x 30' to 30' x 96'"},
+      {"what": "height", "min_m": 1.83, "max_m": 4.57, "source": "uky-structures", "original": "6-15 ft"},
+      {"what": "metric example", "width_m": 9.0, "height_m": 3.25, "source": "von-elsner-2000", "original": "width of the tunnels is 9 m, the height 3.25 m"}
+    ],
+    "gothic": [
+      {"what": "plan", "width_m": 9.14, "length_m": 29.26, "source": "cornell-ht", "original": "30 feet by 96 feet"},
+      {"what": "sidewall and apex", "width_m": 9.14, "sidewall_m": 1.22, "apex_m": 3.76, "source": "gothic-mfr", "original": "4 ft sidewall; apex 12' 4\" (30' models)"}
+    ],
+    "gable": [
+      {"what": "width", "max_m": 18.29, "source": "umass-selecting", "original": "span a width up to 60'"},
+      {"what": "eave, commercial", "min_m": 3.66, "max_m": 4.27, "source": "purdue-ho346", "original": "usually 12 to 14 feet in tall greenhouses"},
+      {"what": "roof pitch", "values_deg": [18.4, 22.6, 26.6], "source": "purdue-ho346", "original": "4:12, 5:12, 6:12"},
+      {"what": "ridge rule", "rule": "ridge = eave + width / 4", "source": "okstate-hla6705"},
+      {"what": "DIN 11536", "width_m": 12.0, "sidewall_m": [2.3, 2.8], "pitch": "1:2 (26.5°)", "source": "von-elsner-2000"},
+      {"what": "plan with sidewall", "width_m": 9.1, "length_m": 30.5, "sidewall_m": 1.8, "source": "vt-spes821"}
+    ],
+    "gutter_connected": [
+      {"what": "bay width and gutter", "bay_m": [3.66, 9.14], "gutter_m": [3.05, 4.88], "source": "umass-selecting", "original": "bays vary from 12' to 30' in width, clearance of 10' to 16'"},
+      {"what": "four bays", "bays": 4, "bay_m": 8.2, "length_m": 36.6, "source": "virtual-grower"},
+      {"what": "arch PE multispan", "span_m": [8.0, 9.6], "gutter_m": [3.0, 4.0], "source": "von-elsner-2000"},
+      {"what": "Iranian gothic multispan ridge", "ridge_m": 6.0, "source": "rezaei-2026", "original": "gothic multispan (height: 600 cm, fan-and-pad ventilation)"},
+      {"what": "Iranian multispan total areas", "areas_m2": [7680, 6400, 4500, 3000], "source": "rezaei-2026"}
+    ],
+    "venlo": [
+      {"what": "WUR reference", "trellis_m": 8.0, "roof_m": 4.0, "pitch_deg": 23, "source": "wur-2018", "original": "two 4 m roofs on an 8 m trellis bar"},
+      {"what": "post spacing", "values_m": [4.0, 4.5], "source": "von-elsner-2000"},
+      {"what": "modern gutter", "gutter_m": 7.3, "source": "prospiant-venlo", "original": "Gutter height: 7.3 m (24')"},
+      {"what": "structure light interception", "percentage_points": 10, "source": "wur-2018", "original": "about 10 % points additional light interception (clear glass)"}
+    ],
+    "lean_to": [
+      {"what": "lean-to width", "min_m": 2.13, "max_m": 3.66, "source": "okstate-hla6705", "original": "a total width of 7 to 12 feet"},
+      {"what": "sunspace depth", "min_m": 2.44, "max_m": 3.66, "source": "msu-sunspace", "original": "no less than about 8 feet; no more than 12 feet deep"},
+      {"what": "Studio 01 sunspace", "depth_m": 2.5, "length_m": 8.0, "front_m": 2.4, "back_m": 3.0, "source": "studio-01"}
+    ],
+    "chinese_solar": [
+      {"what": "span and peak", "span_m": [7.92, 14.02], "peak_m": [3.66, 5.49], "source": "purdue-chinese"},
+      {"what": "Liao-Shen model", "span_m": 9.0, "length_m": 60.0, "ridge_m": 4.5, "north_wall_m": 2.7, "rear_roof_m": 1.6, "source": "plos-2020"},
+      {"what": "insulated north wall saves heating", "up_to_percent": 31.7, "source": "mobtaker-2019"}
+    ],
+    "traditional_iran": [
+      {"what": "wood-framed PE height", "min_m": 2.23, "max_m": 2.45, "source": "rezaei-2026", "original": "wood-framed (height: 223-245 cm, hand-operated ventilation)"},
+      {"what": "traditional height", "min_m": 2.0, "max_m": 3.0, "source": "rezaei-2026", "original": "typically 2 to 3 meters in height"}
+    ]
+  },
+  "ventilation": [
+    {"what": "vent area", "rule": "side and ridge vents each at least 15-20 % of floor area", "source": "asae-ep406"},
+    {"what": "first ventilation stage", "rule": "4-6 °C above the heating setpoint", "source": "asae-ep406"},
+    {"what": "high-tunnel roll-up rail", "min_m": 0.91, "max_m": 1.52, "source": "extension-ht-vent", "original": "3' to 5' above the base board"}
+  ]
+}
