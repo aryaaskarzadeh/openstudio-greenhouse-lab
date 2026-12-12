@@ -19,6 +19,7 @@ class VersionTest(unittest.TestCase):
         found = {
             "pyproject.toml": pyproject,
             "installer.VERSION": installer.VERSION,
+            "persian_sunspace.__version__": __import__("persian_sunspace").__version__,
             "openstudio_setup.VERSION": openstudio_setup.VERSION,
         }
         if (ROOT / "web/package.json").is_file():  # the Windows bundle ships without web/

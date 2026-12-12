@@ -1,0 +1,109 @@
+{
+ "model": "studio-01",
+ "weather": "TMYx 2011-2025 Rasht.Intl.AP 407190",
+ "engine": "OpenStudio 3.11 / EnergyPlus 25.2",
+ "settings": {
+  "barrels": {
+   "mass_type": "water",
+   "water_mixing": "solid",
+   "count": 8,
+   "liters_each": 200.0,
+   "diameter_m": 0.58
+  },
+  "shade": {
+   "solar_transmittance": 0.1,
+   "solar_reflectance": 0.5,
+   "summer_start": "01-01",
+   "summer_end": "12-31",
+   "shade_start_hour": 0,
+   "shade_end_hour": 24,
+   "shade_control": "automatic",
+   "shade_setpoint_c": 28.0,
+   "room_heat_need_c": 26.0,
+   "shade_hard_limit_c": 32.0,
+   "shade_deadband_c": 2.0,
+   "shade_min_minutes": 60.0
+  },
+  "vent": {
+   "window": "East Vent",
+   "fraction": 0.75,
+   "clear_area_m2": 3.375,
+   "threshold": 28.0,
+   "delta": 1.0,
+   "height": 1.0,
+   "wind_limit": 12.0,
+   "min_outdoor_c": -100.0,
+   "max_outdoor_c": 100.0,
+   "start_date": "01-01",
+   "end_date": "12-31",
+   "vent_start_hour": 8,
+   "vent_end_hour": 20,
+   "season_mode": "all_year"
+  },
+  "exchange": {
+   "exchange_flow_m3s": 0.5,
+   "exchange_delta_c": 1.0,
+   "exchange_max_c": 26.0,
+   "winter_start": "01-01",
+   "winter_end": "12-31",
+   "exchange_season": "all_year"
+  }
+ },
+ "parts": {
+  "barrels": {
+   "count": 8,
+   "liters_each": 200.0,
+   "diameter_m": 0.58,
+   "material": "water",
+   "water_mixing": "solid"
+  },
+  "shade": {
+   "glass_m2": 36.2,
+   "transmittance": 0.1,
+   "reflectance": 0.5,
+   "start": "01-01",
+   "end": "12-31",
+   "hours": [
+    0,
+    24
+   ],
+   "control": "automatic",
+   "setpoint_c": 28.0,
+   "room_heat_need_c": 26.0,
+   "hard_limit_c": 32.0,
+   "deadband_c": 2.0,
+   "min_minutes": 60.0,
+   "year_round": true
+  },
+  "vent": {
+   "window": "East Vent",
+   "area_m2": 3.375,
+   "open_fraction": 0.75,
+   "threshold_c": 28.0,
+   "delta_c": 1.0,
+   "height_m": 1.0,
+   "wind_limit_ms": 12.0,
+   "start": "01-01",
+   "end": "12-31",
+   "hours": [
+    8,
+    20
+   ],
+   "min_outdoor_c": -100.0,
+   "season_mode": "all_year",
+   "keep_heat_for_room": false
+  },
+  "exchange": {
+   "flow_m3s": 0.5,
+   "delta_c": 1.0,
+   "max_c": 26.0,
+   "start": "01-01",
+   "end": "12-31",
+   "season": "all_year"
+  }
+ },
+ "objective": {
+  "en": "Fewest hours in the year when the Sunspace is outside the 5 to 35 C plant-safe range (hot hours plus cold hours), as long as the Studio's whole-year heating plus cooling does not exceed the As drawn model's. Ties go to more hours in the 10 to 30 C band (differences under 10 hours count as equal), then to lower Studio heating plus cooling.",
+  "fa": "کمترین تعداد ساعت‌های سال که دمای گلخانه بیرون از بازهٔ ایمن گیاه، یعنی ۵ تا ۳۵ درجه، است (ساعت‌های گرم و سرد با هم)، به شرط آنکه گرمایش و سرمایش استودیو در کل سال از مدل «همان‌طور که کشیده شده» بیشتر نشود. اگر برابر بودند، ساعت‌های بیشتر در بازهٔ ۱۰ تا ۳۰ درجه (اختلاف کمتر از ۱۰ ساعت برابر حساب می‌شود) و بعد انرژی کمتر برنده است."
+ }
+}

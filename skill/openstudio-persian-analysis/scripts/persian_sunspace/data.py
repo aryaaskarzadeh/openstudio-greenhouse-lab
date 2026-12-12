@@ -12,6 +12,13 @@ from pathlib import Path
 class InputError(ValueError):
     pass
 
+
+class UserError(InputError):
+    """An error whose text is shown to the user in English and Persian."""
+    def __init__(self, en, fa=None):
+        super().__init__(en)
+        self.fa = fa or en
+
 MAX_CSV_BYTES=25*1024*1024
 MAX_CSV_ROWS=200000
 MAX_SQL_ROWS=600000

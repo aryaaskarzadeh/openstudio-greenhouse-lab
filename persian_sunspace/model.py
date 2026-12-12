@@ -8,19 +8,67 @@ import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
-from .data import InputError, load
+from .data import InputError, UserError, load
 
 HERE = Path(__file__).parent
 
 
-def find_cli():
-    configured = os.environ.get('OPENSTUDIO_CLI')
-    candidates = ([Path(configured)] if configured else [])
+def usable_cli(path):
+    """A path the user or an install gave us, if it is an existing openstudio executable."""
+    try:
+        p = Path(path).expanduser()
+        return str(p.resolve()) if p.is_file() and p.stem.lower() == 'openstudio' else None
+    except (OSError, ValueError):
+        return None
+
+
+def detected_installs():
+    """OpenStudio installs found by the setup doctor, each with the CLI inside it (newest first)."""
+    from . import openstudio_setup as setup
+    found = []
+    try:
+        installs = setup.find_installs(setup.install_roots())
+    except OSError:
+        installs = []
+    for i in installs:
+        cli = i['folder'] / ('bin/openstudio.exe' if os.name == 'nt' else 'bin/openstudio')
+        if usable_cli(cli):
+            found.append({'kind': i['kind'], 'folder': str(i['folder']), 'version': i['version'], 'energyplus': i['energyplus'], 'cli': str(cli)})
+    return found
+
+
+def find_cli(configured=None):
+    """The CLI to use: the setting, OPENSTUDIO_CLI, an install the doctor finds, then the older places and PATH."""
+    for choice in (configured, os.environ.get('OPENSTUDIO_CLI')):
+        if choice and usable_cli(choice):
+            return usable_cli(choice)
+    try:
+        installs = detected_installs()
+    except Exception:  # detection must never stop the app from starting
+        installs = []
+    if installs:
+        return installs[0]['cli']
+    candidates = []
     for root in [Path('C:/'), Path('C:/Program Files')]:
         if root.exists():
             candidates += list(root.glob('[Oo]pen[Ss]tudio*/bin/openstudio.exe'))
     candidates += [Path('/usr/local/openstudio/bin/openstudio')]
     return next((str(p.resolve()) for p in candidates if p.is_file()), shutil.which('openstudio'))
+
+
+_versions = {}
+
+
+def cli_version(cli):
+    """Text of `openstudio --version`, e.g. 3.11.0 (cached per path)."""
+    if cli not in _versions:
+        flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+        try:
+            done = subprocess.run([cli, '--version'], capture_output=True, text=True, timeout=30, creationflags=flags, check=False)
+            _versions[cli] = (done.stdout or '').strip().splitlines()[0][:60] if done.returncode == 0 and done.stdout.strip() else ''
+        except (OSError, subprocess.SubprocessError):
+            _versions[cli] = ''
+    return _versions[cli]
 
 
 def execute(args, cwd, log, timeout=600):
@@ -44,7 +92,7 @@ def bridge(cli, config, folder):
 def inspect_model(model, folder, cli=None):
     cli = cli or find_cli()
     if not cli:
-        raise InputError('OpenStudio نصب نیست یا پیدا نشد. متغیر OPENSTUDIO_CLI را به فایل اجرایی آن تنظیم کن.')
+        raise UserError('OpenStudio was not found. Set its path in Settings, or set OPENSTUDIO_CLI.', 'OpenStudio پیدا نشد. مسیر آن را در تنظیمات بگذارید یا OPENSTUDIO_CLI را تنظیم کنید.')
     folder = Path(folder).resolve(); folder.mkdir(parents=True, exist_ok=True)
     result = folder/'inspection.json'
     bridge(cli, {'action':'inspect','model':str(Path(model).resolve()),'result':str(result)}, folder)
