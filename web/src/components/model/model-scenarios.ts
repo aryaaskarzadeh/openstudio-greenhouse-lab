@@ -36,7 +36,7 @@ export const METRICS: Def[] = [
   { id: "cool", field: "cool_kwh", better: "lower", decimals: 0, unit: "kwh" },
 ];
 /** The three rows of the compact (home page) panel. */
-export const COMPACT: MetricId[] = ["hot", "cold", "heat"];
+export const COMPACT: MetricId[] = ["hot", "cold", "band", "peak", "min", "heat", "cool"];
 
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const MINUS = "−";
