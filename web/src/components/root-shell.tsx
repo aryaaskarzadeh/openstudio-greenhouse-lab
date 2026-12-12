@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { MotionProvider } from "@/components/motion-provider";
 import { fumadocsI18n, type Locale, localeConfig } from "@/lib/i18n";
@@ -10,6 +11,9 @@ import { fumadocsI18n, type Locale, localeConfig } from "@/lib/i18n";
  */
 export function RootShell({ lang, children }: { lang: Locale; children: ReactNode }) {
   const dir = localeConfig[lang].dir;
+  // One preload per font. React adds the `<link>` to the head and drops a repeat.
+  preload("/geist-latin.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
+  if (lang === "fa") preload("/vazirmatn.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
 
   return (
     <html
@@ -20,10 +24,9 @@ export function RootShell({ lang, children }: { lang: Locale; children: ReactNod
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" href="/geist-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {lang === "fa" ? (
-          <link rel="preload" href="/vazirmatn.woff2" as="font" type="font/woff2" crossOrigin="" />
-        ) : null}
+        <noscript>
+          <style>{"[data-reveal-state]{opacity:1 !important;transform:none !important;filter:none !important}"}</style>
+        </noscript>
       </head>
       <body className="greenhouse relative flex min-h-screen flex-col">
         <RootProvider

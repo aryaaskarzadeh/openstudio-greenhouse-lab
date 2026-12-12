@@ -1,42 +1,60 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { stagger, type Transition, type Variants } from "motion/react";
-import * as m from "motion/react-m";
-import { easeSmooth } from "@/lib/motion";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 /*
- * Scroll reveals from dimah-s3's `src/components/reveal.tsx`. A part reveals
+ * Scroll reveals, after dimah-s3's `src/components/reveal.tsx`. A part reveals
  * once its top is 80px into the viewport, and only once.
+ *
+ * Parts are rendered visible. Nothing is hidden in the static HTML, so the page
+ * reads with JavaScript off, before hydration, and if a script fails. Once
+ * JavaScript runs, a part that is still below the fold gets
+ * `data-reveal-state="hidden"` (styled in `global.css`) and is set to `shown`
+ * as it scrolls in. A part already on screen is never hidden. Reduced motion
+ * keeps a plain fade (see `global.css`).
  */
-const revealViewport = { once: true, margin: "0px 0px -80px 0px" };
+const MARGIN = 80;
 
-const settle: Transition = { duration: 0.8, ease: easeSmooth };
+let observer: IntersectionObserver | null = null;
 
-function hidden(distance: number) {
-  return { opacity: 0, y: distance, filter: "blur(6px)" };
+function watch(): IntersectionObserver {
+  observer ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer?.unobserve(entry.target);
+        (entry.target as HTMLElement).dataset.revealState = "shown";
+      }
+    },
+    { rootMargin: `0px 0px -${MARGIN}px 0px` },
+  );
+  return observer;
 }
 
-const shown = {
-  opacity: 1,
-  y: 0,
-  filter: "blur(0px)",
-  transitionEnd: { filter: "none" },
-};
+function useReveal(stagger?: { delay: number; gap: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const delay = stagger?.delay;
+  const gap = stagger?.gap;
 
-const revealItem: Variants = {
-  hidden: hidden(12),
-  shown: { ...shown, transition: settle },
-};
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || el.dataset.revealState) return;
+    // Already on screen when the page hydrates: leave it as it is.
+    if (el.getBoundingClientRect().top < window.innerHeight - MARGIN) return;
 
-const popItem: Variants = {
-  hidden: { opacity: 0, scale: 0.5 },
-  shown: {
-    opacity: 1,
-    scale: 1,
-    transition: { type: "spring", bounce: 0.4, visualDuration: 0.5 },
-  },
-};
+    if (gap !== undefined) {
+      el.querySelectorAll<HTMLElement>("[data-reveal-item]").forEach((item, index) => {
+        item.style.setProperty("--reveal-delay", `${(delay ?? 0) + index * gap}s`);
+      });
+    }
+    el.dataset.revealState = "hidden";
+    const io = watch();
+    io.observe(el);
+    return () => io.unobserve(el);
+  }, [delay, gap]);
+
+  return ref;
+}
 
 /** A part that fades in and rises into place as it scrolls into view. */
 export function Reveal({
@@ -50,16 +68,13 @@ export function Reveal({
   delay?: number;
   distance?: number;
 }) {
+  const ref = useReveal();
+  const style = { "--reveal-y": `${distance}px`, "--reveal-delay": `${delay}s` } as CSSProperties;
+
   return (
-    <m.div
-      className={className}
-      initial={hidden(distance)}
-      whileInView={shown}
-      viewport={revealViewport}
-      transition={{ ...settle, delay }}
-    >
+    <div ref={ref} data-reveal className={className} style={style}>
       {children}
-    </m.div>
+    </div>
   );
 }
 
@@ -75,21 +90,12 @@ export function RevealGroup({
   delay?: number;
   gap?: number;
 }) {
+  const ref = useReveal({ delay, gap });
+
   return (
-    <m.div
-      className={className}
-      initial="hidden"
-      whileInView="shown"
-      viewport={revealViewport}
-      variants={{
-        hidden: {},
-        shown: {
-          transition: { delayChildren: stagger(gap, { startDelay: delay }) },
-        },
-      }}
-    >
+    <div ref={ref} data-reveal-group className={className}>
       {children}
-    </m.div>
+    </div>
   );
 }
 
@@ -104,8 +110,8 @@ export function RevealItem({
   pop?: boolean;
 }) {
   return (
-    <m.div className={className} variants={pop ? popItem : revealItem}>
+    <div data-reveal-item={pop ? "pop" : ""} className={className}>
       {children}
-    </m.div>
+    </div>
   );
 }

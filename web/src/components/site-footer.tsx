@@ -36,6 +36,8 @@ export function SiteFooter({ lang }: { lang: Locale }) {
   const dict = getDictionary(lang);
   const t = dict.footer;
   const path = (p: string) => localePath(lang, p);
+  const thisYear = String(new Date().getFullYear());
+  const year = lang === "fa" ? thisYear.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d] as string) : thisYear;
 
   return (
     <footer className="border-t border-fd-border bg-fd-card/40">
@@ -49,7 +51,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
               </span>
             </div>
             <p className="mt-4 text-sm leading-6 text-pretty text-fd-muted-foreground">
-              {dict.hero.tagline}. {t.rights}
+              <bdi>{dict.hero.tagline}</bdi>. <bdi>{t.rights}</bdi>
             </p>
           </div>
 
@@ -83,6 +85,26 @@ export function SiteFooter({ lang }: { lang: Locale }) {
 
           <Column title={t.project}>
             <li>
+              <Link href={path("/docs/faq")} className={linkClass}>
+                {t.links.faq}
+              </Link>
+            </li>
+            <li>
+              <Link href={path("/docs/changelog")} className={linkClass}>
+                {t.links.changelog}
+              </Link>
+            </li>
+            <li>
+              <Link href={path("/docs/support")} className={linkClass}>
+                {t.links.support}
+              </Link>
+            </li>
+            <li>
+              <Link href={path("/docs/privacy")} className={linkClass}>
+                {t.links.privacy}
+              </Link>
+            </li>
+            <li>
               <External href={repoUrl}>{t.links.github}</External>
             </li>
             <li>
@@ -113,8 +135,10 @@ export function SiteFooter({ lang }: { lang: Locale }) {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-fd-border pt-6 text-xs text-fd-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <span dir="ltr">© {new Date().getFullYear()} </span>
-            {appName} · {t.license}
+            <bdi dir="ltr">
+              © {year} {appName}
+            </bdi>{" "}
+            · {t.license}
           </p>
           <p>
             {t.by}{" "}

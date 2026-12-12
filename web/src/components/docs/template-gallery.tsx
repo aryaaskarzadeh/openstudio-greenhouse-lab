@@ -127,7 +127,7 @@ function Card({ tpl, lang }: { tpl: Template; lang: Locale }) {
     : [];
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-fd-border bg-fd-card">
+    <li id={tpl.id} className="scroll-mt-20 flex flex-col overflow-hidden rounded-xl border border-fd-border bg-fd-card">
       <div className="border-b border-fd-border bg-white p-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/templates/${tpl.slug}.svg`} alt={tpl.name[lang]} width={480} height={300} loading="lazy" className="mx-auto h-auto w-full max-w-120" />
