@@ -28,7 +28,14 @@ export type Case = { annual: Annual; monthly: Monthly; daily_max: number[]; dail
 
 export type Week = { start: number; out: number[]; without: number[]; with: number[] };
 
-export type Season = { start: string; end: string; months: number } | null;
+/** Measure arguments of the recommended automatic profile, the same for every city. */
+export type WorldSettings = {
+  profile: string;
+  barrels: Record<string, unknown>;
+  shade: Record<string, unknown>;
+  vent: Record<string, unknown>;
+  exchange: Record<string, unknown>;
+};
 
 export type CityDetail = {
   key: string;
@@ -42,11 +49,7 @@ export type CityDetail = {
     daily_max: number[];
     daily_min: number[];
   };
-  settings: {
-    vent: Season;
-    shade: Season;
-    mass: { mass_type: string; count: number; liters_each: number; diameter_m: number };
-  };
+  settings: WorldSettings;
   without: Case;
   with: Case;
   weeks: { hot: Week; cold: Week };
@@ -70,8 +73,8 @@ export type WorldIndex = {
     room_ach: number;
     sunspace_ach: number;
     floor: string;
-    vent_month_mean_c: number;
-    shade_month_mean_c: number;
+    profile: string;
+    settings: Omit<WorldSettings, "profile">;
   };
   weather: string;
   cities: CitySummary[];

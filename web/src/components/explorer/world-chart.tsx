@@ -41,7 +41,7 @@ export function WorldChart({
   const wrap = useRef<HTMLDivElement>(null);
   // Draw at the real pixel width so text stays readable on a phone.
   const [W, setW] = useState(720);
-  const H = W < 480 ? 220 : 260;
+  const H = W < 480 ? 200 : 228;
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
