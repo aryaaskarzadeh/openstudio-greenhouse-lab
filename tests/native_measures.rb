@@ -238,8 +238,9 @@ raise 'setLastOpenStudioModel missing' unless OpenStudio::Measure::OSRunner.inst
 shade_requests=lambda do |mm|
   rr=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
   rr.setLastOpenStudioModel(mm)
-  v=shade_report.energyPlusOutputRequests(rr,OpenStudio::Measure.convertOSArgumentVectorToMap(shade_report.arguments))
-  v.to_a.select{|o|o.to_s.include?('Surface Shading Device Is On Time Fraction')}
+  v=shade_report.energyPlusOutputRequests(rr,OpenStudio::Measure.convertOSArgumentVectorToMap(shade_report.arguments)).to_a
+  rr.reset # restore the captured streams in order, as apply_measure does
+  v.select{|o|o.to_s.include?('Surface Shading Device Is On Time Fraction')}
 end
 sm,_,s_sun,_=pair_model
 raise 'Shade output requested without the automatic shade' unless shade_requests.call(sm).empty?
@@ -257,7 +258,9 @@ def report_messages(values)
   args=OpenStudio::Measure.convertOSArgumentVectorToMap(report.arguments)
   values.each{|id,v| x=args[id].clone; raise "Cannot set #{id}" unless x.setValue(v); args[id]=x}
   report.run(runner,args)
-  [runner.result.errors.map(&:logMessage),runner.result.warnings.map(&:logMessage)]
+  out=[runner.result.errors.map(&:logMessage),runner.result.warnings.map(&:logMessage)]
+  runner.reset # restore the captured streams in order, as apply_measure does
+  out
 end
 errors,warnings=report_messages('maximum_c'=>100.0)
 raise "High upper limit rejected: #{errors}" if errors.any?{|e|e.include?('Greenhouse limits')}

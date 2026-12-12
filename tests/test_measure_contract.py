@@ -1,4 +1,4 @@
-"""Argument contract of the four measures.
+"""Argument contract of every measure in measures/.
 
 Compares measures/*/measure.xml with tests/measure_contract.json. Names, types,
 defaults, required flags, model dependence and fixed choices are the contract;
@@ -65,8 +65,9 @@ def diff(old, new):
 class MeasureContractTest(unittest.TestCase):
     def test_arguments_match_snapshot(self):
         live = live_contract()
-        self.assertEqual(len(live), 4, f"expected four measures, found {sorted(live)}")
         snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        # A measure added or removed must be in the snapshot too (run --update).
+        self.assertEqual(sorted(live), sorted(snapshot), "measures differ from the snapshot")
         changes = diff(snapshot, live)
         if changes:
             self.fail("Measure argument contract changed:\n  " + "\n  ".join(changes)

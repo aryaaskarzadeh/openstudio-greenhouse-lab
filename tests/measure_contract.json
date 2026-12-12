@@ -38,6 +38,201 @@
       "type": "Boolean"
     }
   },
+  "greenhouse_geometry": {
+    "arch_facets": {
+      "choices": [],
+      "default_value": "8",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "azimuth_deg": {
+      "choices": [],
+      "default_value": "180",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "back_wall": {
+      "choices": [
+        "insulated",
+        "adiabatic"
+      ],
+      "default_value": "insulated",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "cover": {
+      "choices": [
+        "single_glass",
+        "low_iron_glass",
+        "double_glass",
+        "single_pe",
+        "double_pe",
+        "pc_twinwall_8mm",
+        "pc_triplewall_16mm"
+      ],
+      "default_value": "double_pe",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "crop": {
+      "choices": [
+        "none",
+        "tomato",
+        "cucumber",
+        "cucumber_high_tunnel",
+        "lettuce",
+        "lettuce_cornell",
+        "leafy_greens_cool",
+        "strawberry",
+        "bedding_flowers",
+        "poinsettia",
+        "home_cool",
+        "home_intermediate",
+        "home_warm"
+      ],
+      "default_value": "none",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "day_end_hour": {
+      "choices": [],
+      "default_value": "18",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "day_start_hour": {
+      "choices": [],
+      "default_value": "6",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "floor": {
+      "choices": [
+        "kiva_soil",
+        "kiva_concrete",
+        "ground"
+      ],
+      "default_value": "kiva_soil",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "form": {
+      "choices": [
+        "lean_to",
+        "gable",
+        "quonset",
+        "gothic",
+        "venlo"
+      ],
+      "default_value": "gable",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "glazed_fraction": {
+      "choices": [],
+      "default_value": "0.9",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "gutter_height_m": {
+      "choices": [],
+      "default_value": "2.4",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "hvac": {
+      "choices": [
+        "free_running",
+        "ideal_heating",
+        "ideal_heating_cooling"
+      ],
+      "default_value": "free_running",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "infiltration": {
+      "choices": [
+        "new_double_film",
+        "new_glass",
+        "old_glass_good",
+        "old_glass_poor",
+        "sunspace_reference"
+      ],
+      "default_value": "new_double_film",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "length_m": {
+      "choices": [],
+      "default_value": "30.5",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "name_prefix": {
+      "choices": [],
+      "default_value": "",
+      "model_dependent": false,
+      "required": false,
+      "type": "String"
+    },
+    "ridge_height_m": {
+      "choices": [],
+      "default_value": "4",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "screen": {
+      "choices": [
+        "none",
+        "energy_screen",
+        "blackout_screen"
+      ],
+      "default_value": "none",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "span_m": {
+      "choices": [],
+      "default_value": "9.1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Double"
+    },
+    "spans": {
+      "choices": [],
+      "default_value": "1",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "vent": {
+      "choices": [
+        "roof",
+        "side",
+        "none"
+      ],
+      "default_value": "roof",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    }
+  },
   "greenhouse_performance_report": {
     "focus_zone": {
       "choices": [],
@@ -104,6 +299,125 @@
       "model_dependent": false,
       "required": true,
       "type": "String"
+    }
+  },
+  "greenhouse_preset": {
+    "cover": {
+      "choices": [
+        "keep",
+        "single_glass",
+        "low_iron_glass",
+        "double_glass",
+        "single_pe",
+        "double_pe",
+        "pc_twinwall_8mm",
+        "pc_triplewall_16mm"
+      ],
+      "default_value": "keep",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "cover_scope": {
+      "choices": [
+        "all_glazing",
+        "roof_only"
+      ],
+      "default_value": "all_glazing",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "crop": {
+      "choices": [
+        "keep",
+        "none",
+        "tomato",
+        "cucumber",
+        "cucumber_high_tunnel",
+        "lettuce",
+        "lettuce_cornell",
+        "leafy_greens_cool",
+        "strawberry",
+        "bedding_flowers",
+        "poinsettia",
+        "home_cool",
+        "home_intermediate",
+        "home_warm"
+      ],
+      "default_value": "keep",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "day_end_hour": {
+      "choices": [],
+      "default_value": "18",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "day_start_hour": {
+      "choices": [],
+      "default_value": "6",
+      "model_dependent": false,
+      "required": true,
+      "type": "Integer"
+    },
+    "hvac": {
+      "choices": [
+        "keep",
+        "free_running",
+        "ideal_heating",
+        "ideal_heating_cooling"
+      ],
+      "default_value": "keep",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "infiltration": {
+      "choices": [
+        "keep",
+        "new_double_film",
+        "new_glass",
+        "old_glass_good",
+        "old_glass_poor",
+        "sunspace_reference"
+      ],
+      "default_value": "keep",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "screen": {
+      "choices": [
+        "keep",
+        "none",
+        "energy_screen",
+        "blackout_screen"
+      ],
+      "default_value": "keep",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "solar_distribution": {
+      "choices": [
+        "keep",
+        "auto"
+      ],
+      "default_value": "auto",
+      "model_dependent": false,
+      "required": true,
+      "type": "Choice"
+    },
+    "zone": {
+      "choices": [],
+      "default_value": "*All zones*",
+      "model_dependent": true,
+      "required": true,
+      "type": "Choice"
     }
   },
   "greenhouse_window_control": {
