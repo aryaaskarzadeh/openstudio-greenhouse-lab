@@ -17,6 +17,14 @@ A model measure for the zone behind the glass, a sunspace or a greenhouse. Run i
 
 Existing shading controls on fixed windows are left alone unless you set `replace_existing` to true.
 
+## Shade control
+
+By default (`shade_control` = `schedule`) the shade is down on every hour of its season and hours, whatever the temperature. That is the behaviour used in the tutorial. It also blocks useful sun on cool days in spring and autumn.
+
+Set `shade_control` to `temperature` and the shade comes down only while the sunspace zone air is above `shade_setpoint_c` (default 27 C, range 15 to 45 C). The season and hours still apply: outside them the shade stays up whatever the temperature. In EnergyPlus terms the control type is `OnIfHighZoneAirTemperature`, the setpoint is in degrees C, and the season and hours schedule is the control's availability schedule (`Shading Control Is Scheduled` = `Yes`).
+
+A temperature-controlled shade can use a long season, even the whole year, without costing winter heat: on a cool sunny day the zone is below the setpoint and the shade stays up. See [Recommended settings](/docs/recommended-settings) for a tuned example.
+
 ## Winter air exchange
 
 Off by default (`winter_exchange` = false). When on, the measure models the classic sunspace thermosiphon loop: on sunny winter days warm sunspace air enters the adjoining room through high openings, and cooler room air returns to the sunspace through low openings.

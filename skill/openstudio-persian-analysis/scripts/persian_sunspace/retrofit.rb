@@ -14,6 +14,7 @@ module PersianRetrofit
   # 5 W/m2K room film from about 1 (solid, k=0.6) to about 0.1, i.e. nearly uniform temperature.
   WATER_MIXED_K=6.0
   WATER_MIXING=%w[solid mixed]
+  SHADE_CONTROLS=%w[schedule temperature]
   def self.zone(model,name)
     opt=model.getThermalZoneByName(name.to_s)
     raise "Thermal zone not found: #{name}" unless opt.is_initialized
@@ -160,8 +161,18 @@ module PersianRetrofit
         material=OpenStudio::Model::Shade.new(model);material.setName(PREFIX+'Retractable Summer Screen');material.setSolarTransmittance(trans);material.setSolarReflectance(reflect);material.setVisibleTransmittance(trans);material.setVisibleReflectance(reflect);material.setThermalHemisphericalEmissivity(0.9);material.setThermalTransmittance(0);material.setThickness(0.003);material.setConductivity(0.1);material.setShadetoGlassDistance(0.05)
         control=OpenStudio::Model::ShadingControl.new(material);control.setName(PREFIX+'Seasonal Exterior Shade');control.setShadingType('ExteriorShade');control.setShadingControlType('OnIfScheduleAllows')
         control.setSchedule(season(model,shade.fetch('start','03-23'),shade.fetch('end','10-31'),PREFIX+'Summer Shade Fractional'))
+        mode=shade.fetch('control','schedule').to_s
+        raise 'Shade control must be schedule or temperature.' unless SHADE_CONTROLS.include?(mode)
+        if mode=='temperature'
+          setpoint=Float(shade.fetch('setpoint_c',27.0))
+          raise 'Shade setpoint must be 15..45 C.' unless setpoint.between?(15,45)
+          # Deploys only while the sunspace zone air is above the setpoint, and only when the season/hours schedule allows.
+          raise 'Shade control type failed.' unless control.setShadingControlType('OnIfHighZoneAirTemperature')
+          raise 'Shade setpoint failed.' unless control.setSetpoint(setpoint)
+        end
         windows.each{|s|raise 'Shade assignment failed.' unless control.addSubSurface(s)}
         summary[:shade]={fixed_glazing_count:windows.size,start:shade.fetch('start','03-23'),end:shade.fetch('end','10-31'),solar_transmittance:trans,solar_reflectance:reflect}
+        summary[:shade].merge!(control:mode,setpoint_c:setpoint) if mode=='temperature'
         summary[:assumptions]<<'Seasonal retractable exterior screen. Operable windows are deliberately not covered. No frame or structural design.'
       end
     end
