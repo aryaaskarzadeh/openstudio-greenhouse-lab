@@ -77,6 +77,7 @@ const en = {
     python: "Save install.py, then run in that folder (Python 3.10+)",
     zip: "Extract the ZIP and copy only the three measure folders into My Measures.",
     guide: "Setup guide",
+    whatIsOs: "What is OpenStudio?",
     downloadInstaller: "install.py",
     checksum: "SHA-256",
     downloadZip: "Download ZIP",
@@ -232,6 +233,7 @@ const en = {
     by: "By",
     links: {
       docs: "Docs",
+      openstudio: "What is OpenStudio?",
       report: "Sample report",
       github: "GitHub",
       issues: "Report an issue",
@@ -327,6 +329,7 @@ const fa: Dictionary = {
     python: "فایل install.py را ذخیره کنید و در همان پوشه اجرا کنید (Python نسخهٔ ۳٫۱۰ یا جدیدتر)",
     zip: "بستهٔ ZIP را باز کنید و فقط سه پوشهٔ مژر را در My Measures بگذارید.",
     guide: "راهنمای نصب",
+    whatIsOs: "OpenStudio چیست؟",
     downloadInstaller: "install.py",
     checksum: "SHA-256",
     downloadZip: "دانلود بستهٔ ZIP",
@@ -482,6 +485,7 @@ const fa: Dictionary = {
     by: "ساختهٔ",
     links: {
       docs: "مستندات",
+      openstudio: "OpenStudio چیست؟",
       report: "گزارش نمونه",
       github: "گیت‌هاب",
       issues: "گزارش اشکال",

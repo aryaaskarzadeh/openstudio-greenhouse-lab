@@ -60,6 +60,11 @@ export function SiteFooter({ lang }: { lang: Locale }) {
               </Link>
             </li>
             <li>
+              <Link href={path("/docs/openstudio")} className={linkClass}>
+                {t.links.openstudio}
+              </Link>
+            </li>
+            <li>
               <Link href={path("/docs/downloads#greenhouse-lab")} className={linkClass}>
                 {dict.nav.downloads}
               </Link>
