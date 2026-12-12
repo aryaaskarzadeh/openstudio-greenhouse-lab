@@ -70,6 +70,8 @@ merge history.
   Persian («پیشنهادی (خودکار)», «آموزشی», «سفارشی») instead of the raw profile key.
 
 ### Fixed
+
+- Companion app: a refused POST (no session) now reads a small body before answering, so on Windows the client gets the 403 instead of a connection reset. The connection-cap test no longer depends on machine speed.
 - Ruby tests aborting on Linux: the OSRunner streams are restored after every run (#25).
 - The doctor test loads Studio 01 saved at 3.10 on older SDKs, and CI runs every Ruby
   test file (#23).

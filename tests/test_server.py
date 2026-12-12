@@ -171,6 +171,16 @@ class TokenTests(Base):
         for path in ('/api/shutdown', '/api/run', '/api/outputs', '/api/open-path', '/api/settings', '/api/shortcuts', '/api/study/run'):
             self.assertEqual(self.code(path, data=b'{}', token=False), 403, path)
 
+    def test_refused_post_body_is_drained_so_the_403_arrives(self):
+        # Windows resets a socket closed with unread data; the client must still see the 403.
+        body = b'{"x": "' + b'a' * 32000 + b'"}'
+        for _ in range(30):
+            status, headers, _ = self.raw('POST', '/api/run', {'Host': '127.0.0.1:%d' % self.port,
+                                                              'Content-Type': 'application/json',
+                                                              'Content-Length': str(len(body))}, body)
+            self.assertEqual(status, 403)
+            self.assertEqual(headers.get('Connection', '').lower(), 'close')
+
     def test_wrong_token_is_403(self):
         self.assertEqual(self.code('/api/status', headers={'X-GL-Token': 'x' * 43}), 403)
         self.assertEqual(self.code('/api/status', headers={'X-GL-Token': ''}, token=False), 403)
