@@ -1,0 +1,58 @@
+---
+title: Error explainer
+description: Read eplusout.err in plain English or Persian. See the first Severe or Fatal error, the warnings that matter, and a fix for each.
+icon: FileExclamationPoint
+---
+
+When a run fails, OpenStudio points you to `eplusout.err`. Most of it is noise. The error explainer finds the message that stopped the run and the few warnings worth reading, and explains each one in plain English or Persian with a concrete fix and a link to the EnergyPlus documentation or an Unmet Hours thread.
+
+It is a command-line tool, not a measure. OpenStudio skips reporting measures when EnergyPlus fails, and that is exactly when you need the explanation.
+
+## Run it
+
+With [uv](https://docs.astral.sh/uv/) (it fetches Python if needed):
+
+```sh
+uv run https://openstudio-greenhouse-lab.vercel.app/explain.py "C:\GreenhouseLab-Tutorial\Studio-01"
+```
+
+You can pass the `eplusout.err` file itself, its `run` folder, or the OpenStudio project folder (the one next to your `.osm`). The tool only reads the file. It sends nothing anywhere, and it does not change the file.
+
+| Option | What it does |
+| --- | --- |
+| `--lang fa` | Explanations in Persian. `--lang both` shows both languages. |
+| `--top 10` | Show up to ten warning groups (default 5). |
+| `--all` | List every distinct message. |
+| `--json` | Machine-readable output, for the companion app or a script. |
+
+The exit code is 0 for a completed run without Severe errors, 1 for Severe or Fatal errors or an unfinished run, and 2 if no err file was found. To check the download, compare it with [explain.py.sha256](/explain.py.sha256).
+
+## What you see
+
+1. **Status:** completed, stopped by a Fatal error, or incomplete (the run crashed or is still going), with the warning and error counts.
+2. **First problem:** the first Severe error, or the Fatal error if it came first. Later errors are often consequences of the first one, so fix it first and run again.
+3. **Top warnings:** repeated messages are grouped and counted, including the recurring summary at the end of the file. Warnings that usually matter come first. Those that are harmless in a Greenhouse Lab model, such as missing gas meters or default price escalation data, are moved to the end.
+
+A message with no rule yet still gets a link that searches Unmet Hours for it. Zone names and numbers are removed from the search.
+
+## The rules
+
+The explanations come from [`eplus_err_rules.json`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/persian_sunspace/eplus_err_rules.json). It is a data file, so other tools can reuse it, and the Performance Report may reuse it later. Each rule has a regular expression, the message levels it applies to, a title, an explanation and a fix in English and Persian, links, and sample err lines that the tests check against the pattern. The rules cover:
+
+- **Run setup:** a missing weather file, invalid input fields, a file written for another EnergyPlus version, and autosizing without design days.
+- **Location:** a site location that differs from the EPW, and design days from another altitude.
+- **Geometry:** non-convex zones and surfaces, zones that are not enclosed, upside-down floors, windows outside their wall or with more than four corners, and walls whose two sides differ.
+- **Greenhouse physics:** missing ground temperatures (EnergyPlus then assumes 18 °C), no thermal mass, surface heat balance that did not converge, and impossible air temperatures from runaway ventilation.
+- **Glazing:** simple glazing that is out of range or used for film covers.
+- **EMS:** failed Erl programs, and sensors or actuators that point to a renamed zone or window. The automatic shade and the vent guard of our measures use EMS.
+- **Harmless:** unused constructions, collinear vertices, missing meters and other noise.
+
+To add a rule, copy a real err line into `examples`, write the pattern, and run `python -m unittest tests.test_err_explain`.
+
+## From the repository
+
+```sh
+python persian_sunspace/err_explain.py path/to/run --lang both
+```
+
+For checks before the run, use the [Model Doctor](/docs/measures/model-doctor).

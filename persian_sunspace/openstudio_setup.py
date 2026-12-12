@@ -13,6 +13,7 @@ Examples:
   uv run openstudio.py app --version 1.8.0
   uv run openstudio.py sdk --version 3.11.0
   uv run openstudio.py sketchup --sketchup 2024
+  uv run openstudio.py doctor               read-only health report of this computer (--json, --online)
 
 Installers come only from the official GitHub releases of the OpenStudio
 Coalition and NREL/NLR. Nothing is installed silently: the operating system's
@@ -32,18 +33,23 @@ OpenStudio Application releases since 1.9 are published in the members area of
 openstudiocoalition.org (a free account); for those the page opens instead.
 """
 import argparse
+import configparser
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
+import plistlib
+import re
 import shlex
 import shutil
+import stat
 import subprocess  # nosec B404 - only runs macOS 'open' on the installer
 import sys
 import time
 import urllib.request
 import webbrowser
+import xml.etree.ElementTree as ET  # nosec B405 - doctor only parses measure.xml after rejecting any '<!' declaration
 import zipfile
 
 VERSION = "0.6.0"
@@ -60,6 +66,12 @@ LABELS = {
 }
 # OpenStudio Application version -> the SDK (and so the EnergyPlus) it ships with.
 APP_SDK = {"1.12": "3.11", "1.11": "3.11", "1.10": "3.10", "1.9": "3.9", "1.8": "3.8", "1.7": "3.7"}
+# OpenStudio SDK line -> the EnergyPlus line it bundles.
+SDK_EPLUS = {"3.11": "25.2", "3.10": "25.1", "3.9": "24.2", "3.8": "24.1", "3.7": "23.2"}
+# Filled at site build time: {folder: {"uid": ..., "version_id": ..., "name": ...}}
+MEASURES = {}
+INSTALL_COMMAND = "uv run https://openstudio-greenhouse-lab.vercel.app/install.py"
+ISSUES_URL = "https://github.com/openstudiocoalition/OpenStudioApplication/issues/"
 MEMBERS_URL = "https://openstudiocoalition.org/"
 MATRIX_URL = ("https://github.com/openstudiocoalition/openstudio-sketchup-plugin/wiki/"
               "OpenStudio-SketchUp-Plug-in-Wiki#openstudio-sketchup-plug-in-version-compatibility-matrix")
@@ -292,6 +304,428 @@ def install_plugin(rbz, plugins, update=False, dry_run=False):
     print("the OpenStudio Application folder if the plug-in asks for it.")
 
 
+# ---------------------------------------------------------------- doctor
+# Read-only health report. Every probe takes the folders to look at and returns a list
+# of findings (status, section, text, next_step), so tests can feed temporary folders.
+# Nothing here writes, downloads (except with --online) or runs a found program.
+
+OK, NOTE, PROBLEM = "OK", "NOTE", "PROBLEM"
+S_APP = "OpenStudio Application, SDK and EnergyPlus"
+S_MEASURES = "Greenhouse Lab measures in My Measures"
+S_SKETCHUP = "SketchUp and the OpenStudio plug-in"
+S_STARTUP = "Known startup problems"
+S_ONLINE = "Newest releases on GitHub"
+APP_COMMAND = "uv run openstudio.py app"
+VERSION_RE = re.compile(r"open ?studio(?:application)?[- ](\d+\.\d+\.\d+(?:-(?:rc|alpha|beta)\.?\d*)?)", re.I)
+IDD_RE = re.compile(rb"IDD_Version\s+(\d+\.\d+(?:\.\d+)?)")
+PLUGIN_RE = re.compile(rb"SKETCHUPPLUGIN_VERSION\s*=\s*[\"']([^\"']+)[\"']")
+
+
+def line_of(version):
+    """'1.12' for '1.12.0-rc2'."""
+    return ".".join(version.split("-")[0].split("+")[0].split(".")[:2])
+
+
+def version_key(version):
+    """Sort key where 1.12.0-rc2 comes before 1.12.0."""
+    core = tuple((numeric(version) + (0, 0, 0))[:3])
+    match = re.search(r"-rc\.?(\d*)", version)
+    if "-" not in version:
+        return core + (1, 0)
+    return core + ((0, int(match[1] or 0)) if match else (-1, 0))
+
+
+def is_link(path):
+    try:
+        info = path.lstat()
+    except OSError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+
+
+def install_roots():
+    """Folders that may hold OpenStudio installs (the same places installer.py looks)."""
+    if os.name == "nt":
+        roots = [Path(os.environ.get("SystemDrive", "C:") + "/")]
+        for var in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            if os.environ.get(var):
+                roots.append(Path(os.environ[var]) / ("Programs" if var == "LOCALAPPDATA" else ""))
+        return roots
+    return [Path(p) for p in ("/Applications", "/usr/local", "/opt", "/usr")] + [Path.home() / "Applications", Path.home() / ".local"]
+
+
+def inspect_install(folder):
+    """Describe one OpenStudio folder, or None when it holds neither the Application nor the SDK."""
+    windows = os.name == "nt"
+    app_names = ("bin/OpenStudioApp.exe" if windows else "bin/OpenStudioApp", "OpenStudioApp.app/Contents/MacOS/OpenStudioApp")
+    cli = folder / ("bin/openstudio.exe" if windows else "bin/openstudio")
+
+    def usable(path):
+        try:
+            return path.is_file() and path.stat().st_size > 0 and os.access(path, os.X_OK)
+        except OSError:
+            return False
+
+    app = next((folder / n for n in app_names if usable(folder / n)), None)
+    if not app and not usable(cli):
+        return None
+    match = VERSION_RE.search(folder.name)
+    eplus = None
+    for idd in (folder / "EnergyPlus/Energy+.idd", folder / "OpenStudioApp.app/Contents/EnergyPlus/Energy+.idd"):
+        try:
+            with idd.open("rb") as stream:
+                found = IDD_RE.search(stream.read(200))
+        except OSError:
+            continue
+        if found:
+            eplus = found[1].decode()
+            break
+    return {"kind": "app" if app else "sdk", "folder": folder, "exe": app or cli, "version": match[1] if match else None,
+            "energyplus": eplus}
+
+
+def find_installs(roots, folders=()):
+    """All Application and SDK installs under the roots, one folder level below
+    [Oo]pen[Ss]tudio* folders included (the 1.12 installer nests its folder)."""
+    candidates = list(folders)
+    for root in roots:
+        candidates.append(root)
+        try:
+            for folder in root.glob("[Oo]pen[Ss]tudio*"):
+                candidates.append(folder)
+                candidates.extend(folder.glob("[Oo]pen[Ss]tudio*") if folder.is_dir() else ())
+        except OSError:
+            continue
+    found, seen = [], set()
+    for folder in candidates:
+        try:
+            key = folder.resolve()
+            if key in seen or not folder.is_dir():
+                continue
+            seen.add(key)
+            info = inspect_install(folder)
+        except OSError:
+            continue
+        if info:
+            found.append(info)
+    return sorted(found, key=lambda i: (i["kind"], version_key(i["version"] or "0.0.0")), reverse=True)
+
+
+def override_folder(path):
+    """The install folder for --app: a folder, or the OpenStudioApp executable inside one."""
+    p = Path(path).expanduser()
+    if p.is_file():
+        p = p.parents[3] if p.parent.name == "MacOS" and len(p.parents) > 3 else p.parent.parent if p.parent.name.lower() == "bin" else p.parent
+    return p
+
+
+def check_installs(installs):
+    """Compare each install's version with the EnergyPlus it carries."""
+    out = []
+    apps = [i for i in installs if i["kind"] == "app"]
+    if not apps:
+        out.append((PROBLEM, S_APP, "OpenStudio Application was not found.", APP_COMMAND))
+    for i in installs:
+        label = "OpenStudio Application" if i["kind"] == "app" else "OpenStudio SDK"
+        version = i["version"]
+        where = f"{label} {version or '(version unknown)'} in {i['folder']}"
+        if not version:
+            out.append((NOTE, S_APP, f"{where}: the folder name has no version, so it was not checked.", None))
+            continue
+        sdk = APP_SDK.get(line_of(version)) if i["kind"] == "app" else line_of(version)
+        want = SDK_EPLUS.get(sdk) if sdk else None
+        have = i["energyplus"]
+        facts = (f"SDK {sdk}, " if i["kind"] == "app" and sdk else "") + (f"EnergyPlus {have}" if have else "EnergyPlus version not readable")
+        if not want:
+            out.append((NOTE, S_APP, f"{where} ({facts}): this version is not in the compatibility table.", MATRIX_URL))
+        elif have and line_of(have) != want:
+            fix = f"{APP_COMMAND} --version {version}" if i["kind"] == "app" else f"uv run openstudio.py sdk --version {version}"
+            out.append((PROBLEM, S_APP, f"{where} ({facts}): it should bundle EnergyPlus {want}. The install is mixed or damaged.", f"Reinstall it: {fix}"))
+        elif not have:
+            out.append((NOTE, S_APP, f"{where} ({facts}).", None))
+        else:
+            out.append((OK, S_APP, f"{where} ({facts}).", None))
+        if "-" in version:
+            out.append((NOTE, S_APP, f"{label} {version} is a release candidate, not a final release.", None))
+    if len(apps) > 1:
+        versions = ", ".join(i["version"] or "?" for i in apps)
+        out.append((NOTE, S_APP, f"Several Applications are installed ({versions}). The Greenhouse Lab measures were tested on SDK 3.10 and 3.11 (Application 1.10 to 1.12).", None))
+    return out
+
+
+# -- measures
+
+def measure_info(path):
+    """uid, version_id, version_modified and name from one measure.xml, read with the
+    same limits as build_site.py: at most 256 KB, UTF-8, no '<!' declarations."""
+    if is_link(path) or path.stat().st_size > 256_000:
+        raise ValueError("unsafe measure.xml")
+    with path.open("rb") as stream:
+        raw = stream.read(256001)
+    if len(raw) > 256000 or b"<!" in raw or b"\x00" in raw:
+        raise ValueError("unsafe measure.xml")
+    # Every declaration (DTD, entity) was rejected above and the text is strict UTF-8.
+    parser = ET.XMLParser(encoding="UTF-8")  # nosec B314
+    parser.feed(raw.decode("utf-8"))
+    root = parser.close()
+    get = lambda tag: (root.findtext(tag) or "").strip()  # noqa: E731
+    return {"uid": get("uid").lower(), "version_id": get("version_id"), "version_modified": get("version_modified"),
+            "name": get("display_name") or get("name")}
+
+
+def our_measures():
+    """The Greenhouse Lab measures this copy of the helper knows: filled at site build time, or read from the repository."""
+    if MEASURES:
+        return MEASURES
+    found = {}
+    for xml in sorted((Path(__file__).resolve().parent.parent / "measures").glob("*/measure.xml")):
+        try:
+            info = measure_info(xml)
+        except (OSError, ValueError, ET.ParseError):
+            continue
+        if info["uid"]:
+            found[xml.parent.name] = {"uid": info["uid"], "version_id": info["version_id"], "name": info["name"] or xml.parent.name}
+    return found
+
+
+def check_measures(root, ours):
+    out = []
+    if not ours:
+        return [(NOTE, S_MEASURES, "This copy of the helper has no measure list to compare with.", f"Download the current one: {INSTALL_COMMAND}")]
+    if not root.is_dir():
+        return [(NOTE, S_MEASURES, f"My Measures folder {root} does not exist yet, so no Greenhouse Lab measure is installed.", INSTALL_COMMAND)]
+    by_uid = {}
+    for folder in sorted(root.iterdir()):
+        if folder.name.startswith("."):
+            continue
+        if is_link(folder):
+            out.append((NOTE, S_MEASURES, f"{folder.name} in My Measures is a link; it was not followed.", None))
+            continue
+        xml = folder / "measure.xml"
+        if not folder.is_dir() or not xml.is_file():
+            continue
+        try:
+            info = measure_info(xml)
+        except (OSError, ValueError, ET.ParseError):
+            out.append((NOTE, S_MEASURES, f"{folder.name}/measure.xml could not be read safely (too large, unreadable or with declarations); skipped.", None))
+            continue
+        by_uid.setdefault(info["uid"], []).append((folder, info))
+    for name, mine in ours.items():
+        copies = by_uid.get(mine["uid"].lower(), [])
+        if not copies:
+            out.append((NOTE, S_MEASURES, f"{mine['name']} is not in My Measures.", INSTALL_COMMAND))
+            continue
+        if len(copies) > 1:
+            names = ", ".join(f.name for f, _ in copies)
+            out.append((PROBLEM, S_MEASURES, f"{mine['name']} appears in {len(copies)} folders ({names}) with the same ID; OpenStudio shows one of them at random.",
+                        "Keep one folder and move the others out of My Measures."))
+        for folder, info in copies:
+            if info["version_id"] == mine["version_id"]:
+                out.append((OK, S_MEASURES, f"{mine['name']} ({folder.name}) is the current version.", None))
+            else:
+                date = f" (version date {info['version_modified']})" if info["version_modified"] else ""
+                out.append((NOTE, S_MEASURES, f"{mine['name']} ({folder.name}) is a different version{date}: an older release or a local edit.",
+                            f"To install the current one: {INSTALL_COMMAND} --update"))
+    return out
+
+
+# -- SketchUp
+
+def plugin_version(rb):
+    """SKETCHUPPLUGIN_VERSION from openstudio.rb (first 64 KB), or None."""
+    with rb.open("rb") as stream:
+        found = PLUGIN_RE.search(stream.read(65536))
+    return found[1].decode("utf-8", "replace") if found else None
+
+
+def check_sketchup(roots, apps):
+    out = []
+    if not roots:
+        return [(NOTE, S_SKETCHUP, "SketchUp was not found (only needed for the OpenStudio plug-in).", None)]
+    newest_line = max((line_of(i["version"]) for i in apps if i["version"]), key=lambda v: numeric(v), default=None)
+    for year in sorted(roots):
+        label = f"SketchUp {year}"
+        rb = roots[year] / "openstudio.rb"
+        line, note = plugin_for(year)
+        if not rb.is_file():
+            out.append((NOTE, S_SKETCHUP, f"{label}: the OpenStudio plug-in is not installed.", f"uv run openstudio.py sketchup --sketchup {year}" if line else note))
+            continue
+        try:
+            version = plugin_version(rb)
+        except OSError:
+            version = None
+        if not version:
+            out.append((NOTE, S_SKETCHUP, f"{label}: the plug-in version could not be read from {rb}.", None))
+            continue
+        if not line:
+            out.append((NOTE, S_SKETCHUP, f"{label}: plug-in {version}. {note}", MATRIX_URL))
+        elif line_of(version) != line:
+            out.append((PROBLEM, S_SKETCHUP, f"{label}: plug-in {version} installed, but this SketchUp needs the {line} line.",
+                        f"uv run openstudio.py sketchup --sketchup {year} --update"))
+        else:
+            out.append((OK, S_SKETCHUP, f"{label}: plug-in {version} matches the compatibility matrix.", None))
+        if newest_line and line_of(version) != newest_line:
+            out.append((NOTE, S_SKETCHUP, f"{label}: plug-in {version} needs OpenStudio Application {line_of(version)}; the newest installed is {newest_line}.", MATRIX_URL))
+    return out
+
+
+# -- known startup problems
+
+def registry_libraries():
+    """Default library paths OpenStudio Application keeps in the registry (Windows), or []."""
+    if os.name != "nt":
+        return []
+    import winreg
+    paths = []
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\OpenStudioCoalition\OpenStudioApp") as key:
+            try:
+                value = winreg.QueryValueEx(key, "library")[0]
+                paths += value if isinstance(value, list) else [value]
+            except FileNotFoundError:
+                pass
+            try:
+                with winreg.OpenKey(key, "library") as sub:
+                    for index in range(winreg.QueryInfoKey(sub)[1]):
+                        value = winreg.EnumValue(sub, index)[1]
+                        paths += value if isinstance(value, list) else [value]
+            except FileNotFoundError:
+                pass
+    except OSError:
+        return []
+    return [p for p in paths if isinstance(p, str) and p.strip()]
+
+
+def configured_measures_dir():
+    """The My Measures folder set in OpenStudio's BCLMeasure preferences, read-only, or None."""
+    try:
+        if os.name == "nt":
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\OpenStudioCoalition\BCLMeasure") as key:
+                return winreg.QueryValueEx(key, "userMeasuresDir")[0] or None
+        if sys.platform == "darwin":
+            for prefix in ("com.OpenStudioCoalition", "org.openstudiocoalition", "OpenStudioCoalition"):
+                path = Path.home() / "Library/Preferences" / (prefix + ".BCLMeasure.plist")
+                if path.is_file():
+                    with path.open("rb") as stream:
+                        return plistlib.load(stream).get("userMeasuresDir") or None
+        path = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "OpenStudioCoalition/BCLMeasure.conf"
+        if path.is_file():
+            cfg = configparser.ConfigParser(interpolation=None)
+            cfg.read_string(path.read_text(encoding="utf-8-sig"))
+            return cfg.get("General", "userMeasuresDir", fallback="").strip('"') or None
+    except (OSError, ValueError, configparser.Error, plistlib.InvalidFileException):
+        pass
+    return None
+
+
+def resolve_measures_dir(explicit=None):
+    """(folder, configured): the My Measures folder, and whether OpenStudio's own setting named it."""
+    explicit = explicit or os.environ.get("OPENSTUDIO_MEASURES_DIR")
+    setting = None if explicit else configured_measures_dir()
+    choice = explicit or setting
+    return (Path(choice).expanduser() if isinstance(choice, (str, Path)) else Path.home() / "OpenStudio/Measures"), bool(setting)
+
+
+def check_startup(plat, apps, libraries, measures_dir, configured):
+    out = []
+    for path in libraries:
+        if not Path(path).expanduser().exists():
+            out.append((PROBLEM, S_STARTUP, f"A default library no longer exists: {path}. OpenStudio Application can hang on \"Loading Library Files\" (issues #687, #898).",
+                        "Open OpenStudio Application, then Preferences > Change Default Libraries, and remove it."))
+    if libraries and not any(o[0] == PROBLEM for o in out):
+        out.append((OK, S_STARTUP, f"All {len(libraries)} default libraries exist.", None))
+    if configured and not measures_dir.is_dir():
+        out.append((PROBLEM, S_STARTUP, f"The My Measures folder set in OpenStudio does not exist: {measures_dir}. OpenStudio cannot show your measures.",
+                    "Create the folder, or change it in Preferences > Change My Measures Directory."))
+    if plat["system"] == "Darwin" and any(i["kind"] == "app" and i["version"] and line_of(i["version"]) in ("1.10", "1.11") for i in apps):
+        out.append((NOTE, S_STARTUP, "Application 1.11.1 can hang at \"Loading Library Files\" on recent macOS (issues #898, #899). Reporters say 1.12.0-rc2 fixes it.", APP_COMMAND))
+    out.append((NOTE, S_STARTUP, "A slow start with a network connection was traced to a startup network check (issue #687). Starting once offline is a workaround.", None))
+    exe = next((i["exe"] for i in apps), None)
+    if plat["system"] == "Windows":
+        path = str(exe) if exe else "<path>\\OpenStudioApp.exe"
+        how = f'set OPENSTUDIO_APPLICATION_DEBUG=1\n"{path}" > out.txt 2>&1'
+    else:
+        path = str(exe) if exe else "<path>/OpenStudioApp"
+        how = f'export OPENSTUDIO_APPLICATION_DEBUG=1\n"{path}" > out.txt 2>&1'
+    out.append((NOTE, S_STARTUP, f"To get a debug log, start the Application from a terminal with OPENSTUDIO_APPLICATION_DEBUG=1. Details: {ISSUES_URL}687 and {ISSUES_URL}898", how))
+    return out
+
+
+# -- online
+
+def check_online(installs, fetch=None):
+    """Compare the installed versions with the newest GitHub releases (stable and -rc only)."""
+    out = []
+    for kind, label in (("app", "OpenStudio Application"), ("sdk", "OpenStudio SDK")):
+        try:
+            rels = (fetch or releases)(kind)
+        except SetupError as exc:
+            out.append((NOTE, S_ONLINE, f"{label}: could not check ({exc}).", None))
+            continue
+        versions = [version_of(r["tag_name"]) for r in rels]
+        versions = [v for v in versions if "-" not in v or re.search(r"-rc\.?\d*$", v)]
+        if not versions:
+            continue
+        newest = max(versions, key=version_key)
+        stable = max((v for v in versions if "-" not in v), key=version_key, default=None)
+        mine = [i["version"] for i in installs if i["kind"] == kind and i["version"]]
+        if not mine:
+            out.append((NOTE, S_ONLINE, f"{label}: newest is {newest}" + (f" (newest stable {stable})" if stable and stable != newest else "") + "; none installed on this computer.", None))
+        elif version_key(newest) > max(map(version_key, mine)):
+            out.append((NOTE, S_ONLINE, f"{label}: {newest} is available; the newest installed is {max(mine, key=version_key)}.", f"uv run openstudio.py {kind} --version {newest}"))
+        else:
+            out.append((OK, S_ONLINE, f"{label}: the newest release ({newest}) is installed.", None))
+    return out
+
+
+# -- report
+
+def collect(args, plat):
+    """Run every check and return the findings."""
+    folders = [override_folder(args.app)] if args.app else []
+    installs = find_installs([] if args.app else install_roots(), folders)
+    apps = [i for i in installs if i["kind"] == "app"]
+    measures_dir, configured = resolve_measures_dir(args.measures_dir)
+    findings = check_installs(installs)
+    findings += check_measures(measures_dir, our_measures())
+    findings += check_sketchup(sketchup_roots(plat), apps)
+    findings += check_startup(plat, apps, registry_libraries(), measures_dir, configured and not args.measures_dir)
+    if args.online:
+        findings += check_online(installs)
+    else:
+        findings.append((NOTE, S_ONLINE, "Online checks were skipped. Add --online to compare with the newest releases on GitHub.", None))
+    return findings
+
+
+def cmd_doctor(args, plat):
+    findings = collect(args, plat)
+    problems = sum(1 for f in findings if f[0] == PROBLEM)
+    if args.json:
+        print(json.dumps({"version": VERSION, "ok": not problems, "findings": [
+            {"status": s, "section": sec, "text": t, "next_step": step} for s, sec, t, step in findings]}, indent=2))
+        return 1 if problems else 0
+    print(f"Greenhouse Lab doctor {VERSION} (read-only: nothing was changed)")
+    section = None
+    for status, sec, text, step in findings:
+        if sec != section:
+            section = sec
+            print(f"\n{sec}")
+        print(f"  {status:<8} {text}")
+        if step:
+            print("           Next: " + step.replace("\n", "\n                 "))
+    notes = sum(1 for f in findings if f[0] == NOTE)
+    print(f"\n{problems} problem(s), {notes} note(s).")
+    return 1 if problems else 0
+
+
+def add_doctor_options(parser):
+    parser.add_argument("--json", action="store_true", help="doctor: machine-readable output")
+    parser.add_argument("--measures-dir", help="doctor: My Measures folder to check")
+    parser.add_argument("--app", help="doctor: OpenStudio Application folder or executable to check instead of searching")
+    parser.add_argument("--online", action="store_true", help="doctor: also compare with the newest GitHub releases")
+
+
 # ---------------------------------------------------------------- commands
 
 def choose_release(kind, version, plat):
@@ -412,14 +846,17 @@ def interactive(plat):
     print("  1  OpenStudio Application (recommended; includes the SDK and EnergyPlus)")
     print("  2  OpenStudio SketchUp Plug-in")
     print("  3  OpenStudio SDK only (command line)")
-    print("  4  The three Greenhouse Lab measures")
+    print("  4  The Greenhouse Lab measures")
+    print("  5  Check this computer (doctor)")
     choice = input("Number: ").strip()
     kind = {"1": "app", "2": "sketchup", "3": "sdk"}.get(choice)
     if choice == "4":
         print("Run: uv run https://openstudio-greenhouse-lab.vercel.app/install.py")
         return 0
+    if choice == "5":
+        return cmd_doctor(argparse.Namespace(json=False, measures_dir=None, app=None, online=False), plat)
     if not kind:
-        raise SetupError("Choose 1, 2, 3 or 4.")
+        raise SetupError("Choose 1, 2, 3, 4 or 5.")
     if kind == "sketchup":
         return cmd_sketchup(argparse.Namespace(sketchup=None, version=None, plugins_dir=None, dir=None, update=False, dry_run=False, allow_unverified=False), plat)
     cmd_list(kind, plat)
@@ -431,6 +868,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="openstudio.py", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("--doctor", action="store_true", help="same as the doctor command")
+    add_doctor_options(parser)
     sub = parser.add_subparsers(dest="command")
     listing = sub.add_parser("list", help="show versions and how each downloads")
     listing.add_argument("kind", choices=("app", "sdk", "sketchup"), nargs="?", default="app")
@@ -441,6 +880,8 @@ def main(argv=None):
         p.add_argument("--download-only", action="store_true", help="save the installer without opening it")
         p.add_argument("--allow-unverified", action="store_true", help="open the installer even if GitHub published no SHA-256 for it")
         p.add_argument("--dry-run", action="store_true", help="show what would happen")
+    d = sub.add_parser("doctor", help="read-only health report of this computer")
+    add_doctor_options(d)
     s = sub.add_parser("sketchup", help="install the OpenStudio SketchUp Plug-in")
     s.add_argument("--sketchup", type=int, help="SketchUp year, for example 2024 (default: newest found)")
     s.add_argument("--version", help="plug-in version (default: from the compatibility matrix)")
@@ -452,6 +893,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     plat = current_platform()
     try:
+        if args.command == "doctor" or (args.doctor and not args.command):
+            return cmd_doctor(args, plat)
         if args.command == "list":
             cmd_list(args.kind, plat)
             return 0

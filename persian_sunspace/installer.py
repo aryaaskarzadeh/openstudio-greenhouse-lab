@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Install the three Greenhouse Lab measures without running the model or any Ruby code."""
+"""Install the Greenhouse Lab measures without running the model or any Ruby code."""
 import argparse
 import base64
 import configparser
@@ -25,6 +25,7 @@ UIDS = {
     "greenhouse_performance_report": "bea4279b-fdac-4d07-8526-7df59e76aa1c",
     "greenhouse_window_control": "1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd",
     "persian_sunspace_retrofit": "c36d2035-af23-45be-b491-9f2b5b59d21e",
+    "greenhouse_doctor": "ecb16e48-ce4b-4b09-bcc5-4a2840b8f2f5",
 }
 # SHA-256 of earlier public releases, LF normalized: v0.3.0 (948d9ec, bfbc533,
 # 6c42c44) and v0.4.0 (4a05509). These are replaced after a backup, without
@@ -202,7 +203,7 @@ def inspect_folder(folder, data, update):
     if all(found.get(f) == data[f"{name}/{f}"].replace(b"\r\n", b"\n") for f in filenames(name)):
         return "current"
     digest = hashlib.sha256(b"".join(found[f] for f in filenames(name) if f in found)).hexdigest()
-    if digest not in LEGACY[name] and not update:
+    if digest not in LEGACY.get(name, ()) and not update:
         raise InstallError(f"Local changes or another version in {folder}. Review it, then use --update to back it up and replace it.")
     return "update"
 

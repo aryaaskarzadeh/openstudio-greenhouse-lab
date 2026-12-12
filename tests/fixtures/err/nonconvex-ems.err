@@ -1,0 +1,10 @@
+Program Version,EnergyPlus, Version 25.2.0-cf7368216c, YMD=2026.12.12 01:54,
+   ** Warning ** CheckConvexity: Zone="SUNSPACE" is non-convex.
+   **   ~~~   ** Solar Distribution will be set to FullExterior for this zone.
+   ** Warning ** CheckConvexity: Zone="STUDIO" is non-convex.
+   **   ~~~   ** Solar Distribution will be set to FullExterior for this zone.
+   ** Severe  ** Invalid Output:Variable or Output:Meter Index Key Name =SUNSPACE OLD
+   **   ~~~   ** For Output:Variable or Output:Meter = Zone Mean Air Temperature
+   **   ~~~   ** Entered in EnergyManagementSystem:Sensor=PTK_AUTOSHADE_TSUN
+   **  Fatal  ** Program terminates due to preceding condition(s).
+   ************* EnergyPlus Terminated--Fatal Error Detected. 2 Warning; 1 Severe Errors; Elapsed Time=00hr 00min  0.10sec

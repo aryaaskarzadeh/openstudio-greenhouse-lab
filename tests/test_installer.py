@@ -181,7 +181,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn("simulated failure", self.invoke("--update", expected=1))
         for name in cli.UIDS:
             self.assertEqual((self.root / name / "measure.rb").read_bytes(), name.encode())
-        self.assertEqual(len(list(self.root.iterdir())), 3)
+        self.assertEqual(len(list(self.root.iterdir())), len(cli.UIDS))
 
     def test_standalone_is_self_contained_and_detects_corruption(self):
         build_installer(Path(__file__).resolve().parents[1], self.base)
