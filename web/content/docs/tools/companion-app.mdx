@@ -1,25 +1,131 @@
 ---
 title: Companion app
-description: An optional local app for Windows or Python that charts SQL and CSV results and runs batches of up to six designs.
+description: A desktop app for Windows and Python that checks your model, runs a guided study with OpenStudio, shows the Performance Report and compares up to six designs. Everything stays on your computer.
 icon: AppWindow
 ---
 
-The measures work on their own inside OpenStudio. The companion app is optional: it reads results, and with OpenStudio installed it compares up to six designs in one go. Everything runs on your computer and the original files are not changed.
+import { FolderOpen, Play, LayoutTemplate, GitCompare, FileBarChart } from "lucide-react";
 
-## Start it
+The measures work on their own inside OpenStudio. The companion app is the friendlier way in: it opens in its own window, walks you through a study from model to report, and keeps everything on your computer. It is optional, and your original files are never changed.
 
-- **Windows x64:** download the [Windows bundle](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip), extract it and open `OpenStudioGreenhouseLab.exe`. A portable Python runtime is included.
-- **From source:** with Python 3.10 or later, run `python app.py` in the repository, or `pip install .` then `openstudio-greenhouse-lab`.
+<Figure src="/app/en-home.png" alt="The Greenhouse Lab app Home screen with Open results, New study and a list of templates" caption="Home: open results, start a study or start from a template." width={1280} height={828} />
 
-English is the default; choose فارسی for right-to-left navigation. Offline reports include both languages.
+## What you can do
 
-## Use it
+<Cards>
+  <Card icon={<FolderOpen />} title="Open results">
+    Chart temperature and load from an EnergyPlus SQL file or a CSV, filter by date and hour, and export a report.
+  </Card>
+  <Card icon={<Play />} title="Run a new study">
+    A five-step guide for your own OSM and EPW: check, choose settings, run and read.
+  </Card>
+  <Card icon={<LayoutTemplate />} title="Start from a template" href="/docs/templates">
+    Eleven ready models open as a project, so you only choose a weather file.
+  </Card>
+  <Card icon={<GitCompare />} title="Compare designs">
+    Test up to six combinations of thermal mass, shade and ventilation side by side.
+  </Card>
+  <Card icon={<FileBarChart />} title="Read the report">
+    The Performance Report opens inside the app, with CSV, JSON and print export.
+  </Card>
+</Cards>
 
-1. Open an EnergyPlus SQL, a DView CSV or a CSV with units. Try the [synthetic sample](/example.csv) first.
-2. Select air temperature, operative temperature and the available thermostat setpoints. Filter by date and hour, then export an HTML report.
-3. To simulate, install OpenStudio Application with EnergyPlus, or set `OPENSTUDIO_CLI`. Provide an OSM and an EPW, confirm the project type and zones, and pick mass, shade and temperature limits. Results go to `OpenStudio-Greenhouse-Lab-Results` in your home folder.
+## Get the app
 
-## Choosing a project type
+<Tabs items={["Windows app", "uv (no install)", "From source"]}>
+<Tab value="Windows app">
+
+1. Download [`OpenStudio-Greenhouse-Lab-Windows-x64.zip`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip) from the releases.
+2. Extract it **under your user folder** (for example `Documents` or `Downloads`).
+3. Open `OpenStudioGreenhouseLab.exe`.
+
+A portable Python runtime is included. The launcher opens an Edge app-mode window with its own icon, closing the window stops the app, and only one copy runs at a time.
+
+</Tab>
+<Tab value="uv (no install)">
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) there is nothing to install, and no Windows warning:
+
+```bash
+uvx --from https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/greenhouse_lab-0.7.0-py3-none-any.whl openstudio-greenhouse-lab
+```
+
+The wheel's file name carries the version and changes with each release; `0.7.0` is the next one. Check the file's SHA-256 against `Greenhouse-Lab-SHA256.txt` on the release.
+
+</Tab>
+<Tab value="From source">
+
+With Python 3.10 or later, in a clone of the repository:
+
+```bash
+pip install .
+openstudio-greenhouse-lab
+```
+
+</Tab>
+</Tabs>
+
+All files and checksums are on the [Downloads page](/docs/downloads#greenhouse-lab). To run studies you also need OpenStudio Application with EnergyPlus; the app finds it, or you set its path in Settings.
+
+## Your first study in five steps
+
+Open **New study** on Home. The same five steps are at the top of the page.
+
+<Steps>
+<Step>
+
+### Model and weather
+
+Choose your OSM and EPW files, then the project type, the main room and the greenhouse zone. The files are copied; the originals stay as they are.
+
+<Figure src="/app/en-step1.png" alt="Step 1: model file Studio-01.osm and weather file rasht.epw chosen, project type Attached sunspace" width={1280} height={640} />
+
+</Step>
+<Step>
+
+### Check the model
+
+Model Doctor runs through OpenStudio and lists errors, warnings and notes before you spend time on a run.
+
+<Figure src="/app/en-step2.png" alt="Step 2: Model Doctor reports no problems" width={1280} height={495} />
+
+</Step>
+<Step>
+
+### Choose settings
+
+Pick **Recommended** (automatic), **Tutorial** (the website's values) or **Custom**, then switch the four parts on or off: water barrels, exterior shade, summer vent and winter air exchange.
+
+<Figure src="/app/en-step3.png" alt="Step 3: the Recommended profile and four part switches" width={1280} height={828} />
+
+</Step>
+<Step>
+
+### Run
+
+Start the run and follow the live log. If EnergyPlus stops, the app explains its error in plain language, with a link to search for it.
+
+<Figure src="/app/en-step4-failed.png" alt="Step 4: a failed run with the live log and the error explainer" caption="A failed run, with the explainer under the log." width={1280} height={828} />
+
+</Step>
+<Step>
+
+### Read the results
+
+The Performance Report opens right in the app. Open it in its own window, export hourly CSV or summary JSON, print it, or jump to the temperature charts and Compare designs.
+
+<Figure src="/app/en-step5.png" alt="Step 5: the Performance Report shown inside the app" width={1050} height={488} />
+
+</Step>
+</Steps>
+
+## Compare designs
+
+Compare designs takes a model and weather file and tests up to six designs at once. Pick thermal mass (water, concrete, brick or stone), a retractable shade and the winter air transfer.
+
+<Figure src="/app/en-compare.png" alt="Compare designs: model, thermal mass and retractable shade settings" width={1280} height={828} />
+
+### Choosing a project type
 
 | Project | Choose | How designs are ranked |
 | --- | --- | --- |
@@ -28,3 +134,57 @@ English is the default; choose فارسی for right-to-left navigation. Offline 
 | Existing results | SQL or CSV | Charts and summaries only |
 
 "Best" means the lowest sensible load **among the tested designs that meet the stated limits**: not a global or economic optimum. Fan power, cost and full humidity or radiant comfort are not assessed.
+
+## Templates
+
+Home lists eleven ready models, from a home conservatory to a Venlo glasshouse. Opening one copies its model and workflow into a new project in your results folder and continues at the check step; you choose the weather file. See the [template library](/docs/templates).
+
+## Settings and About
+
+Settings shows the OpenStudio it found (or lets you set the path), the results folder, language (English or فارسی, right to left) and light or dark theme. Two buttons add Start menu and desktop shortcuts, without administrator rights. About has **Check for updates**, which contacts GitHub only when you click it.
+
+## Privacy and security
+
+<Callout type="info" title="Local only">
+The app listens on `127.0.0.1` and uses a per-session token, so other websites and other users of the computer cannot reach it. Files are opened read-only and copied into the results folder; network paths are refused. Nothing leaves your computer except the update check you start yourself. Details and limits are in [SECURITY.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/SECURITY.md). This is not an independent penetration test.
+</Callout>
+
+## Troubleshooting
+
+<Accordions>
+<Accordion title="Windows says “Windows protected your PC”" id="windows-protected-your-pc">
+
+This is SmartScreen. It appears because the app is new and is not code-signed yet, not because it found a problem. We are setting up code signing through SignPath Foundation, and the warning should fade once that is in place. Until then:
+
+**Check the file.** Compare the ZIP's SHA-256 with the value in `Greenhouse-Lab-SHA256.txt` on the release. In PowerShell:
+
+```powershell
+Get-FileHash .\OpenStudio-Greenhouse-Lab-Windows-x64.zip -Algorithm SHA256
+```
+
+**Run it anyway.** Choose **More info**, then **Run anyway**. A matching checksum shows the download is the file we published; it does not replace your own judgement about running software.
+
+**Or avoid the warning.** The uv option above installs nothing and does not trigger it.
+
+</Accordion>
+<Accordion title="OpenStudio was not found">
+
+The status bar shows the OpenStudio version the app found. If it shows none, install OpenStudio Application with EnergyPlus, then open **Settings** and set the path to `openstudio.exe`. You can also set the `OPENSTUDIO_CLI` environment variable.
+
+</Accordion>
+<Accordion title="Edge is missing">
+
+The app opens in Edge app mode, or Chrome. If neither is installed it opens in your default browser, which works the same way. `--browser` forces a normal browser.
+
+</Accordion>
+<Accordion title="A run failed">
+
+Read the explainer under the log: it translates EnergyPlus's message and says what to do. A message with no rule yet is shown exactly as EnergyPlus wrote it, with a search link. Then go back to step 2 and read the Model Doctor results, which catch many causes before a run.
+
+</Accordion>
+<Accordion title="The extracted app will not start">
+
+Extract the ZIP under your user folder, not into Program Files or a network drive, and open `OpenStudioGreenhouseLab.exe` from there.
+
+</Accordion>
+</Accordions>
