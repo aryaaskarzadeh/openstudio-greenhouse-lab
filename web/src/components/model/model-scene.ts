@@ -1090,7 +1090,13 @@ export function createScene(o: Opts): SceneHandle {
   sunSprite.renderOrder = 6;
   tag(sunSprite, "sun");
   scene.add(sunSprite);
-  type SunArc = { mat: THREE.LineDashedMaterial; mark: THREE.Sprite; labelAt: V };
+  // Display scale of the dome (1 on wide canvases, smaller on narrow ones so the glyph stays in frame).
+  // The light direction never changes, only how far along it the glyph, arcs and ghost markers sit.
+  let domeK = 1;
+  const arcGroup = new THREE.Group();
+  arcGroup.position.copy(target);
+  scene.add(arcGroup);
+  type SunArc = { mat: THREE.LineDashedMaterial; mark: THREE.Sprite; rel: V; at: V };
   const arcTmp = new V3();
   const makeArc = (d: number): SunArc => {
     const hs = Math.acos(THREE.MathUtils.clamp(-Math.tan(LAT) * Math.tan(d), -1, 1));
@@ -1098,20 +1104,20 @@ export function createScene(o: Opts): SceneHandle {
     for (let i = 0; i <= 24; i++) {
       const dirv = solar(d, -hs + (2 * hs * i) / 24, arcTmp);
       const el = Math.asin(Math.max(0, dirv.y));
-      pts.push(target.clone().addScaledVector(dirv, domeR(el)));
+      pts.push(new V3().addScaledVector(dirv, domeR(el)));
     }
     const mat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.3, gapSize: 0.28, transparent: true, opacity: 0.3, toneMapped: false, depthWrite: false });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
     line.computeLineDistances();
     line.frustumCulled = false;
     line.renderOrder = 2;
-    scene.add(line);
+    arcGroup.add(line);
     const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
     mark.scale.setScalar(span * 0.08);
     mark.position.copy(pts[12] as V);
     mark.renderOrder = 5;
-    scene.add(mark);
-    return { mat, mark, labelAt: (pts[1] as V).clone() };
+    arcGroup.add(mark);
+    return { mat, mark, rel: (pts[1] as V).clone(), at: new V3() };
   };
   const arcs = { winter: makeArc(DECL.winter), summer: makeArc(DECL.summer) };
   const rayGeo = new THREE.BufferGeometry();
@@ -1236,10 +1242,10 @@ export function createScene(o: Opts): SceneHandle {
     }
     if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { lab: true, season: "winter" });
   }
-  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 1), -span * 0.17), { occlude: false, keepTop: 40, prio: 2 });
+  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 1), -span * 0.17), { occlude: false, keepTop: 40, prio: -1 });
   const dateCls = `${LABEL_BASE} text-[9px] text-fd-muted-foreground`;
-  addLabel(labels.dates.winter, dateCls, () => arcs.winter.labelAt, { occlude: false, prio: 2 });
-  addLabel(labels.dates.summer, dateCls, () => arcs.summer.labelAt, { occlude: false, prio: 2 });
+  addLabel(labels.dates.winter, dateCls, () => arcs.winter.at.copy(arcs.winter.rel).multiplyScalar(domeK).add(target), { occlude: false, prio: 2 });
+  addLabel(labels.dates.summer, dateCls, () => arcs.summer.at.copy(arcs.summer.rel).multiplyScalar(domeK).add(target), { occlude: false, prio: 2 });
   addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false, prio: 2 });
   addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false, prio: 2 });
   addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false, prio: 2 });
@@ -1259,6 +1265,105 @@ export function createScene(o: Opts): SceneHandle {
   let height = 1;
   let dirty = true;
 
+  const fitA = new V3();
+  const fitB = new V3();
+  const fitC = new V3();
+  /** True when every glyph/label point at dome scale k and distance dist sits inside the frame (home view). */
+  function sunFits(k: number, dist: number, lw: number) {
+    const cp = Math.cos(home.pitch);
+    camera.position.set(target.x + dist * cp * Math.sin(home.yaw), target.y + dist * Math.sin(home.pitch), target.z + dist * cp * Math.cos(home.yaw));
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    const M = 36;
+    for (const d of [DECL.winter, DECL.summer]) {
+      solar(d, 0, fitA);
+      fitA.multiplyScalar(domeR(noonEl(d)) * k).add(target);
+      // The label hangs below the glyph, centred on it.
+      fitB.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-span * 0.17).add(fitA);
+      fitC.copy(fitA).project(camera);
+      const gx = (fitC.x * 0.5 + 0.5) * width;
+      const gy = (-fitC.y * 0.5 + 0.5) * height;
+      fitC.copy(fitB).project(camera);
+      const lx = (fitC.x * 0.5 + 0.5) * width;
+      const ly = (-fitC.y * 0.5 + 0.5) * height;
+      if (gx < M || gx > width - M || gy < Math.max(M, 40) || ly > height - 12) return false;
+      if (lx - lw / 2 < 8 || lx + lw / 2 > width - 8) return false;
+    }
+    return true;
+  }
+  /** Count of "Dec 21" / "Jun 21" labels (at the arc ends) that would fall outside the frame. */
+  function datesOut(k: number) {
+    let n = 0;
+    for (const arc of [arcs.winter, arcs.summer]) {
+      fitC.copy(arc.rel).multiplyScalar(k).add(target).project(camera);
+      const ax = (fitC.x * 0.5 + 0.5) * width;
+      const ay = (-fitC.y * 0.5 + 0.5) * height;
+      if (ax < 22 || ax > width - 22 || ay < 12 || ay > height - 12) n++;
+    }
+    return n;
+  }
+  /** Winter glyph (or its label) over the building's projected outline? Also returns the building's width fraction. */
+  function sunVsBuilding(k: number) {
+    const pts: number[][] = [];
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      fitB.set(i & 1 ? xmax : xmin, i & 2 ? zmax : 0, i & 4 ? -ymin : -ymax).project(camera);
+      const px = (fitB.x * 0.5 + 0.5) * width;
+      pts.push([px, (-fitB.y * 0.5 + 0.5) * height]);
+      x0 = Math.min(x0, px);
+      x1 = Math.max(x1, px);
+    }
+    // Convex hull (monotone chain), then a point-in-hull test with a 16 px pad.
+    pts.sort((p, q) => (p[0] as number) - (q[0] as number) || (p[1] as number) - (q[1] as number));
+    const cross = (o: number[], a: number[], b: number[]) => ((a[0] as number) - (o[0] as number)) * ((b[1] as number) - (o[1] as number)) - ((a[1] as number) - (o[1] as number)) * ((b[0] as number) - (o[0] as number));
+    const hull: number[][] = [];
+    for (const half of [pts, [...pts].reverse()]) {
+      const start = hull.length;
+      for (const q of half) {
+        while (hull.length >= start + 2 && cross(hull[hull.length - 2] as number[], hull[hull.length - 1] as number[], q) <= 0) hull.pop();
+        hull.push(q);
+      }
+      hull.pop();
+    }
+    const inside = (px: number, py: number) => {
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i] as number[];
+        const b = hull[(i + 1) % hull.length] as number[];
+        const len = Math.hypot((b[0] as number) - (a[0] as number), (b[1] as number) - (a[1] as number));
+        if (cross(a, b, [px, py]) / len < -6) return false;
+      }
+      return true;
+    };
+    solar(DECL.winter, 0, fitA);
+    fitA.multiplyScalar(domeR(elW) * k).add(target);
+    fitB.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(-span * 0.17).add(fitA);
+    fitA.project(camera);
+    fitB.project(camera);
+    const over = inside((fitA.x * 0.5 + 0.5) * width, (-fitA.y * 0.5 + 0.5) * height);
+    const lblOver = inside((fitB.x * 0.5 + 0.5) * width, (-fitB.y * 0.5 + 0.5) * height);
+    return { over, lblOver, frac: (x1 - x0) / width };
+  }
+  /** Pick the dome display scale and the camera distance: the largest building that keeps the sun in frame. */
+  function fitSun() {
+    const lw = Math.max(sunLbl.w, 90) + 16;
+    const d0 = baseDist;
+    let best = { k: 1, dist: d0 * 1.8, score: Infinity };
+    for (let k = 1; k >= 0.35; k -= 0.05) {
+      for (let m = 1; m <= 1.8; m += 0.02) {
+        if (!sunFits(k, d0 * m, lw)) continue;
+        const v = sunVsBuilding(k);
+        const score = m * (v.over ? 1.4 : 1) * (v.lblOver ? 1.08 : 1) * (v.frac < 0.56 ? 1.5 : 1) + (1 - k) * 0.2 + datesOut(k) * 0.04;
+        if (score < best.score) best = { k, dist: d0 * m, score };
+        break;
+      }
+    }
+    domeK = best.k;
+    baseDist = best.dist;
+    arcGroup.scale.setScalar(domeK);
+  }
+
   function resize() {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
@@ -1270,7 +1375,9 @@ export function createScene(o: Opts): SceneHandle {
     const fit = Math.min(vf, hf);
     const radius = Math.hypot(bw, bd) / 2 + 2.1;
     baseDist = (radius / Math.sin(fit / 2)) * 0.86;
+    fitSun();
     measure = true;
+    sunApplied = -1;
     dirty = true;
   }
   const ro = new ResizeObserver(resize);
@@ -1476,7 +1583,7 @@ export function createScene(o: Opts): SceneHandle {
     solar(d, 0, sunDir);
     const el = noonEl(d);
     sunLight.position.copy(target).addScaledVector(sunDir, 40);
-    sunPos.copy(target).addScaledVector(sunDir, domeR(el));
+    sunPos.copy(target).addScaledVector(sunDir, domeR(el) * domeK);
     sunSprite.position.copy(sunPos);
     arcs.winter.mat.opacity = lerp(0.6, 0.2, sp);
     arcs.summer.mat.opacity = lerp(0.2, 0.6, sp);
@@ -1621,7 +1728,7 @@ export function createScene(o: Opts): SceneHandle {
       tmp.copy(a).project(camera);
       const sx = (tmp.x * 0.5 + 0.5) * width;
       let sy = (-tmp.y * 0.5 + 0.5) * height;
-      if (tmp.z > 1 || tmp.z < -1 || sx < -20 || sx > width + 20 || sy < -10 || sy > height + 10) want = 0;
+      if (tmp.z > 1 || tmp.z < -1 || sx - l.w / 2 < 0 || sx + l.w / 2 > width || sy < -10 || sy > height + 10) want = 0;
       if (want && l.normal && l.normal.dot(camPos.clone().sub(a)) < 0.06 * camPos.distanceTo(a)) want = 0;
       if (want && l.occlude) {
         const dir = a.clone().sub(camPos);
