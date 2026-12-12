@@ -35,6 +35,7 @@ LIMITS = {'/api/outputs': 250 * 1024 * 1024, '/api/model': study.MAX_OSM_BYTES, 
 JSON_LIMIT = 65536
 NONCE_SECONDS = 60
 MAX_CONNECTIONS = 32
+DRAIN_LIMIT = 64 * 1024  # bytes read from a refused request so the 403 arrives intact
 SOCKET_TIMEOUT = 30
 RESULT_SUFFIXES = {'.sql', '.csv'}
 STATIC = {'/locale.js': 'locale.js', '/app.js': 'app.js', '/shell.js': 'shell.js', '/style.css': 'style.css'}
@@ -285,11 +286,26 @@ class Handler(BaseHTTPRequestHandler):
                 'installs': detected_installs(), 'shortcuts': os.name == 'nt'}
 
     # ------------------------------------------------------------- POST
+    def refuse_post(self, message):
+        """Refuse before reading the request: drain a small body first, so Windows does not turn the
+        403 into a connection reset, and close the connection instead of keeping it alive."""
+        self.close_connection = True
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            length = 0
+        if 0 < length <= DRAIN_LIMIT and 'Transfer-Encoding' not in self.headers:
+            try:
+                self.rfile.read(length)
+            except OSError:
+                pass
+        return self.send({'error': message}, 403, headers=(('Connection', 'close'),))
+
     def do_POST(self):
         if not self.local():
-            return self.send({'error': 'Local access only'}, 403)
+            return self.refuse_post('Local access only')
         if not self.authed():
-            return self.send({'error': 'Session required'}, 403)
+            return self.refuse_post('Session required')
         state = self.server.state
         path = urlparse(self.path).path
         try:
@@ -514,9 +530,8 @@ class Handler(BaseHTTPRequestHandler):
         state.studies[job.id] = {'dir': folder, 'name': name}
 
         def work():
-            study.run_study(job, cli, folder, folder / 'model.osm', folder / 'weather.epw', steps, name)
-            if job.status == 'complete':
-                appdata.add_recent(folder, name, 'study')
+            study.run_study(job, cli, folder, folder / 'model.osm', folder / 'weather.epw', steps, name,
+                            on_success=lambda: appdata.add_recent(folder, name, 'study'))
         return self.start_job(state, job, work)
 
     def compare_run(self, body, state):

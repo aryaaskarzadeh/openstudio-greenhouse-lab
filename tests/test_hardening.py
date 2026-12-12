@@ -1,6 +1,7 @@
 """Findings of the security review: planted OpenStudio, nonce URL, slow clients, UNC paths, SQL guards, packaging."""
 import json
 import os
+import select
 import socket
 import sqlite3
 import tempfile
@@ -155,7 +156,9 @@ class SlowClientTests(Base):
         self.assertFalse(server_module.GuardedServer.allow_reuse_address)
 
     def test_slowloris_is_cut_off_and_extra_connections_refused(self):
-        server_module.Handler.timeout = 1
+        # Timing-robust: the held connections time out after 3 s, so anything closed within the
+        # first 2.5 s was refused by the connection cap, not cut off by the socket timeout.
+        server_module.Handler.timeout = 3
         self.server._slots = threading.BoundedSemaphore(8)
         socks = []
         try:
@@ -163,17 +166,21 @@ class SlowClientTests(Base):
                 s = socket.create_connection(('127.0.0.1', self.port), timeout=5)
                 s.sendall(b'GET /api/status HTTP/1.1' + bytes([13, 10]) + b'Host: 127.0.0.1')  # never finishes
                 socks.append(s)
-            time.sleep(0.3)
-            closed = 0
-            for s in socks:
-                s.settimeout(0.2)
-                try:
-                    if s.recv(1) == b'':
+            start = time.time()
+            open_socks, closed = list(socks), 0
+            while open_socks and closed < 42 and time.time() - start < 2.5:
+                ready, _, _ = select.select(open_socks, [], [], 0.1)
+                for s in ready:
+                    try:
+                        data = s.recv(1)
+                    except ConnectionError:
+                        data = b''
+                    if data == b'':
                         closed += 1
-                except (socket.timeout, ConnectionError):
-                    pass
-            self.assertGreaterEqual(closed, 20)  # connections beyond the cap are closed at once
-            deadline = time.time() + 8                   # the held ones hit the socket timeout and free their slots
+                        open_socks.remove(s)
+            self.assertGreaterEqual(closed, 40)  # everything beyond the 8 slots is closed at once
+            self.assertLessEqual(closed, 42)     # and the 8 held ones are not dropped early
+            deadline = time.time() + 15            # the held ones hit the socket timeout and free their slots
             while self.server._slots._value != 8 and time.time() < deadline:
                 time.sleep(0.2)
             self.assertEqual(self.server._slots._value, 8)

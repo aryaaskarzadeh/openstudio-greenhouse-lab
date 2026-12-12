@@ -53,7 +53,7 @@ import webbrowser
 import xml.etree.ElementTree as ET  # nosec B405 - doctor only parses measure.xml after rejecting any '<!' declaration
 import zipfile
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 
 REPOS = {
     "app": "openstudiocoalition/OpenStudioApplication",
