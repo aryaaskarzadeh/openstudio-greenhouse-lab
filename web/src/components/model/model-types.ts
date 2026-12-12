@@ -88,6 +88,7 @@ export type ScenarioLabels = {
     allNumbers: string;
     allNumbersHref: string;
     sizes: string;
+    details: string;
     tradeoffs: string;
     finePrint: string;
     findHref: string;

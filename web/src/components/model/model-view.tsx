@@ -35,6 +35,7 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       allNumbers: "All numbers →",
       allNumbersHref: localePath("en", "/docs/quickstart"),
       sizes: "What each part is",
+      details: "Details",
       tradeoffs: "Trade-offs",
       finePrint:
         "Simulated for Studio 01 with TMYx 2011–2025 Rasht (OpenStudio 3.11 / EnergyPlus 25.2). Winter = Dec–Feb, summer = Jun–Aug. Each combination is a separate annual run. All changes are against As drawn.",
@@ -106,6 +107,7 @@ const scenarioText: Record<Locale, Omit<ScenarioLabels, "lang">> = {
       allNumbers: "همهٔ اعداد ←",
       allNumbersHref: localePath("fa", "/docs/quickstart"),
       sizes: "هر جزء چیست",
+      details: "جزئیات",
       tradeoffs: "بده‌بستان‌ها",
       finePrint:
         "شبیه‌سازی برای استودیو ۰۱ با فایل اقلیم TMYx 2011–2025 رشت (OpenStudio 3.11 / EnergyPlus 25.2). زمستان = دسامبر تا فوریه، تابستان = ژوئن تا اوت. هر ترکیب یک اجرای سالانهٔ جداست. همهٔ تغییرها نسبت به «بدون تغییر» است.",

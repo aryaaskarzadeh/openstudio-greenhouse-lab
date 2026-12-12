@@ -291,7 +291,7 @@ export function HomePage({ lang }: { lang: Locale }) {
         <SectionHeading id="compare-heading" eyebrow={t.compare.eyebrow} title={t.compare.title}>
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.compare.body}</p>
         </SectionHeading>
-        <Reveal distance={24} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+        <Reveal distance={24} className="mx-auto mt-12 max-w-6xl sm:mt-14">
           <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-card">
             <div className="hidden grid-cols-[1.5fr_1fr_1fr] gap-px bg-fd-border text-sm font-semibold sm:grid">
               <div className="bg-fd-card px-5 py-3" />
@@ -342,7 +342,7 @@ export function HomePage({ lang }: { lang: Locale }) {
         <SectionHeading id="model-heading" eyebrow={t.model.eyebrow} title={t.model.title}>
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.model.body}</p>
         </SectionHeading>
-        <Reveal distance={32} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+        <Reveal distance={32} className="mx-auto mt-12 max-w-6xl sm:mt-14">
           <ModelView model="studio-01" lang={lang} exchange compact />
         </Reveal>
       </Section>

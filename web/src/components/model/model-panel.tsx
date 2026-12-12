@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowDown, ArrowRightLeft, ArrowUp, Blinds, Droplets, Minus, TriangleAlert, Wind } from "lucide-react";
+import { ArrowDown, ArrowRightLeft, ArrowUp, Blinds, ChevronRight, Droplets, Minus, TriangleAlert, Wind } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "cn";
 import {
   biggestEffect,
@@ -33,7 +33,7 @@ export function ProfileSwitch({ profile, onChange, labels }: { profile: ProfileI
       active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
     );
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-fd-border px-3 py-2">
+    <div className="flex items-center gap-x-2">
       <span className="text-xs font-medium text-fd-muted-foreground">{labels.profile.label}</span>
       <div role="radiogroup" aria-label={labels.profile.label} className="inline-flex max-w-full flex-wrap rounded-lg bg-fd-muted/70 p-0.5">
         {(["tutorial", "optimized"] as const).map((id) => (
@@ -50,7 +50,7 @@ export function ProfileSwitch({ profile, onChange, labels }: { profile: ProfileI
 export function PartSwitches({ parts, onToggle, labels, exchange }: { parts: PartsState; onToggle: (k: PartKey) => void; labels: ScenarioLabels; exchange: boolean }) {
   const keys = PART_ORDER.filter((k) => k !== "exchange" || exchange);
   return (
-    <div role="group" aria-label={labels.switches.label} className={cn("grid grid-cols-2 gap-1.5 border-b border-fd-border px-3 py-2", keys.length > 3 ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+    <div role="group" aria-label={labels.switches.label} className={cn("grid grid-cols-2 gap-1.5 px-3 py-2", keys.length > 3 ? "@[560px]:grid-cols-4" : "@[560px]:grid-cols-3")}>
       {keys.map((k) => {
         const on = parts[k];
         const Icon = ICONS[k];
@@ -62,7 +62,7 @@ export function PartSwitches({ parts, onToggle, labels, exchange }: { parts: Par
             aria-checked={on}
             onClick={() => onToggle(k)}
             className={cn(
-              "group flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary",
+              "group flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-start text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary",
               on
                 ? "border-fd-primary/50 bg-fd-primary/10 text-fd-foreground"
                 : "border-fd-border bg-fd-background text-fd-muted-foreground hover:border-fd-primary/30 hover:text-fd-foreground",
@@ -124,29 +124,31 @@ function Cell({ row, L, drawn }: { row: Row; L: ScenarioLabels; drawn: boolean }
   const Arrow = row.delta < 0 ? ArrowDown : ArrowUp;
   return (
     <div className="min-w-0">
-      <div className="flex items-baseline gap-1">
-        <bdi dir="ltr" className="text-base font-semibold tabular-nums">
-          {fmtValue(shown, def, fa)}
-        </bdi>
-        <span dir={def.unit === "h" ? undefined : "ltr"} className="text-[11px] text-fd-muted-foreground">{unit}</span>
+      <div className="flex flex-wrap items-baseline gap-x-2 leading-5">
+        <span className="flex items-baseline gap-1">
+          <bdi dir="ltr" className="text-[15px] font-semibold tabular-nums">
+            {fmtValue(shown, def, fa)}
+          </bdi>
+          <span dir={def.unit === "h" ? undefined : "ltr"} className="text-[11px] text-fd-muted-foreground">{unit}</span>
+        </span>
+        <span className={cn("flex items-center gap-0.5 text-[11px] font-medium tabular-nums", row.tone === "good" ? GOOD : row.tone === "bad" ? BAD : "text-fd-muted-foreground")}>
+          {row.delta === 0 ? (
+            <>
+              <Minus aria-hidden className="size-3" />
+              <span>{drawn ? L.panel.baseline : L.panel.noChange}</span>
+            </>
+          ) : (
+            <>
+              <Arrow aria-hidden className="size-3" />
+              <span>
+                <bdi dir="ltr">{row.trivial ? "≈ " : ""}{fmtNum(row.delta, def.decimals, fa, true)}</bdi> <bdi dir={def.unit === "h" ? undefined : "ltr"} className="@[960px]:sr-only">{unit}</bdi>
+              </span>
+              <span className="sr-only">{L.panel.vsDrawn}</span>
+            </>
+          )}
+        </span>
       </div>
-      <div className={cn("mt-0.5 flex min-h-4 items-center gap-0.5 text-[11px] font-medium tabular-nums", row.tone === "good" ? GOOD : row.tone === "bad" ? BAD : "text-fd-muted-foreground")}>
-        {row.delta === 0 ? (
-          <>
-            <Minus aria-hidden className="size-3" />
-            <span>{drawn ? L.panel.baseline : L.panel.noChange}</span>
-          </>
-        ) : (
-          <>
-            <Arrow aria-hidden className="size-3" />
-            <span>
-              <bdi dir="ltr">{row.trivial ? "≈ " : ""}{fmtNum(row.delta, def.decimals, fa, true)}</bdi> <bdi dir={def.unit === "h" ? undefined : "ltr"}>{unit}</bdi>
-            </span>
-            <span className="sr-only">{L.panel.vsDrawn}</span>
-          </>
-        )}
-      </div>
-      <div aria-hidden className="relative mt-1.5 h-1.5 rounded-full bg-fd-muted">
+      <div aria-hidden className="relative mt-1 h-1 rounded-full bg-fd-muted">
         <div className={cn("absolute inset-y-0 start-0 rounded-full transition-[width] duration-500 motion-reduce:transition-none", tone)} style={{ width: fillW }} />
         <div className="absolute -inset-y-0.5 w-px bg-fd-foreground/70" style={{ insetInlineStart: pos(row.base) }} />
       </div>
@@ -178,6 +180,8 @@ export function NumbersPanel({
   compact?: boolean;
 }) {
   const fa = L.lang === "fa";
+  const uid = useId();
+  const [view, setView] = useState<"season" | "year">("season");
   const base = data.scenarios[BASE_KEY];
   const seasonNow = metricsFor(data, parts, season);
   const yearNow = metricsFor(data, parts, "year");
@@ -194,7 +198,7 @@ export function NumbersPanel({
       min: L.panel.rows.min,
       heat: L.panel.rows.heat,
       cool: L.panel.rows.cool,
-    })[id] ?? id;
+    })[id]?.replace(/ °C/g, " °C") ?? id;
   const sentence = biggestEffect(data, parts, season, exchange, L, fa);
   const notes = compact ? [] : tradeoffs(data, parts, L, fa);
   const sizes = compact ? [] : sizeLines(data, model, parts, season, seasonNow as Metrics, ventName, L);
@@ -208,36 +212,71 @@ export function NumbersPanel({
   const seasonName = season === "summer" ? L.tpl.seasonSummer : L.tpl.seasonWinter;
   const months = season === "summer" ? L.panel.summerMonths : L.panel.winterMonths;
 
+  const hasDetails = !compact;
+  const seg = (on: boolean) =>
+    cn(
+      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-fd-primary",
+      on ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
+    );
+  const show = (v: "season" | "year") => (view === v ? "" : "hidden @[960px]:block");
+
   return (
-    <section aria-label={L.panel.title} dir={L.lang === "fa" ? "rtl" : "ltr"} className="px-3 py-3 sm:px-4">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-6">
-        <div className="hidden sm:block" />
-        <div>
-          <h3 className="text-xs font-semibold">{L.panel.thisSeason}</h3>
-          <p className="text-[11px] text-fd-muted-foreground">
-            {seasonName} · {months}
-          </p>
+    <section aria-labelledby={`${uid}-h`} dir={L.lang === "fa" ? "rtl" : "ltr"} className="order-3 flex min-w-0 flex-col border-t border-fd-border px-3 py-3 @[960px]:border-s @[960px]:border-t-0 @[960px]:px-3">
+      <div className="order-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <h3 id={`${uid}-h`} className="text-xs font-semibold">
+          {L.panel.title}
+        </h3>
+        <div role="radiogroup" aria-label={L.panel.title} className="inline-flex rounded-lg bg-fd-muted/70 p-0.5 @[960px]:hidden">
+          <button type="button" role="radio" aria-checked={view === "season"} className={seg(view === "season")} onClick={() => setView("season")}>
+            {L.panel.thisSeason}
+          </button>
+          <button type="button" role="radio" aria-checked={view === "year"} className={seg(view === "year")} onClick={() => setView("year")}>
+            {L.panel.wholeYear}
+          </button>
         </div>
-        <div>
-          <h3 className="text-xs font-semibold">{L.panel.wholeYear}</h3>
-          <p className="text-[11px] text-fd-muted-foreground">{L.tpl.yearSub}</p>
-        </div>
-        {defs.map((def) => (
-          <Fragment3 key={def.id} label={label(def.id)}>
-            <Cell row={rowFor(def, seasonNow, base[season], season)} L={L} drawn={drawn} />
-            <Cell row={rowFor(def, yearNow, base.year, "year")} L={L} drawn={drawn} />
-          </Fragment3>
-        ))}
       </div>
 
-      {sentence ? (
-        <p className="mt-3 border-t border-fd-border pt-3 text-sm leading-relaxed text-fd-foreground" aria-live="polite">
-          {sentence}
-        </p>
-      ) : null}
+      <p
+        aria-live="polite"
+        className={cn("order-3 mt-2 rounded-lg border border-fd-primary/25 bg-fd-primary/10 px-3 py-2 text-[13px] leading-snug text-fd-foreground @[960px]:order-2", !sentence && "hidden")}
+      >
+        {sentence}
+      </p>
+
+      <div className="order-2 mt-2 @[960px]:order-3">
+        <div className="hidden grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 pb-1 @[960px]:grid">
+          <span />
+          <p className="text-xs font-semibold">
+            {L.panel.thisSeason}
+            <span className="block text-[11px] font-normal leading-tight text-fd-muted-foreground">
+              {seasonName} · {months}
+            </span>
+          </p>
+          <p className="text-xs font-semibold">
+            {L.panel.wholeYear}
+            <span className="block text-[11px] font-normal leading-tight text-fd-muted-foreground">{L.tpl.yearSub}</span>
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 @[960px]:block">
+          {defs.map((def) => (
+            <div
+              key={def.id}
+              className="min-w-0 rounded-lg border border-fd-border bg-fd-background/60 px-2.5 py-2 @[960px]:grid @[960px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] @[960px]:items-center @[960px]:gap-x-3 @[960px]:rounded-none @[960px]:border-0 @[960px]:border-t @[960px]:bg-transparent @[960px]:px-0 @[960px]:py-2"
+            >
+              <p className="mb-1 text-[11px] font-medium leading-tight text-fd-foreground @[960px]:mb-0 @[960px]:text-xs">{label(def.id)}</p>
+              <div className={show("season")}>
+                <Cell row={rowFor(def, seasonNow, base[season], season)} L={L} drawn={drawn} />
+              </div>
+              <div className={show("year")}>
+                <Cell row={rowFor(def, yearNow, base.year, "year")} L={L} drawn={drawn} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {cmp.length ? (
-        <p className="mt-2 text-xs leading-relaxed text-fd-muted-foreground">
+        <p className="order-4 mt-2 text-xs leading-relaxed text-fd-muted-foreground">
           <span className="font-medium text-fd-foreground">{L.tpl.vsTutorial} </span>
           {cmp.map((c, i) => (
             <span key={c.id}>
@@ -248,67 +287,73 @@ export function NumbersPanel({
         </p>
       ) : null}
 
-      {notes.length ? (
-        <div className="mt-2 rounded-lg border border-red-500/25 bg-red-500/5 px-3 py-2">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold">
-            <TriangleAlert aria-hidden className={cn("size-3.5", BAD)} />
-            {L.panel.tradeoffs}
-          </p>
-          <ul className="mt-1 space-y-1 text-xs leading-relaxed text-fd-muted-foreground">
-            {notes.map((n) => (
-              <li key={n.text}>
-                {n.text}
-                {n.net ? <span className={cn("font-medium", GOOD)}> {n.net}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {hasDetails ? (
+        <details className="group order-5 mt-2 border-t border-fd-border pt-2">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-xs font-medium text-fd-foreground outline-none marker:hidden focus-visible:outline-2 focus-visible:outline-fd-primary [&::-webkit-details-marker]:hidden">
+            <ChevronRight aria-hidden className="size-3.5 transition-transform group-open:rotate-90 rtl:-scale-x-100 motion-reduce:transition-none" />
+            {L.panel.details}
+            {notes.length ? (
+              <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">
+                <span aria-hidden>{fmtNum(notes.length, 0, fa)}</span>
+                <span className="sr-only">
+                  {L.panel.tradeoffs}: {fmtNum(notes.length, 0, fa)}
+                </span>
+              </span>
+            ) : null}
+          </summary>
+          {notes.length ? (
+            <div className="mt-2 rounded-lg border border-red-500/25 bg-red-500/5 px-3 py-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <TriangleAlert aria-hidden className={cn("size-3.5", BAD)} />
+                {L.panel.tradeoffs}
+              </p>
+              <ul className="mt-1 space-y-1 text-xs leading-relaxed text-fd-muted-foreground">
+                {notes.map((n) => (
+                  <li key={n.text}>
+                    {n.text}
+                    {n.net ? <span className={cn("font-medium", GOOD)}> {n.net}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
-      {sizes.length ? (
-        <div className="mt-3">
-          <h3 className="text-xs font-semibold">{L.panel.sizes}</h3>
-          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-fd-muted-foreground">
-            {sizes.map((s) => {
-              const Icon = ICONS[s.part];
-              return (
-                <li key={s.part} className="flex gap-2">
-                  <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fd-primary" />
-                  <span>{s.text}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
+          {sizes.length ? (
+            <div className="mt-3">
+              <h4 className="text-xs font-semibold">{L.panel.sizes}</h4>
+              <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-fd-muted-foreground">
+                {sizes.map((s) => {
+                  const Icon = ICONS[s.part];
+                  return (
+                    <li key={s.part} className="flex gap-2">
+                      <Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fd-primary" />
+                      <span>{s.text}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
 
-      {tutorial && !compact ? (
-        <p className="mt-3 text-xs">
-          <Link href={L.panel.findHref} className="font-medium text-fd-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
-            {L.panel.find}
-          </Link>
-        </p>
+          {tutorial ? (
+            <p className="mt-3 text-xs">
+              <Link href={L.panel.findHref} className="font-medium text-fd-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
+                {L.panel.find}
+              </Link>
+            </p>
+          ) : null}
+
+          <p className="mt-3 text-[11px] leading-relaxed text-fd-muted-foreground">{L.panel.finePrint}</p>
+        </details>
       ) : null}
 
       {compact ? (
-        <p className="mt-3 text-xs">
+        <p className="order-6 mt-auto pt-2 text-xs">
           <Link href={L.panel.allNumbersHref} className="font-medium text-fd-primary underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
             {L.panel.allNumbers}
           </Link>
         </p>
-      ) : (
-        <p className="mt-3 text-[11px] leading-relaxed text-fd-muted-foreground">{L.panel.finePrint}</p>
-      )}
+      ) : null}
     </section>
-  );
-}
-
-/** One metric: its name, then this season's cell and the year's cell. On a phone the name sits above both. */
-function Fragment3({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <>
-      <p className="col-span-2 border-t border-fd-border pt-2 text-xs font-medium text-fd-foreground sm:col-span-1 sm:border-0 sm:pt-1">{label}</p>
-      {children}
-    </>
   );
 }

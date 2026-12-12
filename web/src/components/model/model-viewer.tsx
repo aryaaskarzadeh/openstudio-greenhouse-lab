@@ -369,43 +369,99 @@ export function ModelViewer({
   const iconBtn =
     "grid size-8 place-items-center rounded-lg border border-fd-border bg-fd-card/85 text-fd-muted-foreground shadow-xs backdrop-blur-sm transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-primary";
 
-  return (
-    <figure className="not-prose overflow-hidden rounded-2xl border border-fd-border bg-fd-card" aria-label={labels.figure} dir={labels.dir}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
-        <span className="text-sm font-medium">{labels.title}</span>
-        <div role="radiogroup" aria-label={labels.title} className="ms-auto inline-flex max-w-full flex-wrap rounded-lg bg-fd-muted/70 p-0.5">
-          <button type="button" role="radio" aria-checked={sc ? isDrawn : !withLab} className={seg(sc ? isDrawn : !withLab)} onClick={() => (sc ? setSwitches(NONE) : setWithLab(false))}>
-            {labels.without}
+  const stageEl = (
+    <div
+      ref={stage}
+      dir="ltr"
+      tabIndex={ready ? 0 : -1}
+      role="group"
+      aria-roledescription="3D model"
+      aria-label={`${labels.title}. ${labels.hint}`}
+      className={cn(
+        "relative w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset",
+        sc ? "h-[clamp(300px,50cqw,360px)] @[960px]:h-[clamp(300px,54vh,520px)]" : "h-[clamp(320px,56vw,540px)]",
+      )}
+    >
+      <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
+        <Placeholder model={model} parts={parts} roof={roof} season={season} barrels={barrelSpec} />
+      </div>
+      <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
+      {tip && tipText ? (
+        <div
+          ref={tipEl}
+          dir={labels.dir}
+          role="status"
+          className="pointer-events-none absolute left-0 top-0 z-20 max-w-[15rem] rounded-xl border border-fd-border bg-fd-popover/95 px-3 py-2 text-fd-popover-foreground shadow-lg backdrop-blur"
+        >
+          <span className="block text-xs font-semibold">{tipText.name}</span>
+          {tipText.desc ? <span className="mt-0.5 block text-[11px] leading-snug text-fd-muted-foreground">{tipText.desc}</span> : null}
+        </div>
+      ) : null}
+      <p className="pointer-events-none absolute bottom-2 left-3 z-10 max-w-[calc(100%-9rem)] text-[11px] leading-snug text-fd-muted-foreground" dir={labels.dir}>
+        {failed ? labels.unavailable : labels.hint}
+      </p>
+      {ready ? (
+        <div className="absolute bottom-2 end-2 z-20 flex gap-1.5" dir="ltr">
+          <button type="button" className={iconBtn} aria-label={labels.zoomOut} onClick={() => handle.current?.zoomBy(1.25)}>
+            <Minus className="size-4" />
           </button>
+          <button type="button" className={iconBtn} aria-label={labels.zoomIn} onClick={() => handle.current?.zoomBy(0.8)}>
+            <Plus className="size-4" />
+          </button>
+          <button type="button" className={iconBtn} aria-label={labels.reset} onClick={() => handle.current?.reset()}>
+            <RotateCcw className="size-4" />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const chipCls =
+    "rounded-full border border-fd-border bg-fd-background px-2 py-0.5 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none";
+  const chipEls = chips.map((p) => (
+    <button key={p} type="button" className={chipCls} {...hoverProps(p)}>
+      {(p === "sun" && season === "summer" ? labels.parts.sunSummer : labels.parts[p as keyof ViewerLabels["parts"]]).name}
+    </button>
+  ));
+
+  const header = (
+    <div className={cn("flex flex-wrap items-center border-b border-fd-border px-3 py-2", sc ? "gap-x-3 gap-y-1.5" : "gap-2")}>
+      <span className="text-sm font-medium">{labels.title}</span>
+      <div role="radiogroup" aria-label={labels.title} className={cn("inline-flex max-w-full flex-wrap rounded-lg bg-fd-muted/70 p-0.5", !sc && "ms-auto")}>
+        <button type="button" role="radio" aria-checked={sc ? isDrawn : !withLab} className={seg(sc ? isDrawn : !withLab)} onClick={() => (sc ? setSwitches(NONE) : setWithLab(false))}>
+          {labels.without}
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={sc ? isLab : withLab}
+          className={seg(sc ? isLab : withLab)}
+          onClick={() => {
+            if (!sc) return setWithLab(true);
+            setProfile("tutorial");
+            setSwitches(LAB);
+          }}
+        >
+          {labels.with}
+        </button>
+        {opt && sc ? (
           <button
             type="button"
             role="radio"
-            aria-checked={sc ? isLab : withLab}
-            className={seg(sc ? isLab : withLab)}
+            aria-checked={isBest}
+            className={seg(isBest)}
             onClick={() => {
-              if (!sc) return setWithLab(true);
-              setProfile("tutorial");
-              setSwitches(LAB);
+              setProfile("optimized");
+              setSwitches(allOn(exchange));
             }}
           >
-            {labels.with}
+            {sc.presets.optimized}
           </button>
-          {opt && sc ? (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={isBest}
-              className={seg(isBest)}
-              onClick={() => {
-                setProfile("optimized");
-                setSwitches(allOn(exchange));
-              }}
-            >
-              {sc.presets.optimized}
-            </button>
-          ) : null}
-        </div>
-        {sc && !isDrawn && !isLab && !isBest ? <span className="text-xs text-fd-muted-foreground">{sc.presets.custom}</span> : null}
+        ) : null}
+      </div>
+      {sc && !isDrawn && !isLab && !isBest ? <span className="text-xs text-fd-muted-foreground">{sc.presets.custom}</span> : null}
+      {sc && opt && !compact ? <ProfileSwitch profile={profile} onChange={setProfile} labels={sc} /> : null}
+      <div className={cn("flex flex-wrap items-center gap-2", sc && "ms-auto")}>
         <div role="radiogroup" aria-label={labels.season.label} className="inline-flex rounded-lg bg-fd-muted/70 p-0.5">
           <button type="button" role="radio" aria-checked={season === "winter"} className={seg(season === "winter")} onClick={() => setSeason("winter")}>
             {labels.season.winter}
@@ -418,72 +474,45 @@ export function ModelViewer({
           {labels.roof}
         </button>
       </div>
+    </div>
+  );
 
-      {sc && opt && !compact ? <ProfileSwitch profile={profile} onChange={setProfile} labels={sc} /> : null}
-      {sc ? <PartSwitches parts={parts} onToggle={toggle} labels={sc} exchange={exchange} /> : null}
-
-      <div
-        ref={stage}
-        dir="ltr"
-        tabIndex={ready ? 0 : -1}
-        role="group"
-        aria-roledescription="3D model"
-        aria-label={`${labels.title}. ${labels.hint}`}
-        className="relative h-[clamp(320px,56vw,540px)] w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset"
-      >
-        <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
-          <Placeholder model={model} parts={parts} roof={roof} season={season} barrels={barrelSpec} />
+  if (sc && scenarios) {
+    return (
+      <figure className="not-prose @container overflow-hidden rounded-2xl border border-fd-border bg-fd-card" aria-label={labels.figure} dir={labels.dir}>
+        {header}
+        <div className="flex flex-col @[960px]:grid @[960px]:grid-cols-[58fr_42fr]">
+          <div className="contents @[960px]:flex @[960px]:min-w-0 @[960px]:flex-col">
+            <div className="order-1">
+              <PartSwitches parts={parts} onToggle={toggle} labels={sc} exchange={exchange} />
+            </div>
+            <div className="order-2 border-t border-fd-border">{stageEl}</div>
+            <div className="order-4 flex flex-wrap items-center gap-1 border-t border-fd-border px-3 py-2 text-[11px] @[960px]:order-3 @[960px]:mt-auto">
+              {ready ? chipEls : null}
+              {model.zones.map((z) => (
+                <span
+                  key={z.name}
+                  tabIndex={ready ? 0 : undefined}
+                  className="rounded-md px-1.5 py-0.5 text-fd-muted-foreground outline-none focus-visible:bg-fd-muted/60"
+                  {...(ready ? hoverProps(`zone:${z.name}`) : {})}
+                >
+                  <span className="font-medium text-fd-foreground">{labels.zones[z.name] ?? z.name}</span> <bdi dir="ltr">{z.floor_area_m2} m²</bdi>
+                </span>
+              ))}
+            </div>
+          </div>
+          <NumbersPanel data={active ?? scenarios} tutorial={isOpt ? scenarios : undefined} model={model} parts={parts} season={season} labels={sc} exchange={exchange} ventName={ventName} compact={compact} />
         </div>
-        <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
-        {tip && tipText ? (
-          <div
-            ref={tipEl}
-            dir={labels.dir}
-            role="status"
-            className="pointer-events-none absolute left-0 top-0 z-20 max-w-[15rem] rounded-xl border border-fd-border bg-fd-popover/95 px-3 py-2 text-fd-popover-foreground shadow-lg backdrop-blur"
-          >
-            <span className="block text-xs font-semibold">{tipText.name}</span>
-            {tipText.desc ? <span className="mt-0.5 block text-[11px] leading-snug text-fd-muted-foreground">{tipText.desc}</span> : null}
-          </div>
-        ) : null}
-        <p className="pointer-events-none absolute bottom-2 start-3 z-10 max-w-[calc(100%-9rem)] text-[11px] leading-snug text-fd-muted-foreground" dir={labels.dir}>
-          {failed ? labels.unavailable : labels.hint}
-        </p>
-        {ready ? (
-          <div className="absolute bottom-2 end-2 z-20 flex gap-1.5" dir="ltr">
-            <button type="button" className={iconBtn} aria-label={labels.zoomOut} onClick={() => handle.current?.zoomBy(1.25)}>
-              <Minus className="size-4" />
-            </button>
-            <button type="button" className={iconBtn} aria-label={labels.zoomIn} onClick={() => handle.current?.zoomBy(0.8)}>
-              <Plus className="size-4" />
-            </button>
-            <button type="button" className={iconBtn} aria-label={labels.reset} onClick={() => handle.current?.reset()}>
-              <RotateCcw className="size-4" />
-            </button>
-          </div>
-        ) : null}
-      </div>
+      </figure>
+    );
+  }
 
+  return (
+    <figure className="not-prose overflow-hidden rounded-2xl border border-fd-border bg-fd-card" aria-label={labels.figure} dir={labels.dir}>
+      {header}
+      {stageEl}
       <figcaption className="border-t border-fd-border text-xs">
-        {ready ? (
-          <div className="flex flex-wrap gap-1.5 border-b border-fd-border px-3 py-2">
-            {chips.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className="rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none"
-                {...hoverProps(p)}
-              >
-                {(p === "sun" && season === "summer" ? labels.parts.sunSummer : labels.parts[p as keyof ViewerLabels["parts"]]).name}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {sc && scenarios ? (
-          <div className="border-b border-fd-border">
-            <NumbersPanel data={active ?? scenarios} tutorial={isOpt ? scenarios : undefined} model={model} parts={parts} season={season} labels={sc} exchange={exchange} ventName={ventName} compact={compact} />
-          </div>
-        ) : null}
+        {ready ? <div className="flex flex-wrap gap-1.5 border-b border-fd-border px-3 py-2">{chipEls}</div> : null}
         <div className="grid grid-cols-2 gap-px bg-fd-border sm:grid-cols-4">
           {model.zones.map((z) => (
             <div key={z.name} tabIndex={ready ? 0 : undefined} className="bg-fd-card px-3 py-2 outline-none focus-visible:bg-fd-muted/60" {...(ready ? hoverProps(`zone:${z.name}`) : {})}>
@@ -494,7 +523,7 @@ export function ModelViewer({
             </div>
           ))}
         </div>
-        {caption && !sc ? (
+        {caption ? (
           <p className="border-t border-fd-border px-3 py-2 leading-relaxed text-fd-muted-foreground" aria-live="polite">
             {caption}
           </p>
