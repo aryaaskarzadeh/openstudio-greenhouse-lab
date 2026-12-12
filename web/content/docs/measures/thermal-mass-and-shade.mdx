@@ -25,12 +25,22 @@ Set `shade_control` to `temperature` and the shade comes down only while the sun
 
 A temperature-controlled shade can use a long season, even the whole year, without costing winter heat: on a cool sunny day the zone is below the setpoint and the shade stays up. See [Recommended settings](/docs/recommended-settings) for a tuned example.
 
+## Automatic control
+
+Set `shade_control` to `automatic` and the shade follows the weather and the rooms, all year, with no dates. The `summer_start`, `summer_end` and shade hour inputs are ignored. Every zone timestep an EnergyPlus EMS program (EnergyManagementSystem) sets the shade on every shaded window:
+
+> down when the sunspace is above `shade_setpoint_c` **and** (the adjoining room is at or above `room_heat_need_c` **or** the sunspace is above `shade_hard_limit_c`)
+
+In words: the shade closes when the sunspace is hot and the room does not need the sun's heat, and it closes anyway above the hard limit (default 32 C) to protect the plants. While the room is still below `room_heat_need_c` (default 22 C, range 10 to 30 C) the sun's heat is wanted and the shade stays up. The room is `exchange_zone`, or, when blank, the conditioned zone that shares the most interior wall area with the sunspace; with no such zone the room term is dropped. The program reads the zone mean air temperature of both zones, so its decision uses the previous timestep.
+
+If the winter exchange is on, it keeps the room warm whenever the sunspace is hot, so a low `room_heat_need_c` never lets the sun in. In Studio 01 a value of 25 C worked best: see [Recommended settings](/docs/recommended-settings). The measure also requests the output `Surface Shading Device Is On Time Fraction` for the windows, so you can see when the shade was down.
+
 ## Winter air exchange
 
 Off by default (`winter_exchange` = false). When on, the measure models the classic sunspace thermosiphon loop: on sunny winter days warm sunspace air enters the adjoining room through high openings, and cooler room air returns to the sunspace through low openings.
 
 - It exchanges air only while the sunspace is at least `exchange_delta_c` warmer than the room, and only while the room is below `exchange_max_c`, so it never overheats the room.
-- It is active only between `winter_start` and `winter_end` (default 11-01 to 03-15, cross-year allowed). The openings are closed outside this window, in particular in the shade season. The two seasons are not checked against each other, so keep them apart.
+- By default (`exchange_season` = `dates`) it is active only between `winter_start` and `winter_end` (default 11-01 to 03-15, cross-year allowed). The openings are closed outside this window, in particular in the shade season. The two seasons are not checked against each other, so keep them apart. With `exchange_season` = `all_year` the dates are ignored and the exchange runs in any month, whenever the sunspace is warmer by the set difference and the room is below `exchange_max_c`. For all year, set `exchange_max_c` near the room's heating need (for example 23 to 24 C) so the room is not heated in summer.
 - The receiving zone is `exchange_zone`, or, when blank, the conditioned zone that shares the most interior wall area with the sunspace.
 - `exchange_flow_m3s` moves each way, so the loop is balanced.
 

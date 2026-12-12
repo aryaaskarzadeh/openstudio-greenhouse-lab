@@ -21,6 +21,11 @@ The window opens in a simulated hour when all of these hold:
 
 The flow is driven by wind and stack effect through one **equivalent opening** in the zone. Its area is `clear_area_m2` when positive, otherwise the window's gross area times `fraction`. `height` is the effective stack height.
 
+## Automatic control
+
+- **All year.** Set `season_mode` to `all_year` and the dates are ignored: the temperature rules above (`threshold`, `delta`, `min_outdoor_c`, the wind limit and the hours) decide every hour of the year. The default `dates` is unchanged. The measure keeps the name Summer Window.
+- **Keep heat for the room.** Off by default. Set `keep_heat_for_room` to true, with the Winter Exchange from [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade) in the model, and the vent stays shut while the room that receives the exchange air is below `keep_heat_below_c` (default 22 C), unless the greenhouse is above 32 C. An EMS program drives the opening's minimum indoor temperature schedule each timestep. Run the Winter Exchange step first; without an exchange the option does nothing.
+
 ## What it does not do
 
 - It does not cut new openings or change the window's geometry.
