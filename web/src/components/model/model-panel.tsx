@@ -261,7 +261,7 @@ export function NumbersPanel({
           {defs.map((def) => (
             <div
               key={def.id}
-              className="min-w-0 rounded-lg border border-fd-border bg-fd-background/60 px-2.5 py-2 @[960px]:grid @[960px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] @[960px]:items-center @[960px]:gap-x-3 @[960px]:rounded-none @[960px]:border-0 @[960px]:border-t @[960px]:bg-transparent @[960px]:px-0 @[960px]:py-2"
+              className="min-w-0 rounded-lg border border-fd-border bg-fd-background/60 last:odd:col-span-2 @[960px]:last:odd:col-span-1 px-2.5 py-2 @[960px]:grid @[960px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)] @[960px]:items-center @[960px]:gap-x-3 @[960px]:rounded-none @[960px]:border-0 @[960px]:border-t @[960px]:bg-transparent @[960px]:px-0 @[960px]:py-2"
             >
               <p className="mb-1 text-[11px] font-medium leading-tight text-fd-foreground @[960px]:mb-0 @[960px]:text-xs">{label(def.id)}</p>
               <div className={show("season")}>
