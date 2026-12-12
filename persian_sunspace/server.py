@@ -14,6 +14,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import sys
 import tempfile
 import threading
@@ -24,14 +25,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import __version__, appdata, appwin, study
+from . import __version__, appdata, appwin, safepath, study
 from .data import InputError, UserError, load
-from .model import cli_version, detected_installs, find_cli, inspect_model, run_scenarios, usable_cli, validate_request
+from .model import cli_version, detected_installs, find_cli, inspect_model, run_scenarios, usable_cli, validate_request, version_from_path
 from .study import Job
 
 ROOT = Path(__file__).parent.resolve()
 LIMITS = {'/api/outputs': 250 * 1024 * 1024, '/api/model': study.MAX_OSM_BYTES, '/api/weather': study.MAX_EPW_BYTES}
 JSON_LIMIT = 65536
+NONCE_SECONDS = 60
+MAX_CONNECTIONS = 32
+SOCKET_TIMEOUT = 30
 RESULT_SUFFIXES = {'.sql', '.csv'}
 STATIC = {'/locale.js': 'locale.js', '/app.js': 'app.js', '/shell.js': 'shell.js', '/style.css': 'style.css'}
 MIME = {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css'}
@@ -66,6 +70,23 @@ class State:
         self.lock = threading.Lock()
         self._cli = (0, None)
         self._installs = (0, [])
+        self.nonces = {}
+
+    def new_nonce(self):
+        """A single-use value for the first page load of a window; it is valid for 60 s and is not the session secret."""
+        now = time.time()
+        with self.lock:
+            self.nonces = {n: t for n, t in self.nonces.items() if t > now}
+            if len(self.nonces) >= 16:
+                self.nonces.pop(min(self.nonces, key=self.nonces.get))
+            nonce = secrets.token_urlsafe(24)
+            self.nonces[nonce] = now + NONCE_SECONDS
+            return nonce
+
+    def use_nonce(self, nonce):
+        with self.lock:
+            expires = self.nonces.pop(nonce, None)
+        return expires is not None and expires >= time.time()
 
     def installs(self):
         when, found = self._installs
@@ -93,6 +114,7 @@ class State:
 class Handler(BaseHTTPRequestHandler):
     server_version = 'GreenhouseLab/' + __version__
     protocol_version = 'HTTP/1.0'
+    timeout = SOCKET_TIMEOUT  # a client that stops sending is dropped, so unauthenticated slow connections cannot pile up
 
     def log_message(self, *args):
         pass
@@ -153,8 +175,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         path, query = url.path, parse_qs(url.query)
         state = self.server.state
-        if path == '/' and 't' in query:
-            if secrets.compare_digest(query['t'][0].encode(), state.token.encode()):
+        if path == '/' and 'n' in query:
+            if state.use_nonce(query['n'][0]):
                 cookie = f'{self.cookie_name()}={state.token}; HttpOnly; SameSite=Strict; Path=/'
                 return self.send(b'', 303, 'text/plain', headers=[('Location', '/'), ('Set-Cookie', cookie)])
             return self.send({'error': 'Invalid session'}, 403)
@@ -194,8 +216,6 @@ class Handler(BaseHTTPRequestHandler):
                 raise UserError('Could not reach GitHub: ' + str(e)[:200], 'اتصال به GitHub ممکن نشد.') from e
         if path == '/api/report' and state.data is not None:
             return self.send(export_html(state.data).encode(), content_type='text/html; charset=utf-8', attachment='OpenStudio_Temperature_Report.html')
-        if path == '/preview' and state.data is not None:
-            return self.send(export_html(state.data).encode(), content_type='text/html; charset=utf-8')
         if path.startswith('/api/job/'):
             job = state.jobs.get(path.rsplit('/', 1)[1])
             if not job:
@@ -249,8 +269,13 @@ class Handler(BaseHTTPRequestHandler):
     def status(self, state):
         cli = state.cli()
         installs = state.installs() if cli else []
-        energyplus = next((i['energyplus'] for i in installs if i['cli'] == cli), None)
-        return {'openstudio': bool(cli), 'cli': cli or '', 'version': cli_version(cli) if cli else '', 'energyplus': energyplus or '',
+        found = next((i for i in installs if i['cli'] == cli), None)
+        energyplus = found['energyplus'] if found else None
+        # A program is run (--version) only when the user chose it: the Settings path or OPENSTUDIO_CLI. One that was merely
+        # found shows the version read from its install folder.
+        chosen = {usable_cli(c) for c in (appdata.load_settings().get('cli_path'), os.environ.get('OPENSTUDIO_CLI')) if c}
+        version = (cli_version(cli) if cli in chosen else ((found and found['version']) or version_from_path(cli))) if cli else ''
+        return {'openstudio': bool(cli), 'cli': cli or '', 'version': version, 'version_checked': bool(cli) and cli in chosen, 'energyplus': energyplus or '',
                 'app_version': __version__, 'recommended': True, 'templates': bool(study.templates_catalog()),
                 'platform': sys.platform, 'results_dir': str(state.folder), 'has_exe': bool(os.environ.get('GREENHOUSE_LAB_EXE')),
                 'busy': state.busy()}
@@ -321,13 +346,14 @@ class Handler(BaseHTTPRequestHandler):
             shutil.rmtree(folder, ignore_errors=True)
             raise
 
-    def register(self, path, id, file, name, folder, state):
+    def register(self, path, id, file, name, folder, state, recent=True):
         """Handle a stored copy of a results, model or weather file."""
         if path == '/api/outputs':
             state.data = load(file)
             state.data['source'] = name
             state.files[id] = file
-            appdata.add_recent(file, name, 'results')
+            if recent:
+                appdata.add_recent(file, name, 'results')
             return state.data
         if path == '/api/model':
             info = inspect_model(file, folder, state.cli())
@@ -358,7 +384,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with open(source, 'rb') as src, open(file, 'wb') as dst:
                 shutil.copyfileobj(src, dst)
-            result = self.register(route, id, file, source.name, folder, state)
+            result = self.register(route, id, file, source.name, folder, state, recent=False)
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)
             raise
@@ -369,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
     def open_study(self, raw, state):
         if not isinstance(raw, str) or '\x00' in raw:
             raise UserError('Choose a study folder.', 'پوشهٔ مطالعه را انتخاب کنید.')
-        folder = Path(raw).expanduser().resolve(strict=True)
+        folder = safepath.local_path(raw)
         marker = folder / 'study.json'
         if not folder.is_dir() or not marker.is_file():
             raise UserError('That folder is not a Greenhouse Lab study.', 'این پوشه مطالعهٔ Greenhouse Lab نیست.')
@@ -406,6 +432,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send({'status': 'closed'})
             threading.Thread(target=self.server.shutdown, daemon=True).start()
             return
+        if path == '/api/session-link':
+            return self.send({'url': f'http://{self.address()}/?n={state.new_nonce()}'})
         if path == '/api/open-path':
             return self.send(self.open_path(self.json_body(body), state))
         if path == '/api/settings':
@@ -414,9 +442,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise UserError('That is not an OpenStudio command-line program (openstudio.exe).', 'این فایل برنامهٔ خط فرمان OpenStudio (openstudio.exe) نیست.')
             folder = config.get('results_dir')
             if folder:
-                target = Path(folder).expanduser()
+                target = safepath.local_path(folder, strict=False)
                 target.mkdir(parents=True, exist_ok=True)
-                state.folder = target.resolve()
+                state.folder = safepath.local_path(str(target))
             elif 'results_dir' in config:
                 state.folder = Path(os.environ.get('GREENHOUSE_LAB_RESULTS') or Path.home() / 'OpenStudio-Greenhouse-Lab-Results').resolve()
                 state.folder.mkdir(parents=True, exist_ok=True)
@@ -537,12 +565,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def local_file(raw):
     """A path the user typed: an existing local regular file (no network shares), resolved but never modified."""
-    if raw.startswith('\\\\') or raw.startswith('//'):
-        raise UserError('Network paths are not accepted; use a local file.', 'مسیر شبکه پذیرفته نمی‌شود؛ فایل محلی انتخاب کنید.')
-    try:
-        path = Path(raw.strip().strip('"')).expanduser().resolve(strict=True)
-    except (OSError, RuntimeError) as e:
-        raise UserError('That file was not found.', 'این فایل پیدا نشد.') from e
+    path = safepath.local_path(raw)
     if not path.is_file():
         raise UserError('That path is not a file.', 'این مسیر فایل نیست.')
     return path
@@ -581,14 +604,42 @@ def templates_list(full=False):
     return out
 
 
+class GuardedServer(ThreadingHTTPServer):
+    """Loopback only, no address sharing, and a cap on simultaneous connections (extra ones are closed at once)."""
+    allow_reuse_address = False
+    daemon_threads = True
+
+    def __init__(self, *args, **kwargs):
+        self._slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
+        super().__init__(*args, **kwargs)
+
+    def server_bind(self):
+        if os.name == 'nt' and hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        super().process_request(request, client_address)
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._slots.release()
+
+
 def create_server(folder, port=0, token=None):
-    server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    server = GuardedServer(('127.0.0.1', port), Handler)
     server.state = State(folder, token)
     return server
 
 
 def session_url(server):
-    return f'http://127.0.0.1:{server.server_address[1]}/?t={server.state.token}'
+    """The one-time URL of a first page load: it carries a fresh single-use nonce, never the session token."""
+    return f'http://127.0.0.1:{server.server_address[1]}/?n={server.state.new_nonce()}'
 
 
 def write_ready(path, server):
@@ -603,6 +654,7 @@ def write_ready(path, server):
 
 def default_workspace():
     saved = appdata.load_settings().get('results_dir')
+    saved = saved if saved and safepath.is_local(saved) else ''
     return saved or os.environ.get('GREENHOUSE_LAB_RESULTS') or str(Path.home() / 'OpenStudio-Greenhouse-Lab-Results')
 
 

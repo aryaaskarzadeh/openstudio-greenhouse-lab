@@ -1,6 +1,8 @@
 """The guided study: step building, settings, pre-check, job log, and a run through a fake OpenStudio CLI."""
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -17,6 +19,7 @@ REPORT = dict(minimum_c=5.0, maximum_c=35.0, sunspace_zone='Sunspace', room_zone
 FAKE_CLI = textwrap.dedent('''
     import json, os, sys
     from pathlib import Path
+    open(Path(__file__).parent / 'calls.txt', 'a').write('called')
     if sys.argv[1:2] == ['--version']:
         print('3.11.0'); sys.exit(0)
     osw = Path(sys.argv[-1]); folder = osw.parent
@@ -44,13 +47,44 @@ FAKE_CLI = textwrap.dedent('''
 ''')
 
 
+CSC = Path('C:/Windows/Microsoft.NET/Framework64/v4.0.30319/csc.exe')
+STUB = r"""
+using System; using System.Diagnostics; using System.IO;
+class Stub { static int Main(string[] a) {
+  string dir = AppDomain.CurrentDomain.BaseDirectory;
+  var psi = new ProcessStartInfo(File.ReadAllText(Path.Combine(dir, "python.txt")).Trim());
+  psi.UseShellExecute = false;
+  string args = "\"" + Path.Combine(dir, "fake.py") + "\"";
+  foreach (string x in a) args += " \"" + x + "\"";
+  psi.Arguments = args;
+  using (Process p = Process.Start(psi)) { p.WaitForExit(); return p.ExitCode; }
+} }
+"""
+_stub = []
+
+
+def stub_exe():
+    """On Windows only a real .exe is accepted as the OpenStudio CLI, so the fake is a tiny compiled program that runs fake.py."""
+    if not _stub:
+        if not CSC.is_file():
+            raise unittest.SkipTest('needs the .NET Framework compiler to build a fake openstudio.exe')
+        folder = Path(tempfile.mkdtemp(prefix='fakecli-'))
+        (folder / 'stub.cs').write_text(STUB, encoding='utf-8')
+        done = subprocess.run([str(CSC), '/nologo', '/out:' + str(folder / 'openstudio.exe'), str(folder / 'stub.cs')], capture_output=True, text=True)
+        if done.returncode:
+            raise unittest.SkipTest('could not build the fake CLI: ' + done.stdout)
+        _stub.append(folder / 'openstudio.exe')
+    return _stub[0]
+
+
 def make_fake_cli(folder):
     """An 'openstudio' program that fakes just what the app reads."""
     folder = Path(folder)
     (folder / 'fake.py').write_text(FAKE_CLI, encoding='utf-8')
     if os.name == 'nt':
-        cli = folder / 'openstudio.bat'
-        cli.write_text('@echo off\r\n"%s" "%s" %%*\r\n' % (sys.executable, folder / 'fake.py'), encoding='utf-8')
+        cli = folder / 'openstudio.exe'
+        shutil.copyfile(stub_exe(), cli)
+        (folder / 'python.txt').write_text(sys.executable, encoding='utf-8')
     else:
         cli = folder / 'openstudio'
         cli.write_text('#!/bin/sh\nexec "%s" "%s" "$@"\n' % (sys.executable, folder / 'fake.py'), encoding='utf-8')

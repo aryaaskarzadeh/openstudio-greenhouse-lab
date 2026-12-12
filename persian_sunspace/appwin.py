@@ -12,6 +12,7 @@ from . import __version__
 from .appdata import data_dir
 
 RELEASES_API = 'https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest'
+RELEASE_URL_PREFIX = 'https://github.com/aryaaskarzadeh/'
 WINDOW_ARGS = ('--no-first-run', '--window-size=1280,860')
 
 
@@ -130,7 +131,8 @@ def create_shortcut(where, folder=None):
     target, args, workdir, icon = shortcut_target()
     env = dict(os.environ, GL_FOLDER=str(folder or where), GL_NAME='Greenhouse Lab', GL_TARGET=target, GL_ARGS=args,
                GL_WORKDIR=workdir, GL_ICON=icon + ',0')
-    done = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SHORTCUT_SCRIPT],  # nosec B603 B607
+    powershell = Path(os.environ.get('SystemRoot', 'C:/Windows')) / 'System32' / 'WindowsPowerShell' / 'v1.0' / 'powershell.exe'
+    done = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SHORTCUT_SCRIPT],  # nosec B603 B607
                           env=env, capture_output=True, text=True, timeout=60, creationflags=subprocess.CREATE_NO_WINDOW, check=False)
     if done.returncode:
         raise OSError((done.stderr or done.stdout or 'PowerShell failed').strip()[:300])
@@ -154,6 +156,9 @@ def check_for_updates(fetch=None):
             data = json.load(response)
     else:
         data = fetch()
-    latest = str(data.get('tag_name', ''))
-    return {'current': __version__, 'latest': latest, 'url': str(data.get('html_url', '')),
+    latest = str(data.get('tag_name', ''))[:40]
+    url = str(data.get('html_url', ''))
+    if not url.startswith(RELEASE_URL_PREFIX):
+        url = ''  # only a link into this project's GitHub is ever shown
+    return {'current': __version__, 'latest': latest, 'url': url,
             'newer': bool(latest) and version_tuple(latest) > version_tuple(__version__)}

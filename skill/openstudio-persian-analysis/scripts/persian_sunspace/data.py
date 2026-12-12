@@ -9,6 +9,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 
+def guard_sqlite(connection, seconds=120):
+    """A hostile database cannot run code (trusted_schema off) or hold the CPU for long (progress handler)."""
+    import time
+    connection.execute('PRAGMA trusted_schema=OFF')
+    deadline = time.monotonic() + seconds
+    connection.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 100000)
+
+
 class InputError(ValueError):
     pass
 
@@ -119,6 +127,7 @@ def read_sql(path, environment=None):
     try:
         c = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
         c.execute('PRAGMA query_only=ON')
+        guard_sqlite(c)
         tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if not {'Time', 'ReportData', 'ReportDataDictionary'} <= tables:
             raise InputError('این فایل، SQL نتایج EnergyPlus نیست.')

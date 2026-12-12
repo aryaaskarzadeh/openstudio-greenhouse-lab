@@ -52,8 +52,12 @@ class Launcher {
    try { if (!py.HasExited) py.Kill(); } catch (Exception) { }
    return Fail("Greenhouse Lab did not start within 20 seconds.\nIf your antivirus blocked runtime\\pythonw.exe, allow it and try again.\nDetails: " + Path.Combine(data, "error.log"));
   }
-  string url = Field(json, "url"), token = Field(json, "token"), port = Field(json, "port");
-  if (url == null || token == null) { py.Kill(); return Fail("The application returned an unreadable start file."); }
+  string url, token, port; int pid;
+  // The file is trusted only when its address, port, token and process id are well formed and the process is ours.
+  if (!ParseReady(json, out url, out token, out port, out pid) || pid != py.Id || !OwnPython(pid)) {
+   try { py.Kill(); } catch (Exception) { }
+   return Fail("The application returned an unreadable or untrusted start file.");
+  }
 
   Process window = OpenWindow(url);
   if (openFailed) { try { py.Kill(); } catch (Exception) { } return 1; }
@@ -81,10 +85,57 @@ class Launcher {
  static int Attach(){
   string json = null;
   for (int i = 0; i < 80 && json == null; i++) { json = ReadReady(); if (json == null) Thread.Sleep(250); }
-  string url = json == null ? null : Field(json, "url"), port = json == null ? null : Field(json, "port");
-  if (url == null || !Alive(port)) return Fail("Greenhouse Lab is already starting or is not responding. Close it from the Task Manager and start it again.");
-  OpenWindow(url);
+  string url, token, port; int pid;
+  if (json == null || !ParseReady(json, out url, out token, out port, out pid) || !OwnPython(pid) || !Alive(port))
+   return Fail("Greenhouse Lab is already starting or is not responding. Close it from the Task Manager and start it again.");
+  // The first window used up the nonce in the file; ask the running app for a fresh one.
+  string fresh = SessionLink(port, token);
+  if (fresh == null) return Fail("Greenhouse Lab did not give a new window link. Close it from the Task Manager and start it again.");
+  OpenWindow(fresh);
   return 0;
+ }
+
+ static readonly Regex UrlRx = new Regex(@"^http://127\.0\.0\.1:(\d{1,5})/\?n=[A-Za-z0-9_-]{20,}$", RegexOptions.CultureInvariant);
+ static readonly Regex TokenRx = new Regex(@"^[A-Za-z0-9_-]{20,}$", RegexOptions.CultureInvariant);
+
+ static bool ValidUrl(string url, string port){
+  if (url == null || url.Length > 200) return false;
+  Match m = UrlRx.Match(url);
+  return m.Success && (port == null || m.Groups[1].Value == port);
+ }
+
+ static bool ParseReady(string json, out string url, out string token, out string port, out int pid){
+  url = Field(json, "url"); token = Field(json, "token"); port = Field(json, "port"); pid = 0;
+  int p;
+  return url != null && token != null && port != null && TokenRx.IsMatch(token) && int.TryParse(port, out p) && p > 0 && p < 65536
+   && ValidUrl(url, port) && int.TryParse(Field(json, "pid"), out pid) && pid > 0;
+ }
+
+ // The process must be the bundle's own runtime\pythonw.exe, so a planted file cannot point us at something else.
+ static bool OwnPython(int pid){
+  try {
+   using (Process p = Process.GetProcessById(pid)) {
+    if (p.HasExited) return false;
+    string expected = Path.GetFullPath(Path.Combine(root, "runtime", "pythonw.exe"));
+    return string.Equals(Path.GetFullPath(p.MainModule.FileName), expected, StringComparison.OrdinalIgnoreCase);
+   }
+  } catch (Exception) { return false; }
+ }
+
+ static string SessionLink(string port, string token){
+  try {
+   HttpWebRequest r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/session-link");
+   r.Method = "POST"; r.Timeout = 5000; r.Proxy = null; r.ContentType = "application/json";
+   r.Headers["X-GL-Token"] = token;
+   byte[] body = Encoding.UTF8.GetBytes("{}");
+   r.ContentLength = body.Length;
+   using (Stream s = r.GetRequestStream()) s.Write(body, 0, body.Length);
+   using (WebResponse resp = r.GetResponse())
+   using (StreamReader reader = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) {
+    string url = Field(reader.ReadToEnd(), "url");
+    return ValidUrl(url, port) ? url : null;
+   }
+  } catch (Exception) { return null; }
  }
 
  static string ReadReady(){
@@ -131,6 +182,7 @@ class Launcher {
 
  // Edge in app mode with its own profile folder; the default browser when Edge is missing.
  static Process OpenWindow(string url){
+  if (!ValidUrl(url, null)) { openFailed = true; Fail("Refusing to open an address that is not the local app."); return null; }
   string edge = FindEdge();
   try {
    if (edge != null) {
@@ -139,19 +191,36 @@ class Launcher {
     psi.UseShellExecute = false;
     return Process.Start(psi);
    }
-   Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+   Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); // url matched the strict loopback pattern above
   } catch (Exception e) { openFailed = true; Fail("Could not open the window: " + e.Message); }
   return null;
  }
 
  // Browser processes of our window profile (the main one has no --type=). Used when Edge handed the window to a running process.
+ // True only for the exact argument --user-data-dir=<our profile> (quoted or not), not for a longer path that merely contains it.
+ static bool CommandUsesProfile(string cmd){
+  string key = "--user-data-dir=";
+  int i = cmd.IndexOf(key, StringComparison.OrdinalIgnoreCase);
+  while (i >= 0) {
+   string rest = cmd.Substring(i + key.Length);
+   bool quoted = rest.StartsWith("\"");
+   if (quoted) rest = rest.Substring(1);
+   if (rest.StartsWith(profile, StringComparison.OrdinalIgnoreCase)) {
+    string after = rest.Substring(profile.Length);
+    if (after.Length == 0 || (quoted ? after[0] == '"' : (after[0] == ' ' || after[0] == '	'))) return true;
+   }
+   i = cmd.IndexOf(key, i + key.Length, StringComparison.OrdinalIgnoreCase);
+  }
+  return false;
+ }
+
  static List<Process> ProfileProcesses(){
   List<Process> found = new List<Process>();
   try {
    using (ManagementObjectSearcher q = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'msedge.exe'"))
    foreach (ManagementObject o in q.Get()) {
     string cmd = o["CommandLine"] as string;
-    if (cmd == null || cmd.IndexOf(profile, StringComparison.OrdinalIgnoreCase) < 0) continue;
+    if (cmd == null || !CommandUsesProfile(cmd)) continue;
     try { found.Add(Process.GetProcessById(Convert.ToInt32(o["ProcessId"]))); } catch (Exception) { }
    }
   } catch (Exception) { }
@@ -163,7 +232,7 @@ class Launcher {
    using (ManagementObjectSearcher q = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE Name = 'msedge.exe'"))
    foreach (ManagementObject o in q.Get()) {
     string cmd = o["CommandLine"] as string;
-    if (cmd != null && cmd.IndexOf(profile, StringComparison.OrdinalIgnoreCase) >= 0 && cmd.IndexOf("--type=", StringComparison.Ordinal) < 0) return true;
+    if (cmd != null && CommandUsesProfile(cmd) && cmd.IndexOf("--type=", StringComparison.Ordinal) < 0) return true;
    }
    return false;
   } catch (Exception) { return true; } // cannot tell: keep running rather than stop under the user's feet

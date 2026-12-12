@@ -8,22 +8,31 @@ import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
-from .data import InputError, UserError, load
+from . import safepath
+from .data import InputError, UserError, guard_sqlite, load
 
 HERE = Path(__file__).parent
 
 
 def usable_cli(path):
-    """A path the user or an install gave us, if it is an existing openstudio executable."""
+    """A path the user or an install gave us, if it is an existing openstudio executable.
+    On Windows only a real .exe counts: never a .bat, .cmd or script."""
     try:
         p = Path(path).expanduser()
-        return str(p.resolve()) if p.is_file() and p.stem.lower() == 'openstudio' else None
+        if not safepath.is_local(p):
+            return None
+        if not p.is_file() or p.stem.lower() != 'openstudio':
+            return None
+        if os.name == 'nt' and p.suffix.lower() != '.exe':
+            return None
+        return str(p.resolve())
     except (OSError, ValueError):
         return None
 
 
 def detected_installs():
-    """OpenStudio installs found by the setup doctor, each with the CLI inside it (newest first)."""
+    """OpenStudio installs found by the setup doctor, each with the CLI inside it. Program Files and the user's own
+    Programs folder come first; folders under the drive root count only when a trusted account owns them."""
     from . import openstudio_setup as setup
     found = []
     try:
@@ -38,7 +47,8 @@ def detected_installs():
 
 
 def find_cli(configured=None):
-    """The CLI to use: the setting, OPENSTUDIO_CLI, an install the doctor finds, then the older places and PATH."""
+    """The CLI to use: the setting, OPENSTUDIO_CLI, an install the doctor finds (trusted ones only), then PATH.
+    Finding a program never runs it."""
     for choice in (configured, os.environ.get('OPENSTUDIO_CLI')):
         if choice and usable_cli(choice):
             return usable_cli(choice)
@@ -48,19 +58,25 @@ def find_cli(configured=None):
         installs = []
     if installs:
         return installs[0]['cli']
-    candidates = []
-    for root in [Path('C:/'), Path('C:/Program Files')]:
-        if root.exists():
-            candidates += list(root.glob('[Oo]pen[Ss]tudio*/bin/openstudio.exe'))
-    candidates += [Path('/usr/local/openstudio/bin/openstudio')]
-    return next((str(p.resolve()) for p in candidates if p.is_file()), shutil.which('openstudio'))
+    return shutil.which('openstudio') and usable_cli(shutil.which('openstudio'))
+
+
+def version_from_path(cli):
+    """The OpenStudio version named by the install folder (OpenStudioApplication-1.12.0-rc2, OpenStudio-3.11.0), without running anything."""
+    from . import openstudio_setup as setup
+    for folder in list(Path(cli).parents)[:4]:
+        found = setup.VERSION_RE.search(folder.name)
+        if found:
+            return found[1]
+    return ''
 
 
 _versions = {}
 
 
 def cli_version(cli):
-    """Text of `openstudio --version`, e.g. 3.11.0 (cached per path)."""
+    """Text of `openstudio --version`, e.g. 3.11.0 (cached per path). This RUNS the program: call it only for a CLI
+    the user chose or confirmed, never for one that was merely found."""
     if cli not in _versions:
         flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
         try:
@@ -102,6 +118,7 @@ def inspect_model(model, folder, cli=None):
 def evaluate(sql, room, sun, limits):
     """Use native timestep temperatures for constraints, never hourly averaged peaks."""
     c = sqlite3.connect(Path(sql).resolve().as_uri()+'?mode=ro', uri=True)
+    guard_sqlite(c)
     try:
         catalog=c.execute('SELECT ReportDataDictionaryIndex,Name,KeyValue,ReportingFrequency FROM ReportDataDictionary').fetchall()
         envs=c.execute('SELECT EnvironmentPeriodIndex FROM EnvironmentPeriods WHERE EnvironmentType=3').fetchall()

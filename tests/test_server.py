@@ -189,14 +189,15 @@ class TokenTests(Base):
         self.assertNotIn(self.token.encode(), body)
 
     def test_one_time_url_sets_httponly_strict_cookie_and_redirects(self):
-        status, headers, _ = self.raw('GET', '/?t=' + self.token, {'Host': '127.0.0.1:%d' % self.port})
+        nonce = self.server.state.new_nonce()
+        status, headers, _ = self.raw('GET', '/?n=' + nonce, {'Host': '127.0.0.1:%d' % self.port})
         self.assertEqual(status, 303)
         self.assertEqual(headers['Location'], '/')
         cookie = headers['Set-Cookie']
         self.assertIn('HttpOnly', cookie)
         self.assertIn('SameSite=Strict', cookie)
         self.assertIn('gl_session_%d=%s' % (self.port, self.token), cookie)
-        # the cookie alone opens the page and the API
+        self.assertNotIn(nonce, cookie)  # the cookie holds the session secret, not the nonce
         pair = cookie.split(';')[0]
         status, _, body = self.raw('GET', '/', {'Host': '127.0.0.1:%d' % self.port, 'Cookie': pair})
         self.assertEqual(status, 200)
@@ -205,8 +206,8 @@ class TokenTests(Base):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)['app_version'], __import__('persian_sunspace').__version__)
 
-    def test_wrong_one_time_token_gets_no_cookie(self):
-        status, headers, _ = self.raw('GET', '/?t=wrong', {'Host': '127.0.0.1:%d' % self.port})
+    def test_wrong_nonce_gets_no_cookie(self):
+        status, headers, _ = self.raw('GET', '/?n=wrong', {'Host': '127.0.0.1:%d' % self.port})
         self.assertEqual(status, 403)
         self.assertNotIn('Set-Cookie', headers)
 

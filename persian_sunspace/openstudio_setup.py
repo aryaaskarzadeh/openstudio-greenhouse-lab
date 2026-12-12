@@ -391,31 +391,123 @@ def inspect_install(folder):
             "energyplus": eplus}
 
 
+TRUSTED_SIDS = {
+    "S-1-5-18",      # SYSTEM
+    "S-1-5-32-544",  # Administrators
+    "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",  # TrustedInstaller
+}
+
+
+def _windows_owner_sid(path):
+    """The owner of a file or folder as a SID string, read with the Win32 security API; None when unreadable."""
+    import ctypes
+    from ctypes import wintypes
+    advapi, kernel = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
+    owner, descriptor = ctypes.c_void_p(), ctypes.c_void_p()
+    advapi.GetNamedSecurityInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p),
+                                             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+    advapi.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    # SE_FILE_OBJECT = 1, OWNER_SECURITY_INFORMATION = 1
+    if advapi.GetNamedSecurityInfoW(str(path), 1, 1, ctypes.byref(owner), None, None, None, ctypes.byref(descriptor)):
+        return None
+    try:
+        text = wintypes.LPWSTR()
+        advapi.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
+        if not advapi.ConvertSidToStringSidW(owner, ctypes.byref(text)):
+            return None
+        try:
+            return text.value
+        finally:
+            kernel.LocalFree.argtypes = [ctypes.c_void_p]
+            kernel.LocalFree(ctypes.cast(text, ctypes.c_void_p))
+    finally:
+        kernel.LocalFree.argtypes = [ctypes.c_void_p]
+        kernel.LocalFree(descriptor)
+
+
+def _current_user_sid():
+    import ctypes
+    from ctypes import wintypes
+    advapi, kernel = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    token = wintypes.HANDLE()
+    advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+    if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 8, ctypes.byref(token)):  # TOKEN_QUERY
+        return None
+    try:
+        size = wintypes.DWORD()
+        advapi.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+        advapi.GetTokenInformation(token, 1, None, 0, ctypes.byref(size))  # TokenUser
+        buffer = ctypes.create_string_buffer(size.value)
+        if not advapi.GetTokenInformation(token, 1, buffer, size, ctypes.byref(size)):
+            return None
+        sid = ctypes.c_void_p.from_buffer(buffer).value
+        text = wintypes.LPWSTR()
+        advapi.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
+        if not advapi.ConvertSidToStringSidW(sid, ctypes.byref(text)):
+            return None
+        try:
+            return text.value
+        finally:
+            kernel.LocalFree.argtypes = [ctypes.c_void_p]
+            kernel.LocalFree(ctypes.cast(text, ctypes.c_void_p))
+    finally:
+        kernel.CloseHandle(token)
+
+
+def owned_by_trusted(path):
+    """True when `path` is owned by Administrators, SYSTEM, TrustedInstaller or the current user (on other systems:
+    root or the current user). A planted folder made by another local user fails this."""
+    if os.name != "nt":
+        try:
+            return Path(path).stat().st_uid in (0, os.getuid())
+        except OSError:
+            return False
+    try:
+        owner = _windows_owner_sid(path)
+        return bool(owner) and (owner in TRUSTED_SIDS or owner == _current_user_sid())
+    except (OSError, AttributeError, ValueError):
+        return False
+
+
+def is_drive_root(folder):
+    return folder == Path(folder.anchor)
+
+
 def find_installs(roots, folders=()):
     """All Application and SDK installs under the roots, one folder level below
-    [Oo]pen[Ss]tudio* folders included (the 1.12 installer nests its folder)."""
-    candidates = list(folders)
+    [Oo]pen[Ss]tudio* folders included (the 1.12 installer nests its folder).
+
+    A folder found directly under a drive root (C:\\OpenStudio-3.11) is accepted only when it and its program
+    are owned by a trusted account, because any local user can create folders there. Installs under Program Files
+    and the user's own Programs folder rank first."""
+    candidates = [(folder, 1, False) for folder in folders]
     for root in roots:
-        candidates.append(root)
+        strict = is_drive_root(root)
+        rank = 0 if strict else 1
+        candidates.append((root, rank, strict))
         try:
             for folder in root.glob("[Oo]pen[Ss]tudio*"):
-                candidates.append(folder)
-                candidates.extend(folder.glob("[Oo]pen[Ss]tudio*") if folder.is_dir() else ())
+                candidates.append((folder, rank, strict))
+                candidates.extend((sub, rank, strict) for sub in (folder.glob("[Oo]pen[Ss]tudio*") if folder.is_dir() else ()))
         except OSError:
             continue
     found, seen = [], set()
-    for folder in candidates:
+    for folder, rank, strict in candidates:
         try:
             key = folder.resolve()
             if key in seen or not folder.is_dir():
                 continue
             seen.add(key)
             info = inspect_install(folder)
+            if info and strict and not (owned_by_trusted(folder) and owned_by_trusted(info["exe"])):
+                continue
         except OSError:
             continue
         if info:
+            info["rank"] = rank
             found.append(info)
-    return sorted(found, key=lambda i: (i["kind"], version_key(i["version"] or "0.0.0")), reverse=True)
+    return sorted(found, key=lambda i: (i["rank"], i["kind"], version_key(i["version"] or "0.0.0")), reverse=True)
 
 
 def override_folder(path):
