@@ -27,6 +27,21 @@ def close?(a, b, rel = 1e-6)
   (a - b).abs <= rel * [a.abs, b.abs, 1.0].max
 end
 
+# A measure run makes its OSRunner capture std::cout and std::cerr, saving the stream
+# buffer in use, which may belong to the previous runner. Only incrementStep, reset or the
+# destructor restore them, and a test runner has no workflow step to increment. Runners freed
+# out of order by Ruby then write into a buffer that is already gone: heap corruption, seen
+# as a segfault in OSRunner::restoreStreams or an abort when OpenStudio exits (Linux).
+# So every run is closed here: keep a copy of the result, then reset the runner, which
+# restores the streams in order. OSRunner#result returns a copy that survives the reset.
+Finished = Struct.new(:result)
+
+def finish(runner)
+  result = runner.result
+  runner.reset
+  Finished.new(result)
+end
+
 def run_measure(measure, model, values)
   runner = OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
   args = OpenStudio::Measure.convertOSArgumentVectorToMap(measure.arguments(model))
@@ -36,6 +51,7 @@ def run_measure(measure, model, values)
     args[id] = x
   end
   ok = measure.run(model, runner, args)
+  runner = finish(runner)
   warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV['DEBUG_T']
   [ok, runner]
 end

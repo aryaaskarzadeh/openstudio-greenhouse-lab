@@ -22,8 +22,10 @@ def apply_measure(measure, model, values)
     args[id] = x
   end
   ok = measure.run(model, runner, args)
-  raise "Geometry failed: #{runner.result.errors.map(&:logMessage).join('; ')}" unless ok
-  runner.result.warnings.each { |w| warn "  warning: #{w.logMessage}" }
+  result = runner.result
+  runner.reset # restores std::cout and std::cerr, which the run captured (see tests/template_measures.rb)
+  raise "Geometry failed: #{result.errors.map(&:logMessage).join('; ')}" unless ok
+  result.warnings.each { |w| warn "  warning: #{w.logMessage}" }
 end
 
 # Studio-01.osm is saved by SDK 3.11. Its only 3.11 additions are two trailing
