@@ -31,6 +31,15 @@ class VersionTest(unittest.TestCase):
         self.assertEqual(1, len(set(found.values())), found)
         self.assertRegex(pyproject, r"^\d+\.\d+\.\d+$")
 
+    def test_citation_matches_pyproject(self):
+        pyproject = re.search(r'^version = "([^"]+)"', read("pyproject.toml"), re.M).group(1)
+        citation = read("CITATION.cff")
+        self.assertEqual(pyproject, re.search(r"^version: (\S+)$", citation, re.M).group(1))
+        self.assertRegex(citation, r"(?m)^cff-version: 1\.2\.0$")
+        released = re.search(r"^date-released: (\d{4}-\d{2}-\d{2})$", citation, re.M).group(1)
+        changelog = re.search(r"^## \[" + re.escape(pyproject) + r"\] - (\d{4}-\d{2}-\d{2})$", read("CHANGELOG.md"), re.M)
+        self.assertEqual(changelog.group(1), released)
+
     def test_changelog_leads_with_current_version(self):
         first = re.search(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$", read("CHANGELOG.md"), re.M)
         self.assertEqual(installer.VERSION, first.group(1))

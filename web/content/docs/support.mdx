@@ -1,0 +1,43 @@
+---
+title: Support and contributing
+description: How to report a bug, where to ask questions and how to contribute a fix or a measure to Greenhouse Lab.
+icon: LifeBuoy
+---
+
+Greenhouse Lab is open source (MIT) and maintained by one person, so the best help is a report that can be reproduced. Check the [FAQ](/docs/faq) first.
+
+## Report a bug [#report-a-bug]
+
+[Open an issue](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/issues/new?template=bug_report.yml) on GitHub and include:
+
+- **`eplusout.err`**, from the `run` folder of the failed run. Its first `Severe` line is usually the cause; the [error explainer](/docs/tools/error-explainer) reads it for you.
+- **`doctor.json`** from the [Model Doctor](/docs/measures/model-doctor), in the doctor's folder under `run`.
+- **Your OpenStudio version and operating system**, for example OpenStudio Application 1.12 on Windows 11. The setup doctor prints them: `uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor`.
+- What you did, what you expected and what happened. A small model that shows the problem is worth more than a description.
+
+Remove anything private from the files first: they can contain paths and project names. Security problems go through the private route in [SECURITY.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/SECURITY.md), not a public issue.
+
+## Ask a question [#questions]
+
+- **About Greenhouse Lab:** [GitHub issues](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/issues). Search closed ones too.
+- **About OpenStudio in general** (modelling, EnergyPlus, weather, scripting): [Unmet Hours](https://unmethours.com/), the community Q&A site. The [modelling guide](/docs/modelling-guide) links the open questions behind it.
+
+## Contribute [#contribute]
+
+1. **Fork** the repository and make a branch.
+2. **Change it** and add or update a test. Measures keep their input names stable: a test snapshots them.
+3. **Run the tests** as CI does:
+
+   ```bash
+   python -m unittest discover -s tests -v
+   node tests/test_web.js
+   ```
+
+   With OpenStudio installed, also run each `tests/*.rb` with `openstudio tests/<file>.rb`. For the website, run `pnpm run types:check` and `pnpm run build` in `web/`.
+4. **Open a pull request** that says what changed and why. Documentation is in `web/content/docs/`, in English and Persian; keep both in step.
+
+[CONTRIBUTING.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CONTRIBUTING.md) has the same steps. The project's roles and how releases are approved are in the [code signing policy](/docs/code-signing).
+
+## Cite it [#cite]
+
+How to cite Greenhouse Lab is on [Validation and limits](/docs/validation#how-to-cite); the repository has a `CITATION.cff` too.

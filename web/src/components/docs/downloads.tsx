@@ -73,6 +73,7 @@ const TESTED: Record<string, string[]> = { app: ["1.12", "1.10"], sdk: ["3.11", 
 const text = {
   en: {
     recommended: "Recommended",
+    newest: "Newest download",
     tested: "Tested with Greenhouse Lab",
     older: "Older versions",
     free: "Free account",
@@ -83,6 +84,7 @@ const text = {
   },
   fa: {
     recommended: "پیشنهادی",
+    newest: "جدیدترین دانلود",
     tested: "آزمایش‌شده با Greenhouse Lab",
     older: "نسخه‌های قدیمی‌تر",
     free: "حساب رایگان",
@@ -144,7 +146,7 @@ function ReleaseCard({ product, release: r, lang, featured, tested }: { product:
           {featured ? (
             <Badge tone="primary">
               <Sparkles aria-hidden className="me-1 size-3" />
-              {x.recommended}
+              {r.prerelease ? x.newest : x.recommended}
             </Badge>
           ) : null}
           {tag ? <Badge tone="warn">{tag}</Badge> : null}

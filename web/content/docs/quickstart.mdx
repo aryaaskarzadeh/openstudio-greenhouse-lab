@@ -6,6 +6,8 @@ icon: GraduationCap
 
 **Studio 01** is a purpose-built, weather-free model for OpenStudio SDK 3.11: an unconditioned 20 m² **Sunspace** with a glazed, south-sloping lean-to roof and an operable **East Vent** (4.5 m²), and a 40 m² **Studio** with ideal heating and cooling at 21/27 °C. It includes typical air leakage, a 100 mm concrete floor topping and a constant 16 °C ground-temperature placeholder, but its envelope and loads are still simplified. It ships in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip) with `START.txt`.
 
+## The model [#model]
+
 <ModelView model="studio-01" lang="en" exchange />
 
 Drag the model to turn it; each switch adds one part (water barrels, shade, summer vent, winter exchange), and the panel below shows how the sunspace hours and the Studio's heating and cooling change against the model as drawn, from a separate annual simulation of every combination. **With Greenhouse Lab** is the three tutorial lessons together: two 200 L water barrels against the back wall, a shade outside the fixed and roof glass, and East Vent.
@@ -14,7 +16,7 @@ Drag the model to turn it; each switch adds one part (water barrels, shade, summ
 
 <Callout title="You need about 20 minutes and four things">
 
-1. **OpenStudio Application 1.11 or 1.12**, from [openstudiocoalition.org](https://openstudiocoalition.org). The SDK alone is not enough.
+1. **OpenStudio Application**, tested with <TestedOpenStudio lang="en" />, from [openstudiocoalition.org](https://openstudiocoalition.org) (see [Downloads](/docs/downloads#openstudio-application) for which versions need a free account). The SDK alone is not enough.
 2. **The six measures** in My Measures: run `uv run https://openstudio-greenhouse-lab.vercel.app/install.py` ([other ways](/docs/installation)), then reopen OpenStudio.
 3. **Studio-01.osm**, from the [ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). Put it in its own folder, for example `C:\GreenhouseLab-Tutorial`.
 4. **An EPW weather file** for your city. Find it on [Weather files](/docs/weather-files): search your city, download the free TMYx ZIP from climate.onebuilding.org and extract the `.epw`.
@@ -180,3 +182,20 @@ Change only the start date from June 1 to March 1. Keep the end date, flow contr
 ## Save the results [#export]
 
 Open the HTML report in a browser. Use **Print / PDF** for a review, **Export hourly CSV** for all zones of the selected weather period, or **Download summary JSON** for the summary numbers. Load that JSON into another run's report under **Compare runs** to see both side by side, or read it in a script or a spreadsheet. The CSV is optional: you can open it in the [CSV viewer](/docs/tools/csv-viewer).
+
+## Next [#next]
+
+<Cards>
+  <Card title="Model Doctor" href="/docs/measures/model-doctor">
+    Check your own model for weather, zone and glazing problems before you run it.
+  </Card>
+  <Card title="Template library" href="/docs/templates">
+    Eleven ready greenhouse and sunspace models, each with its measures set up.
+  </Card>
+  <Card title="Recommended settings" href="/docs/recommended-settings">
+    The automatic settings that cut the hot hours most on Studio 01.
+  </Card>
+  <Card title="Weather files" href="/docs/weather-files">
+    Free TMYx weather for your own town, and which file goes where.
+  </Card>
+</Cards>

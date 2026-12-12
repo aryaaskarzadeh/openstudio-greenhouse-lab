@@ -14,6 +14,7 @@ import { WorldTable } from "@/components/docs/world-table";
 import { Ltr } from "@/components/ltr";
 import { ModelView } from "@/components/model/model-view";
 import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
+import { Changelog, TestedOpenStudio } from "@/components/docs/changelog";
 import { WeatherFiles } from "@/components/docs/weather-files";
 import { GreenhouseLabDownloads, ReleaseTable, SetupCommand, ToolCards } from "@/components/docs/downloads";
 
@@ -37,6 +38,8 @@ export function getMDXComponents(components?: MDXComponents) {
     SetupCommand,
     ToolCards,
     WeatherFiles,
+    Changelog,
+    TestedOpenStudio,
     TemplateGallery,
     TemplateResultsTable,
     ...AccordionComponents,

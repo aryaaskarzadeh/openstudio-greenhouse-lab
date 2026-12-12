@@ -4,7 +4,7 @@ description: The simulations behind the examples, what they show, and the simpli
 icon: ShieldCheck
 ---
 
-The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The Studio 01 lesson runs below were redone with OpenStudio 1.12 (SDK 3.11) and a TMYx 2011–2025 Rasht file (Rasht.Intl.AP, WMO 407190, climate.onebuilding.org); the layout checks use a Rasht TMY2 file. Every run is 8,760 hours. Every run finished with zero severe errors; the warnings were about meters, unused fuels and unavailable optional output series.
+The three original measures (Thermal Mass and Shade, Summer Window and Performance Report) were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The Studio 01 lesson runs below were redone with OpenStudio 1.12 (SDK 3.11) and a TMYx 2011–2025 Rasht file (Rasht.Intl.AP, WMO 407190, climate.onebuilding.org); the layout checks use a Rasht TMY2 file. Every run is 8,760 hours. Every run finished with zero severe errors; the warnings were about meters, unused fuels and unavailable optional output series.
 
 ## Studio 01 lesson runs [#studio-01-lesson-runs]
 
@@ -13,10 +13,13 @@ Unconditioned Sunspace, ideal loads in Studio. The site's 72-hour sample is Marc
 | Case | Sunspace above 35 °C (h) | Peak °C | Room heating kWh | Room cooling kWh |
 | --- | ---: | ---: | ---: | ---: |
 | Report only | 2998 | 66.96 | 2039.44 | 1545.35 |
+| Summer vent alone, from June 1 | 1935 | 61.7 | 2040.4 | 1100.1 |
 | Two 200 L equivalent water units | 3044 | 65.84 | 2018.38 | 1529.47 |
 | Add scheduled shade | 1473 | 58.67 | 2241.45 | 663.95 |
 | Add summer vent | 735 | 58.67 | 2242.35 | 537.41 |
 | Start ventilation in March | 531 | 56.87 | 2299.96 | 515.85 |
+
+The vent-alone row is the home page's "window alone" number, 2,998 to 1,935 hours: the same model with only the summer vent switched on (June 1 to September 30, 08:00–20:00, no water, no shade), scenario `b0s0v1x0` of [`studio-01-scenarios.json`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/web/data/models/studio-01-scenarios.json), the annual runs behind the 3D model, which the site reads at build time and which are rounded to one decimal. It branches from the first row; the rows below add one part to the one above.
 
 The 72-hour sample's hottest hour, March 18 at 14:00, is also the fourth case's annual maximum; it dropped from 58.67 °C to 35.15 °C in the fifth. The fifth case's annual maximum, 56.87 °C, falls on February 7, before either ventilation season. Two water units lower the peak but give more hours above 35 °C than the report-only run, because the mass holds warmth into the evening. These simplified simulations do not establish an optimum.
 
@@ -32,9 +35,9 @@ Six runs on three newly drawn plans, 3 m tall. The free-running greenhouse has a
 
 These are integration checks of the measures on new geometry, not predictions for a building in Rasht. No case eliminated all hot hours.
 
-## A third-party model: BESTEST Case 960
+## A third-party geometry: ASHRAE 140 Case 960 [#bestest-case-960]
 
-To check the measures on a building we did not draw, they were run on the geometry of ASHRAE 140 **Case 960**, the standard attached-sunspace test case, from [BESTEST-GSR](https://github.com/NatLabRockies/BESTEST-GSR) (BSD-style licence). A script gives it Case 960-like constructions (a lightweight back zone, a concrete sunspace and common wall), ideal loads in the back zone at 20/27 °C, light air leakage, and makes one sunspace window operable. Weather: Denver, the case's own climate (TMYx 2011–2025).
+This is **not a BESTEST validation**. The measures were run on the *geometry* of ASHRAE 140 **Case 960**, the standard attached-sunspace test case, with Case 960-like constructions that a script chose, and the results were **not compared with the reference results** of the standard. It shows that the measures work on a building we did not draw, and nothing more about accuracy. The geometry comes from [BESTEST-GSR](https://github.com/NatLabRockies/BESTEST-GSR) (BSD-style licence). The script gives it Case 960-like constructions (a lightweight back zone, a concrete sunspace and common wall), ideal loads in the back zone at 20/27 °C, light air leakage, and makes one sunspace window operable. Weather: Denver, the case's own climate (TMYx 2011–2025).
 
 The 3D view below joins the sunspace to the back zone at their common wall, as ASHRAE 140 describes, while the source geometry draws the two zones 2 m apart; this is a display step only and does not change the energy results, which use surface areas and constructions for interzone heat transfer.
 
@@ -51,6 +54,17 @@ The 3D view below joins the sunspace to the back zone at their common wall, as A
 With: four 200 L water units, shade on the fixed window May–September 09:00–17:00, and the summer vent April–October at 50% of the window area. Every step finished without errors or warnings. The reproduction scripts are in [`tools/thirdparty`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/tree/main/tools/thirdparty).
 
 See also [Around the world](/docs/world-comparison) for the same comparison on Studio 01 in 21 cities.
+
+## How the new measures are tested [#new-measures-tests]
+
+Model Doctor, Greenhouse Geometry and Greenhouse Preset are tested by what they do, not by an outside reference:
+
+- **Model Doctor** (`tests/doctor_measure.rb`): it never changes the model; `doctor.json` and `report.html` have the expected structure, with a Persian and an English text for every finding and no script in the report; the clean Studio 01 model gives no errors or warnings; and a deliberately faulty model gives the expected findings.
+- **Greenhouse Geometry and Greenhouse Preset** (`tests/template_measures.rb`): the five house forms, vent placement, rotation, soil floor, covers, crop setpoints, air leakage, screens and invalid input (refused, with the model left unchanged), each compared with the cited tables in `greenhouse_data.json`.
+- **Measure contract** (`tests/test_measure_contract.py`): the argument names, types, defaults and choices of all six measures are snapshotted, so an input cannot change unnoticed.
+- **The template library** (`tests/test_templates.py`): every number has an HTTPS source, every model is saved at 3.10, every `workflow.osw` is valid and uses the current measures, and the recorded results of all 11 templates have no severe errors and are identical on SDK 3.11 and 3.10.
+
+The Ruby tests run in CI on OpenStudio SDK 3.11.0 and 3.10.0 (Ubuntu 24.04). The annual simulations of the 11 templates are not run in CI: they are run with `python templates/tools/build_templates.py run`, with each city's TMYx weather, and the results are recorded in the repository, where CI checks them.
 
 ## Simplifications to keep in mind
 
@@ -73,3 +87,9 @@ openstudio tests/native_measures.rb
 ```
 
 Details: [docs/VALIDATION.md](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/docs/VALIDATION.md).
+
+## How to cite [#how-to-cite]
+
+Askarzadeh, A. (2026). *Greenhouse Lab: OpenStudio measures for greenhouses and attached sunspaces* (Version 0.7.0) [Computer software]. https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab
+
+The repository's [`CITATION.cff`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CITATION.cff) is the same in a machine-readable form, and GitHub's **Cite this repository** button reads it.
