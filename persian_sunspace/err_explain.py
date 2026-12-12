@@ -32,35 +32,48 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
-VERSION = "0.7.0"
+VERSION = "0.6.0"
 RULES_JSON = None  # replaced with the rules text when the site is built
 RULES_NAME = "eplus_err_rules.json"
 MAX_BYTES = 200 * 1024 * 1024
 MAX_GROUPS = 50000
+MAX_LINE = 8192         # characters kept of any input line
+MAX_CONT = 20           # continuation lines kept per message
+MAX_MATCH = 4096        # characters of a message handed to the rule matcher
+MAX_STORED = 8192       # characters of a message text kept in a group
+MAX_KEY = 1024          # characters of a first line used for grouping and search
 
 LEVELS = ("warning", "severe", "fatal")
 
 _RE_MSG = re.compile(
-    r"^\s*(?P<rec>\*{5,}\s+)?\*\*\s*(?P<level>Warning|Severe|Fatal)\s*\*\*\s?(?P<text>.*)$"
+    r"^\s{0,64}(?P<rec>\*{5,64}\s{1,64})?\*\*\s{0,16}(?P<level>Warning|Severe|Fatal)\s{0,16}\*\*\s?(?P<text>.*)$"
 )
-_RE_CONT = re.compile(r"^\s*(?:\*{5,}\s+)?\*\*\s*~~~\s*\*\*\s?(?P<text>.*)$")
+_RE_CONT = re.compile(r"^\s{0,64}(?:\*{5,64}\s{1,64})?\*\*\s{0,16}~~~\s{0,16}\*\*\s?(?P<text>.*)$")
 _RE_RECURRING = re.compile(r"following recurring error messages occurred", re.I)
-_RE_TIMES = re.compile(r"This error occurred\s+(\d+)\s+total times", re.I)
+_RE_TIMES = re.compile(r"This error occurred\s{1,20}(\d{1,12})\s{1,20}total times", re.I)
 _RE_DONE = re.compile(
-    r"EnergyPlus Completed Successfully--\s*(\d+)\s+Warning;\s*(\d+)\s+Severe", re.I)
+    r"EnergyPlus Completed Successfully--\s{0,20}(\d{1,12})\s{1,20}Warning;\s{0,20}(\d{1,12})\s{1,20}Severe", re.I)
 _RE_TERM = re.compile(
-    r"EnergyPlus Terminated--.*?(\d+)\s+Warning;\s*(\d+)\s+Severe", re.I)
-_RE_WARMUP = re.compile(r"During Warmup:\s*(\d+)\s+Warning;\s*(\d+)\s+Severe", re.I)
-_RE_SIZING = re.compile(r"During Sizing:\s*(\d+)\s+Warning;\s*(\d+)\s+Severe", re.I)
-_RE_UNUSED = re.compile(r"There are\s+(\d+)\s+unused schedules", re.I)
-_RE_VERSION = re.compile(r"^Program Version,\s*EnergyPlus,\s*Version\s+([^,\s]+)", re.I)
+    r"EnergyPlus Terminated--[^;]{0,200}?(\d{1,12})\s{1,20}Warning;\s{0,20}(\d{1,12})\s{1,20}Severe", re.I)
+_RE_WARMUP = re.compile(r"During Warmup:\s{0,20}(\d{1,12})\s{1,20}Warning;\s{0,20}(\d{1,12})\s{1,20}Severe", re.I)
+_RE_SIZING = re.compile(r"During Sizing:\s{0,20}(\d{1,12})\s{1,20}Warning;\s{0,20}(\d{1,12})\s{1,20}Severe", re.I)
+_RE_UNUSED = re.compile(r"There are\s{1,20}(\d{1,12})\s{1,20}unused schedules", re.I)
+_RE_VERSION = re.compile(r"^Program Version,\s{0,20}EnergyPlus,\s{0,20}Version\s{1,20}([^,\s]{1,100})", re.I)
 
-_RE_QUOTED = re.compile(r'"[^"]*"')
-_RE_EQ_VALUE = re.compile(r"=\s*\S+")
-_RE_NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+_RE_QUOTED = re.compile(r'"[^"]{0,200}"')
+_RE_EQ_VALUE = re.compile(r"=\s{0,20}\S{1,200}")
+_RE_NUMBER = re.compile(r"[-+]?\d{1,30}(?:\.\d{1,30})?(?:[eE][-+]?\d{1,4})?")
+_RE_WS = re.compile(r"\s{1,100}")
+# search_query: anything in quotes (an unclosed quote drops the rest) or brackets
+_RE_QUOTE_ANY = re.compile(r'=?\s{0,20}(?:"[^"]{0,300}(?:"|$)|\u201c[^\u201d]{0,300}(?:\u201d|$))')
+_RE_BRACKETS = re.compile(r"=?\s{0,20}(?:\[[^\]]{0,300}\]|\([^)]{0,300}\)|\{[^}]{0,300}\}|<[^>]{0,300}>)")
+_RE_ANSI = re.compile(r"\x1b\[[0-?]{0,32}[ -/]{0,8}[@-~]|\x1b\][^\x07\x1b]{0,256}(?:\x07|\x1b\\)?")
+_RE_DRIVE = re.compile(r"^[A-Za-z]:")
+
 
 GENERIC = {
     "title": {"en": "Message without a rule yet", "fa": "پیامی که هنوز قاعده‌ای برایش نیست"},
@@ -153,23 +166,52 @@ def load_rules(text: str | None = None) -> dict:
 
 # ---------------------------------------------------------------- text helpers
 
+def clean(text: str) -> str:
+    """Remove control and format characters (Unicode Cc and Cf: ANSI escapes,
+    bidi overrides, zero-width characters). Tabs become spaces."""
+    if text.isprintable():
+        return text
+    text = _RE_ANSI.sub("", text).replace("\t", " ")
+    return "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf"))
+
+
 def normalise(line: str) -> str:
     """Group key of a message's first line: quoted strings, =VALUE and numbers
     replaced by placeholders."""
-    s = _RE_QUOTED.sub('"<X>"', line)
+    s = _RE_QUOTED.sub('"<X>"', line[:MAX_KEY])
     s = _RE_EQ_VALUE.sub("=<X>", s)
     s = _RE_NUMBER.sub("<N>", s)
-    return re.sub(r"\s+", " ", s).strip()
+    return _RE_WS.sub(" ", s).strip()
+
+
+def _is_name_token(tok: str) -> bool:
+    """Path, drive letter or ALL-CAPS token (EnergyPlus upper-cases names)."""
+    if "\\" in tok or "/" in tok or _RE_DRIVE.match(tok):
+        return True
+    word = tok.strip("-:;,.!?")
+    return (not any(c.islower() for c in word)) and sum(c.isupper() for c in word) >= 2
+
+
+_RE_PATH_START = re.compile(r"(?:^|\s)(?:[A-Za-z]:[\\/]|\\\\|~?/)")
 
 
 def search_query(line: str, limit: int = 80) -> str:
-    """First line without names and numbers, for a search link."""
-    s = normalise(line)
-    s = s.replace('"<X>"', " ").replace("=<X>", " ").replace("<N>", " ")
-    s = re.sub(r"\s+", " ", s).strip(" -:;,.")
+    """First line without names, paths and numbers, for a search link: quoted
+    or bracketed text, =VALUE, numbers, ALL-CAPS tokens of 2+ letters and path
+    or drive-letter tokens are dropped."""
+    # Everything from the first path on is dropped: a path may contain spaces
+    # (C:\Users\First Last\...), so token-by-token filtering is not enough.
+    s = _RE_PATH_START.split(line[:MAX_KEY], 1)[0]
+    s = _RE_QUOTE_ANY.sub(" ", s)
+    s = _RE_BRACKETS.sub(" ", s)
+    s = _RE_EQ_VALUE.sub(" ", s)
+    s = _RE_NUMBER.sub(" ", s)
+    s = " ".join(t for t in s.split() if not _is_name_token(t))
+    s = s.strip(" -:;,.")
+    s = "".join(ch for ch in s if ch not in '"\'')
     if len(s) > limit:
         s = s[:limit].rsplit(" ", 1)[0]
-    return s
+    return s[:limit]
 
 
 def search_url(rules: dict, line: str) -> str:
@@ -194,6 +236,7 @@ class Parsed:
 
 
 def _match_rule(rules: dict, level: str, text: str):
+    text = text[:MAX_MATCH]
     for r in rules["rules"]:
         if level in r["levels"] and r["regex"].search(text):
             return r
@@ -214,15 +257,18 @@ def parse_lines(lines, rules: dict | None = None) -> Parsed:
         cur = None
         if c is None:
             return
-        text = "\n".join([c["first"]] + c["cont"]).strip()
+        parts = [c["first"]] + c["cont"]
+        if c["extra"]:
+            parts.append(f"\u2026 {c['extra']} more lines")
+        text = "\n".join(parts).strip()
         count = c["count"] if c["recurring"] else 1
         count = max(count, 1)
         p.parsed_counts[c["level"]] += count
         key = (c["level"], normalise(c["first"]))
         g = p.groups.get(key)
         if g is None:
-            g = {"level": c["level"], "line": c["line"], "text": text, "count": 0,
-                 "rule": _match_rule(rules, c["level"], text), "first": c["first"]}
+            g = {"level": c["level"], "line": c["line"], "text": text[:MAX_STORED], "count": 0,
+                 "rule": _match_rule(rules, c["level"], text), "first": c["first"][:MAX_KEY]}
             if len(p.groups) < MAX_GROUPS:
                 p.groups[key] = g
             else:
@@ -234,10 +280,10 @@ def parse_lines(lines, rules: dict | None = None) -> Parsed:
             p.first_fatal = g
 
     for n, raw in enumerate(lines, 1):
-        line = raw.rstrip("\r\n")
+        line = clean(raw[:MAX_LINE].rstrip("\r\n"))
         if first_line:
             first_line = False
-            m = _RE_VERSION.match(line)
+            m = _RE_VERSION.match(line.lstrip("\ufeff"))
             if m:
                 p.version = m.group(1)
                 continue
@@ -245,7 +291,7 @@ def parse_lines(lines, rules: dict | None = None) -> Parsed:
         if m:
             flush()
             cur = {"level": m.group("level").lower(), "line": n,
-                   "first": m.group("text").strip(), "cont": [],
+                   "first": m.group("text").strip(), "cont": [], "extra": 0,
                    "recurring": bool(m.group("rec")) and in_recurring,
                    "count": 1, "stats": False}
             continue
@@ -257,7 +303,10 @@ def parse_lines(lines, rules: dict | None = None) -> Parsed:
                 cur["count"] = int(tm.group(1))
                 cur["stats"] = True
             elif not cur["stats"]:
-                cur["cont"].append(t.strip())
+                if len(cur["cont"]) < MAX_CONT:
+                    cur["cont"].append(t.strip())
+                else:
+                    cur["extra"] += 1
             continue
         flush()
         if _RE_RECURRING.search(line):
@@ -294,19 +343,40 @@ def parse_text(text: str, rules: dict | None = None) -> Parsed:
 
 def resolve_path(path) -> Path:
     p = Path(path)
+    if not p.exists():
+        raise ErrExplainError(f"{p} does not exist")
     if p.is_file():
         return p
     if p.is_dir():
         for cand in (p / "eplusout.err", p / "run" / "eplusout.err"):
             if cand.is_file():
                 return cand
-        found = [c for c in p.glob("*/run/eplusout.err") if c.is_file()]
-        if found:
-            return max(found, key=lambda c: c.stat().st_mtime)
+        try:
+            found = [c for c in p.glob("*/run/eplusout.err") if c.is_file()]
+            if found:
+                return max(found, key=lambda c: c.stat().st_mtime)
+        except OSError as exc:
+            raise ErrExplainError(f"cannot read {p}: {exc}")
         raise ErrExplainError(
             f"no eplusout.err found in {p} (looked for eplusout.err, run/eplusout.err "
             "and */run/eplusout.err)")
-    raise ErrExplainError(f"{p} does not exist")
+    raise ErrExplainError(f"{p} is not a file or a folder")
+
+
+def _iter_lines(fh):
+    """Lines of an open text file, each cut to MAX_LINE characters; the rest of
+    an over-long line is read in small pieces and discarded (bounded memory)."""
+    while True:
+        chunk = fh.readline(MAX_LINE + 1)
+        if not chunk:
+            return
+        if len(chunk) > MAX_LINE and not chunk.endswith("\n"):
+            while True:
+                rest = fh.readline(65536)
+                if not rest or rest.endswith("\n"):
+                    break
+            chunk = chunk[:MAX_LINE]
+        yield chunk
 
 
 def _read_file(path: Path, rules: dict) -> Parsed:
@@ -318,8 +388,8 @@ def _read_file(path: Path, rules: dict) -> Parsed:
         raise ErrExplainError(
             f"{path} is {size // (1024 * 1024)} MB; files over 200 MB are refused")
     try:
-        with open(path, "r", encoding="utf-8", errors="replace", newline=None) as fh:
-            return parse_lines(fh, rules)
+        with open(path, "r", encoding="utf-8-sig", errors="replace", newline=None) as fh:
+            return parse_lines(_iter_lines(fh), rules)
     except OSError as exc:
         raise ErrExplainError(f"cannot read {path}: {exc}")
 
@@ -352,13 +422,20 @@ def _warning_order(g: dict):
     return (tier, -g["count"], g["line"])
 
 
+def _exists(source: str) -> bool:
+    try:
+        return Path(source).exists()
+    except (OSError, ValueError):
+        return False
+
+
 def explain(source, top: int | None = 5, rules: dict | None = None) -> dict:
     """Explain an err file. `source` is a path (file, run folder or project
     folder) or the err text itself. `top` limits top_warnings (None = all)."""
     rules = rules or load_rules()
     if isinstance(source, str) and "\n" in source:
         p = parse_text(source, rules)
-    elif isinstance(source, str) and not Path(source).exists() and "**" in source:
+    elif isinstance(source, str) and "**" in source and not _exists(source):
         p = parse_text(source, rules)
     else:
         p = _read_file(resolve_path(source), rules)
@@ -528,9 +605,9 @@ def main(argv=None) -> int:
         print("error: --top must be 0 or more", file=sys.stderr)
         return 2
     try:
-        result = explain(args.path, top=None if args.all else args.top)
+        result = explain(Path(args.path), top=None if args.all else args.top)
     except ErrExplainError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {clean(str(exc))}", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))

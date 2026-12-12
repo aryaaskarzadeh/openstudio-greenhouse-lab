@@ -2,7 +2,7 @@ GREENHOUSE LAB / STUDIO 01
 OpenStudio SDK 3.11.0 · EnergyPlus 25.2 · https://openstudio-greenhouse-lab.vercel.app/docs/quickstart
 
 Optional one-command installation with uv: uv run https://openstudio-greenhouse-lab.vercel.app/install.py
-After 4/4 verified, reopen the application and skip the manual measure copy below. No uv? Save https://openstudio-greenhouse-lab.vercel.app/install.py and run python install.py (Python 3.10+).
+After 4/4 verified, reopen the application and skip the manual measure copy below. No uv? Save https://openstudio-greenhouse-lab.vercel.app/install.py and run python -I install.py (Python 3.10+).
 
 1. Unzip the kit. For manual installation, copy only the four measure directories to the My Measures path configured in OpenStudio Application. Refresh the library. Keep Studio-01.osm in a separate writable project folder.
 2. Open a copy of Studio-01.osm. Assign your own EPW and check the run dates. This teaching model contains an unconditioned 20 m² Sunspace with an operable East Vent (4.5 m²) and a 40 m² Studio with ideal heating/cooling at 21/27 °C. Its envelope, loads and ground conditions are simplified. No weather or personal data is bundled.
@@ -14,5 +14,5 @@ After 4/4 verified, reopen the application and skip the manual measure copy belo
 
 راهنمای سریع
 بعد از نصب خودکار، برنامه را دوباره باز کنید و از کپی دستی مژرها صرف‌نظر کنید. برای نصب دستی مراحل زیر را انجام دهید.
-فقط چهار پوشهٔ مژر را در My Measures بگذارید. فایل Studio-01.osm را جداگانه در پوشهٔ پروژه باز کنید و فایل آب‌وهوای EPW شهر خودتان را بدهید. ابتدا فقط گزارش عملکرد را اجرا و ذخیره کنید. برای زبان فارسی در Report language گزینهٔ Persian را بزنید. سپس در یک کپی از پروژه جرم، سایه و بازشو را مرحله‌به‌مرحله آزمایش کنید. نام گلخانه Sunspace، نام اتاق Studio و نام پنجره East Vent است. مثال‌ها آموزشی‌اند و اختلاط زمستانی جزو این سه مژر نیست.
+فقط چهار پوشهٔ مژر را در My Measures بگذارید. فایل Studio-01.osm را جداگانه در پوشهٔ پروژه باز کنید و فایل آب‌وهوای EPW شهر خودتان را بدهید. ابتدا فقط گزارش عملکرد را اجرا و ذخیره کنید. برای زبان فارسی در Report language گزینهٔ Persian را بزنید. سپس در یک کپی از پروژه جرم، سایه و بازشو را مرحله‌به‌مرحله آزمایش کنید. نام گلخانه Sunspace، نام اتاق Studio و نام پنجره East Vent است. مثال‌ها آموزشی‌اند و Summer Window هیچ اختلاط زمستانی اضافه نمی‌کند.
 https://openstudio-greenhouse-lab.vercel.app/fa/docs/quickstart

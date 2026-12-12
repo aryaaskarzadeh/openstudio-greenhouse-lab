@@ -73,7 +73,7 @@ def run_doctor(model, values = {}, epw: EPW, steps: [])
 end
 
 def check_files(doc, dir)
-  check(doc['tool'] == 'greenhouse_doctor' && doc['version'] == '0.7.0', 'doctor.json header')
+  check(doc['tool'] == 'greenhouse_doctor' && doc['version'] == '0.6.0', 'doctor.json header')
   check(%w[error warning info].all? { |s| doc['counts'][s].is_a?(Integer) }, 'doctor.json counts')
   doc['findings'].each do |f|
     %w[en fa].each do |l|
@@ -103,6 +103,7 @@ def check_clean(doc, label)
   bad = doc['findings'].reject { |f| f['severity'] == 'info' }
   check(bad.empty?, "#{label}: expected no errors or warnings, got #{bad.map { |f| "#{f['id']} (#{f['object']})" }.join(', ')}")
   check(doc['counts']['error'].zero? && doc['counts']['warning'].zero?, "#{label}: counts")
+  check(!doc['findings'].any? { |f| f['id'] == 'check-failed' }, "#{label}: a check failed: #{doc['findings'].select { |f| f['id'] == 'check-failed' }.map { |f| "#{f['object']} #{f['details']['message']}" }.join('; ')}")
 end
 
 def studio
@@ -310,5 +311,69 @@ m = studio
 m.siteGroundTemperatureBuildingSurface.get.remove
 _, doc, = run_doctor(m)
 check(severity_of(doc, 'ground-temperature-default') == 'warning', 'ground-temperature-default')
+
+# infiltration with the common standards coefficients (A=0, B=0, C=0.224, D=0)
+m = studio
+objs = m.getSpaceInfiltrationDesignFlowRates.to_a
+check(!objs.empty?, 'Studio 01 has no infiltration objects')
+objs.each do |o|
+  o.setConstantTermCoefficient(0.0); o.setTemperatureTermCoefficient(0.0)
+  o.setVelocityTermCoefficient(0.224); o.setVelocitySquaredTermCoefficient(0.0)
+end
+_, doc, = run_doctor(m)
+check(!ids(doc).include?('infiltration-none'), 'Standards-form infiltration gave infiltration-none')
+check_clean(doc, 'Studio 01 with 0.224 wind-term infiltration')
+# compare the air change rate through an extreme case: scale a single object to a known rate
+m3 = OpenStudio::Model::Model.new
+m3.getSimulationControl.setSolarDistribution('FullExterior')
+z3 = box(m3, 0, 'Greenhouse')
+inf = OpenStudio::Model::SpaceInfiltrationDesignFlowRate.new(m3)
+inf.setDesignFlowRate(0.1)
+inf.setSpace(z3.spaces.first)
+inf.setConstantTermCoefficient(0.0); inf.setTemperatureTermCoefficient(0.0)
+inf.setVelocityTermCoefficient(0.224); inf.setVelocitySquaredTermCoefficient(0.0)
+vol = z3.spaces.first.volume
+_, doc, = run_doctor(m3, epw: nil)
+check(!ids(doc).include?('infiltration-none'), 'Wind-only infiltration reported as none')
+inf.setDesignFlowRate(5.0) # 5 * 0.224 * 2 m3/s over 48 m3 is about 168 ACH
+_, doc, = run_doctor(m3, epw: nil)
+f = doc['findings'].find { |x| x['id'] == 'infiltration-ach-extreme' }
+check(f, 'Large wind-term infiltration not reported')
+check((f['details']['ach'] - 5.0 * 0.224 * 2.0 * 3600.0 / vol).abs < 0.01, "Infiltration ACH is #{f['details']['ach']}")
+check(f['details']['wind'] == 2.0 && f['details']['delta_k'] == 10.0, 'Reference conditions missing in details')
+
+# convexity: skipped for very large zones
+big = OpenStudio::Model::Model.new
+big.getSimulationControl.setSolarDistribution('FullInteriorAndExterior')
+circle = OpenStudio::Point3dVector.new
+410.times { |i| a = -2 * Math::PI * i / 410; circle << OpenStudio::Point3d.new(20 * Math.cos(a), 20 * Math.sin(a), 0) }
+bs = OpenStudio::Model::Space.fromFloorPrint(circle, 3, big).get
+bz = OpenStudio::Model::ThermalZone.new(big)
+bz.setName('Big Round')
+bs.setThermalZone(bz)
+_, doc, = run_doctor(big, epw: nil)
+check(severity_of(doc, 'convexity-skipped') == 'info', "Big zone: convexity-skipped missing in #{ids(doc).join(', ')}")
+check(!ids(doc).include?('convexity-ok'), 'Big zone counted in convexity-ok')
+check(!ids(doc).include?('check-failed'), 'Big zone: check failed')
+
+# convexity: PixelCounting does not need convex zones
+pc = problem_model
+pc.getShadowCalculation.setShadingCalculationMethod('PixelCounting')
+_, doc, = run_doctor(pc, epw: nil, steps: problem_steps)
+check(!ids(doc).include?('nonconvex-zone') && ids(doc).include?('nonconvex-zone-info'), 'PixelCounting still gave nonconvex-zone')
+
+# glazing names: polycarbonate is not a film
+pcm = OpenStudio::Model::Model.new
+pcz = box(pcm, 0, 'Greenhouse')
+pcz.spaces.first.surfaces.select { |s| s.surfaceType == 'Wall' }.each { |w| w.setWindowToWallRatio(0.4) }
+pcg = OpenStudio::Model::SimpleGlazing.new(pcm)
+pcg.setName('Polycarbonate twin-wall glazing')
+pcg.setUFactor(3.0)
+pcc = OpenStudio::Model::Construction.new(pcm)
+pcc.setName('Polycarbonate twin-wall')
+pcc.insertLayer(0, pcg)
+pcm.getSubSurfaces.each { |s| s.setConstruction(pcc) }
+_, doc, = run_doctor(pcm, epw: nil)
+check(severity_of(doc, 'simple-glazing-info') == 'info' && !ids(doc).include?('simple-glazing-ir'), "Polycarbonate was treated as film: #{ids(doc).join(', ')}")
 
 puts 'PASS: Greenhouse Lab Model Doctor (catalog, arguments, clean Studio 01 with and without measures and workflow steps, problem model, stop_on_errors, model unchanged, doctor.json, report.html)'

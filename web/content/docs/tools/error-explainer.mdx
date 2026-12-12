@@ -25,7 +25,7 @@ You can pass the `eplusout.err` file itself, its `run` folder, or the OpenStudio
 | `--all` | List every distinct message. |
 | `--json` | Machine-readable output, for the companion app or a script. |
 
-The exit code is 0 for a completed run without Severe errors, 1 for Severe or Fatal errors or an unfinished run, and 2 if no err file was found. To check the download, compare it with [explain.py.sha256](/explain.py.sha256).
+The exit code is 0 for a completed run without Severe errors, 1 for Severe or Fatal errors or an unfinished run, and 2 if no err file was found. Without uv, [download explain.py](/explain.py), compare it with [explain.py.sha256](/explain.py.sha256), and run `python -I explain.py PATH`; `-I` stops a file in your downloads folder from shadowing Python's own modules.
 
 ## What you see
 
@@ -33,7 +33,7 @@ The exit code is 0 for a completed run without Severe errors, 1 for Severe or Fa
 2. **First problem:** the first Severe error, or the Fatal error if it came first. Later errors are often consequences of the first one, so fix it first and run again.
 3. **Top warnings:** repeated messages are grouped and counted, including the recurring summary at the end of the file. Warnings that usually matter come first. Those that are harmless in a Greenhouse Lab model, such as missing gas meters or default price escalation data, are moved to the end.
 
-A message with no rule yet still gets a link that searches Unmet Hours for it. Zone names and numbers are removed from the search.
+A message with no rule yet still gets a link that searches Unmet Hours for it. Quoted text, names in capitals (EnergyPlus writes zone and object names that way), file paths and numbers are removed from the search, so your zone names, user name and folders stay on your computer.
 
 ## The rules
 

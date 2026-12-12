@@ -10,7 +10,7 @@ With [uv](https://docs.astral.sh/uv/), run one command from your terminal.
 uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 ```
 
-Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python install.py` with Python 3.10+. The script contains the nine measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **4/4** message. Search **My Measures** for **Greenhouse Lab**.
+Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the nine measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **4/4** message. Search **My Measures** for **Greenhouse Lab**.
 
 No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
 

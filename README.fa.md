@@ -10,7 +10,7 @@
 uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 ~~~
 
-اگر Python نسخهٔ ۳٫۱۰ یا بالاتر دارید، [فایل نصب](https://openstudio-greenhouse-lab.vercel.app/install.py) را دانلود کنید و در همان پوشه دستور `python install.py` را بزنید. پس از دانلود، نیازی به اینترنت نیست. با نصب از سورس پروژه از طریق pip، فرمان `greenhouse-lab install` نیز در دسترس است.
+اگر Python نسخهٔ ۳٫۱۰ یا بالاتر دارید، [فایل نصب](https://openstudio-greenhouse-lab.vercel.app/install.py) را دانلود کنید و در همان پوشه دستور `python -I install.py` را بزنید. پس از دانلود، نیازی به اینترنت نیست. با نصب از سورس پروژه از طریق pip، فرمان `greenhouse-lab install` نیز در دسترس است.
 
 اگر برنامهٔ دسکتاپ پیدا نشود، نصب متوقف می‌شود. پس از پیام 4/4 برنامه را دوباره باز و Greenhouse Lab را در My Measures جست‌وجو کنید. برای بررسی بدون نوشتن، check را به انتهای دستور اضافه کنید. برای تغییر مسیر برنامه و کتابخانه از `--app` و `--measures-dir` با مسیر کامل استفاده کنید. نسخه‌های شناخته‌شده قبل از جایگزینی در Greenhouse-Lab-Backups ذخیره می‌شوند. اگر فایل‌ها تغییر کرده‌اند، فقط پس از بررسی آن‌ها از `--update` استفاده کنید.
 

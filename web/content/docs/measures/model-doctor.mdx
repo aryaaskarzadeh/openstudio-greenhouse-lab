@@ -48,7 +48,7 @@ It lists:
 - the SketchUp plug-in for each SketchUp version, compared with the compatibility matrix;
 - known startup problems, such as missing library files behind the "Loading Library Files" hang (OpenStudio Application issues [#687](https://github.com/openstudiocoalition/OpenStudioApplication/issues/687) and [#898](https://github.com/openstudiocoalition/OpenStudioApplication/issues/898)), and how to get a debug log.
 
-It changes nothing, downloads nothing, and runs none of the programs it finds. Add `--online` to compare with the newest releases on GitHub, and `--json` for machine-readable output.
+Without uv, save [openstudio.py](/openstudio.py) and run `python -I openstudio.py doctor`. It changes nothing, downloads nothing, and runs none of the programs it finds. Add `--online` to compare with the newest releases on GitHub, and `--json` for machine-readable output.
 
 After a run, the [Error explainer](/docs/tools/error-explainer) reads `eplusout.err`.
 

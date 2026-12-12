@@ -6,7 +6,7 @@ require 'cgi'
 # EnergyPlus run fail or give meaningless results, and never changes the model: only optional getters
 # are used (never get<Unique> methods that create objects).
 class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
-  VERSION = '0.7.0'
+  VERSION = '0.6.0'
   TITLE = 'Greenhouse Lab Model Doctor'
   SEVERITIES = %w[error warning info].freeze
   FENESTRATION = %w[FixedWindow OperableWindow GlassDoor Skylight TubularDaylightDome TubularDaylightDiffuser].freeze
@@ -100,18 +100,23 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'اگر این عمدی نیست، فایل DDY شهر %{city} را در تب Site و بخش Weather File & Design Days وارد کنید.']),
     # --- geometry
     'convexity-ok' => t('info',
-      ['Zone shapes are fine', 'Every zone is convex, so any Solar Distribution setting works.', NONE_EN],
-      ['شکل زون‌ها مناسب است', 'همهٔ زون‌ها محدب هستند و هر تنظیم Solar Distribution درست کار می‌کند.', NONE_FA]),
+      ['Zone shapes are fine', '%{count} zones were checked and all are convex, so any Solar Distribution setting works.', NONE_EN],
+      ['شکل زون‌ها مناسب است', '%{count} زون بررسی شد و همه محدب هستند، پس هر تنظیم Solar Distribution درست کار می‌کند.', NONE_FA]),
+    'convexity-skipped' => t('info',
+      ['Zone shape not checked', '%{count} zones (for example %{object}) have more than 400 surface planes, so their convexity was not checked.',
+       'If Solar Distribution is an Interior option, check these zones yourself or set Solar Distribution to FullExterior (this applies to the whole model), or split them into smaller convex zones.'],
+      ['شکل زون بررسی نشد', '%{count} زون (مثلاً %{object}) بیش از ۴۰۰ صفحهٔ سطح دارند و محدب بودن آنها بررسی نشد.',
+       'اگر Solar Distribution روی یکی از گزینه‌های Interior است، این زون‌ها را خودتان بررسی کنید یا Solar Distribution را روی FullExterior بگذارید (این تنظیم برای کل مدل اعمال می‌شود)، یا آنها را به زون‌های محدب کوچک‌تر تقسیم کنید.']),
     'nonconvex-zone' => t('warning',
-      ['Zone is not convex', 'Solar Distribution is %{distribution}, which assumes convex zones, but %{object} is not convex, so the sun on its inside surfaces will be wrong.',
-       'In the Simulation Settings tab set Solar Distribution to FullExterior, or split %{object} into convex zones.'],
-      ['زون محدب نیست', 'Solar Distribution برابر %{distribution} است که زون محدب فرض می‌کند، ولی %{object} محدب نیست و تابش خورشید روی سطح‌های داخلی آن اشتباه حساب می‌شود.',
-       'در تب Simulation Settings مقدار Solar Distribution را FullExterior بگذارید، یا %{object} را به چند زون محدب تقسیم کنید.']),
+      ['Zone is not convex', 'Solar Distribution is %{distribution}, which assumes convex zones, but %{object} is not convex. EnergyPlus does not switch this zone to FullExterior by itself; it stops with a severe error.',
+       'In the Simulation Settings tab set Solar Distribution to FullExterior (this applies to the whole model), or split %{object} into convex zones.'],
+      ['زون محدب نیست', 'Solar Distribution برابر %{distribution} است که زون محدب فرض می‌کند، ولی %{object} محدب نیست. EnergyPlus این زون را خودش به FullExterior تغییر نمی‌دهد و با خطای Severe متوقف می‌شود.',
+       'در تب Simulation Settings مقدار Solar Distribution را FullExterior بگذارید (این تنظیم برای کل مدل اعمال می‌شود)، یا %{object} را به چند زون محدب تقسیم کنید.']),
     'nonconvex-zone-info' => t('info',
-      ['Zone is not convex', 'Zone %{object} is not convex, which is acceptable with Solar Distribution %{distribution} because the sun is not traced inside the zone.',
-       'No action needed unless you switch Solar Distribution to an Interior option.'],
-      ['زون محدب نیست', 'زون %{object} محدب نیست و با Solar Distribution برابر %{distribution} مشکلی ندارد چون مسیر خورشید داخل زون دنبال نمی‌شود.',
-       'کاری لازم نیست، مگر اینکه Solar Distribution را به یکی از گزینه‌های Interior تغییر دهید.']),
+      ['Zone is not convex', 'Zone %{object} is not convex, which is acceptable with Solar Distribution %{distribution} and shadow calculation method %{method}, because the sun is not traced against the zone shape.',
+       'No action needed unless you switch to an Interior Solar Distribution with a shadow calculation method other than PixelCounting.'],
+      ['زون محدب نیست', 'زون %{object} محدب نیست و با Solar Distribution برابر %{distribution} و روش محاسبهٔ سایهٔ %{method} مشکلی ندارد، چون مسیر خورشید روی شکل زون دنبال نمی‌شود.',
+       'کاری لازم نیست، مگر اینکه Solar Distribution را به یکی از گزینه‌های Interior تغییر دهید و روش محاسبهٔ سایه چیزی غیر از PixelCounting باشد.']),
     'nonconvex-surface' => t('info',
       ['Surfaces with non-convex outlines', '%{count} surfaces (for example %{object}) have a non-convex outline, which EnergyPlus accepts but may hide sliver or overlapping shapes.',
        'In the Geometry tab check those surfaces and split them into convex pieces if you see shading warnings.'],
@@ -167,19 +172,19 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'برای شیشه کاری لازم نیست؛ برای پوشش پلاستیکی به‌جای آن از سازهٔ لایه‌ای استفاده کنید.']),
     # --- air change rates
     'infiltration-ach-extreme' => t('error',
-      ['Infiltration is extreme', 'Zone %{object} gets %{ach} air changes per hour from infiltration, far above 20, which is usually a unit mix-up.',
+      ['Infiltration is extreme', 'Zone %{object} gets %{ach} air changes per hour from infiltration (at %{delta_k} K and %{wind} m/s reference conditions), far above 20, which is usually a unit mix-up.',
        'In the Loads tab check the Infiltration of %{object}; a glass greenhouse is typically 0.5 to 2 ACH.'],
-      ['نفوذ هوا بسیار زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت (ACH) می‌گیرد که خیلی بیشتر از ۲۰ است و معمولاً اشتباه در واحد است.',
+      ['نفوذ هوا بسیار زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت (ACH) در شرایط مرجع %{delta_k} کلوین و %{wind} متر بر ثانیه می‌گیرد که خیلی بیشتر از ۲۰ است و معمولاً اشتباه در واحد است.',
        'در تب Loads مقدار Infiltration زون %{object} را بررسی کنید؛ گلخانهٔ شیشه‌ای معمولاً ۰٫۵ تا ۲ ACH دارد.']),
     'infiltration-ach-high' => t('warning',
-      ['Infiltration is high', 'Zone %{object} gets %{ach} air changes per hour from infiltration, while a typical glass greenhouse has 0.5 to 2.',
+      ['Infiltration is high', 'Zone %{object} gets %{ach} air changes per hour from infiltration (at %{delta_k} K and %{wind} m/s reference conditions), while a typical glass greenhouse has 0.5 to 2.',
        'In the Loads tab lower the Infiltration of %{object} unless you have measured this leakage.'],
-      ['نفوذ هوا زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت می‌گیرد، در حالی که گلخانهٔ شیشه‌ای معمولی ۰٫۵ تا ۲ دارد.',
+      ['نفوذ هوا زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت در شرایط مرجع %{delta_k} کلوین و %{wind} متر بر ثانیه می‌گیرد، در حالی که گلخانهٔ شیشه‌ای معمولی ۰٫۵ تا ۲ دارد.',
        'در تب Loads مقدار Infiltration زون %{object} را کم کنید، مگر اینکه این نشتی را اندازه گرفته باشید.']),
     'infiltration-none' => t('warning',
-      ['No infiltration in the greenhouse', 'Zone %{object} has no infiltration, and an airtight greenhouse overheats.',
+      ['No infiltration in the greenhouse', 'Zone %{object} has no infiltration (evaluated at %{delta_k} K and %{wind} m/s reference conditions), and an airtight greenhouse overheats.',
        'In the Loads tab add an Infiltration object to the spaces of %{object}, for example 0.5 to 2 air changes per hour.'],
-      ['گلخانه نفوذ هوا ندارد', 'زون %{object} نفوذ هوا ندارد و گلخانهٔ کاملاً آب‌بندشده بیش از حد گرم می‌شود.',
+      ['گلخانه نفوذ هوا ندارد', 'زون %{object} نفوذ هوا ندارد (در شرایط مرجع %{delta_k} کلوین و %{wind} متر بر ثانیه) و گلخانهٔ کاملاً آب‌بندشده بیش از حد گرم می‌شود.',
        'در تب Loads برای فضاهای %{object} یک شیء Infiltration اضافه کنید، مثلاً ۰٫۵ تا ۲ تعویض هوا در ساعت.']),
     'infiltration-unconverted' => t('info',
       ['Leakage objects not converted', '%{count} infiltration objects use effective leakage area or flow coefficients, which this check does not convert to air changes.',
@@ -545,7 +550,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
         planes << [n, vs.first] if n
       end
     end
-    return true if planes.size > 400 # too big to test cheaply
+    return nil if planes.size > 400 # too big to test cheaply (O(n^2))
     planes.all? { |n, p0| verts.all? { |v| dot(n, vsub(v, p0)) <= 0.01 } }
   end
 
@@ -687,11 +692,27 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     sc = model.simulationControl
     dist = sc.is_initialized ? sc.get.solarDistribution : 'FullExterior'
     interior = dist.include?('Interior')
-    nonconvex = @zones.reject { |z| zone_surfaces(z).empty? || zone_convex?(z) }
-    nonconvex.each do |z|
-      add(interior ? 'nonconvex-zone' : 'nonconvex-zone-info', z.nameString, distribution: dist)
+    sd = opt(model.shadowCalculation)
+    method = sd ? sd.shadingCalculationMethod.to_s : 'PolygonClipping'
+    pixel = method == 'PixelCounting'
+    strict = interior && !pixel
+    nonconvex = []
+    skipped = []
+    checked = 0
+    @zones.each do |z|
+      next if zone_surfaces(z).empty?
+      r = zone_convex?(z)
+      if r.nil? then skipped << z
+      else
+        checked += 1
+        nonconvex << z unless r
+      end
     end
-    add('convexity-ok', '', count: @zones.size) if nonconvex.empty?
+    nonconvex.each do |z|
+      strict ? add('nonconvex-zone', z.nameString, distribution: dist) : add('nonconvex-zone-info', z.nameString, distribution: dist, method: method)
+    end
+    add('convexity-skipped', skipped.first(3).map(&:nameString).join(', '), count: skipped.size) unless skipped.empty?
+    add('convexity-ok', '', count: checked) if nonconvex.empty? && checked > 0
     odd = model.getSurfaces.select { |f| !polygon_convex?(f.vertices.map { |v| [v.x, v.y, v.z] }) }
     add('nonconvex-surface', odd.first(3).map(&:nameString).join(', '), count: odd.size) unless odd.empty?
   end
@@ -744,7 +765,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       simple = opt(cons.getLayer(0).to_SimpleGlazing)
       next unless simple
       u = simple.uFactor
-      pattern = /poly|film|\bPE\b|ETFE|plastic|foil/i
+      pattern = /polyethylene|poly[\s_-]?ethylene|\bPE\b|\bLDPE\b|film|ETFE|foil|plastic/i
       film = [cons.nameString, simple.nameString].any? { |n| n.match?(pattern) } || u > 6.2
       add(film ? 'simple-glazing-ir' : 'simple-glazing-info', cons.nameString, u: u, count: list.size)
     end
@@ -782,7 +803,12 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
               when 'Flow/ExteriorWallArea' then num(o.flowperExteriorWallArea).to_f * sp.exteriorWallArea
               when 'AirChanges/Hour' then num(o.airChangesperHour).to_f * sp.volume / 3600.0
               end
-      value.to_f * (num(o.constantTermCoefficient) || 1.0)
+      # EnergyPlus scales the design flow by A + B*|dT| + C*wind + D*wind^2
+      factor = (num(o.constantTermCoefficient) || 1.0) +
+               (num(o.temperatureTermCoefficient) || 0.0) * REF_DELTA +
+               (num(o.velocityTermCoefficient) || 0.0) * REF_WIND +
+               (num(o.velocitySquaredTermCoefficient) || 0.0) * REF_WIND**2
+      value.to_f * factor
     end
   end
 
@@ -797,13 +823,13 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       inf = z.spaces.sum { |sp| infiltration_flow(sp) } * 3600.0 / vol
       if inf > 20
         problems += 1
-        add('infiltration-ach-extreme', z.nameString, ach: inf)
+        add('infiltration-ach-extreme', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA)
       elsif inf > 4
         problems += 1
-        add('infiltration-ach-high', z.nameString, ach: inf)
+        add('infiltration-ach-high', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA)
       elsif inf <= 0 && @sunspace && z.handle.to_s == @sunspace.handle.to_s
         problems += 1
-        add('infiltration-none', z.nameString, ach: 0.0)
+        add('infiltration-none', z.nameString, ach: 0.0, wind: REF_WIND, delta_k: REF_DELTA)
       end
       vent = 0.0
       z.equipment.each do |e|

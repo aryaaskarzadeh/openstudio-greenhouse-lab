@@ -6,6 +6,8 @@ import re
 import shutil
 import sys
 import tempfile
+import time
+import unicodedata
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -64,6 +66,8 @@ class RulesSchema(unittest.TestCase):
             p = r["pattern"]
             for bad in ("(?P<", "(?<=", "(?<!", "(?<"):
                 self.assertNotIn(bad, p, r["id"])
+            # Bounded quantifiers only, so a hostile line cannot make matching slow.
+            self.assertNotRegex(p, r"(?<!\\)[*+]", r["id"])
 
     def test_every_example_matches_its_own_rule(self):
         rules = ee.load_rules()
@@ -140,12 +144,19 @@ class Fixtures(unittest.TestCase):
         self.assertIn("incomplete", out)
 
     def test_nonconvex_and_ems(self):
-        r = self.ex("nonconvex-ems.err")
-        self.assertEqual(r["first_problem"]["rule"], "ems-sensor")
+        r = self.ex("nonconvex-ems.err", top=None)
+        fp = r["first_problem"]
+        self.assertEqual(fp["level"], "severe")
+        self.assertEqual(fp["rule"], "nonconvex-zone")
+        self.assertIn("will not work in Zone", fp["text"])
+        self.assertIn("Dot Product", fp["text"])
+        self.assertEqual([e["rule"] for e in r["other_problems"] if e["level"] == "severe"],
+                         ["ems-sensor"])
         w = r["top_warnings"][0]
-        self.assertEqual(w["rule"], "nonconvex-zone")
+        # CheckConvexity names a zone but reports one concave surface polygon.
+        self.assertEqual(w["rule"], "nonconvex-shading-surfaces")
         self.assertEqual(w["count"], 2)
-        self.assertIn("\n", w["text"])  # continuation line kept
+        self.assertIn("is non-convex", w["text"])
 
     def test_unknown_messages(self):
         r = self.ex("unknown.err")
@@ -169,6 +180,12 @@ class Fixtures(unittest.TestCase):
         b = ee.normalise('Output:Meter: invalid Key Name="BB B" at 12')
         self.assertEqual(a, b)
 
+    def test_normalise_bounded(self):
+        t0 = time.perf_counter()
+        ee.normalise("=" * 1_000_000 + '"' * 1000 + "1" * 100000)
+        ee.search_query("[" * 1_000_000 + '"x' * 100000)
+        self.assertLess(time.perf_counter() - t0, 1.0)
+
     def test_latin1_bytes_do_not_crash(self):
         d = Path(tempfile.mkdtemp())
         try:
@@ -184,6 +201,20 @@ class Fixtures(unittest.TestCase):
         r = ee.explain("   ** Warning ** Output:Meter: invalid Key Name=\"X\" - not found.\n")
         self.assertEqual(r["top_warnings"][0]["rule"], "meter-not-found")
 
+    def test_bom_and_missing_path(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        f = d / "eplusout.err"
+        f.write_bytes(b"\xef\xbb\xbfProgram Version,EnergyPlus, Version 25.2.0-x,\n"
+                      b"   ** Warning ** x\n")
+        self.assertEqual(ee.explain(f)["version"], "25.2.0-x")
+        with self.assertRaises(ee.ErrExplainError) as cm:
+            ee.resolve_path(d / "nope.err")
+        self.assertIn("does not exist", str(cm.exception))
+        code, out, err = run_cli(str(d / "nope ** .err"))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("does not exist", err)
+
     def test_size_limit(self):
         old = ee.MAX_BYTES
         ee.MAX_BYTES = 10
@@ -192,6 +223,102 @@ class Fixtures(unittest.TestCase):
                 ee.explain(FIX / "fatal-weather.err")
         finally:
             ee.MAX_BYTES = old
+
+
+class SearchQuery(unittest.TestCase):
+    def test_path_with_spaces_is_cut_off(self):
+        q = ee.search_query(r"Cannot read weather file C:\Users\Arya Smith\Desktop\rasht.epw for this run")
+        self.assertNotIn("Smith", q)
+        self.assertNotIn("Arya", q)
+        self.assertIn("Cannot read weather file", q)
+        q = ee.search_query("Missing file /home/arya smith/run/in.idf now")
+        self.assertNotIn("smith", q)
+        self.assertIn("Missing file", q)
+
+    def test_names_and_paths_dropped(self):
+        for line, bad in (
+            ('CheckConvexity: Zone="ARYA STUDIO" is non-convex.', ("ARYA", "STUDIO")),
+            (r"Weather file C:\Users\Arya\x.epw not found",("Users", "Arya", "epw", "C:")),
+            ("Cannot open /home/arya/run for reading", ("home", "arya")),
+            ("Problem in zone ARYA STUDIO [Arya] (Bob) =SECRET 42 surface",
+             ("ARYA", "Arya", "Bob", "SECRET", "42")),
+            ('Unclosed quote "Arya Private', ("Arya", "Private")),
+        ):
+            q = ee.search_query(line)
+            for b in bad:
+                self.assertNotIn(b, q, line)
+            self.assertLessEqual(len(q), 80)
+        self.assertEqual(ee.search_query('CheckConvexity: Zone="ARYA STUDIO" is non-convex.'),
+                         "CheckConvexity: Zone is non-convex")
+        self.assertLessEqual(len(ee.search_query("word " * 100)), 80)
+
+
+class Hygiene(unittest.TestCase):
+    def test_control_characters_stripped(self):
+        evil = "\x1b[31mred\x1b[0m \u202eevil\u202c \u200bz\x07 \x00end"
+        src = f"   ** Warning ** Something odd {evil}\n   **   ~~~   ** more {evil}\n"
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        f = d / "eplusout.err"
+        f.write_text(src, encoding="utf-8")
+        r = ee.explain(f)
+        _, out, _ = run_cli(f)
+        _, js, _ = run_cli(f, "--json")
+        jw = json.loads(js)["top_warnings"][0]
+        for text in (r["top_warnings"][0]["text"], out, jw["text"]):
+            for ch in text:
+                if ch != "\n":
+                    self.assertNotIn(unicodedata.category(ch), ("Cc", "Cf"), repr(ch))
+        self.assertIn("red", r["top_warnings"][0]["text"])
+        self.assertNotIn("[31m", out)
+        self.assertEqual(json.loads(js)["top_warnings"][0]["text"], r["top_warnings"][0]["text"])
+
+
+class Stress(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, True)
+
+    def timed(self, f):
+        t0 = time.perf_counter()
+        r = ee.explain(f)
+        dt = time.perf_counter() - t0
+        print(f"\n  stress {f.name}: {dt:.2f}s", file=sys.stderr)
+        self.assertLess(dt, 2.0)
+        return r
+
+    def test_one_megabyte_line(self):
+        f = self.d / "long.err"
+        f.write_text("   ** Warning ** Output:Meter" + " invalid Key Name=" * 60000 + "\n"
+                     + "   ** Severe  ** " + "A" * 1_000_000 + "\n", encoding="utf-8")
+        r = self.timed(f)
+        self.assertEqual(r["counts"]["severe"], 1)
+        self.assertEqual(len(r["top_warnings"]), 1)
+        self.assertEqual(r["first_problem"]["line"], 2)
+        self.assertLessEqual(len(r["first_problem"]["text"]), ee.MAX_STORED)
+
+    def test_900k_continuation_lines(self):
+        f = self.d / "cont.err"
+        with open(f, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("   ** Severe  ** Big message\n")
+            fh.write("   **   ~~~   ** continuation line\n" * 900_000)
+            fh.write("   ** Warning ** after\n")
+        r = self.timed(f)
+        text = r["first_problem"]["text"]
+        self.assertEqual(len(text.split("\n")), 1 + ee.MAX_CONT + 1)
+        self.assertTrue(text.endswith(f"\u2026 {900_000 - ee.MAX_CONT} more lines"))
+        self.assertEqual(r["top_warnings"][0]["line"], 900_002)
+
+    def test_rule_patterns_not_pathological(self):
+        base = "Output:Meter" + " invalid Key Name=" * 400
+        strings = [base[:8192], "Zone=" + "x" * 8187, " " * 8192, 'A "' * 2730,
+                   "Output:Meter invalid Key Name=" * 270]
+        for r in ee.load_rules()["rules"]:
+            for s in strings:
+                t0 = time.perf_counter()
+                r["regex"].search(s)
+                dt = time.perf_counter() - t0
+                self.assertLess(dt, 0.5, f"{r['id']} took {dt:.2f}s on {s[:30]!r}")
 
 
 class FolderResolution(unittest.TestCase):
@@ -294,7 +421,7 @@ class Embedding(unittest.TestCase):
         self.assertIn('requires-python = ">=3.10"', src)
         self.assertIn("dependencies = []", src)
         self.assertIn("RULES_JSON = None", src)
-        self.assertEqual(ee.VERSION, "0.7.0")
+        self.assertEqual(ee.VERSION, "0.6.0")
 
 
 if __name__ == "__main__":

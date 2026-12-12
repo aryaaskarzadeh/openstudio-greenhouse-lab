@@ -16,10 +16,10 @@ Look for **4/4 verified**. Reopen OpenStudio and search **My Measures** for **Gr
 
 ## With Python
 
-With Python 3.10 or later, [download install.py](/install.py) and run it in your downloads folder. On Windows you can use `py` instead of `python`. The file contains all four measures, so it needs no network after the download.
+With Python 3.10 or later, [download install.py](/install.py) and run it in your downloads folder. On Windows you can use `py` instead of `python`. The file contains all four measures, so it needs no network after the download. Run it with `-I` (isolated mode), so a file in your downloads folder that shares a name with a Python module cannot be loaded in place of Python's own.
 
 ```bash
-python install.py
+python -I install.py
 ```
 
 Compare the file with its [SHA-256](/install.py.sha256) if you keep a copy.

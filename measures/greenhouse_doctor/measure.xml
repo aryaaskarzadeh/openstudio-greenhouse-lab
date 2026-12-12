@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_doctor</name>
   <uid>ecb16e48-ce4b-4b09-bcc5-4a2840b8f2f5</uid>
-  <version_id>492c3526-f5c5-4449-a3a1-43d705a7c79f</version_id>
-  <version_modified>2026-12-12T09:48:05Z</version_modified>
+  <version_id>61a3efd2-a46a-4d0e-aeb9-6ad627839c77</version_id>
+  <version_modified>2026-12-12T11:34:19Z</version_modified>
   <xml_checksum>C9D588FA</xml_checksum>
   <class_name>GreenhouseDoctor</class_name>
   <display_name>Greenhouse Lab - Model Doctor</display_name>
@@ -111,7 +111,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>5B94481D</checksum>
+      <checksum>4A1E8C74</checksum>
     </file>
   </files>
 </measure>

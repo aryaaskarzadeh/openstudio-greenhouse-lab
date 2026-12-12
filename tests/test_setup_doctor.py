@@ -47,6 +47,19 @@ def statuses(findings, status):
     return [f for f in findings if f[0] == status]
 
 
+HOSTILE = "evil" + chr(27) + "[31m" + chr(0x202e) + "folder"
+
+
+def hostile_name(base):
+    """A folder name with an escape code and a bidi override; Windows refuses the escape character."""
+    try:
+        (base / HOSTILE).mkdir()
+        (base / HOSTILE).rmdir()
+        return HOSTILE
+    except OSError:
+        return HOSTILE.replace(chr(27), "")
+
+
 def snapshot(base):
     return {str(p): (p.read_bytes(), p.stat().st_mtime_ns) if p.is_file() else None for p in sorted(base.rglob("*"))}
 
@@ -206,6 +219,108 @@ class StartupTest(unittest.TestCase):
         self.assertEqual(statuses(findings, setup.PROBLEM), [])
 
 
+class FakeWinreg:
+    """Just enough of winreg for a Qt beginWriteArray("library") layout; replaces the real module."""
+    HKEY_CURRENT_USER = "HKCU"
+    KEY_READ = 0x20019
+
+    def __init__(self, tree):
+        self.tree = tree
+        self.opened = []
+
+    class _Key:
+        def __init__(self, node):
+            self.node = node
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def OpenKey(self, parent, sub, reserved=0, access=0):
+        self.opened.append((sub, access))
+        node = self.tree if parent == self.HKEY_CURRENT_USER else parent.node
+        for part in sub.split("\\"):
+            if part not in node["keys"]:
+                raise FileNotFoundError(sub)
+            node = node["keys"][part]
+        return self._Key(node)
+
+    def EnumKey(self, key, index):
+        names = list(key.node["keys"])
+        if index >= len(names):
+            raise OSError("no more data")
+        return names[index]
+
+    def QueryValueEx(self, key, name):
+        if name not in key.node["values"]:
+            raise FileNotFoundError(name)
+        return key.node["values"][name], 1
+
+
+def library_tree(entries):
+    keys = {str(n): {"keys": {}, "values": v} for n, v in enumerate(entries, 1)}
+    lib = {"keys": keys, "values": {"size": len(entries)}}
+    path = r"Software\OpenStudioCoalition\OpenStudioApp\library".split("\\")
+    node = lib
+    for part in reversed(path):
+        node = {"keys": {part: node}, "values": {}}
+    return node
+
+
+class RegistryLibrariesTest(unittest.TestCase):
+    def test_qt_array_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp) / "here.osm"
+            here.write_text("x")
+            gone = Path(tmp) / "gone.osm"
+            tree = library_tree([
+                {"path": "OpenStudio/lib/default.osm", "is_resource": "true"},
+                {"path": str(here), "is_resource": "false"},
+                {"path": str(gone), "is_resource": 0},
+            ])
+            fake = FakeWinreg(tree)
+            apps = [{"kind": "app", "version": "1.10.0", "folder": Path(tmp) / "old"},
+                    {"kind": "app", "version": "1.12.0-rc2", "folder": Path(tmp) / "new"}]
+            libraries = setup.registry_libraries(apps, winreg=fake)
+            self.assertEqual(libraries, [str(Path(tmp) / "new" / "Resources" / "OpenStudio/lib/default.osm"), str(here), str(gone)])
+            self.assertTrue(all(access == fake.KEY_READ for _, access in fake.opened))
+            # Resource entries cannot be checked without an Application: skipped, never reported missing.
+            self.assertEqual(setup.registry_libraries([], winreg=FakeWinreg(tree)), [str(here), str(gone)])
+            # The resource file does not exist either; only the missing absolute path is a problem.
+            findings = setup.check_startup(PLAT, [], setup.registry_libraries([], winreg=FakeWinreg(tree)), Path(tmp), False)
+            problems = statuses(findings, setup.PROBLEM)
+            self.assertEqual(len(problems), 1)
+            self.assertIn(str(gone), problems[0][2])
+
+    def test_no_key(self):
+        self.assertEqual(setup.registry_libraries([], winreg=FakeWinreg({"keys": {}, "values": {}})), [])
+
+
+class CleanTest(unittest.TestCase):
+    def test_install_with_hostile_folder_and_version(self):
+        bad = {"kind": "app", "version": "1.11.0" + chr(27) + "[31m" + chr(0x202e), "energyplus": None,
+               "folder": Path("C:/x") / HOSTILE, "exe": Path("C:/x") / HOSTILE / EXE}
+        text = " ".join(f[2] + (f[3] or "") for f in setup.check_installs([bad]) + setup.check_startup(PLAT, [bad], [], Path.home(), False))
+        self.assertIn("evil[31mfolder", text)
+        self.assertNotIn(chr(27), text)
+        self.assertNotIn(chr(0x202e), text)
+
+    def test_control_characters_removed(self):
+        self.assertEqual(setup.clean("a\x1b[31mb\u202ec\x00\x7f\x85d"), "a[31mbcd")
+
+    def test_hostile_folder_name_in_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_measure(root, hostile_name(root), OURS["greenhouse_a"]["uid"], "old")
+            findings = setup.check_measures(root, OURS)
+            text = " ".join(f[2] + (f[3] or "") for f in findings)
+            self.assertIn("evil", text)
+            self.assertNotIn("\x1b", text)
+            self.assertNotIn("\u202e", text)
+
+
 class OnlineTest(unittest.TestCase):
     def test_newer_release_is_a_note(self):
         rels = {"app": [{"tag_name": "v1.12.0-rc3", "prerelease": True}, {"tag_name": "v1.11.1"}, {"tag_name": "v1.13.0-alpha1"}],
@@ -215,6 +330,17 @@ class OnlineTest(unittest.TestCase):
         self.assertEqual(findings[0][0], setup.NOTE)
         self.assertIn("1.12.0-rc3", findings[0][2])
         self.assertEqual(findings[1][0], setup.OK)
+        self.assertIn("(release candidate)", findings[0][2])
+        self.assertNotIn("alpha", findings[0][2])
+
+    def test_prerelease_flag_and_alpha_beta(self):
+        rels = [{"tag_name": "v2.0.0", "prerelease": True}, {"tag_name": "v1.9.0-beta1", "prerelease": True},
+                {"tag_name": "v1.5.0", "prerelease": False}, {"tag_name": "v1.6.0-rc1", "prerelease": True}]
+        with mock.patch.object(setup, "releases", return_value=rels):
+            findings = setup.check_online([{"kind": "app", "version": "1.5.0"}])
+        self.assertIn("1.6.0-rc1 (release candidate)", findings[0][2])
+        self.assertNotIn("2.0.0", findings[0][2])
+        self.assertNotIn("beta", findings[0][2])
 
 
 class DoctorCommandTest(unittest.TestCase):
@@ -230,7 +356,7 @@ class DoctorCommandTest(unittest.TestCase):
         self.sketchup = {2025: make_plugin(self.base / "su", 2025, "1.11.0"), 2026: make_plugin(self.base / "su", 2026, "1.11.0")}
         for target, value in (
             (setup, {"install_roots": lambda: [self.base / "apps"], "sketchup_roots": lambda plat: self.sketchup,
-                     "registry_libraries": lambda: [], "configured_measures_dir": lambda: None, "our_measures": lambda: OURS}),
+                     "registry_libraries": lambda apps=(): [], "configured_measures_dir": lambda: None, "our_measures": lambda: OURS}),
         ):
             for name, fn in value.items():
                 patcher = mock.patch.object(target, name, fn)
@@ -275,6 +401,19 @@ class DoctorCommandTest(unittest.TestCase):
         code, text = self.run_main("--doctor", "--json", "--measures-dir", str(self.measures))
         self.assertEqual(code, 1)
         self.assertIn("findings", json.loads(text))
+
+    def test_json_flag_in_every_position(self):
+        for argv in (("--json", "doctor"), ("doctor", "--json"), ("--doctor", "--json")):
+            code, text = self.run_main(*argv, "--measures-dir", str(self.measures))
+            self.assertIn("findings", json.loads(text), argv)
+
+    def test_hostile_names_never_reach_the_output(self):
+        make_app(self.base / "apps", "OpenStudioApplication-1.11.0" + hostile_name(self.base)[4:], "25.2.0")
+        for argv in (("doctor", "--measures-dir", str(self.measures)), ("doctor", "--json", "--measures-dir", str(self.measures))):
+            _code, text = self.run_main(*argv)
+            self.assertNotIn("\x1b", text)
+            self.assertNotIn("\u202e", text)
+            self.assertNotIn("\u202e", text)
 
     def test_app_override(self):
         app = self.base / "apps" / "OpenStudioApplication-1.10.0"
