@@ -68,16 +68,23 @@ export type Row = {
   /** Rounded to the displayed precision, so the delta matches what is on screen. */
   delta: number;
   tone: "good" | "bad" | "none";
+  /** A tiny change, shown as "≈" in grey. */
+  trivial: boolean;
 };
 
 const round = (v: number, d: number) => Number(v.toFixed(d));
 
-export function rowFor(def: Def, cur: Metrics, base: Metrics): Row {
+/** Smaller than 1% of As drawn and under 2 units (0.2 for °C): noise, not a real change. */
+export const isTrivial = (delta: number, base: number, def: Def) => Math.abs(delta) < Math.abs(base) * 0.01 && Math.abs(delta) < (def.unit === "c" ? 0.2 : 2);
+
+export function rowFor(def: Def, cur: Metrics, base: Metrics, period: Period = "year"): Row {
   const value = cur[def.field];
   const b = base[def.field];
   const delta = round(round(value, def.decimals) - round(b, def.decimals), def.decimals);
-  const tone = delta === 0 ? "none" : (delta < 0) === (def.better === "lower") ? "good" : "bad";
-  return { def, value, base: b, delta, tone };
+  // A higher minimum only helps in winter and over the year; in summer it is neither good nor bad.
+  const neutral = isTrivial(delta, b, def) || (def.id === "min" && period === "summer");
+  const tone = delta === 0 || neutral ? "none" : (delta < 0) === (def.better === "lower") ? "good" : "bad";
+  return { def, value, base: b, delta, tone, trivial: delta !== 0 && isTrivial(delta, b, def) };
 }
 
 export function metricsFor(data: ScenarioData, parts: PartsState, period: Period): Metrics | null {
@@ -124,7 +131,8 @@ export function tradeoffs(data: ScenarioData, parts: PartsState, L: ScenarioLabe
       const def = METRICS.find((m) => m.id === id)!;
       const a = round(without[def.field], def.decimals);
       const b = round(withIt[def.field], def.decimals);
-      if (b - a < Math.max(1, a * 0.002)) continue;
+      if (b - a < 0.01 * a && b - a < 2) continue;
+      if (b <= a) continue;
       const why = L.tpl[`why_${part}_${id}`] ?? "";
       out.push(
         tpl(L.tpl.tradeoff, {
