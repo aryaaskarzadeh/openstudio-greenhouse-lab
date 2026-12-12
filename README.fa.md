@@ -1,6 +1,12 @@
-<div dir="rtl">
+<p align="center">
+  <img src="brand/logo-lg.svg" width="96" height="96" alt="Greenhouse Lab logo">
+</p>
 
-# Greenhouse Lab for OpenStudio
+<h1 align="center">Greenhouse Lab for OpenStudio</h1>
+
+<p align="center" dir="rtl">گیاه‌ها را تمام سال در دمای مناسب نگه دارید. ابزارهای رایگان و متن‌باز گلخانه برای OpenStudio</p>
+
+<div dir="rtl">
 
 ## نصب مستقیم در OpenStudio
 
