@@ -6,6 +6,8 @@ icon: SlidersHorizontal
 
 The [tutorial](/docs/quickstart) uses round, easy-to-explain inputs and calendar dates. They work, but they were never tuned, and a date is a poor guess for a sunspace: hot sun arrives earlier than June and cool sunny days come in spring and autumn. This page shows the same four parts, **water barrels**, the **shade**, the **summer vent** and the **winter exchange**, tuned for Studio 01 with the Rasht weather file and set to work **automatically**: each one decides from the temperatures, not from the date.
 
+**As drawn** is Studio 01 exactly as it was modelled, with none of the four parts added: the reference run that every other column is compared with.
+
 ## What each part does by itself
 
 - **Shade (`shade_control` = `automatic`).** It closes whenever the sunspace is above 28 °C and the room does not need the heat (the room is at or above 26 °C), and always above 32 °C. It reopens only when the sunspace is below 26 °C (a 2 °C deadband) and at least 60 minutes have passed. It works all year.

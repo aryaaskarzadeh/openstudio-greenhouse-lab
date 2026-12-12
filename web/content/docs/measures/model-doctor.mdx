@@ -16,6 +16,8 @@ It **only reports**. It never changes the model, and by default it never stops t
 2. Leave `check_zone` on `auto`. It picks the zone with the most exterior glazing per floor area. Choose a zone yourself if auto picks the wrong one.
 3. Run. Read the messages in the run log, or open `report.html` (English and Persian) and `doctor.json` in the doctor's folder under `run`.
 
+In the workflow the order is [Greenhouse Geometry](/docs/measures/greenhouse-geometry) (or your own model), then [Greenhouse Preset](/docs/measures/greenhouse-preset) (the templates run Preset first), then Thermal Mass and Shade and Summer Window, then the Model Doctor last, and the Performance Report after the run.
+
 Each finding is an **error** (the run will fail or the results mean nothing), a **warning** (the results are probably wrong) or **info** (worth knowing, or a check that passed). By default errors are logged as warnings that start with `ERROR:`, so the run goes on. Set `stop_on_errors` to stop instead.
 
 ## What it checks
