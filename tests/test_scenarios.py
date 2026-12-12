@@ -11,7 +11,10 @@ METRICS = ["hot_h", "cold_h", "band_h", "peak_c", "min_c", "mean_c", "heat_kwh",
 class ScenarioData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = json.loads((ROOT / "web/data/models/studio-01-scenarios.json").read_text(encoding="utf-8"))
+        path = ROOT / "web/data/models/studio-01-scenarios.json"
+        if not path.exists():
+            raise unittest.SkipTest("web/ not present: Windows bundle")
+        cls.data = json.loads(path.read_text(encoding="utf-8"))
 
     def test_header(self):
         d = self.data
