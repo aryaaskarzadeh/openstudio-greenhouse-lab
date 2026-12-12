@@ -44,11 +44,13 @@ export type ViewerLabels = {
   sun: string;
   sunSummer: string;
   season: { label: string; winter: string; summer: string };
+  /** The dates of the two sun-path arcs. */
+  dates: { winter: string; summer: string };
   transfer: string;
   warmIn: string;
   coolBack: string;
   /** One line under the canvas: what the model shows now. */
-  captions: { drawn: string; winter: string; summer: string };
+  captions: { drawn: string; winter: string; winterExchange: string; summer: string };
   grid: string;
   unavailable: string;
   parts: { glass: PartText; vent: PartText; barrels: PartText; shade: PartText; transfer: PartText; sun: PartText; sunSummer: PartText };

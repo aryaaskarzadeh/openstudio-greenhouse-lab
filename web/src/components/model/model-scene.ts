@@ -324,6 +324,8 @@ type Opts = {
   lab: boolean;
   roof: boolean;
   season: Season;
+  /** Draw the optional winter exchange (transfer openings and air loops). */
+  exchange?: boolean;
   onHover: (h: HoverInfo | null) => void;
   /** The GPU dropped the WebGL context; the caller should fall back to the drawing. */
   onContextLost?: () => void;
@@ -452,7 +454,7 @@ export function createScene(o: Opts): SceneHandle {
   const subs: ModelSurface[] = [];
   const seen = new Set<string>();
   // The wall the sunspace shares with a conditioned room: it can carry transfer openings.
-  const plan = transferPlan(model);
+  const plan = o.exchange ? transferPlan(model) : null;
   for (const s of model.surfaces) {
     if (["Wall", "Floor", "RoofCeiling"].includes(s.kind)) {
       // The same interior wall is exported once per side; draw it once.
@@ -914,20 +916,17 @@ export function createScene(o: Opts): SceneHandle {
   const flowGroup = new THREE.Group();
   flowGroup.visible = false;
   labGroup.add(flowGroup);
-  // A chevron in two crossing planes, so it reads from any side.
-  const chevShape = new THREE.Shape([
-    new THREE.Vector2(0.1, 0),
-    new THREE.Vector2(-0.04, 0.12),
-    new THREE.Vector2(-0.11, 0.12),
-    new THREE.Vector2(0.03, 0),
-    new THREE.Vector2(-0.11, -0.12),
-    new THREE.Vector2(-0.04, -0.12),
-  ]);
-  const chevFlat = new THREE.ShapeGeometry(chevShape);
-  const chevCross = chevFlat.clone().rotateX(Math.PI / 2);
-  const chevGeo = mergeGeometries([chevFlat, chevCross]) ?? chevFlat;
-  if (chevGeo !== chevFlat) chevFlat.dispose();
-  chevCross.dispose();
+  // One flat chevron per arrow; each frame it turns about its path tangent to face the camera.
+  const chevGeo = new THREE.ShapeGeometry(
+    new THREE.Shape([
+      new THREE.Vector2(0.1, 0),
+      new THREE.Vector2(-0.04, 0.12),
+      new THREE.Vector2(-0.11, 0.12),
+      new THREE.Vector2(0.03, 0),
+      new THREE.Vector2(-0.11, -0.12),
+      new THREE.Vector2(-0.04, -0.12),
+    ]),
+  );
   const addPath = (pts: V[], kind: Season, cool: boolean, n: number, scale: number, speed = 0.2) => {
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
     const fl: Flow[] = [];
@@ -1061,55 +1060,60 @@ export function createScene(o: Opts): SceneHandle {
   scene.add(compass);
   const northTip = new V3(0, 0, -1.3).applyAxisAngle(UP, compass.rotation.y).add(compassPos);
 
-  // The sun at noon (Rasht, about 37 degrees north): south-south-east and 30 degrees up in winter,
-  // 72 degrees up in summer. The light comes from exactly that direction (so the shadows are right),
-  // but the glyph is drawn far out on a dashed sun-path arc in the southern sky, so that it reads
-  // as sky and never sits over the building: it slides along the arc when the season changes. A
-  // faint ray runs from the glyph to the roof, and a tick on the compass shows the azimuth.
-  const SUN = {
-    winter: { az: THREE.MathUtils.degToRad(22), el: THREE.MathUtils.degToRad(30) },
-    summer: { az: THREE.MathUtils.degToRad(12), el: THREE.MathUtils.degToRad(72) },
-  };
+  // The sun over Rasht (latitude 37 degrees north). The light and the glyph use the true noon
+  // elevation, about 30 degrees on 21 December and 76 degrees on 21 June, due south. Two dashed
+  // sun-path arcs, computed from the solar declination, are drawn on a sky dome around the building
+  // (the dome is a little closer overhead, so that the high summer sun stays in frame); the glyph sits
+  // at the noon point of the active arc and slides along the dome when the season changes.
+  const LAT = THREE.MathUtils.degToRad(37);
+  const DECL = { winter: THREE.MathUtils.degToRad(-23.4), summer: THREE.MathUtils.degToRad(23.4) };
   const sunDir = new V3();
-  const tmpRight = new V3();
   const sunPos = new V3();
-  const sunArcDir = (el: number, out: V) => {
-    const az = lerp(SUN.winter.az, SUN.summer.az, (el - SUN.winter.el) / (SUN.summer.el - SUN.winter.el));
-    // Drawn higher and flatter than the real sun (48 to 60 degrees instead of 30 to 72), so that
-    // from the default camera it stays in the sky above the roofline; the azimuth is the true one.
-    const ed = THREE.MathUtils.degToRad(48 + (THREE.MathUtils.radToDeg(el) - 30) * (12 / 42));
-    return out.set(Math.sin(az) * Math.cos(ed), Math.sin(ed), Math.cos(az) * Math.cos(ed));
+  const tmpRight = new V3();
+  /** Unit direction to the sun (x east, y up, z south) for declination d and hour angle h. */
+  const solar = (d: number, h: number, out: V) => {
+    const east = -Math.cos(d) * Math.sin(h);
+    const north = Math.sin(d) * Math.cos(LAT) - Math.cos(d) * Math.cos(h) * Math.sin(LAT);
+    const up = Math.sin(d) * Math.sin(LAT) + Math.cos(d) * Math.cos(h) * Math.cos(LAT);
+    return out.set(east, up, -north);
   };
-  const sunR = Math.max(bw, bd) * 0.9;
+  const noonEl = (d: number) => Math.asin(Math.sin(d) * Math.sin(LAT) + Math.cos(d) * Math.cos(LAT));
+  const elW = noonEl(DECL.winter);
+  const elS = noonEl(DECL.summer);
+  const span = Math.max(bw, bd);
+  /** Dome radius at an elevation: 1.07 spans at the winter noon sun, 0.7 near the summer one. */
+  const domeR = (el: number) => span * lerp(1.07, 0.7, THREE.MathUtils.clamp((el - elW) / (elS - elW), -1, 1));
   const roofCentre = new V3(cx, zmax + SLAB, -cy);
   const glow = glowTexture();
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, toneMapped: false }));
-  sunSprite.scale.setScalar(sunR * 0.3);
+  sunSprite.scale.setScalar(span * 0.3);
   sunSprite.renderOrder = 6;
   tag(sunSprite, "sun");
   scene.add(sunSprite);
-  const arcPts: V[] = [];
+  type SunArc = { mat: THREE.LineDashedMaterial; mark: THREE.Sprite; labelAt: V };
   const arcTmp = new V3();
-  for (let i = 0; i <= 48; i++) {
-    const el = THREE.MathUtils.degToRad(8 + (i / 48) * 78);
-    arcPts.push(target.clone().addScaledVector(sunArcDir(el, arcTmp), sunR));
-  }
-  const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPts);
-  const arcMat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.28, gapSize: 0.26, transparent: true, opacity: 0.4, toneMapped: false, depthWrite: false });
-  const arc = new THREE.Line(arcGeo, arcMat);
-  arc.computeLineDistances();
-  arc.frustumCulled = false;
-  arc.renderOrder = 2;
-  scene.add(arc);
-  // Faint markers of the two noon positions on the arc.
-  const noonMarks = (["winter", "summer"] as const).map((k) => {
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
-    m.scale.setScalar(sunR * 0.1);
-    m.position.copy(target).addScaledVector(sunArcDir(SUN[k].el, arcTmp), sunR);
-    m.renderOrder = 5;
-    scene.add(m);
-    return m;
-  });
+  const makeArc = (d: number): SunArc => {
+    const hs = Math.acos(THREE.MathUtils.clamp(-Math.tan(LAT) * Math.tan(d), -1, 1));
+    const pts: V[] = [];
+    for (let i = 0; i <= 24; i++) {
+      const dirv = solar(d, -hs + (2 * hs * i) / 24, arcTmp);
+      const el = Math.asin(Math.max(0, dirv.y));
+      pts.push(target.clone().addScaledVector(dirv, domeR(el)));
+    }
+    const mat = new THREE.LineDashedMaterial({ color: 0xffb938, dashSize: 0.3, gapSize: 0.28, transparent: true, opacity: 0.3, toneMapped: false, depthWrite: false });
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+    line.computeLineDistances();
+    line.frustumCulled = false;
+    line.renderOrder = 2;
+    scene.add(line);
+    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
+    mark.scale.setScalar(span * 0.08);
+    mark.position.copy(pts[12] as V);
+    mark.renderOrder = 5;
+    scene.add(mark);
+    return { mat, mark, labelAt: (pts[1] as V).clone() };
+  };
+  const arcs = { winter: makeArc(DECL.winter), summer: makeArc(DECL.summer) };
   const rayGeo = new THREE.BufferGeometry();
   rayGeo.setAttribute("position", new THREE.Float32BufferAttribute(6, 3));
   rayGeo.setAttribute("lineDistance", new THREE.Float32BufferAttribute(2, 1));
@@ -1232,7 +1236,10 @@ export function createScene(o: Opts): SceneHandle {
     }
     if (loO) addLabel(labels.coolBack, LABEL_TAG, () => P(aA, loO.zc + 0.34, -0.06), { lab: true, season: "winter" });
   }
-  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 0), sunR * 0.22), { occlude: false, keepTop: 40, prio: 2 });
+  const sunLbl = addLabel(labels.sun, LABEL_BASE + " rounded-full px-2 py-0.5 text-[11px] font-medium text-fd-foreground", () => sunPos.clone().addScaledVector(tmpRight.setFromMatrixColumn(camera.matrixWorld, 1), -span * 0.17), { occlude: false, keepTop: 40, prio: 2 });
+  const dateCls = `${LABEL_BASE} text-[9px] text-fd-muted-foreground`;
+  addLabel(labels.dates.winter, dateCls, () => arcs.winter.labelAt, { occlude: false, prio: 2 });
+  addLabel(labels.dates.summer, dateCls, () => arcs.summer.labelAt, { occlude: false, prio: 2 });
   addLabel(labels.north, `${LABEL_BASE} text-xs font-semibold text-fd-foreground`, () => northTip, { occlude: false, prio: 2 });
   addLabel(`${fmt(bw)} m`, LABEL_DIM, () => new V3(cx, 0.05, -(ymin - off - 0.05)), { occlude: false, prio: 2 });
   addLabel(`${fmt(bd)} m`, LABEL_DIM, () => new V3(xmin - off - 0.05, 0.05, -cy), { occlude: false, prio: 2 });
@@ -1242,7 +1249,7 @@ export function createScene(o: Opts): SceneHandle {
   const placed = new Float32Array(lbls.length * 4);
 
   // ---- camera control ---------------------------------------------------------------------------
-  const home = { yaw: THREE.MathUtils.degToRad(42), pitch: THREE.MathUtils.degToRad(25), zoom: 1 };
+  const home = { yaw: THREE.MathUtils.degToRad(42), pitch: THREE.MathUtils.degToRad(16), zoom: 1 };
   const cur = { ...home };
   const tgt = { ...home };
   let baseDist = 20;
@@ -1455,28 +1462,36 @@ export function createScene(o: Opts): SceneHandle {
   let seasonTarget = seasonP;
   let sunApplied = -1;
   let sunText = "";
-  const X_AXIS = new V3(1, 0, 0);
+  const bbZ = new V3();
+  const bbY = new V3();
+  const bbM = new THREE.Matrix4();
   const tmpT = new V3();
   const louvreOpen = THREE.MathUtils.degToRad(62);
   const louvreShut = THREE.MathUtils.degToRad(10);
 
   /** The sun's place for a season blend (0 winter, 1 summer): glyph, ray, compass tick and the light. */
   function applySun(sp: number) {
-    const az = lerp(SUN.winter.az, SUN.summer.az, sp);
-    const el = lerp(SUN.winter.el, SUN.summer.el, sp);
-    sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    // Noon sun for a season blend: the declination slides from winter to summer, due south.
+    const d = lerp(DECL.winter, DECL.summer, sp);
+    solar(d, 0, sunDir);
+    const el = noonEl(d);
     sunLight.position.copy(target).addScaledVector(sunDir, 40);
-    sunPos.copy(target).addScaledVector(sunArcDir(el, arcTmp), sunR);
+    sunPos.copy(target).addScaledVector(sunDir, domeR(el));
     sunSprite.position.copy(sunPos);
-    const gap = sunR * 0.1;
+    arcs.winter.mat.opacity = lerp(0.6, 0.2, sp);
+    arcs.summer.mat.opacity = lerp(0.2, 0.6, sp);
+    arcs.winter.mark.material.opacity = lerp(0.55, 0.2, sp);
+    arcs.summer.mark.material.opacity = lerp(0.2, 0.55, sp);
+    // The ray follows the true light direction, from just below the glyph to the roof height.
     const pos = rayGeo.attributes.position as THREE.BufferAttribute;
-    const k = gap / sunPos.distanceTo(roofCentre);
-    pos.setXYZ(0, lerp(sunPos.x, roofCentre.x, k), lerp(sunPos.y, roofCentre.y, k), lerp(sunPos.z, roofCentre.z, k));
-    pos.setXYZ(1, roofCentre.x, roofCentre.y, roofCentre.z);
+    const gap = span * 0.1;
+    pos.setXYZ(0, sunPos.x - sunDir.x * gap, sunPos.y - sunDir.y * gap, sunPos.z - sunDir.z * gap);
+    const len = (sunPos.y - roofCentre.y) / sunDir.y;
+    pos.setXYZ(1, sunPos.x - sunDir.x * len, roofCentre.y, sunPos.z - sunDir.z * len);
     pos.needsUpdate = true;
-    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).setX(1, Math.hypot(pos.getX(0) - roofCentre.x, pos.getY(0) - roofCentre.y, pos.getZ(0) - roofCentre.z));
+    (rayGeo.attributes.lineDistance as THREE.BufferAttribute).setX(1, Math.max(0, len - gap));
     (rayGeo.attributes.lineDistance as THREE.BufferAttribute).needsUpdate = true;
-    tick.position.set(Math.sin(az) * 0.68, 0.02, Math.cos(az) * 0.68).add(compassPos);
+    tick.position.set(sunDir.x, 0.02, sunDir.z).normalize().multiplyScalar(0.68).add(compassPos);
     const text = sp > 0.5 ? labels.sunSummer : labels.sun;
     if (text !== sunText) {
       sunText = text;
@@ -1555,7 +1570,14 @@ export function createScene(o: Opts): SceneHandle {
           if (!f.mesh.visible) continue;
           p.curve.getPointAt(t, f.mesh.position);
           p.curve.getTangentAt(t, tmpT);
-          f.mesh.quaternion.setFromUnitVectors(X_AXIS, tmpT);
+          // Billboard constrained to the tangent: x along the path, z toward the camera.
+          bbZ.copy(camera.position).sub(f.mesh.position);
+          bbZ.addScaledVector(tmpT, -bbZ.dot(tmpT));
+          if (bbZ.lengthSq() < 1e-8) bbZ.set(0, 1, 0).addScaledVector(tmpT, -tmpT.y);
+          bbZ.normalize();
+          bbY.crossVectors(bbZ, tmpT);
+          bbM.makeBasis(tmpT, bbY, bbZ);
+          f.mesh.quaternion.setFromRotationMatrix(bbM);
           f.mat.opacity = op;
         }
       }
@@ -1727,12 +1749,12 @@ export function createScene(o: Opts): SceneHandle {
     } else flowAcc = 0;
     if (!dirty) return;
     dirty = false;
-    applyAnimation();
     const d = baseDist * cur.zoom;
     const cp = Math.cos(cur.pitch);
     camera.position.set(target.x + d * cp * Math.sin(cur.yaw), target.y + d * Math.sin(cur.pitch), target.z + d * cp * Math.cos(cur.yaw));
     camera.lookAt(target);
     camera.updateMatrixWorld();
+    applyAnimation();
     renderer.render(scene, camera);
     if (updateLabels(dt)) dirty = true;
   };

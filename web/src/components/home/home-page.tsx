@@ -422,7 +422,7 @@ export function HomePage({ lang }: { lang: Locale }) {
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.lessons.body}</p>
         </SectionHeading>
         <Reveal distance={32} className="mx-auto mt-12 max-w-4xl sm:mt-14">
-          <ModelView model="studio-01" lang={lang} />
+          <ModelView model="studio-01" lang={lang} exchange />
         </Reveal>
         <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {t.lessons.items.map((lesson, index) => (

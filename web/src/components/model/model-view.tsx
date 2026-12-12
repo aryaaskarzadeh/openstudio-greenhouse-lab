@@ -29,15 +29,16 @@ const text = {
     sun: "Winter sun",
     sunSummer: "Summer sun",
     season: { label: "Season", winter: "Winter", summer: "Summer" },
+    dates: { winter: "Dec 21", summer: "Jun 21" },
     transfer: "Transfer openings",
     warmIn: "Warm air in",
     coolBack: "Cool air back",
     captions: {
-      drawn: "As drawn: no exchange openings, no shade and no thermal mass. Switch to With Greenhouse Lab to see the winter and summer strategy.",
-      winter:
-        "Winter day: the sunspace warms up. Warm air flows into the Studio through the high openings and cooler air comes back through the low ones. The shade is up, the vent is closed and the barrels store heat for the night.",
-      summer:
-        "Summer: the shade is down, the transfer openings are shut and the East Vent lets the sunspace's heat out, so it does not reach the Studio. The barrels soak up the afternoon peak.",
+      drawn: "As drawn: no shade and no thermal mass. Switch to With Greenhouse Lab to see the winter and summer strategy.",
+      winter: "Winter day: the sun warms the sunspace. The shade is up, the vent is closed and the barrels store heat for the night.",
+      winterExchange:
+        "Winter day, with the optional winter exchange on: warm sunspace air flows into the room through the high openings and cooler air comes back through the low ones. The shade is up, the vent is closed and the barrels store heat for the night.",
+      summer: "Summer: the shade is down and the vent lets the sunspace's heat out, so it does not reach the room. The barrels soak up the afternoon peak.",
     },
     grid: "grid 1 m",
     unavailable: "3D view is not available on this device. Showing a drawing.",
@@ -48,10 +49,10 @@ const text = {
       shade: { name: "Exterior shade screen", desc: "A roller screen outside the fixed glass, run in summer. It lets about 10% of the sun through, so the heat stays outside the glass." },
       transfer: {
         name: "Transfer openings",
-        desc: "High and low openings in the shared wall. In winter, warm sunspace air enters the Studio at the top and cooler air returns at the bottom (Thermal Mass and Shade → winter_exchange). Closed in summer.",
+        desc: "High and low openings in the shared wall. In winter, warm sunspace air enters the room at the top and cooler air returns at the bottom (optional: Thermal Mass and Shade → winter_exchange, off by default). Closed in summer.",
       },
-      sun: { name: "Winter sun", desc: "Low sun from the south-south-east, 30° above the horizon at noon." },
-      sunSummer: { name: "Summer sun", desc: "High sun, about 72° above the horizon at noon. The exterior shade stops most of it at the glass." },
+      sun: { name: "Winter sun", desc: "Low sun from the south, about 30° above the horizon at noon on 21 December." },
+      sunSummer: { name: "Summer sun", desc: "High sun, about 76° above the horizon at noon on 21 June. The exterior shade stops most of it at the glass." },
     },
   },
   fa: {
@@ -74,15 +75,16 @@ const text = {
     sun: "آفتاب زمستان",
     sunSummer: "آفتاب تابستان",
     season: { label: "فصل", winter: "زمستان", summer: "تابستان" },
+    dates: { winter: "۳۰ آذر", summer: "۳۱ خرداد" },
     transfer: "دریچه‌های انتقال",
     warmIn: "هوای گرم به داخل",
     coolBack: "هوای خنک برمی‌گردد",
     captions: {
-      drawn: "مدل اولیه: بدون دریچهٔ انتقال، سایه‌بان و جرم حرارتی. برای دیدن راهبرد زمستان و تابستان «با Greenhouse Lab» را بزنید.",
-      winter:
-        "روز زمستان: گلخانه گرم می‌شود. هوای گرم از دریچه‌های بالا به اتاق می‌رود و هوای خنک‌تر از دریچه‌های پایین برمی‌گردد. سایه‌بان بالاست، دریچهٔ شرقی بسته است و بشکه‌ها گرما را برای شب ذخیره می‌کنند.",
-      summer:
-        "تابستان: سایه‌بان پایین است، دریچه‌های انتقال بسته‌اند و دریچهٔ شرقی گرمای گلخانه را بیرون می‌دهد تا به اتاق نرسد. بشکه‌ها اوج گرمای بعدازظهر را جذب می‌کنند.",
+      drawn: "مدل اولیه: بدون سایه‌بان و جرم حرارتی. برای دیدن راهبرد زمستان و تابستان «با Greenhouse Lab» را بزنید.",
+      winter: "روز زمستان: آفتاب گلخانه را گرم می‌کند. سایه‌بان بالاست، دریچه بسته است و بشکه‌ها گرما را برای شب ذخیره می‌کنند.",
+      winterExchange:
+        "روز زمستان، با تبادل زمستانی (اختیاری) روشن: هوای گرم گلخانه از دریچه‌های بالا به اتاق می‌رود و هوای خنک‌تر از دریچه‌های پایین برمی‌گردد. سایه‌بان بالاست، دریچه بسته است و بشکه‌ها گرما را برای شب ذخیره می‌کنند.",
+      summer: "تابستان: سایه‌بان پایین است و دریچه گرمای گلخانه را بیرون می‌دهد تا به اتاق نرسد. بشکه‌ها اوج گرمای بعدازظهر را جذب می‌کنند.",
     },
     grid: "شبکه ۱ متر",
     unavailable: "نمای سه‌بعدی روی این دستگاه در دسترس نیست. نقشه نمایش داده می‌شود.",
@@ -93,16 +95,16 @@ const text = {
       shade: { name: "سایه‌بان بیرونی (پردهٔ غلتکی)", desc: "پردهٔ غلتکی بیرون شیشهٔ ثابت که در تابستان پایین می‌آید. حدود ۱۰٪ آفتاب را عبور می‌دهد، پس گرما پشت شیشه می‌ماند." },
       transfer: {
         name: "دریچه‌های انتقال",
-        desc: "دریچه‌های بالا و پایین در دیوار مشترک. در زمستان هوای گرم گلخانه از بالا وارد اتاق می‌شود و هوای خنک‌تر از پایین برمی‌گردد (جرم حرارتی و سایه‌بان ← winter_exchange). در تابستان بسته‌اند.",
+        desc: "دریچه‌های بالا و پایین در دیوار مشترک. در زمستان هوای گرم گلخانه از بالا وارد اتاق می‌شود و هوای خنک‌تر از پایین برمی‌گردد (اختیاری: جرم حرارتی و سایه‌بان ← winter_exchange، به‌طور پیش‌فرض خاموش). در تابستان بسته‌اند.",
       },
-      sun: { name: "آفتاب زمستان", desc: "آفتاب کم‌ارتفاع از جنوب‌جنوب‌شرقی، ۳۰ درجه بالای افق در ظهر." },
-      sunSummer: { name: "آفتاب تابستان", desc: "آفتاب بلند، حدود ۷۲ درجه بالای افق در ظهر. سایه‌بان بیرونی بیشتر آن را پشت شیشه متوقف می‌کند." },
+      sun: { name: "آفتاب زمستان", desc: "آفتاب کم‌ارتفاع از جنوب، حدود ۳۰ درجه بالای افق در ظهر ۳۰ آذر." },
+      sunSummer: { name: "آفتاب تابستان", desc: "آفتاب بلند، حدود ۷۶ درجه بالای افق در ظهر ۳۱ خرداد. سایه‌بان بیرونی بیشتر آن را پشت شیشه متوقف می‌کند." },
     },
   },
 } as const;
 
 /** A model's geometry, exported from its OSM by tools/models/export_geometry.rb. */
-export function ModelView({ model, lang = "en" }: { model: keyof typeof models; lang?: Locale }) {
+export function ModelView({ model, lang = "en", exchange = false }: { model: keyof typeof models; lang?: Locale; exchange?: boolean }) {
   const data = JSON.parse(readFileSync(join(process.cwd(), "data", "models", `${model}.json`), "utf8")) as ModelData;
   const t = text[lang];
   const labels: ViewerLabels = {
@@ -112,6 +114,7 @@ export function ModelView({ model, lang = "en" }: { model: keyof typeof models; 
     vent: models[model].vent[lang],
     zones: { ...t.zones },
     season: { ...t.season },
+    dates: { ...t.dates },
     captions: { ...t.captions },
     parts: {
       glass: { ...t.parts.glass },
@@ -123,5 +126,5 @@ export function ModelView({ model, lang = "en" }: { model: keyof typeof models; 
       sunSummer: { ...t.parts.sunSummer },
     },
   };
-  return <ModelViewer model={data} labels={labels} />;
+  return <ModelViewer model={data} labels={labels} exchange={exchange} />;
 }

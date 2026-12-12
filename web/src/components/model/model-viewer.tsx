@@ -37,7 +37,7 @@ function normal(pts: Vec[]): Vec {
  * south-east. It fills the frame until the 3D chunk has loaded, and stays as the
  * fallback when WebGL is not available.
  */
-function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roof: boolean }) {
+function Placeholder({ model, lab, roof, exchange }: { model: ModelData; lab: boolean; roof: boolean; exchange: boolean }) {
   const sunZone = model.zones.find((z) => !z.conditioned)?.name ?? model.zones[0]?.name;
   const faces = useMemo(() => {
     const list: Face[] = [];
@@ -87,7 +87,7 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
         }
       }
     }
-    const plan = lab ? transferPlan(model) : null;
+    const plan = lab && exchange ? transferPlan(model) : null;
     if (plan) {
       for (const [i, q] of plan.openings.entries()) {
         const [a0, a1] = [q.a - plan.ow / 2, q.a + plan.ow / 2];
@@ -122,7 +122,7 @@ function Placeholder({ model, lab, roof }: { model: ModelData; lab: boolean; roo
       }
     }
     return list;
-  }, [model, lab, roof, sunZone]);
+  }, [model, lab, roof, sunZone, exchange]);
 
   const all = model.surfaces.flatMap((s) => s.points);
   const range = (i: number) => [Math.min(...all.map((p) => p[i] as number)), Math.max(...all.map((p) => p[i] as number))] as const;
@@ -169,7 +169,7 @@ type Tip = { part: PartId };
  * what the measures add: barrels rise, an exterior roller screen unrolls over the
  * fixed glass and the vent swings open.
  */
-export function ModelViewer({ model, labels, product = true }: { model: ModelData; labels: ViewerLabels; product?: boolean }) {
+export function ModelViewer({ model, labels, product = true, exchange = false }: { model: ModelData; labels: ViewerLabels; product?: boolean; exchange?: boolean }) {
   const [withLab, setWithLab] = useState(product);
   const [roof, setRoof] = useState(false);
   const [season, setSeason] = useState<Season>("winter");
@@ -220,6 +220,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
           lab: latest.current.withLab,
           roof: latest.current.roof,
           season: latest.current.season,
+          exchange,
           onContextLost: () => {
             handle.current?.dispose();
             handle.current = null;
@@ -259,7 +260,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
       handle.current = null;
       setReady(false);
     };
-  }, [model, labels, placeTip]);
+  }, [model, labels, placeTip, exchange]);
 
   useEffect(() => handle.current?.setLab(withLab), [withLab, ready]);
   useEffect(() => handle.current?.setRoof(roof), [roof, ready]);
@@ -272,7 +273,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
   const hasVent = model.surfaces.some((s) => s.kind === "OperableWindow");
   const hasGlass = model.surfaces.some((s) => s.kind.includes("Window") && s.kind !== "OperableWindow");
   const hasShade = model.surfaces.some((s) => s.kind === "FixedWindow" && s.zone === sunZone);
-  const hasTransfer = useMemo(() => transferPlan(model) !== null, [model]);
+  const hasTransfer = useMemo(() => exchange && transferPlan(model) !== null, [model, exchange]);
   const chips = ([hasGlass ? "glass" : null, hasVent ? "vent" : null, withLab ? "barrels" : null, withLab && hasShade ? "shade" : null, withLab && hasTransfer ? "transfer" : null, "sun"] as (PartId | null)[]).filter(Boolean) as PartId[];
 
   // Chips and zone cells drive the same highlight and tooltip as hovering the 3D parts.
@@ -307,7 +308,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
     return labels.parts[tip.part as keyof ViewerLabels["parts"]] ?? null;
   })();
 
-  const caption = !withLab ? labels.captions.drawn : hasTransfer ? labels.captions[season] : null;
+  const caption = !withLab ? labels.captions.drawn : season === "summer" ? labels.captions.summer : hasTransfer ? labels.captions.winterExchange : labels.captions.winter;
 
   const seg = (active: boolean) =>
     cn(
@@ -352,7 +353,7 @@ export function ModelViewer({ model, labels, product = true }: { model: ModelDat
         className="relative h-[clamp(320px,56vw,540px)] w-full touch-pan-y overflow-hidden outline-none select-none focus-visible:ring-2 focus-visible:ring-fd-primary/60 focus-visible:ring-inset"
       >
         <div className={cn("absolute inset-0 transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")}>
-          <Placeholder model={model} lab={withLab} roof={roof} />
+          <Placeholder model={model} lab={withLab} roof={roof} exchange={exchange} />
         </div>
         <div ref={layer} dir={labels.dir} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
         {tip && tipText ? (
