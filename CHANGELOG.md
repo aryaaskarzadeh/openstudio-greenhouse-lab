@@ -8,17 +8,20 @@ merge history.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
 ### Added
 - Docs: a Weather files page in English and Persian. Search 61 TMYx stations (every
   Iranian provincial capital, the climate explorer's 21 cities and neighbours) by
   city, province, country or coordinates, filter by region and ASHRAE climate zone,
   or sort by distance from you. Each card links to the official ZIP on
   climate.onebuilding.org (no copies are hosted) and explains EPW, DDY and STAT in
-  OpenStudio. `tools/weather/build_index.py` builds and checks the index.
-
-## [0.7.0] - 2026-12-12
-
-### Added
+  OpenStudio. `tools/weather/build_index.py` builds and checks the index (#35).
+- Docs: a "What is OpenStudio?" page in English and Persian: the parts, the modelling
+  workflow, what you can study, how Greenhouse Lab plugs in, limits and a glossary,
+  with official sources (#34).
+- Downloads: a quickstart layout with the real installer output, three steps with
+  install tabs and copy buttons, and every release file below it (#33).
 - Home page built around the product: what you get, without and with Greenhouse Lab
   (Studio 01 numbers read from the data at build time), and an open-source section,
   in English and Persian (#20).
@@ -81,6 +84,7 @@ merge history.
 
 ### Fixed
 
+- Model Doctor reports version 0.7.0 in `doctor.json`; the version test now covers it (#36).
 - Companion app: a refused POST (no session) now reads a small body before answering, so on Windows the client gets the 403 instead of a connection reset. The connection-cap test no longer depends on machine speed.
 - Ruby tests aborting on Linux: the OSRunner streams are restored after every run (#25).
 - The doctor test loads Studio 01 saved at 3.10 on older SDKs, and CI runs every Ruby
