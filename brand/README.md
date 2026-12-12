@@ -7,7 +7,8 @@ The mark is the "sunspace section": a flat green tile showing an architect's sec
 | `logo-lg.svg` | Full mark with the sun's ray and the leaf. 32 px and up. |
 | `logo-md.svg` | Heavier strokes, larger sun, no ray or leaf. 20 to 31 px. Nav bars, app headers. |
 | `logo-sm.svg` | Heaviest strokes. Under 20 px: favicons, tabs, list bullets. |
-| `logo-512.png`, `logo-1024.png` | Opaque raster tiles for places that need a bitmap. |
+| `logo-512.png`, `logo-1024.png` | Raster tiles with transparent rounded corners. |
+| `logo-square-512.png` | Full-bleed opaque square, no rounded corners, for platforms that round the image themselves (avatars). |
 | `social-preview-1280x640.png` | GitHub repository social preview (Settings, Social preview). |
 | `wordmark-light.svg`, `wordmark-dark.svg` | Mark plus "Greenhouse Lab". Light is for light backgrounds, dark for dark ones. The text uses the stack Geist, Segoe UI, Inter, Helvetica, Arial. |
 
