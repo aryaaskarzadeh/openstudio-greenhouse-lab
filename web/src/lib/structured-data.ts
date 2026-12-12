@@ -37,7 +37,7 @@ export function siteJsonLd(lang: Locale) {
         inLanguage: ["en", "fa"],
         keywords: "OpenStudio, EnergyPlus, greenhouse, sunspace, thermal mass, natural ventilation, شبیه‌سازی گلخانه",
         description:
-          "Native OpenStudio measures for attached sunspaces and standalone greenhouses: thermal mass and shade, summer ventilation and an hourly bilingual performance report.",
+          "Free, open source OpenStudio measures for greenhouses and attached sunspaces: water thermal mass, automatic shade, a smart summer vent and an hourly bilingual performance report.",
         author: person(),
         image: `${origin}/og.png`,
       },
