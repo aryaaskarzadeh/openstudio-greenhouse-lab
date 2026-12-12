@@ -4,14 +4,14 @@ import { appName, author, siteOrigin } from "./shared";
 
 const copy = {
   en: {
-    title: "Greenhouse Lab · Greenhouse measures for OpenStudio",
+    title: "Greenhouse Lab · Greenhouse tools for OpenStudio",
     description:
-      "MIT-licensed OpenStudio measures for attached sunspaces and standalone greenhouses. Test thermal mass, shade and summer ventilation, and trace a temperature spike to the hour.",
+      "Free, open source OpenStudio measures for greenhouses and attached sunspaces. Add water storage, an automatic shade and a smart vent, then read a clear report of the hours your plants are too hot or too cold.",
   },
   fa: {
-    title: "Greenhouse Lab · شبیه‌سازی گلخانه در OpenStudio",
+    title: "Greenhouse Lab · ابزارهای گلخانه برای OpenStudio",
     description:
-      "مژرهای متن‌باز OpenStudio برای گلخانهٔ مستقل و گلخانهٔ متصل به ساختمان. اثر جرم حرارتی، سایه‌بان و تهویهٔ تابستانی را بسنجید و ساعت اوج دما را پیدا کنید.",
+      "مژرهای رایگان و متن‌باز OpenStudio برای گلخانه و گلخانهٔ متصل به ساختمان. ذخیرهٔ آب، سایه‌بان خودکار و دریچهٔ هوشمند اضافه کنید و در یک گزارش روشن ببینید گیاه‌ها چند ساعت بیش از حد گرم یا سرد بوده‌اند.",
   },
 } as const;
 
@@ -48,7 +48,7 @@ export function rootMetadata(lang: Locale): Metadata {
       locale: localeConfig[lang].ogLocale,
       title,
       description,
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Greenhouse Lab: greenhouse measures for OpenStudio" }],
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Greenhouse Lab: greenhouse tools for OpenStudio" }],
     },
     twitter: { card: "summary_large_image", title, description, creator: "@arya_askarzadeh", images: ["/og.png"] },
     category: "technology",

@@ -1,22 +1,27 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
+  Building2,
   ChartLine,
-  Clock,
+  Check,
   Container,
   Download,
   FileCheck2,
-  FolderOpen,
+  FlaskConical,
+  GitPullRequest,
+  GraduationCap,
   Languages,
-  Package,
   Scale,
+  ScrollText,
+  ShieldCheck,
+  Sprout,
   Wind,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { AuthorQuote } from "@/components/author-quote";
+import { GitHubButton } from "@/components/home/github-button";
+import { ExplorerSection } from "@/components/explorer/explorer-section";
 import { Hero } from "@/components/home/hero";
 import { CopyCommand } from "@/components/home/copy-command";
 import { InstallTabs } from "@/components/home/install-tabs";
@@ -27,15 +32,16 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
-import { installCommand, issuesUrl, siteOrigin } from "@/lib/shared";
+import { homeNumbers, energy, type YearMetrics } from "@/lib/home-numbers";
+import { fmtNum } from "@/components/model/model-scenarios";
+import { installCommand, releasesUrl, repoUrl, siteOrigin } from "@/lib/shared";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary";
-const glow =
-  "pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(80%_60%_at_50%_0%,color-mix(in_oklab,var(--color-fd-primary)_12%,transparent),transparent)] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100";
 
 const measureIcons: LucideIcon[] = [Container, Wind, ChartLine];
-const principleIcons: LucideIcon[] = [Package, FolderOpen, Clock, Scale, Languages, Bot];
+const whoIcons: LucideIcon[] = [Building2, Sprout, GraduationCap];
+const openIcons: LucideIcon[] = [Scale, ScrollText, FlaskConical, ShieldCheck, Languages, GitPullRequest];
 
 function Section({
   labelledBy,
@@ -108,14 +114,247 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground ${focusRing}`}
+    >
+      {children}
+      <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 rtl:-scale-x-100" />
+    </a>
+  );
+}
+
 export function HomePage({ lang }: { lang: Locale }) {
   const t = getDictionary(lang);
   const path = (p: string) => localePath(lang, p);
+  const fa = lang === "fa";
+  const num = (n: number, d = 0) => fmtNum(n, d, fa);
+  const n = homeNumbers();
+  const high = num(n.limits.high_c);
+  const [bandLo, bandHi] = n.limits.band_c;
+  const fill = (text: string, values: Record<string, string>) =>
+    text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+  const unit = (kind: keyof typeof t.compare.units) => t.compare.units[kind];
+  const rowLabels = { high, lo: num(bandLo), hi: num(bandHi) };
+  const rows: { label: string; without: string; with: string }[] = [
+    { id: "hot", d: 0, unit: "h", get: (m: YearMetrics) => m.hot_h },
+    { id: "peak", d: 1, unit: "c", get: (m: YearMetrics) => m.peak_c },
+    { id: "min", d: 1, unit: "c", get: (m: YearMetrics) => m.min_c },
+    { id: "band", d: 0, unit: "h", get: (m: YearMetrics) => m.band_h },
+    { id: "energy", d: 0, unit: "kwh", get: energy },
+  ].map((row) => ({
+    label: fill(t.compare.rows[row.id as keyof typeof t.compare.rows], rowLabels),
+    without: `${num(row.get(n.without), row.d)} ${unit(row.unit as "h")}`,
+    with: `${num(row.get(n.with), row.d)} ${unit(row.unit as "h")}`,
+  }));
+  const bigNumbers = [
+    { from: n.without.hot_h, to: n.barrelsShade.hot_h },
+    { from: n.without.hot_h, to: n.windowOnly.hot_h },
+    { from: 0, to: 8760 },
+  ];
 
   return (
     <div className="flex flex-1 flex-col">
       <JsonLd data={siteJsonLd(lang)} />
       <Hero lang={lang} t={t} />
+
+      <Section labelledBy="get-heading" id="what-you-get">
+        <SectionHeading id="get-heading" eyebrow={t.get.eyebrow} title={t.get.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.get.body}</p>
+        </SectionHeading>
+        <ul className="mt-12 grid gap-5 sm:mt-14 lg:grid-cols-2">
+          {t.get.items.map((item, index) => {
+            const Icon = measureIcons[index];
+            const big = bigNumbers[index];
+            const isReport = index === 2;
+            return (
+              <li key={item.name} className={isReport ? "lg:col-span-2" : undefined}>
+                <Reveal distance={24} className="h-full">
+                  <article
+                    className={`flex h-full flex-col gap-8 rounded-2xl border border-fd-border bg-fd-card p-6 sm:p-8 ${isReport ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-12" : ""}`}
+                  >
+                    <div className="flex flex-col">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-fd-primary">
+                          <Icon aria-hidden strokeWidth={1.75} className="size-5" />
+                        </span>
+                        <span className="rounded-full border border-fd-border bg-fd-background px-2.5 py-0.5 text-xs text-fd-muted-foreground">
+                          {item.chip}
+                        </span>
+                      </div>
+                      <h3 className="mt-5 text-xl font-semibold tracking-tight">
+                        <span dir="ltr" className="block text-start rtl:text-end">{item.name}</span>
+                        {fa ? (
+                          <span className="mt-0.5 block text-sm font-normal text-fd-muted-foreground">{item.gloss}</span>
+                        ) : null}
+                      </h3>
+                      <dl className="mt-5 space-y-4 text-sm leading-6">
+                        <div>
+                          <dt className="font-semibold text-fd-foreground">{t.get.what}</dt>
+                          <dd className="mt-1 text-pretty text-fd-muted-foreground">{item.what}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-fd-foreground">{t.get.does}</dt>
+                          <dd className="mt-1 text-pretty text-fd-muted-foreground">{item.does}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-fd-foreground">{t.get.helps}</dt>
+                          <dd className="mt-1 text-pretty text-fd-foreground">{item.helps}</dd>
+                        </div>
+                      </dl>
+                      <div className="mt-6 rounded-xl border border-fd-border bg-fd-background px-4 py-3">
+                        <p className="text-2xl font-semibold tabular-nums tracking-tight text-emerald-800 dark:text-emerald-300">
+                          {index === 2 ? (
+                            num(big.to)
+                          ) : (
+                            <>
+                              <span className="text-red-700 dark:text-red-300">{num(big.from)}</span>
+                              <ArrowRight aria-hidden strokeWidth={1.75} className="mx-2 inline size-5 text-fd-muted-foreground rtl:rotate-180" />
+                              <span>{num(big.to)}</span>
+                            </>
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-xs text-fd-muted-foreground">{fill(item.bigLabel, { high })}</p>
+                      </div>
+                      <div className="mt-6">
+                        <MoreLink href={path(item.href)}>{t.get.docs}</MoreLink>
+                      </div>
+                    </div>
+                    {isReport ? (
+                      <figure>
+                        <a
+                          href={`/review.html?lang=${lang}`}
+                          className={`group block overflow-hidden rounded-xl border border-fd-border bg-fd-background ${focusRing}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                          <img
+                            src="/tutorial/report-chart-light.png"
+                            alt={t.get.imageAlt}
+                            width={2240}
+                            height={1019}
+                            loading="lazy"
+                            className="block h-auto w-full dark:hidden"
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                          <img
+                            src="/tutorial/report-chart.png"
+                            alt={t.get.imageAlt}
+                            width={2240}
+                            height={1019}
+                            loading="lazy"
+                            className="hidden h-auto w-full dark:block"
+                          />
+                        </a>
+                        <figcaption className="mt-3 text-center text-xs">
+                          <MoreLink href={`/review.html?lang=${lang}`}>{t.get.openReport}</MoreLink>
+                        </figcaption>
+                      </figure>
+                    ) : null}
+                  </article>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-12">
+          <h3 className="text-center text-sm font-semibold">{t.get.toolsTitle}</h3>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {t.get.tools.map((tool) => (
+              <li key={tool.name} className="min-w-0">
+                <Link
+                  href={path(tool.href)}
+                  className={`group flex h-full min-w-0 flex-col rounded-xl border border-fd-border bg-fd-card px-4 py-3.5 transition-colors hover:border-fd-primary/40 ${focusRing}`}
+                >
+                  <span className="text-sm font-medium">{tool.name}</span>
+                  <span className="mt-1 text-xs leading-5 text-fd-muted-foreground">{tool.body}</span>
+                  {tool.code ? (
+                    <code
+                      dir="ltr"
+                      className="mt-2 block rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-[11px] break-all text-fd-foreground"
+                    >
+                      {fill(tool.code, { origin: siteOrigin() })}
+                    </code>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <Section labelledBy="compare-heading" id="with-without">
+        <SectionHeading id="compare-heading" eyebrow={t.compare.eyebrow} title={t.compare.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.compare.body}</p>
+        </SectionHeading>
+        <Reveal distance={24} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+          <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-card">
+            <div className="hidden grid-cols-[1.5fr_1fr_1fr] gap-px bg-fd-border text-sm font-semibold sm:grid">
+              <div className="bg-fd-card px-5 py-3" />
+              <div className="bg-red-500/[0.07] px-5 py-3 text-red-800 dark:text-red-300">{t.compare.without}</div>
+              <div className="bg-emerald-500/[0.12] px-5 py-3 text-emerald-900 dark:text-emerald-300">{t.compare.with}</div>
+            </div>
+            <ul className="divide-y divide-fd-border">
+              {rows.map((row) => (
+                <li key={row.label} className="grid grid-cols-2 sm:grid-cols-[1.5fr_1fr_1fr]">
+                  <p className="col-span-2 px-5 pt-4 pb-2 text-sm font-medium sm:col-span-1 sm:py-4">{row.label}</p>
+                  <p className="border-t-0 bg-red-500/[0.07] px-5 py-3 sm:py-4">
+                    <span className="block text-xs text-red-800 sm:hidden dark:text-red-300">{t.compare.without}</span>
+                    <span className="text-lg font-semibold tabular-nums text-red-800 dark:text-red-300">{row.without}</span>
+                  </p>
+                  <p className="bg-emerald-500/[0.12] px-5 py-3 sm:py-4">
+                    <span className="block text-xs text-emerald-900 sm:hidden dark:text-emerald-300">{t.compare.with}</span>
+                    <span className="text-lg font-semibold tabular-nums text-emerald-900 dark:text-emerald-300">{row.with}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-4 text-center text-sm text-fd-muted-foreground">
+            {fill(t.compare.tutorial, { hot: num(n.tutorial.hot_h), band: num(n.tutorial.band_h), high })}
+          </p>
+          <p className="mt-2 text-center text-sm text-pretty text-fd-muted-foreground">{t.compare.honest}</p>
+        </Reveal>
+        <div className="mx-auto mt-12 max-w-3xl">
+          <h3 className="text-center text-lg font-semibold">{t.compare.benefitsTitle}</h3>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {t.compare.benefits.map((benefit) => (
+              <li key={benefit} className="flex items-start gap-3 text-sm leading-6">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-fd-primary text-fd-primary-foreground">
+                  <Check aria-hidden strokeWidth={2.5} className="size-3" />
+                </span>
+                {benefit}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <MoreLink href="#model">{t.compare.tryModel}</MoreLink>
+            <MoreLink href={path("/docs/recommended-settings")}>{t.compare.settings}</MoreLink>
+          </div>
+        </div>
+      </Section>
+
+      <Section labelledBy="model-heading" id="model">
+        <SectionHeading id="model-heading" eyebrow={t.model.eyebrow} title={t.model.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.model.body}</p>
+        </SectionHeading>
+        <Reveal distance={32} className="mx-auto mt-12 max-w-4xl sm:mt-14">
+          <ModelView model="studio-01" lang={lang} exchange compact />
+        </Reveal>
+      </Section>
+
+      <Section labelledBy="climate-heading" id="climate">
+        <SectionHeading id="climate-heading" eyebrow={t.climate.eyebrow} title={t.climate.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.climate.body}</p>
+        </SectionHeading>
+        <Reveal distance={32} className="mt-12 sm:mt-14">
+          <ExplorerSection lang={lang} t={t.explorer} />
+        </Reveal>
+      </Section>
 
       <Section labelledBy="install-heading" id="install">
         <SectionHeading id="install-heading" eyebrow={t.install.eyebrow} title={t.install.title}>
@@ -196,235 +435,76 @@ export function HomePage({ lang }: { lang: Locale }) {
         </RevealGroup>
       </Section>
 
-      <Section labelledBy="story-heading">
-        <RevealGroup gap={0.15}>
-          <RevealItem>
-            <h2
-              id="story-heading"
-              className="mb-8 text-center text-sm font-medium text-fd-primary"
-            >
-              {t.story.eyebrow}
-            </h2>
-          </RevealItem>
-          <RevealItem>
-            <AuthorQuote lang={lang} role={t.story.role} size="lg">
-              <p>
-                <span className="text-fd-muted-foreground">{t.story.quoteMuted}</span>{" "}
-                {t.story.quote}
-              </p>
-            </AuthorQuote>
-          </RevealItem>
-          <RevealItem className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <MoreLink href={path("/docs")}>{t.story.more}</MoreLink>
-            <a
-              href={issuesUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={`group inline-flex items-center gap-1 rounded-sm text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground ${focusRing}`}
-            >
-              {t.story.contact}
-              <ArrowUpRight aria-hidden strokeWidth={1.75} className="size-3.5 rtl:-scale-x-100" />
-            </a>
-          </RevealItem>
-        </RevealGroup>
-      </Section>
-
-      <Section labelledBy="diagnosis-heading">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <RevealGroup className="flex flex-col items-start gap-4">
-            <RevealItem>
-              <p className="text-sm font-medium text-fd-primary">{t.diagnosis.eyebrow}</p>
-            </RevealItem>
-            <RevealItem>
-              <h2
-                id="diagnosis-heading"
-                className="text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl rtl:tracking-normal"
-              >
-                {t.diagnosis.title}
-              </h2>
-            </RevealItem>
-            <RevealItem>
-              <p className="leading-7 text-pretty text-fd-muted-foreground">{t.diagnosis.body}</p>
-            </RevealItem>
-            <RevealItem>
-              <p className="border-s-2 border-fd-primary ps-4 leading-7 text-pretty">
-                {t.diagnosis.finding}
-              </p>
-            </RevealItem>
-            <RevealItem>
-              <ol className="space-y-3">
-                {t.diagnosis.callouts.map((callout, index) => (
-                  <li key={callout.title} className="flex items-start gap-3">
-                    <span
-                      aria-hidden
-                      className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-fd-primary text-xs font-semibold text-fd-primary-foreground tabular-nums"
-                    >
-                      {index + 1}
-                    </span>
-                    <p className="text-sm leading-6">
-                      <span className="font-medium">{callout.title}.</span>{" "}
-                      <span className="text-fd-muted-foreground">{callout.body}</span>
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </RevealItem>
-            <RevealItem className="flex flex-wrap gap-x-5 gap-y-2">
-              <MoreLink href={`/review.html?lang=${lang}`}>{t.diagnosis.open}</MoreLink>
-              <MoreLink href={`/annual.html?lang=${lang}`}>{t.diagnosis.annual}</MoreLink>
-            </RevealItem>
-          </RevealGroup>
-          <Reveal distance={40}>
-            <figure className="relative">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-[radial-gradient(70%_70%_at_50%_40%,color-mix(in_oklab,var(--color-fd-primary)_14%,transparent),transparent)]"
-              />
-              <a
-                href={`/review.html?lang=${lang}`}
-                className={`group block overflow-hidden rounded-2xl border border-fd-border bg-fd-card shadow-[0_24px_64px_-28px_rgb(0_0_0/0.3)] transition-colors hover:border-fd-primary/40 ${focusRing}`}
-              >
-                <div dir="ltr" className="flex items-center gap-3 border-b border-fd-border bg-fd-muted/50 px-4 py-2.5">
-                  <span aria-hidden className="flex gap-1.5">
-                    <span className="size-2.5 rounded-full bg-fd-foreground/15" />
-                    <span className="size-2.5 rounded-full bg-fd-foreground/15" />
-                    <span className="size-2.5 rounded-full bg-fd-foreground/15" />
-                  </span>
-                  <span
-                    aria-hidden
-                    className="mx-auto max-w-[60%] flex-1 truncate rounded-md bg-fd-background px-3 py-0.5 text-center font-mono text-[11px] text-fd-muted-foreground"
-                  >
-                    review.html
-                  </span>
-                  <span aria-hidden className="w-10" />
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-                <img
-                  src="/tutorial/report-chart-light.png"
-                  alt={t.diagnosis.imageAlt}
-                  width={2240}
-                  height={1019}
-                  loading="lazy"
-                  className="block h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:hidden"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-                <img
-                  src="/tutorial/report-chart.png"
-                  alt={t.diagnosis.imageAlt}
-                  width={2240}
-                  height={1019}
-                  loading="lazy"
-                  className="hidden h-auto w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.015] dark:block"
-                />
-              </a>
-              <figcaption className="mt-3 text-center text-xs text-fd-muted-foreground">
-                {t.diagnosis.caption}
-              </figcaption>
-            </figure>
-          </Reveal>
-        </div>
-      </Section>
-
-      <Section labelledBy="measures-heading">
-        <SectionHeading id="measures-heading" eyebrow={t.measures.eyebrow} title={t.measures.title} />
+      <Section labelledBy="who-heading">
+        <SectionHeading id="who-heading" eyebrow={t.who.eyebrow} title={t.who.title} />
         <ul className="mt-12 grid gap-4 sm:mt-14 md:grid-cols-3">
-          {t.measures.items.map((measure, index) => {
-            const Icon = measureIcons[index];
+          {t.who.items.map((item, index) => {
+            const Icon = whoIcons[index];
             return (
-              <li key={measure.name}>
-                <RevealGroup delay={index * 0.1} className="h-full">
-                  <Link
-                    href={path(measure.href)}
-                    className={`group relative isolate flex h-full flex-col overflow-hidden rounded-2xl border border-fd-border bg-fd-card p-6 transition-[border-color,box-shadow] duration-300 hover:border-fd-primary/40 hover:shadow-[0_18px_40px_-24px_color-mix(in_oklab,var(--color-fd-primary)_45%,transparent)] sm:p-7 ${focusRing}`}
-                  >
-                    <span aria-hidden className={glow} />
-                    <RevealItem pop className="self-start">
-                      <span className="flex size-11 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-fd-primary transition-transform duration-300 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105">
-                        <Icon aria-hidden strokeWidth={1.75} className="size-5" />
-                      </span>
-                    </RevealItem>
-                    <RevealItem className="flex flex-1 flex-col">
-                      <h3 className="mt-5 text-lg font-semibold tracking-tight" dir="ltr">
-                        <span className="block text-start rtl:text-end">{measure.name}</span>
-                      </h3>
-                      <p className="mt-1.5 text-sm font-medium text-fd-foreground">{measure.benefit}</p>
-                      <p className="mt-2 flex-1 text-sm leading-6 text-pretty text-fd-muted-foreground">
-                        {measure.body}
-                      </p>
-                      <ul className="mt-5 flex flex-wrap gap-1.5">
-                        {measure.chips.map((chip) => (
-                          <li
-                            key={chip}
-                            className="rounded-full border border-fd-border bg-fd-background px-2.5 py-0.5 text-xs text-fd-muted-foreground"
-                          >
-                            {chip}
-                          </li>
-                        ))}
-                      </ul>
-                      <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-fd-primary">
-                        {t.measures.inputs}
-                        <ArrowRight
-                          aria-hidden
-                          strokeWidth={1.75}
-                          className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                        />
-                      </span>
-                    </RevealItem>
-                  </Link>
-                </RevealGroup>
+              <li key={item.title}>
+                <Reveal delay={index * 0.08} distance={20} className="h-full">
+                  <div className="h-full rounded-2xl border border-fd-border bg-fd-card p-6">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-fd-primary">
+                      <Icon aria-hidden strokeWidth={1.75} className="size-5" />
+                    </span>
+                    <h3 className="mt-4 font-semibold text-balance">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">{item.body}</p>
+                  </div>
+                </Reveal>
               </li>
             );
           })}
         </ul>
       </Section>
 
-      <Section labelledBy="principles-heading">
-        <SectionHeading id="principles-heading" eyebrow={t.principles.eyebrow} title={t.principles.title} />
+      <Section labelledBy="open-heading" id="open-source">
+        <SectionHeading id="open-heading" eyebrow={t.open.eyebrow} title={t.open.title}>
+          <p className="mt-4 text-pretty text-fd-muted-foreground">{t.open.body}</p>
+        </SectionHeading>
         <ul className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-fd-border bg-fd-border sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
-          {t.principles.items.map((principle, index) => {
-            const Icon = principleIcons[index];
+          {t.open.items.map((item, index) => {
+            const Icon = openIcons[index];
+            const content = (
+              <>
+                <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card text-fd-primary">
+                  <Icon aria-hidden strokeWidth={1.75} className="size-4.5" />
+                </span>
+                <h3 className="mt-4 font-medium">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">{item.body}</p>
+              </>
+            );
             return (
-              <li key={principle.title} className="bg-fd-background">
-                <RevealGroup delay={(index % 3) * 0.1} className="h-full">
+              <li key={item.title} className="bg-fd-background">
+                {"href" in item && item.href ? (
                   <Link
-                    href={path(principle.href)}
-                    className={`group relative isolate flex h-full flex-col overflow-hidden p-6 transition-colors hover:bg-fd-card sm:p-8 focus-visible:-outline-offset-2 ${focusRing}`}
+                    href={path(item.href)}
+                    className={`block h-full p-6 transition-colors hover:bg-fd-card sm:p-7 focus-visible:-outline-offset-2 ${focusRing}`}
                   >
-                    <span aria-hidden className={glow} />
-                    <RevealItem pop className="self-start">
-                      <span className="flex size-9 items-center justify-center rounded-lg border border-fd-border bg-fd-card shadow-xs transition-[translate,border-color] duration-300 group-hover:border-fd-primary/40 group-hover:text-fd-primary motion-safe:group-hover:-translate-y-0.5">
-                        <Icon aria-hidden strokeWidth={1.75} className="size-4.5" />
-                      </span>
-                    </RevealItem>
-                    <RevealItem>
-                      <h3 className="mt-5 inline-flex items-center gap-1.5 font-medium">
-                        {principle.title}
-                        <ArrowRight
-                          aria-hidden
-                          strokeWidth={1.75}
-                          className="size-3.5 text-fd-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                        />
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-pretty text-fd-muted-foreground">
-                        {principle.body}
-                      </p>
-                    </RevealItem>
+                    {content}
                   </Link>
-                </RevealGroup>
+                ) : (
+                  <div className="h-full p-6 sm:p-7">{content}</div>
+                )}
               </li>
             );
           })}
         </ul>
+        <div className="mt-10 flex flex-col items-center gap-5">
+          <GitHubButton lang={lang} />
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <ExternalLink href={repoUrl}>{t.open.repo}</ExternalLink>
+            <ExternalLink href={`${releasesUrl}/latest`}>{t.open.release}</ExternalLink>
+            <ExternalLink href={`${repoUrl}/blob/main/CHANGELOG.md`}>{t.open.changelog}</ExternalLink>
+            <ExternalLink href={`${repoUrl}/blob/main/LICENSE`}>{t.open.licence}</ExternalLink>
+          </div>
+        </div>
       </Section>
 
       <Section labelledBy="lessons-heading">
         <SectionHeading id="lessons-heading" eyebrow={t.lessons.eyebrow} title={t.lessons.title}>
           <p className="mt-4 text-pretty text-fd-muted-foreground">{t.lessons.body}</p>
         </SectionHeading>
-        <Reveal distance={32} className="mx-auto mt-12 max-w-4xl sm:mt-14">
-          <ModelView model="studio-01" lang={lang} exchange compact />
-        </Reveal>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {t.lessons.items.map((lesson, index) => (
             <li key={lesson}>
               <Reveal delay={(index % 3) * 0.08} distance={16}>
