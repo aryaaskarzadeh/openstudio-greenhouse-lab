@@ -49,6 +49,8 @@ jobs:
           print(f"python-{version}-embed-amd64.zip", version, sha)
           PY
           )
+          want="${want%$'\r'}"  # Python on Windows ends the line with CRLF; keep only the hash
+          [[ "$want" =~ ^[0-9a-f]{64}$ ]] || { echo "Bad pinned SHA-256: '$want'" >&2; exit 1; }
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/pyembed/$name" "https://www.python.org/ftp/python/${version}/${name}"
           echo "${want}  $RUNNER_TEMP/pyembed/$name" | sha256sum -c -
           echo "PYTHON_EMBED=$RUNNER_TEMP/pyembed/$name" >> "$GITHUB_ENV"
