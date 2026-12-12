@@ -8,8 +8,10 @@ Security model (see SECURITY.md):
     results folder; outputs are written only under the results folder.
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import sys
@@ -514,17 +516,23 @@ class Handler(BaseHTTPRequestHandler):
         return self.start_job(state, job, work)
 
     def open_template(self, config, state):
+        """Copy a template (its OSM, workflow.osw folder, README and preview) into a new project folder under
+        the results folder and load its model as the study's model. The template itself is never modified."""
         found = next((t for t in templates_list(full=True) if t['id'] == config.get('id')), None)
         if not found:
             raise UserError('That template was not found.', 'این الگو پیدا نشد.')
-        out = {'name': found['name']}
-        for key, route in (('model', '/api/model'), ('weather', '/api/weather')):
-            if found.get(key + '_path'):
-                id, folder = self.new_folder(state)
-                file = folder / ('input' + found[key + '_path'].suffix.lower())
-                shutil.copyfile(found[key + '_path'], file)
-                out[key] = self.register(route, id, file, found[key + '_path'].name, folder, state)
-        return out
+        project = state.folder / ('project-' + found['slug'] + '-' + secrets.token_hex(4))
+        shutil.copytree(found['dir'], project, symlinks=False, ignore=shutil.ignore_patterns('*.epw', '*.sql', '*.idf'))
+        id, folder = self.new_folder(state)
+        file = folder / 'input.osm'
+        shutil.copyfile(project / found['osm_path'].name, file)
+        model = self.register('/api/model', id, file, found['osm_path'].name, folder, state)
+        weather = ''
+        try:
+            weather = str(json.loads((project / found['slug'] / 'workflow.osw').read_text(encoding='utf-8')).get('weather_file', ''))[:200]
+        except (OSError, ValueError):
+            pass
+        return {'name': found['name'], 'project': str(project), 'model': model, 'weather_name': weather}
 
 
 def local_file(raw):
@@ -541,7 +549,8 @@ def local_file(raw):
 
 
 def templates_list(full=False):
-    """Templates named in templates/catalog.json: id, name, description; paths must stay inside the catalog's folder."""
+    """Templates of templates/catalog.json (schema 1): id, slug, name/summary in English and Persian, climate, form.
+    The model must lie inside the template's folder and match the SHA-256 the catalog pins."""
     catalog = study.templates_catalog()
     if not catalog:
         return []
@@ -552,22 +561,23 @@ def templates_list(full=False):
     base = catalog.parent.resolve()
     out = []
     for entry in entries if isinstance(entries, list) else []:
-        if not isinstance(entry, dict) or not isinstance(entry.get('id'), str) or not isinstance(entry.get('model'), str):
-            continue
-        item = {'id': entry['id'], 'name': entry.get('name') or entry['id'], 'description': entry.get('description') or ''}
         try:
-            for key in ('model', 'weather'):
-                if entry.get(key):
-                    resolved = (base / entry[key]).resolve(strict=True)
-                    resolved.relative_to(base)
-                    item[key + '_path'] = resolved
-        except (OSError, ValueError):
+            slug, osm, pinned = entry['slug'], entry['osm'], entry['osm_sha256']
+            if not isinstance(entry['id'], str) or not re.fullmatch(r'T\d{2}_[a-z0-9_]{1,60}', slug) or osm != f'{slug}/{slug}.osm':
+                continue
+            model = (base / osm).resolve(strict=True)
+            model.relative_to(base)
+            if hashlib.sha256(model.read_bytes().replace(b'\r\n', b'\n')).hexdigest() != pinned:
+                continue
+        except (KeyError, TypeError, OSError, ValueError):
             continue
+        item = {'id': entry['id'], 'slug': slug, 'name': entry.get('name') or entry['id'], 'description': entry.get('summary') or '',
+                'climate': entry.get('climate') or '', 'form': entry.get('form') or '', 'dir': base / slug, 'osm_path': model}
         out.append(item)
     if not full:
         for item in out:
-            item.pop('model_path', None)
-            item.pop('weather_path', None)
+            item.pop('dir')
+            item.pop('osm_path')
     return out
 
 

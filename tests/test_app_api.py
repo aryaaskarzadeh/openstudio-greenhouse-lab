@@ -76,7 +76,7 @@ class StatusAndSettings(ApiBase):
         self.assertEqual(d['version'], '3.11.0')
         self.assertEqual(d['app_version'], __import__('persian_sunspace').__version__)
         self.assertTrue(d['recommended'])
-        self.assertFalse(d['templates'])
+        self.assertIn('templates', d)
 
     def test_recommended_endpoint(self):
         _, d, _ = self.call('/api/recommended')
@@ -172,28 +172,47 @@ class OpenPathTests(ApiBase):
 
 class TemplateTests(ApiBase):
     def test_no_catalog_means_no_templates(self):
-        self.assertEqual(self.call('/api/templates')[1], {'templates': []})
+        with mock.patch('persian_sunspace.study.templates_catalog', return_value=None):
+            self.assertEqual(self.call('/api/templates')[1], {'templates': []})
 
-    def test_catalog_lists_and_opens_a_template(self):
-        t = self.root / 'templates'
-        t.mkdir()
-        (t / 'a.osm').write_text('OS:Version,\n')
-        (t / 'a.epw').write_text('LOCATION,T\n')
-        (self.root / 'outside.osm').write_text('x')
-        (t / 'catalog.json').write_text(json.dumps({'templates': [
-            {'id': 'a', 'name': {'en': 'Alpha', 'fa': 'آلفا'}, 'description': 'd', 'model': 'a.osm', 'weather': 'a.epw'},
-            {'id': 'esc', 'name': 'Escape', 'model': '../outside.osm'}, {'id': 'gone', 'name': 'Gone', 'model': 'none.osm'}, 'junk']}))
-        os.environ['GREENHOUSE_LAB_TEMPLATES'] = str(t)
+    def test_real_catalog_is_listed_without_paths(self):
         listed = self.call('/api/templates')[1]['templates']
-        self.assertEqual([x['id'] for x in listed], ['a'])
-        self.assertNotIn('model_path', listed[0])
+        self.assertGreaterEqual(len(listed), 11)
+        self.assertEqual(listed[0]['id'], 'T01')
+        self.assertTrue(listed[0]['name']['fa'] and listed[0]['description']['en'])
+        self.assertNotIn('osm_path', listed[0])
+        self.assertNotIn('dir', listed[0])
         self.assertTrue(self.call('/api/status')[1]['templates'])
-        with mock.patch('persian_sunspace.server.inspect_model', return_value={'zones': [{'name': 'Z'}], 'schedules': []}):
-            status, d, _ = self.call('/api/template/open', {'id': 'a'})
+
+    def test_opening_a_template_copies_a_project_and_loads_the_model(self):
+        with mock.patch('persian_sunspace.server.inspect_model', return_value={'zones': [{'name': 'Sunspace'}, {'name': 'Studio'}], 'schedules': []}):
+            status, d, _ = self.call('/api/template/open', {'id': 'T01'})
         self.assertEqual(status, 200)
-        self.assertEqual(d['model']['name'], 'a.osm')
-        self.assertEqual(d['weather']['name'], 'a.epw')
-        self.assertEqual(self.call('/api/template/open', {'id': 'esc'})[0], 400)
+        project = Path(d['project'])
+        self.assertTrue(project.is_relative_to(self.state.folder))
+        self.assertTrue((project / 'T01_attached_sunspace.osm').is_file())
+        self.assertTrue((project / 'T01_attached_sunspace' / 'workflow.osw').is_file())
+        self.assertIn('rasht', d['weather_name'].lower())
+        self.assertEqual(d['model']['name'], 'T01_attached_sunspace.osm')
+        self.assertEqual(self.state.inspections[d['model']['id']], ['Sunspace', 'Studio'])
+        # the template in the repository is untouched
+        from persian_sunspace import study
+        self.assertFalse(list(study.templates_catalog().parent.rglob('input.osm')))
+        self.assertEqual(self.call('/api/template/open', {'id': 'nope'})[0], 400)
+
+    def test_template_with_wrong_hash_or_escaping_path_is_not_offered(self):
+        from persian_sunspace import study
+        real = study.templates_catalog().parent
+        fake = self.root / 'templates'
+        (fake / 'T01_attached_sunspace').mkdir(parents=True)
+        data = json.loads((real / 'catalog.json').read_text(encoding='utf-8'))
+        entry = dict(data['templates'][0])
+        (fake / entry['osm']).write_bytes(b'changed')
+        bad_path = dict(entry, id='T98', slug='T98_x', osm='../outside.osm')
+        data['templates'] = [entry, bad_path]
+        (fake / 'catalog.json').write_text(json.dumps(data))
+        os.environ['GREENHOUSE_LAB_TEMPLATES'] = str(fake)
+        self.assertEqual(self.call('/api/templates')[1], {'templates': []})
 
 
 class WizardTests(ApiBase):

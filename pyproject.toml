@@ -23,9 +23,10 @@ openstudio-greenhouse-lab = "persian_sunspace.server:main"
 greenhouse-lab = "persian_sunspace.installer:main"
 
 [tool.setuptools]
-packages = ["persian_sunspace", "persian_sunspace.native"]
-package-dir = {"persian_sunspace.native" = "measures"}
+packages = ["persian_sunspace", "persian_sunspace.native", "persian_sunspace.templates"]
+package-dir = {"persian_sunspace.native" = "measures", "persian_sunspace.templates" = "templates"}
 
 [tool.setuptools.package-data]
-persian_sunspace = ["*.rb", "*.json", "web/*.html", "web/*.css", "web/*.js", "templates/*"]
+persian_sunspace = ["*.rb", "*.json", "web/*.html", "web/*.css", "web/*.js"]
 "persian_sunspace.native" = ["*/measure.rb", "*/measure.xml", "persian_sunspace_retrofit/resources/retrofit.rb", "greenhouse_geometry/resources/*", "greenhouse_preset/resources/*"]
+"persian_sunspace.templates" = ["catalog.json", "T*/*", "T*/*/*"]

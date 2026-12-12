@@ -78,9 +78,9 @@ def execute(args, cwd, log, timeout=600):
             done = subprocess.run([str(x) for x in args], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
                                   timeout=timeout, creationflags=flags, check=False)
         except subprocess.TimeoutExpired as e:
-            raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کن.') from e
+            raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کنید.') from e
     if done.returncode:
-        raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کن.')
+        raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کنید.')
 
 
 def bridge(cli, config, folder):
@@ -143,7 +143,7 @@ def validate_request(config):
     if standalone and (config.get('airflow') or config.get('room_zone')):
         raise InputError('Standalone mode cannot add a room or interzone transfer.')
     if not standalone and (not isinstance(config.get('room_zone'),str) or not config['room_zone'].strip() or config['room_zone'].casefold()==config['sunspace_zone'].casefold()):
-        raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کن.')
+        raise InputError('زون اتاق و گلخانه را جداگانه انتخاب کنید.')
     limits=config.get('limits',{})
     for zone in (['sun'] if standalone else ['room','sun']):
         low,high=zone+'_min',zone+'_max'

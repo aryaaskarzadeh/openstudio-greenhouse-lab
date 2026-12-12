@@ -106,7 +106,7 @@ def series(name, zone, raw_unit, samples):
 
 def finish(source, items, warnings, calendar):
     if not items or not any(s['kind'] == 'temperature' and s['points'] for s in items):
-        raise InputError('خروجی دمای قابل استفاده پیدا نشد؛ متغیر دمای زون را درخواست و مدل را دوباره اجرا کن.')
+        raise InputError('خروجی دمای قابل استفاده پیدا نشد؛ متغیر دمای زون را درخواست و مدل را دوباره اجرا کنید.')
     for i, item in enumerate(items):
         item['id'] = str(i)
     return {'schema': 1, 'source': Path(source).name, 'calendar': calendar,
@@ -115,7 +115,7 @@ def finish(source, items, warnings, calendar):
 
 def read_sql(path, environment=None):
     if Path(path).stat().st_size>250*1024*1024:
-        raise InputError('SQL بزرگ‌تر از حد ۲۵۰ مگابایت است؛ خروجی ضروری‌تر انتخاب کن.')
+        raise InputError('SQL بزرگ‌تر از حد ۲۵۰ مگابایت است؛ خروجی ضروری‌تر انتخاب کنید.')
     try:
         c = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
         c.execute('PRAGMA query_only=ON')
@@ -148,7 +148,7 @@ def read_sql(path, environment=None):
         # System sensible loads take precedence over alternative ideal-load total outputs.
         picked = {k: v for k, v in picked.items() if not (v[1].startswith('Zone Ideal Loads') and
                   ('Zone Air System Sensible ' + ('Heating' if ENERGIES[v[1]] == 'heating' else 'Cooling') + ' Energy', v[2]) in picked)}
-        if len(picked)>128:raise InputError('بیش از ۱۲۸ سری ضروری؛ خروجی را به زون‌های موردنظر محدود کن.')
+        if len(picked)>128:raise InputError('بیش از ۱۲۸ سری ضروری؛ خروجی را به زون‌های موردنظر محدود کنید.')
         items = []
         inferred = False
         for index, name, zone, unit, freq in picked.values():
@@ -202,11 +202,11 @@ def parse_date(text, reference_year=2000):
 
 
 def read_csv(path):
-    if Path(path).stat().st_size>MAX_CSV_BYTES:raise InputError('CSV بزرگ‌تر از حد ۲۵ مگابایت است؛ خروجی محدودتر انتخاب کن.')
+    if Path(path).stat().st_size>MAX_CSV_BYTES:raise InputError('CSV بزرگ‌تر از حد ۲۵ مگابایت است؛ خروجی محدودتر انتخاب کنید.')
     try:
         text = Path(path).read_text(encoding='utf-8-sig')
     except UnicodeError as e:
-        raise InputError('CSV را با کدگذاری UTF-8 ذخیره کن.') from e
+        raise InputError('CSV را با کدگذاری UTF-8 ذخیره کنید.') from e
     rows=[]
     for r in csv.reader(io.StringIO(text)):
         rows.append(r)
@@ -241,7 +241,7 @@ def read_csv(path):
         raise InputError('تاریخ‌ها باید یکتا و صعودی باشند.')
     inferred = sorted(deltas)[len(deltas)//2]
     if inferred > 24:
-        raise InputError('CSV ماهانه برای تحلیل ساعتی مناسب نیست؛ خروجی ساعتی یا کوتاه‌تر انتخاب کن.')
+        raise InputError('CSV ماهانه برای تحلیل ساعتی مناسب نیست؛ خروجی ساعتی یا کوتاه‌تر انتخاب کنید.')
     warnings = ['CSV فاقد طول بازه است؛ گام پایه از میانهٔ فاصلهٔ رکوردها محاسبه شده است.']
     if any(abs(d-inferred)>1e-8 for d in deltas):
         warnings.append('فاصله‌های نامنظم یا دادهٔ مفقود دیده شد؛ شکاف‌ها با مقدار صفر پر نشده‌اند.')
@@ -305,4 +305,4 @@ def load(path):
         return read_sql(path)
     if suffix == '.csv':
         return read_csv(path)
-    raise InputError('در این بخش فقط SQL یا CSV خروجی انتخاب کن.')
+    raise InputError('در این بخش فقط SQL یا CSV خروجی انتخاب کنید.')

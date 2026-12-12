@@ -50,7 +50,7 @@ const messages={
   "نمونهٔ ساعتی": "hourly samples",
   "کل خروجی": "All outputs",
   "فایل خوانده شد؛ واحدهای دما به سلسیوس تبدیل و زمان‌ها از خود فایل استخراج شدند.": "Results loaded. Temperatures are in Celsius and timestamps come from the file.",
-  "برای خواندن مقدار، نشانگر را روی نمودار حرکت بده.": "Move over the chart to read temperatures.",
+  "برای خواندن مقدار، نشانگر را روی نمودار حرکت بدهید.": "Move over the chart to read temperatures.",
   "در بازه یا انتخاب فعلی داده‌ای موجود نیست.": "No data for this selection.",
   "دمای هوا (°C)": "Temperature (°C)",
   "بار حرارتی (kWh)": "Thermal load (kWh)",
@@ -66,12 +66,12 @@ const messages={
   "ساعت نزدیک": "hours near",
   "ساعت هم‌زمانی بار HVAC نزدیک همین دما در کل دوره:": "Hours with active HVAC near this temperature across the file",
   "در حال خواندن فایل…": "Reading file…",
-  "بازهٔ زمانی معتبر انتخاب کن.": "Select a valid date range.",
+  "بازهٔ زمانی معتبر انتخاب کنید.": "Select a valid date range.",
   "برای این ماه داده‌ای در فایل وجود ندارد.": "This file contains no data for that month.",
   "ظرفیت حرارتی معادل:": "Heat capacity",
   "kWh برای هر ۱°C تغییر دما": "kWh per 1°C change",
   "در حال خواندن زون‌های مدل…": "Reading thermal zones…",
-  "زون‌ها از مدل خوانده شدند؛ اتاق و گلخانه را بررسی و انتخاب کن.": "Zones loaded. Confirm the room and sunspace.",
+  "زون‌ها از مدل خوانده شدند؛ اتاق و گلخانه را بررسی و انتخاب کنید.": "Zones loaded. Confirm the room and sunspace.",
   "فایل آب‌وهوا آماده است.": "Weather file ready.",
   "نتیجهٔ مقایسه": "Design comparison",
   "سناریو": "Case",
@@ -92,25 +92,25 @@ const messages={
   "OpenStudio آمادهٔ اجراست.": "OpenStudio is ready.",
   "OpenStudio پیدا نشد؛ نمودارها قابل استفاده‌اند. برای مدل‌سازی، نصب کامل OpenStudio Application لازم است.": "OpenStudio was not found. Charts are available. Install OpenStudio Application to run models.",
   "CSV فاقد طول بازه است؛ گام پایه از میانهٔ فاصلهٔ رکوردها محاسبه شده است.": "CSV interval estimated from the median spacing between records.",
-  "در این بخش فقط SQL یا CSV خروجی انتخاب کن.": "Choose a SQL or CSV results file.",
+  "در این بخش فقط SQL یا CSV خروجی انتخاب کنید.": "Choose a SQL or CSV results file.",
   "مقدار NaN یا Infinity قابل تحلیل نیست.": "NaN or infinite values cannot be analyzed.",
-  "خروجی دمای قابل استفاده پیدا نشد؛ متغیر دمای زون را درخواست و مدل را دوباره اجرا کن.": "No temperature data. Request zone temperature outputs and rerun your simulation.",
-  "SQL بزرگ‌تر از حد ۲۵۰ مگابایت است؛ خروجی ضروری‌تر انتخاب کن.": "SQL exceeds 250 MiB. Reduce the requested outputs.",
-  "CSV بزرگ‌تر از حد ۲۵ مگابایت است؛ خروجی محدودتر انتخاب کن.": "CSV exceeds 25 MiB. Choose a smaller export.",
+  "خروجی دمای قابل استفاده پیدا نشد؛ متغیر دمای زون را درخواست و مدل را دوباره اجرا کنید.": "No temperature data. Request zone temperature outputs and rerun your simulation.",
+  "SQL بزرگ‌تر از حد ۲۵۰ مگابایت است؛ خروجی ضروری‌تر انتخاب کنید.": "SQL exceeds 250 MiB. Reduce the requested outputs.",
+  "CSV بزرگ‌تر از حد ۲۵ مگابایت است؛ خروجی محدودتر انتخاب کنید.": "CSV exceeds 25 MiB. Choose a smaller export.",
   "CSV خالی است.": "The CSV is empty.",
   "CSV باید ستون تاریخ و حداقل یک ستون داده و دو ردیف زمانی داشته باشد.": "CSV needs a date column, a data column and at least two records.",
   "ستون اول CSV باید Date/Time یا timestamp باشد.": "The first column must be Date/Time or timestamp.",
   "تعداد ستون‌های CSV یکسان نیست.": "Inconsistent CSV column counts.",
   "تاریخ‌ها باید یکتا و صعودی باشند.": "Dates must be unique and increasing.",
-  "CSV ماهانه برای تحلیل ساعتی مناسب نیست؛ خروجی ساعتی یا کوتاه‌تر انتخاب کن.": "Choose hourly or finer resolution for this analysis.",
+  "CSV ماهانه برای تحلیل ساعتی مناسب نیست؛ خروجی ساعتی یا کوتاه‌تر انتخاب کنید.": "Choose hourly or finer resolution for this analysis.",
   "فاصله‌های نامنظم یا دادهٔ مفقود دیده شد؛ شکاف‌ها با مقدار صفر پر نشده‌اند.": "Irregular or missing records were found. Gaps remain missing.",
   "مقدار عددی نامعتبر در فایل.": "Invalid numeric value in file.",
   "بازهٔ زمانی هر رکورد باید بین صفر و ۲۴ ساعت باشد.": "Intervals must be positive and no longer than 24 hours.",
   "رکوردهای هم‌پوشان یا تکراری در یک سری زمانی وجود دارند.": "Duplicate or overlapping records in one series.",
   "این فایل، SQL نتایج EnergyPlus نیست.": "This is not an EnergyPlus results database.",
-  "بیش از ۱۲۸ سری ضروری؛ خروجی را به زون‌های موردنظر محدود کن.": "More than 128 series. Limit the export to the relevant zones.",
+  "بیش از ۱۲۸ سری ضروری؛ خروجی را به زون‌های موردنظر محدود کنید.": "More than 128 series. Limit the export to the relevant zones.",
   "فایل SQL خراب، قفل یا ناسازگار است.": "The database is damaged, locked or incompatible.",
-  "CSV را با کدگذاری UTF-8 ذخیره کن.": "Save the CSV in UTF-8.",
+  "CSV را با کدگذاری UTF-8 ذخیره کنید.": "Save the CSV in UTF-8.",
   "CSV بیش از ۲۰۰ هزار ردیف دارد.": "CSV exceeds 200,000 rows.",
   "سرآیند DView ناقص است.": "Incomplete DView header.",
   "CSV بومی DView سال تقویمی را ذخیره نمی‌کند؛ ۲۰۰۱ محور مرجع است.": "DView CSV has no calendar year. Dates use 2001 as a reference.",
@@ -128,8 +128,8 @@ const messages={
   "بخش ثابت دیده شد؛ برای تشخیص علت، ترموستات، بار HVAC و دادهٔ خام بررسی شوند.": "A plateau was found. Check the thermostat, HVAC load and raw data.",
   "تغییرات دما وجود دارد؛ از دما به‌تنهایی روشن‌بودن HVAC نتیجه نمی‌شود.": "Temperature varies. Temperature alone cannot establish HVAC operation.",
   "تاریخ نامعتبر در خروجی SQL.": "Invalid SQL date.",
-  "OpenStudio نصب نیست یا پیدا نشد. متغیر OPENSTUDIO_CLI را به فایل اجرایی آن تنظیم کن.": "OpenStudio not found. Set OPENSTUDIO_CLI to the executable path.",
-  "زون اتاق و گلخانه را جداگانه انتخاب کن.": "Choose two different zones for the room and sunspace.",
+  "OpenStudio نصب نیست یا پیدا نشد. متغیر OPENSTUDIO_CLI را به فایل اجرایی آن تنظیم کنید.": "OpenStudio not found. Set OPENSTUDIO_CLI to the executable path.",
+  "زون اتاق و گلخانه را جداگانه انتخاب کنید.": "Choose two different zones for the room and sunspace.",
   "حالت سایه‌بان معتبر نیست.": "Invalid shading mode.",
   "جرم حرارتی ناشناخته است.": "Unknown thermal mass.",
   "حداکثر ۱۲ سناریو در هر مقایسه مجاز است.": "A comparison supports up to 12 scenarios.",
@@ -138,7 +138,7 @@ const messages={
   "فایل آب‌وهوا EPW معتبر نیست.": "Invalid EPW weather file.",
   "کمترین بار حرارتی در سناریوهای آزموده‌شده با رعایت قیود.": "Lowest thermal load among the tested designs that met all limits.",
   "هیچ سناریوی موفقی همهٔ قیود را رعایت نکرد؛ برندهٔ مجاز وجود ندارد.": "No successful design met all limits. No winner was selected.",
-  "را بررسی کن.": "for details.",
+  "را بررسی کنید.": "for details.",
   "برای مقایسهٔ سناریوها، یک دورهٔ آب‌وهوایی مشخص لازم است.": "Comparisons require one weather run period.",
   "پوشش زمانی خروجی‌ها برای مقایسه برابر نیست.": "Outputs have unequal coverage.",
   "زمان رکوردها برای ارزیابی برابر نیست.": "Timestamps are misaligned.",
@@ -147,7 +147,7 @@ const messages={
   "تعداد واحدها باید عدد صحیح باشد.": "The number of units must be an integer.",
   "تعداد یا حجم جرم حرارتی معتبر نیست.": "Check mass count and volume.",
   "اجرای سناریو:": "Running design",
-  "زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کن.": "Simulation timed out. Check the log.",
+  "زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کنید.": "Simulation timed out. Check the log.",
   "اجرای نرم‌افزار ناموفق بود؛": "Run failed. Check",
   "خروجی زمانی خالی است.": "The time series is empty.",
   "EnergyPlus بدون خطای شدید تمام نشده است.": "EnergyPlus failed or reported severe errors.",
@@ -155,21 +155,21 @@ const messages={
   "متغیر ضروری برای ارزیابی قیود موجود نیست:": "Required output missing",
   "حجم فایل باید بین صفر و ۲۵۰ مگابایت باشد.": "File size must be positive and at most 250 MiB.",
   "تنظیمات بیش از حد بزرگ است.": "Configuration is too large.",
-  "برای بستن ابزار تا پایان مقایسه صبر کن.": "Wait until the comparison is complete.",
+  "برای بستن ابزار تا پایان مقایسه صبر کنید.": "Wait until the comparison is complete.",
   "نوع فایل برای این بخش مناسب نیست.": "Unsupported file type for this operation.",
   "فایل EPW معتبر نیست.": "Invalid EPW file.",
   "شناسهٔ مدل و آب‌وهوا معتبر نیست.": "Invalid model or weather identifier.",
-  "ابتدا مدل و آب‌وهوا را انتخاب کن.": "Choose a model and weather file first.",
+  "ابتدا مدل و آب‌وهوا را انتخاب کنید.": "Choose a model and weather file first.",
   "آماده‌سازی سناریوها": "Preparing designs",
-  "خطای پردازش؛ گزارش برنامه را بررسی کن.": "Processing failed. Check the application log.",
-  "یک مقایسه در حال اجراست؛ تا پایان آن صبر کن.": "A comparison is already running. Wait for it to finish."
+  "خطای پردازش؛ گزارش برنامه را بررسی کنید.": "Processing failed. Check the application log.",
+  "یک مقایسه در حال اجراست؛ تا پایان آن صبر کنید.": "A comparison is already running. Wait for it to finish."
 };
 function localize(value){
   if(intl.lang==='fa'||typeof value!=='string')return value;
   const key=value.trim();
   if(Object.hasOwn(messages,key))return value.replace(key,()=>messages[key]);
   for(const k of ['اجرای سناریو:', 'اجرای نرم‌افزار ناموفق بود؛','متغیر ضروری برای ارزیابی قیود موجود نیست:', 'دادهٔ خالی در']){
-    if(value.startsWith(k))return value.replace(k,messages[k]).replace('را بررسی کن.',messages['را بررسی کن.']).replace('حفظ شده و صفر فرض نشده است.',messages['حفظ شده و صفر فرض نشده است.']);
+    if(value.startsWith(k))return value.replace(k,messages[k]).replace('را بررسی کنید.',messages['را بررسی کنید.']).replace('حفظ شده و صفر فرض نشده است.',messages['حفظ شده و صفر فرض نشده است.']);
   }
   return value;
 }
@@ -188,16 +188,16 @@ async function api(url,options){let r=await fetch(url,options),d=await r.json().
 async function upload(file,url){if(!file)return;return api(url,{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});}
 function setTab(tab){$('data-panel').hidden=tab!=='data';$('model-panel').hidden=tab!=='model';$('tab-data').classList.toggle('active',tab==='data');$('tab-model').classList.toggle('active',tab==='model');if(root.showView&&!root.relocalizing)root.showView(tab==='data'?'results':'compare');}
 function loadData(data){dataset=data;period='all';$('day-filter').value='all';selected=new Set(data.series.filter(s=>s.kind==='temperature'&&!/Operative|Setpoint/.test(s.name)).map(s=>s.id));if(!selected.size)selected=new Set(data.series.filter(s=>s.kind==='temperature').map(s=>s.id));$('charts').hidden=false;$('source-title').textContent=localize('دمای مدل · ')+data.source;empty($('warnings'));for(const w of data.warnings||[])textEl('div',localize(w),$('warnings'),'alert');if(data.calendar==='reference')textEl('div',localize('سال محور، مرجع تقویمی است؛ سال واقعی در فایل ذخیره نشده است.'),$('warnings'),'alert');empty($('series-controls'));data.series.filter(s=>s.kind==='temperature').forEach((s,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=selected.has(s.id);c.onchange=()=>{c.checked?selected.add(s.id):selected.delete(s.id);drawTemperature();};l.appendChild(c);l.appendChild(document.createTextNode(' '+label(s)+' (°C)'));l.style.color=palette[i%palette.length];$('series-controls').appendChild(l);});const all=data.series.flatMap(s=>s.points.map(p=>p[0])).sort();$('from').value=all[0];$('to').value=all[all.length-1];$('coverage').textContent=fa.format(data.series.find(s=>s.kind==='temperature').points.length)+localize(' نمونهٔ ساعتی');empty($('energy-zone'));const zones=[...new Set(data.series.filter(s=>['heating','cooling'].includes(s.kind)).map(s=>s.zone))];for(const z of zones){const o=document.createElement('option');o.value=z;o.textContent=z||localize('کل خروجی');$('energy-zone').appendChild(o);}drawTemperature();drawEnergy();drawSummary();$('save-report').disabled=false;setTab('data');status(localize('فایل خوانده شد؛ واحدهای دما به سلسیوس تبدیل و زمان‌ها از خود فایل استخراج شدند.'));}
-function drawTemperature(){if(!dataset)return;const temps=dataset.series.filter(s=>s.kind==='temperature'),show=temps.filter(s=>selected.has(s.id));let sets=show.map(s=>{let p=filterPoints(s.points,$('from').value,$('to').value,$('day-filter').value);return {s,p:period==='monthly'?monthly(p):p};}).filter(x=>x.p.length);let flat=sets.flatMap(x=>x.p);$('temperature').onmousemove=null;$('hover').textContent=localize('برای خواندن مقدار، نشانگر را روی نمودار حرکت بده.');if(!flat.length){empty($('temperature'));$('temperature').appendChild(node('text',{x:400,y:200},localize('در بازه یا انتخاب فعلی داده‌ای موجود نیست.')));return;}let [min,max]=extent(flat);min=Math.floor((min-1)/5)*5;max=Math.ceil((max+1)/5)*5;let first=flat.reduce((a,p)=>p[0]<a?p[0]:a,flat[0][0]),last=flat.reduce((a,p)=>p[0]>a?p[0]:a,flat[0][0]),start=Date.parse(first+'Z'),end=Date.parse(last+'Z'),span=Math.max(3600000,end-start),ticks=[];for(let i=0;i<=6;i++)ticks.push([i/6,dateLabel(new Date(start+span*i/6).toISOString().slice(0,16))]);const ax=axes($('temperature'),min,max,450,ticks,localize('دمای هوا (°C)'));for(const {s,p}of sets){let path='',previous=null;for(const [t,v]of p){const dt=Date.parse(t+'Z'),gap=previous!==null&&dt-previous>(period==='monthly'?40*86400000:1.6*3600000);path+=(!path||gap?'M':'L')+ax.x((dt-start)/span).toFixed(2)+','+ax.y(v).toFixed(2)+' ';previous=dt;}const color=palette[temps.indexOf(s)%palette.length];if(p.length===1)$('temperature').appendChild(node('circle',{cx:ax.x((Date.parse(p[0][0]+'Z')-start)/span),cy:ax.y(p[0][1]),r:5,fill:color}));$('temperature').appendChild(node('path',{d:path,fill:'none',stroke:color,'stroke-width':/Setpoint/.test(s.name)?1:1.7,'stroke-dasharray':/Setpoint/.test(s.name)?'7 5':''}));}$('temperature').onmousemove=e=>{let r=$('temperature').getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((e.clientX-r.left)*1200/r.width-92)/1078)),at=start+ratio*span;const parts=sets.map(({s,p})=>{let a=0,b=p.length-1;while(a<b){let m=Math.floor((a+b)/2);Date.parse(p[m][0]+'Z')<at?a=m+1:b=m;}if(a>0&&Math.abs(Date.parse(p[a-1][0]+'Z')-at)<Math.abs(Date.parse(p[a][0]+'Z')-at))a--;if(period!=='monthly'&&Math.abs(Date.parse(p[a][0]+'Z')-at)>1800000)return label(s)+' —';return label(s)+': '+fa.format(p[a][1])+' °C';});$('hover').textContent=intl.formatDate(at,intl.lang,{calendar:'gregory',timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+parts.join(' | ');};}
+function drawTemperature(){if(!dataset)return;const temps=dataset.series.filter(s=>s.kind==='temperature'),show=temps.filter(s=>selected.has(s.id));let sets=show.map(s=>{let p=filterPoints(s.points,$('from').value,$('to').value,$('day-filter').value);return {s,p:period==='monthly'?monthly(p):p};}).filter(x=>x.p.length);let flat=sets.flatMap(x=>x.p);$('temperature').onmousemove=null;$('hover').textContent=localize('برای خواندن مقدار، نشانگر را روی نمودار حرکت بدهید.');if(!flat.length){empty($('temperature'));$('temperature').appendChild(node('text',{x:400,y:200},localize('در بازه یا انتخاب فعلی داده‌ای موجود نیست.')));return;}let [min,max]=extent(flat);min=Math.floor((min-1)/5)*5;max=Math.ceil((max+1)/5)*5;let first=flat.reduce((a,p)=>p[0]<a?p[0]:a,flat[0][0]),last=flat.reduce((a,p)=>p[0]>a?p[0]:a,flat[0][0]),start=Date.parse(first+'Z'),end=Date.parse(last+'Z'),span=Math.max(3600000,end-start),ticks=[];for(let i=0;i<=6;i++)ticks.push([i/6,dateLabel(new Date(start+span*i/6).toISOString().slice(0,16))]);const ax=axes($('temperature'),min,max,450,ticks,localize('دمای هوا (°C)'));for(const {s,p}of sets){let path='',previous=null;for(const [t,v]of p){const dt=Date.parse(t+'Z'),gap=previous!==null&&dt-previous>(period==='monthly'?40*86400000:1.6*3600000);path+=(!path||gap?'M':'L')+ax.x((dt-start)/span).toFixed(2)+','+ax.y(v).toFixed(2)+' ';previous=dt;}const color=palette[temps.indexOf(s)%palette.length];if(p.length===1)$('temperature').appendChild(node('circle',{cx:ax.x((Date.parse(p[0][0]+'Z')-start)/span),cy:ax.y(p[0][1]),r:5,fill:color}));$('temperature').appendChild(node('path',{d:path,fill:'none',stroke:color,'stroke-width':/Setpoint/.test(s.name)?1:1.7,'stroke-dasharray':/Setpoint/.test(s.name)?'7 5':''}));}$('temperature').onmousemove=e=>{let r=$('temperature').getBoundingClientRect(),ratio=Math.max(0,Math.min(1,((e.clientX-r.left)*1200/r.width-92)/1078)),at=start+ratio*span;const parts=sets.map(({s,p})=>{let a=0,b=p.length-1;while(a<b){let m=Math.floor((a+b)/2);Date.parse(p[m][0]+'Z')<at?a=m+1:b=m;}if(a>0&&Math.abs(Date.parse(p[a-1][0]+'Z')-at)<Math.abs(Date.parse(p[a][0]+'Z')-at))a--;if(period!=='monthly'&&Math.abs(Date.parse(p[a][0]+'Z')-at)>1800000)return label(s)+' —';return label(s)+': '+fa.format(p[a][1])+' °C';});$('hover').textContent=intl.formatDate(at,intl.lang,{calendar:'gregory',timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+parts.join(' | ');};}
 function drawEnergy(){if(!dataset)return;let s=dataset.series.filter(x=>['heating','cooling'].includes(x.kind)&&x.zone===$('energy-zone').value),maps=s.map(x=>({s:x,p:monthly(filterPoints(x.points,$('from').value,$('to').value,$('day-filter').value),true)}));let keys=[...new Set(maps.flatMap(x=>x.p.map(p=>p[0])))].sort();let max=1;maps.forEach(x=>x.p.forEach(p=>max=Math.max(max,p[1])));let ax=axes($('energy'),0,max<10?Math.ceil(max):Math.ceil(max/10)*10,330,keys.map((t,i)=>[(i+.5)/Math.max(1,keys.length),dateLabel(t)]),localize('بار حرارتی (kWh)'));if(!keys.length){$('energy').appendChild(node('text',{x:400,y:150},localize('متغیر انرژی در این فایل موجود نیست.')));return;}for(const {s,p}of maps){for(const [t,v]of p){let i=keys.indexOf(t),x=ax.x((i+.5+(s.kind==='heating'?-.18:.04))/keys.length),bar=node('rect',{x,y:ax.y(v),width:Math.min(20,360/keys.length),height:ax.y(0)-ax.y(v),fill:s.kind==='heating'?'#cd3636':'#2079ce'});bar.appendChild(node('title',{},(s.kind==='heating'?localize('گرمایش'):localize('سرمایش'))+' '+dateLabel(t)+': '+fa.format(v)+' kWh'));$('energy').appendChild(bar);}}}
 function drawSummary(){empty($('summary'));let table=document.createElement('table'),head=document.createElement('tr');for(const h of [localize('دمای سری'),localize('کمینه °C'),localize('میانگین °C'),localize('بیشینه °C'),localize('پوشش ساعتی')])textEl('th',h,head);table.appendChild(head);empty($('diagnostics'));for(const a of dataset.analysis){let tr=document.createElement('tr'),s=dataset.series.find(s=>s.id===a.series);for(const v of [s?label(s):a.name,fa.format(a.min_C),fa.format(a.mean_C),fa.format(a.max_C),fa.format(a.covered_hours)])textEl('td',v,tr);table.appendChild(tr);if(a.longest_flat_hours>=6){let card=document.createElement('article');textEl('h3',s?label(s):a.name,card);textEl('p',localize('طولانی‌ترین سکوی تقریباً ثابت: ')+fa.format(a.longest_flat_hours)+localize(' ساعت نزدیک ')+fa.format(a.flat_temperature_C)+' °C.',card);textEl('p',localize(a.interpretation),card);textEl('p',localize('ساعت هم‌زمانی بار HVAC نزدیک همین دما در کل دوره: ')+fa.format(a.hvac_active_near_flat_temperature_hours),card,'muted');$('diagnostics').appendChild(card);}}$('summary').appendChild(table);}
 async function readOutput(file){try{status(localize('در حال خواندن فایل…'));loadData(await upload(file,'/api/outputs'));}catch(e){status(e.message,true);}}
 function clearRangeError(){
-  if(lastStatus?.[1] && ['بازهٔ زمانی معتبر انتخاب کن.','برای این ماه داده‌ای در فایل وجود ندارد.'].includes(lastStatus[0])) {
+  if(lastStatus?.[1] && ['بازهٔ زمانی معتبر انتخاب کنید.','برای این ماه داده‌ای در فایل وجود ندارد.'].includes(lastStatus[0])) {
     status(localize('فایل خوانده شد؛ واحدهای دما به سلسیوس تبدیل و زمان‌ها از خود فایل استخراج شدند.'));
   }
 }
-$('output-file').onchange=e=>readOutput(e.target.files[0]);$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag');};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');readOutput(e.dataTransfer.files[0]);};$('tab-data').onclick=()=>setTab('data');$('tab-model').onclick=()=>setTab('model');$('apply-range').onclick=()=>{if(!$('from').value||!$('to').value||$('from').value>$('to').value)return status(localize('بازهٔ زمانی معتبر انتخاب کن.'),true);clearRangeError();period='range';drawTemperature();drawEnergy();};$('day-filter').onchange=()=>{drawTemperature();drawEnergy();};$('energy-zone').onchange=drawEnergy;
+$('output-file').onchange=e=>readOutput(e.target.files[0]);$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag');};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');readOutput(e.dataTransfer.files[0]);};$('tab-data').onclick=()=>setTab('data');$('tab-model').onclick=()=>setTab('model');$('apply-range').onclick=()=>{if(!$('from').value||!$('to').value||$('from').value>$('to').value)return status(localize('بازهٔ زمانی معتبر انتخاب کنید.'),true);clearRangeError();period='range';drawTemperature();drawEnergy();};$('day-filter').onchange=()=>{drawTemperature();drawEnergy();};$('energy-zone').onchange=drawEnergy;
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{if(!dataset)return;const previousPeriod=period;period=b.dataset.period;let all=dataset.series.filter(s=>s.kind==='temperature').flatMap(s=>s.points.map(p=>p[0])).sort();if(['all','monthly'].includes(period)){$('from').value=all[0];$('to').value=all[all.length-1];}else{const wanted=period==='winter'?'-01-15':'-07-10',candidate=all.find(t=>t.slice(4,10)===wanted)||all.find(t=>t.slice(5,7)===wanted.slice(1,3));if(!candidate){period=previousPeriod;status(localize('برای این ماه داده‌ای در فایل وجود ندارد.'),true);return;}const start=Date.parse(candidate.slice(0,10)+'T00:00Z');$('from').value=new Date(start).toISOString().slice(0,16);$('to').value=new Date(start+7*86400000-60000).toISOString().slice(0,16);}clearRangeError();drawTemperature();drawEnergy();});
 $('save-report').onclick=()=>{if(root.EMBEDDED_DATA){root.print();return;}const a=document.createElement('a');a.href='/api/report';a.download='OpenStudio_Temperature_Report.html';a.click();};
 function capacity(){let rho={water:998,concrete:2300,brick:1800,stone:2600},cp={water:4180,concrete:880,brick:840,stone:790};let volume=+$('mass-count').value*+$('mass-liters').value/1000;let k=volume*(rho[massType]||0)*(cp[massType]||0)/3600000;$('mass-capacity').textContent=localize('ظرفیت حرارتی معادل: ')+fa.format(k)+localize(' kWh برای هر ۱°C تغییر دما');}

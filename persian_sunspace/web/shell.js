@@ -73,13 +73,13 @@ async function renderHome(){
     const {recent}=await A.api('/api/recent');
     const box=$('recent-list');A.empty(box);
     $('recent-clear').hidden=!recent.length;
-    if(!recent.length)box.append(el('p',{class:'empty',text:L('Nothing yet. Open a results file or start a study.','هنوز چیزی نیست. یک فایل نتایج باز کن یا مطالعه‌ای شروع کن.')}));
+    if(!recent.length)box.append(el('p',{class:'empty',text:L('Nothing yet. Open a results file or start a study.','هنوز چیزی نیست. یک فایل نتایج باز کنید یا مطالعه‌ای شروع کنید.')}));
     for(const r of recent){
       box.append(el('div',{class:'item'},
         el('span',{class:'name',text:r.name}),
         el('span',{class:'kind',text:r.kind==='study'?L('study','مطالعه'):L('results','نتایج')}),
         el('span',{class:'path',text:r.path,title:r.path}),
-        el('button',{text:L('Open','باز کن'),onclick:()=>openRecent(r)}),
+        el('button',{text:L('Open','باز کردن'),onclick:()=>openRecent(r)}),
         el('button',{class:'quiet',text:L('Remove','حذف'),onclick:async()=>{await post('/api/recent/remove',{path:r.path});renderHome();}})));
     }
   }catch(e){fail(e);}
@@ -90,7 +90,7 @@ async function renderHome(){
     for(const t of templates){
       const name=typeof t.name==='object'?(t.name[intl.lang]||t.name.en):t.name;
       const text=typeof t.description==='object'?(t.description[intl.lang]||t.description.en||''):t.description;
-      box.append(el('div',{class:'item'},el('span',{class:'name',text:name}),el('span',{class:'path',text}),el('button',{text:L('Open','باز کن'),onclick:()=>openTemplate(t.id)})));
+      box.append(el('div',{class:'item'},el('span',{class:'name',text:name}),el('span',{class:'path',text}),el('button',{text:L('Open','باز کردن'),onclick:()=>openTemplate(t.id)})));
     }
   }catch(e){}
 }
@@ -110,9 +110,8 @@ async function openTemplate(id){
   try{
     const d=await post('/api/template/open',{id});
     resetStudy();
-    if(d.model)useModel(d.model);
-    if(d.weather)useWeather(d.weather);
-    showView('study');setStep(1);
+    useModel(d.model);W.templateWeather=d.weather_name||'';
+    showView('study');setStep(2);
   }catch(e){fail(e);}
 }
 $('home-open-results').onclick=()=>$('output-file').click();
@@ -185,6 +184,7 @@ async function loadWeather(promise){
   W.weather=null;$('st1-next').disabled=true;
   try{useWeather(await promise);A.status(L('Weather file is ready.','فایل آب‌وهوا آماده است.'));}catch(e){fail(e);}
 }
+$('st2-weather-file').onchange=async e=>{if(e.target.files[0]){await loadWeather(A.upload(e.target.files[0],'/api/weather'));if(W.weather)startCheck();}};
 $('st-model-file').onchange=e=>{if(e.target.files[0])loadModel(A.upload(e.target.files[0],'/api/model'));};
 $('st-weather-file').onchange=e=>{if(e.target.files[0])loadWeather(A.upload(e.target.files[0],'/api/weather'));};
 $('st-model-path-go').onclick=()=>{const p=$('st-model-path').value.trim();if(p)loadModel(post('/api/open-path',{kind:'model',path:p}));};
@@ -200,7 +200,7 @@ function renderFindings(){
   const card=f=>{const t=f[lang]||f.en;
     return el('div',{class:'finding '+f.severity},
       el('div',{},el('span',{class:'sev',text:SEV[f.severity]?SEV[f.severity][lang==='fa'?1:0]:f.severity}),el('b',{text:t.title}),f.object?el('span',{class:'muted',text:'  ·  '+f.object}):null),
-      t.explain?el('div',{text:t.explain}):null,t.fix&&f.severity!=='info'?el('div',{class:'fix',text:L('What to do: ','چه کنم: ')+t.fix}):null);};
+      t.explain?el('div',{text:t.explain}):null,t.fix&&f.severity!=='info'?el('div',{class:'fix',text:L('What to do: ','راه‌حل: ')+t.fix}):null);};
   const important=c.findings.filter(f=>f.severity!=='info'),infos=c.findings.filter(f=>f.severity==='info');
   if(!important.length)box.append(el('div',{class:'finding info'},el('b',{text:L('No problems found.','مشکلی پیدا نشد.')})));
   important.forEach(f=>box.append(card(f)));
@@ -216,6 +216,8 @@ function renderFindings(){
 }
 $('st-continue').onchange=renderFindings;
 async function startCheck(){
+  const need=!W.weather&&!!W.model;$('st2-need-weather').hidden=!need;
+  if(need){$('st2-weather-text').textContent=L('The template does not include a weather file. Choose an EPW file'+(W.templateWeather?' (the workflow names '+W.templateWeather+')':'')+' to continue.','الگو فایل آب‌وهوا ندارد. برای ادامه یک فایل EPW انتخاب کنید'+(W.templateWeather?' (گردش‌کار '+W.templateWeather+' را نام برده است)':'')+'.');$('st2-next').disabled=true;return;}
   if(!validPair())return setStep(1);
   const key=[W.model.id,W.weather.id,$('st-sun').value].join('|');
   if(W.checkKey===key&&W.check)return renderFindings();
@@ -335,7 +337,7 @@ $('st-run-start').onclick=async()=>{
 $('st-run-cancel').onclick=()=>{if(W.job)post('/api/job/'+W.job+'/cancel').catch(fail);};
 function explainBlock(e){
   const lang=intl.lang==='fa'?'fa':'en';
-  return el('div',{class:'explain'},el('b',{text:e.title[lang]}),el('div',{text:e.explain[lang]}),el('div',{class:'fix',text:L('What to do: ','چه کنم: ')+e.fix[lang]}),
+  return el('div',{class:'explain'},el('b',{text:e.title[lang]}),el('div',{text:e.explain[lang]}),el('div',{class:'fix',text:L('What to do: ','راه‌حل: ')+e.fix[lang]}),
     el('pre',{text:e.text}),e.count>1?el('div',{class:'muted',text:L('Repeated '+e.count+' times.','تکرار: '+fmt(e.count)+' بار.')}):null,
     el('div',{class:'links'},...(e.links||[]).slice(0,3).map(l=>el('a',{href:l.url,target:'_blank',rel:'noopener',text:l.title}))));
 }
