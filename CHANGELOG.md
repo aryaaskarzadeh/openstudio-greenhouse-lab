@@ -6,6 +6,16 @@ All notable changes to Greenhouse Lab are listed here. The format follows
 release before 0.6.0; the 0.4.0 and 0.5.0 entries are reconstructed from the
 merge history.
 
+## [Unreleased]
+
+### Added
+- Docs: a Weather files page in English and Persian. Search 61 TMYx stations (every
+  Iranian provincial capital, the climate explorer's 21 cities and neighbours) by
+  city, province, country or coordinates, filter by region and ASHRAE climate zone,
+  or sort by distance from you. Each card links to the official ZIP on
+  climate.onebuilding.org (no copies are hosted) and explains EPW, DDY and STAT in
+  OpenStudio. `tools/weather/build_index.py` builds and checks the index.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

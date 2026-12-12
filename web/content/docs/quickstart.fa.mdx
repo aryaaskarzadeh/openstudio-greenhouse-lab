@@ -17,7 +17,7 @@ icon: GraduationCap
 1. **OpenStudio Application نسخهٔ ۱٫۱۱ یا ۱٫۱۲** از [openstudiocoalition.org](https://openstudiocoalition.org). نصب SDK به‌تنهایی کافی نیست.
 2. **شش مژر** در My Measures: دستور `uv run https://openstudio-greenhouse-lab.vercel.app/install.py` را اجرا کنید ([روش‌های دیگر](/docs/installation)) و OpenStudio را دوباره باز کنید.
 3. **فایل Studio-01.osm** از [بستهٔ ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). آن را در یک پوشهٔ جدا بگذارید، مثلاً `C:\GreenhouseLab-Tutorial`.
-4. **فایل اقلیم EPW** شهر خودتان. در [climate.onebuilding.org](https://climate.onebuilding.org) فایل‌های رایگان TMYx هست: کشور خود را باز کنید، ZIP نزدیک‌ترین ایستگاه را دانلود و فایل `.epw` را از آن خارج کنید.
+4. **فایل اقلیم EPW** شهر خودتان. آن را در صفحهٔ [فایل‌های اقلیم](/docs/weather-files) پیدا کنید: نام شهر را جست‌وجو کنید، ZIP رایگان TMYx را از climate.onebuilding.org دانلود و فایل `.epw` را از آن خارج کنید.
 
 </Callout>
 
@@ -42,7 +42,7 @@ OpenStudio مژرها را بر اساس موضوع دسته‌بندی می‌�
 **هدف:** یک اجرای مرجع از مدل بدون هیچ تغییری. همهٔ اجراهای بعدی با آن مقایسه می‌شوند.
 
 1. **مدل را باز کنید.** در OpenStudio از **File → Open** فایل `Studio-01.osm` را انتخاب کنید.
-2. **اقلیم را بدهید.** در تب **Site** (آیکون کره، اولین آیکون نوار چپ) روی **Set Weather File** بزنید و فایل EPW را انتخاب کنید. نام، عرض و طول جغرافیایی پر می‌شوند.
+2. **اقلیم را بدهید.** در تب **Site** (آیکون کره، اولین آیکون نوار چپ) روی **Set Weather File** بزنید و فایل EPW را انتخاب کنید. نام، عرض و طول جغرافیایی پر می‌شوند. پیوند اقلیم در این تب (energyplus.net/weather) دیگر کار نمی‌کند: فایل را از [فایل‌های اقلیم](/docs/weather-files) بگیرید؛ آنجا جای روزهای طراحی DDY هم آمده است.
 
    <Figure src="/tutorial/site-weather.png" alt="تب Site پس از انتخاب فایل اقلیم رشت" width={1586} height={953} />
 
