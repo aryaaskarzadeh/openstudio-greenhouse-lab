@@ -1,0 +1,614 @@
+{
+ "schema": 1,
+ "title": "Greenhouse covers as layered EnergyPlus glazing",
+ "basis": "Each cover is a stack of WindowMaterial:Glazing and WindowMaterial:Gas layers, because only the layered model has an infrared transmittance field: PE film passes much of the long-wave radiation, glass and polycarbonate almost none. Glass layers are copied verbatim from the EnergyPlus datasets. Film layers combine the sources named per value; a 'derived' note shows the arithmetic. The 'reference' block holds published whole-cover values (U in W/m²K, converted with 1 Btu/h·ft²·°F = 5.678 W/m²K) for comparison with what EnergyPlus computes; they are not inputs. Rigid multiwall sheets (polycarbonate) are opaque to long-wave radiation, so they use EnergyPlus's simple glazing model with the manufacturer's whole-sheet U-value, solar heat gain coefficient and light transmittance; films never do.",
+ "accessed": "2026-12-12",
+ "sources": {
+  "eplus-glass": {
+   "title": "EnergyPlus dataset WindowGlassMaterials.idf (BSD-3-Clause, see THIRD_PARTY_NOTICES.md)",
+   "url": "https://github.com/NREL/EnergyPlus/blob/develop/datasets/WindowGlassMaterials.idf"
+  },
+  "eplus-gas": {
+   "title": "EnergyPlus dataset WindowGasMaterials.idf (BSD-3-Clause)",
+   "url": "https://github.com/NREL/EnergyPlus/blob/develop/datasets/WindowGasMaterials.idf"
+  },
+  "gr-t4": {
+   "title": "Giacomelli and Roberts, Greenhouse covering systems, Table 4 (solar transmittance of PE films)",
+   "url": "https://www.ceac.arizona.edu/sites/default/files/G%20Systems.pdf"
+  },
+  "gr-t5": {
+   "title": "Giacomelli and Roberts, Greenhouse covering systems, Table 5 (long-wave transmittance, after Godbey et al. 1979)",
+   "url": "https://www.ceac.arizona.edu/sites/default/files/G%20Systems.pdf"
+  },
+  "gr-text": {
+   "title": "Giacomelli and Roberts, Greenhouse covering systems, text p.13-14 (EVA, structured PC and PMMA sheet)",
+   "url": "https://www.ceac.arizona.edu/sites/default/files/G%20Systems.pdf"
+  },
+  "vt-spes821": {
+   "title": "Virginia Tech SPES-821, Table 1 (U in Btu/h·ft²·°F, light transmittance) and p.4 (film thickness)",
+   "url": "https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf"
+  },
+  "virtual-grower": {
+   "title": "Frantz et al. (2010) Virtual Grower, HortTechnology 20(4), Table 1",
+   "url": "https://ars.usda.gov/ARSUserFiles/50820500/GPRG/2010PublicationsandSummaries/VirtualGrowerSoftware%5BArticle%5D.pdf"
+  },
+  "baeza-2020": {
+   "title": "Baeza, Hemming and Stanghellini (2020) Biosystems Engineering 193, Table 2",
+   "url": "https://edepot.wur.nl/518805"
+  },
+  "goodfellow-ldpe": {
+   "title": "Goodfellow: LDPE film, thermal conductivity",
+   "url": "https://www.goodfellow.com/uk/ldpe-film-group"
+  },
+  "gm-film": {
+   "title": "greenhouse-management.com: Plastic films (publisher page, not an extension service)",
+   "url": "https://greenhouse-management.com/greenhouse_management/greenhouse_glazing/greenhouse_glazing_plastic_films.htm"
+  },
+  "architen": {
+   "title": "Architen ETFE Guide to Design (2026)",
+   "url": "https://www.specifiedby.com/architen-landrell-manufacturing-limited/single-layer-etfe/architen-etfe-guide-to-design-2026_0884d8ce.pdf"
+  },
+  "palram-sunlite": {
+   "title": "Palram SUNLITE multiwall polycarbonate technical guide (reseller copy), Colors and Dimensions tables",
+   "url": "https://www.plastyeshop.sk/img/cms/SUNLITE_En_Technical_Guide_61353-20210511091538805.pdf"
+  }
+ },
+ "layers": {
+  "clear_glass_3mm": {
+   "type": "glazing",
+   "name": "Clear glass 3 mm",
+   "eplus_name": "CLEAR 3MM",
+   "thickness_m": {
+    "value": 0.003,
+    "source": "eplus-glass"
+   },
+   "solar_transmittance": {
+    "value": 0.837,
+    "source": "eplus-glass"
+   },
+   "solar_reflectance_front": {
+    "value": 0.075,
+    "source": "eplus-glass"
+   },
+   "solar_reflectance_back": {
+    "value": 0.075,
+    "source": "eplus-glass"
+   },
+   "visible_transmittance": {
+    "value": 0.898,
+    "source": "eplus-glass"
+   },
+   "visible_reflectance_front": {
+    "value": 0.081,
+    "source": "eplus-glass"
+   },
+   "visible_reflectance_back": {
+    "value": 0.081,
+    "source": "eplus-glass"
+   },
+   "ir_transmittance": {
+    "value": 0.0,
+    "source": "eplus-glass"
+   },
+   "emissivity_front": {
+    "value": 0.84,
+    "source": "eplus-glass"
+   },
+   "emissivity_back": {
+    "value": 0.84,
+    "source": "eplus-glass"
+   },
+   "conductivity_w_mk": {
+    "value": 0.9,
+    "source": "eplus-glass"
+   }
+  },
+  "low_iron_glass_4mm": {
+   "type": "glazing",
+   "name": "Low-iron glass 4 mm",
+   "eplus_name": "LOW IRON 4MM",
+   "thickness_m": {
+    "value": 0.004,
+    "source": "eplus-glass"
+   },
+   "solar_transmittance": {
+    "value": 0.894,
+    "source": "eplus-glass"
+   },
+   "solar_reflectance_front": {
+    "value": 0.079,
+    "source": "eplus-glass"
+   },
+   "solar_reflectance_back": {
+    "value": 0.079,
+    "source": "eplus-glass"
+   },
+   "visible_transmittance": {
+    "value": 0.911,
+    "source": "eplus-glass"
+   },
+   "visible_reflectance_front": {
+    "value": 0.082,
+    "source": "eplus-glass"
+   },
+   "visible_reflectance_back": {
+    "value": 0.082,
+    "source": "eplus-glass"
+   },
+   "ir_transmittance": {
+    "value": 0.0,
+    "source": "eplus-glass"
+   },
+   "emissivity_front": {
+    "value": 0.84,
+    "source": "eplus-glass"
+   },
+   "emissivity_back": {
+    "value": 0.84,
+    "source": "eplus-glass"
+   },
+   "conductivity_w_mk": {
+    "value": 0.9,
+    "source": "eplus-glass"
+   }
+  },
+  "pe_film_150": {
+   "type": "glazing",
+   "name": "PE film 0.15 mm",
+   "thickness_m": {
+    "value": 0.00015,
+    "source": "vt-spes821",
+    "original": "Usually, a 6-mil (0.15 mm) thick film is used"
+   },
+   "solar_transmittance": {
+    "value": 0.87,
+    "source": "gr-t4",
+    "original": "non-IR film, new: 0.87"
+   },
+   "solar_reflectance_front": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "solar_reflectance_back": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "visible_transmittance": {
+    "value": 0.87,
+    "source": "vt-spes821",
+    "original": "single PE light transmittance 85-87 % (upper end: new film)"
+   },
+   "visible_reflectance_front": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "visible_reflectance_back": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "ir_transmittance": {
+    "value": 0.8,
+    "source": "gr-t5",
+    "original": "single-layer PE (no IR barrier), 0.1 mm: 0.80"
+   },
+   "emissivity_front": {
+    "value": 0.15,
+    "source": "baeza-2020",
+    "derived": "1 - IR transmittance 0.80 (Giacomelli and Roberts) - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)"
+   },
+   "emissivity_back": {
+    "value": 0.15,
+    "source": "baeza-2020",
+    "derived": "1 - IR transmittance 0.80 (Giacomelli and Roberts) - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)"
+   },
+   "conductivity_w_mk": {
+    "value": 0.33,
+    "source": "goodfellow-ldpe",
+    "original": "0.33 @ 23 °C"
+   },
+   "energyplus": {
+    "ir_transmittance": 0.0,
+    "emissivity_front": 0.95,
+    "emissivity_back": 0.95,
+    "derived": "1 - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)",
+    "why": "EnergyPlus (tested with 25.2 in OpenStudio 3.11) does not pass a window layer's infrared transmittance on to the room or the sky: a single PE film with IR transmittance 0.80 and emissivity 0.15 gave the same annual heating, temperatures and rated U (3.65 W/m²K) as the same film with IR transmittance 0, i.e. a low-e coating. So the model enters films as opaque to long-wave radiation with emissivity 1 - IR reflectance: whatever is not reflected is exchanged with the sky and the room. Single PE then rates 6.35 W/m²K (published 6.25-7.38) and double PE 3.13 W/m²K (published 3.41-4.54). The sourced transmittance and emissivity stay above for reference."
+   }
+  },
+  "pe_film_100": {
+   "type": "glazing",
+   "name": "PE film 0.10 mm (inner)",
+   "thickness_m": {
+    "value": 0.0001,
+    "source": "vt-spes821",
+    "original": "double layers: 6 mil outside and 4 mil (0.10 mm) inside"
+   },
+   "solar_transmittance": {
+    "value": 0.87,
+    "source": "gr-t4",
+    "original": "non-IR film, new: 0.87"
+   },
+   "solar_reflectance_front": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "solar_reflectance_back": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "visible_transmittance": {
+    "value": 0.87,
+    "source": "vt-spes821",
+    "original": "single PE light transmittance 85-87 % (upper end: new film)"
+   },
+   "visible_reflectance_front": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "visible_reflectance_back": {
+    "value": 0.12,
+    "source": "baeza-2020",
+    "original": "PE film PAR/NIR reflection 12 %"
+   },
+   "ir_transmittance": {
+    "value": 0.8,
+    "source": "gr-t5",
+    "original": "single-layer PE (no IR barrier), 0.1 mm: 0.80"
+   },
+   "emissivity_front": {
+    "value": 0.15,
+    "source": "baeza-2020",
+    "derived": "1 - IR transmittance 0.80 (Giacomelli and Roberts) - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)"
+   },
+   "emissivity_back": {
+    "value": 0.15,
+    "source": "baeza-2020",
+    "derived": "1 - IR transmittance 0.80 (Giacomelli and Roberts) - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)"
+   },
+   "conductivity_w_mk": {
+    "value": 0.33,
+    "source": "goodfellow-ldpe",
+    "original": "0.33 @ 23 °C"
+   },
+   "energyplus": {
+    "ir_transmittance": 0.0,
+    "emissivity_front": 0.95,
+    "emissivity_back": 0.95,
+    "derived": "1 - IR reflectance 0.05 (Baeza 2020 PE film, TIR r 5 %)",
+    "why": "EnergyPlus (tested with 25.2 in OpenStudio 3.11) does not pass a window layer's infrared transmittance on to the room or the sky: a single PE film with IR transmittance 0.80 and emissivity 0.15 gave the same annual heating, temperatures and rated U (3.65 W/m²K) as the same film with IR transmittance 0, i.e. a low-e coating. So the model enters films as opaque to long-wave radiation with emissivity 1 - IR reflectance: whatever is not reflected is exchanged with the sky and the room. Single PE then rates 6.35 W/m²K (published 6.25-7.38) and double PE 3.13 W/m²K (published 3.41-4.54). The sourced transmittance and emissivity stay above for reference."
+   }
+  },
+  "air_13mm": {
+   "type": "gas",
+   "name": "Air 13 mm",
+   "gas": "Air",
+   "eplus_name": "AIR 13MM",
+   "thickness_m": {
+    "value": 0.0127,
+    "source": "eplus-gas"
+   }
+  },
+  "air_inflated_75mm": {
+   "type": "gas",
+   "name": "Inflated air gap 75 mm",
+   "gas": "Air",
+   "thickness_m": {
+    "value": 0.075,
+    "source": "gm-film",
+    "original": "kept about 3 to 6 inches (7.5-15.2 cm) apart (lower end)"
+   }
+  },
+  "pc_twinwall_8mm": {
+   "type": "simple",
+   "name": "Polycarbonate twin-wall 8 mm",
+   "u_w_m2k": {
+    "value": 3.3,
+    "source": "palram-sunlite",
+    "original": "Twin wall 8mm: U 3.3"
+   },
+   "shgc": {
+    "value": 0.81,
+    "source": "palram-sunlite",
+    "original": "Twin wall 8mm 80% 0.81"
+   },
+   "visible_transmittance": {
+    "value": 0.8,
+    "source": "palram-sunlite",
+    "original": "Twin wall 8mm 80% (ASTM D-1003)"
+   },
+   "ir_transmittance_note": {
+    "value": 0.02,
+    "source": "gr-text",
+    "original": "structured PC/PMMA: transmittance is less than 0.02 (4000-10000 nm)"
+   }
+  },
+  "pc_triplewall_16mm": {
+   "type": "simple",
+   "name": "Polycarbonate triple-wall 16 mm",
+   "u_w_m2k": {
+    "value": 2.3,
+    "source": "palram-sunlite",
+    "original": "Triple wall 16mm: U 2.3"
+   },
+   "shgc": {
+    "value": 0.77,
+    "source": "palram-sunlite",
+    "original": "Triple wall 16mm 76% 0.77"
+   },
+   "visible_transmittance": {
+    "value": 0.76,
+    "source": "palram-sunlite",
+    "original": "Triple wall 16mm 76%"
+   },
+   "ir_transmittance_note": {
+    "value": 0.02,
+    "source": "gr-text",
+    "original": "structured PC/PMMA: transmittance is less than 0.02 (4000-10000 nm)"
+   }
+  }
+ },
+ "covers": [
+  {
+   "id": "single_glass",
+   "name": {
+    "en": "Single clear glass 3 mm",
+    "fa": "شیشهٔ ساده تک‌جداره ۳ میلی‌متری"
+   },
+   "layers": [
+    "clear_glass_3mm"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 5.68,
+     "max": 6.25,
+     "source": "vt-spes821",
+     "original": "1.0-1.1 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.88,
+     "max": 0.94,
+     "source": "vt-spes821",
+     "original": "88-94 %"
+    },
+    "ir_transmittance": {
+     "min": 0.03,
+     "max": 0.03,
+     "source": "gr-t5",
+     "original": "single glass 3.2 mm: 0.03"
+    }
+   }
+  },
+  {
+   "id": "low_iron_glass",
+   "name": {
+    "en": "Low-iron horticultural glass 4 mm",
+    "fa": "شیشهٔ کم‌آهن گلخانه‌ای ۴ میلی‌متری"
+   },
+   "layers": [
+    "low_iron_glass_4mm"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 5.68,
+     "max": 6.25,
+     "source": "vt-spes821",
+     "original": "standard single glass 1.0-1.1 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.88,
+     "max": 0.94,
+     "source": "vt-spes821",
+     "original": "88-94 %"
+    }
+   }
+  },
+  {
+   "id": "double_glass",
+   "name": {
+    "en": "Double glazing, clear 3 mm + 13 mm air",
+    "fa": "شیشهٔ دوجداره، ۳ میلی‌متر با ۱۳ میلی‌متر هوا"
+   },
+   "layers": [
+    "clear_glass_3mm",
+    "air_13mm",
+    "clear_glass_3mm"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 2.84,
+     "max": 3.97,
+     "source": "vt-spes821",
+     "original": "insulated glass 0.5-0.7 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.78,
+     "max": 0.78,
+     "source": "vt-spes821",
+     "original": "insulated glass 78 %"
+    }
+   }
+  },
+  {
+   "id": "single_pe",
+   "name": {
+    "en": "Single PE film 0.15 mm",
+    "fa": "فیلم پلی‌اتیلن تک‌لایه ۰٫۱۵ میلی‌متری"
+   },
+   "layers": [
+    "pe_film_150"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 6.25,
+     "max": 7.38,
+     "source": "vt-spes821",
+     "original": "1.1-1.3 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.85,
+     "max": 0.87,
+     "source": "vt-spes821",
+     "original": "85-87 %"
+    },
+    "ir_transmittance": {
+     "min": 0.8,
+     "max": 0.8,
+     "source": "gr-t5",
+     "original": "0.1 mm: 0.80"
+    }
+   }
+  },
+  {
+   "id": "double_pe",
+   "name": {
+    "en": "Double inflated PE film",
+    "fa": "فیلم پلی‌اتیلن دولایهٔ بادشده"
+   },
+   "layers": [
+    "pe_film_150",
+    "air_inflated_75mm",
+    "pe_film_100"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 3.41,
+     "max": 4.54,
+     "source": "vt-spes821",
+     "original": "0.6-0.8 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.74,
+     "max": 0.77,
+     "source": "vt-spes821",
+     "original": "74-77 %"
+    },
+    "ir_transmittance": {
+     "min": 0.63,
+     "max": 0.63,
+     "source": "gr-t5",
+     "original": "double-layer PE: 0.63"
+    }
+   }
+  },
+  {
+   "id": "pc_twinwall_8mm",
+   "name": {
+    "en": "Twin-wall polycarbonate 8 mm",
+    "fa": "پلی‌کربنات دوجدارهٔ ۸ میلی‌متری"
+   },
+   "layers": [
+    "pc_twinwall_8mm"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 2.84,
+     "max": 3.97,
+     "source": "vt-spes821",
+     "original": "PC twin-wall 8 mm 0.5-0.7 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.8,
+     "max": 0.83,
+     "source": "vt-spes821",
+     "original": "80-83 %"
+    },
+    "ir_transmittance": {
+     "min": 0.0,
+     "max": 0.02,
+     "source": "gr-text",
+     "original": "less than 0.02"
+    }
+   }
+  },
+  {
+   "id": "pc_triplewall_16mm",
+   "name": {
+    "en": "Triple-wall polycarbonate 16 mm",
+    "fa": "پلی‌کربنات سه‌جدارهٔ ۱۶ میلی‌متری"
+   },
+   "layers": [
+    "pc_triplewall_16mm"
+   ],
+   "reference": {
+    "u_w_m2k": {
+     "min": 1.7,
+     "max": 2.84,
+     "source": "vt-spes821",
+     "original": "PC twin-wall 16 mm 0.3-0.5 Btu/h·ft²·°F"
+    },
+    "light_transmittance": {
+     "min": 0.74,
+     "max": 0.8,
+     "source": "vt-spes821",
+     "original": "74-80 %"
+    },
+    "ir_transmittance": {
+     "min": 0.0,
+     "max": 0.02,
+     "source": "gr-text",
+     "original": "less than 0.02"
+    }
+   }
+  }
+ ],
+ "reference_only": [
+  {
+   "id": "etfe",
+   "name": {
+    "en": "ETFE cushions (1, 2, 3 layers)",
+    "fa": "بالشتک ETFE (یک، دو و سه لایه)"
+   },
+   "values": {
+    "u_w_m2k": [
+     5.9,
+     2.9,
+     1.9
+    ],
+    "light_transmittance_max": [
+     0.95,
+     0.8,
+     0.75
+    ]
+   },
+   "source": "architen",
+   "why_not_modelled": "Sources disagree on the long-wave transmittance of ETFE; no layer set is given until one is sourced."
+  },
+  {
+   "id": "eva_film",
+   "name": {
+    "en": "EVA film",
+    "fa": "فیلم EVA"
+   },
+   "values": {
+    "ir_transmittance": 0.55
+   },
+   "source": "gr-text",
+   "why_not_modelled": "Only the IR transmittance is sourced."
+  },
+  {
+   "id": "single_pe_thermal",
+   "name": {
+    "en": "Single PE film with IR additive",
+    "fa": "فیلم پلی‌اتیلن تک‌لایه با افزودنی ضد اشعهٔ فروسرخ"
+   },
+   "values": {
+    "solar_transmittance": 0.8,
+    "solar_reflectance": 0.12,
+    "ir_transmittance": 0.35,
+    "ir_reflectance": 0.05,
+    "ir_absorptance": 0.6,
+    "u_w_m2k_vg": 5.68,
+    "light_transmittance_vg": 0.65
+   },
+   "source": "baeza-2020",
+   "why_not_modelled": "Its advantage is its lower long-wave transmittance, which EnergyPlus ignores (see the energyplus note of the PE layers); modelled, it would behave like clear PE with less light."
+  }
+ ],
+ "energyplus_note": "EnergyPlus (tested with 25.2 in OpenStudio 3.11) does not pass a window layer's infrared transmittance on to the room or the sky: a single PE film with IR transmittance 0.80 and emissivity 0.15 gave the same annual heating, temperatures and rated U (3.65 W/m²K) as the same film with IR transmittance 0, i.e. a low-e coating. So the model enters films as opaque to long-wave radiation with emissivity 1 - IR reflectance: whatever is not reflected is exchanged with the sky and the room. Single PE then rates 6.35 W/m²K (published 6.25-7.38) and double PE 3.13 W/m²K (published 3.41-4.54). The sourced transmittance and emissivity stay above for reference."
+}

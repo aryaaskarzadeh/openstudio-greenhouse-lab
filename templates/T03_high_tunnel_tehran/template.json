@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "T03",
+  "slug": "T03_high_tunnel_tehran",
+  "name": {
+    "en": "Unheated high tunnel (Quonset)",
+    "fa": "تونل بلند بدون گرمایش (کوانست)"
+  },
+  "summary": {
+    "en": "A 9 m round-arch high tunnel of single PE film with roll-up sides and no heating, for season extension of leafy greens. Single PE lets long-wave heat escape, so clear nights can be colder inside than out.",
+    "fa": "تونلی ۹ متری با قوس گرد و پوشش تک‌لایهٔ پلی‌اتیلن، با کناره‌های بالارونده و بدون گرمایش، برای افزایش فصل کشت سبزی‌های برگی. پلی‌اتیلن تک‌لایه تابش گرمایی را عبور می‌دهد، پس در شب‌های صاف داخل تونل گاهی از بیرون سردتر می‌شود."
+  },
+  "users": [
+    "growers",
+    "researchers"
+  ],
+  "form": "quonset",
+  "cover": "single_pe",
+  "crop": "leafy_greens_cool",
+  "infiltration": "new_double_film",
+  "climate": {
+    "key": "tehran",
+    "label": {
+      "en": "Tehran, Iran",
+      "fa": "تهران، ایران"
+    },
+    "file": "IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/TE_Tehran/IRN_TE_Tehran-Mehrabad.Intl.AP.407540_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 9.0,
+    "length_m": 29.26,
+    "spans": 1,
+    "gutter_height_m": 1.22,
+    "ridge_height_m": 3.25
+  },
+  "geometry": {
+    "form": "quonset",
+    "span_m": 9.0,
+    "length_m": 29.26,
+    "spans": 1,
+    "gutter_height_m": 1.22,
+    "ridge_height_m": 3.25,
+    "azimuth_deg": 90.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "side",
+    "floor": "kiva_soil",
+    "cover": "single_pe",
+    "crop": "leafy_greens_cool",
+    "hvac": "free_running",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_double_film",
+    "screen": "none"
+  },
+  "greenhouse_zones": [
+    "Greenhouse"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "single_pe",
+        "cover_scope": "all_glazing",
+        "crop": "leafy_greens_cool",
+        "hvac": "free_running",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "none"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 21.1,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      },
+      "cap_to_window": true
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 7.2,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 7.2,
+        "plant_maximum_c": 21.1
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "von Elsner et al. (2000) Review of structural and functional characteristics of greenhouses in European Union countries, part II",
+      "url": "https://www.ceac.arizona.edu/sites/default/files/REVIEW%20PART%202.pdf"
+    },
+    {
+      "title": "Cornell High Tunnels: Structures",
+      "url": "https://blogs.cornell.edu/hightunnels/structures"
+    },
+    {
+      "title": "University of Kentucky CCD-SP-01: Greenhouse structures",
+      "url": "https://ccd.uky.edu/sites/default/files/2025-09/updated_ccd-sp-01_greenhouse-structures.pdf"
+    },
+    {
+      "title": "Farm Energy (extension.org): Natural ventilation in high tunnels",
+      "url": "https://farm-energy.extension.org/natural-ventilation-in-high-tunnels/"
+    }
+  ],
+  "choices": [
+    "Width 9 m and height 3.25 m: von Elsner et al. metric example; sidewall 1.22 m (4 ft) is the lower end of Cornell; length 29.26 m (96 ft) is the UKY maximum.",
+    "Ridge north–south (front faces east), common for tunnels; a choice.",
+    "Infiltration: EP406 has no single-film class; the new double film class is used.",
+    "Vent: the back sidewall (roll-up side); stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating.",
+    "EP406 asks for side vents of 15-20 % of the floor area; one rolled-up side of this tunnel is smaller, so its whole window opens."
+  ],
+  "results": {
+    "floor_area_m2": 263.3,
+    "volume_m3": 685.1,
+    "peak_c": 44.0,
+    "min_c": -5.7,
+    "hours_above_35": 760,
+    "hours_below_5": 1232,
+    "heating_kwh": 0,
+    "heating_kwh_m2": 0.0,
+    "cooling_kwh": 0,
+    "infiltration_ach": 1.13,
+    "vent_ach_mean": 17.43,
+    "vent_ach_max": 278.9,
+    "vent_open_hours": 3235,
+    "vent_ach_open_median": 29.5,
+    "vent_ach_open_p95": 139.9,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 15,
+    "covers_rated": {
+      "Greenhouse Lab Single Pe Film 0.15 Mm": {
+        "u_w_m2k": 6.353,
+        "shgc": 0.873,
+        "visible_transmittance": 0.87
+      }
+    },
+    "seconds": 5,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

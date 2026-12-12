@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "id": "T07",
+  "slug": "T07_pc_lettuce_denver",
+  "name": {
+    "en": "Twin-wall polycarbonate lettuce house",
+    "fa": "گلخانهٔ کاهو با پلی‌کربنات دوجداره"
+  },
+  "summary": {
+    "en": "A 9.1 × 30.5 m gable house of 8 mm twin-wall polycarbonate, held at the Cornell hydroponic lettuce setpoints (24 °C day, 19 °C night) in Denver.",
+    "fa": "گلخانهٔ شیروانی ۹٫۱ در ۳۰٫۵ متر با پلی‌کربنات دوجدارهٔ ۸ میلی‌متری، با دمای کاهوی هیدروپونیک کرنل (روز ۲۴ و شب ۱۹ درجه) در دنور."
+  },
+  "users": [
+    "growers",
+    "researchers"
+  ],
+  "form": "gable",
+  "cover": "pc_twinwall_8mm",
+  "crop": "lettuce_cornell",
+  "infiltration": "new_glass",
+  "climate": {
+    "key": "denver",
+    "label": {
+      "en": "Denver, USA",
+      "fa": "دنور، آمریکا"
+    },
+    "file": "USA_CO_Denver.Intl.AP.725650_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_4_North_and_Central_America/USA_United_States_of_America/CO_Colorado/USA_CO_Denver.Intl.AP.725650_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 9.1,
+    "length_m": 30.5,
+    "spans": 1,
+    "gutter_height_m": 1.8,
+    "ridge_height_m": 4.08
+  },
+  "geometry": {
+    "form": "gable",
+    "span_m": 9.1,
+    "length_m": 30.5,
+    "spans": 1,
+    "gutter_height_m": 1.8,
+    "ridge_height_m": 4.08,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_soil",
+    "cover": "pc_twinwall_8mm",
+    "crop": "lettuce_cornell",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_glass",
+    "screen": "none"
+  },
+  "greenhouse_zones": [
+    "Greenhouse"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "pc_twinwall_8mm",
+        "cover_scope": "all_glazing",
+        "crop": "lettuce_cornell",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_glass",
+        "screen": "none"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 28.0,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 19.0,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 19.0,
+        "plant_maximum_c": 35.0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Virginia Tech SPES-821: Greenhouse glazing and structures",
+      "url": "https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf"
+    },
+    {
+      "title": "Purdue HO-346 (Nemali): Greenhouse structures",
+      "url": "https://edustore.purdue.edu/media/wysiwyg/downloads/pubs/HO/HO-346-W.pdf"
+    }
+  ],
+  "choices": [
+    "9.1 × 30.5 m with a 1.8 m sidewall: VT SPES-821; ridge 4.08 m from the 6:12 pitch (26.6°) of Purdue HO-346.",
+    "Infiltration: EP406 has no polycarbonate class; the new glass or fibreglass class is used.",
+    "Vent: the leeward roof window; stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating."
+  ],
+  "results": {
+    "floor_area_m2": 277.6,
+    "volume_m3": 816.0,
+    "peak_c": 41.4,
+    "min_c": 19.0,
+    "hours_above_35": 191,
+    "hours_below_5": 0,
+    "heating_kwh": 107795,
+    "heating_kwh_m2": 388.4,
+    "cooling_kwh": 0,
+    "infiltration_ach": 0.78,
+    "vent_ach_mean": 14.39,
+    "vent_ach_max": 276.8,
+    "vent_open_hours": 3156,
+    "vent_ach_open_median": 27.5,
+    "vent_ach_open_p95": 131.0,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 13,
+    "covers_rated": {
+      "Greenhouse Lab Twin-Wall Polycarbonate 8 Mm": {
+        "u_w_m2k": 3.304,
+        "shgc": 0.812,
+        "visible_transmittance": 0.802
+      }
+    },
+    "seconds": 5,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

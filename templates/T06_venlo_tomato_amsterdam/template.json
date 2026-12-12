@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "id": "T06",
+  "slug": "T06_venlo_tomato_amsterdam",
+  "name": {
+    "en": "Venlo glasshouse with an energy screen",
+    "fa": "گلخانهٔ شیشه‌ای ونلو با پردهٔ انرژی"
+  },
+  "summary": {
+    "en": "Six 4 m Venlo roofs at 23° (three 8 m trellises) of low-iron glass, 7.3 m to the gutter, with a night energy screen and heated tomato in Amsterdam. The Dutch reference greenhouse.",
+    "fa": "شش سقف ۴ متری ونلو با شیب ۲۳ درجه (سه خرپای ۸ متری) از شیشهٔ کم‌آهن، با ارتفاع ناودان ۷٫۳ متر، پردهٔ انرژی شبانه و گوجه‌فرنگی گرمایش‌دار در آمستردام. گلخانهٔ مرجع هلندی."
+  },
+  "users": [
+    "growers",
+    "researchers"
+  ],
+  "form": "venlo",
+  "cover": "low_iron_glass",
+  "crop": "tomato",
+  "infiltration": "new_glass",
+  "climate": {
+    "key": "amsterdam",
+    "label": {
+      "en": "Amsterdam, Netherlands",
+      "fa": "آمستردام، هلند"
+    },
+    "file": "NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/NLD_Netherlands/NH_Noord-Holland/NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 4.0,
+    "length_m": 45.0,
+    "spans": 6,
+    "gutter_height_m": 7.3,
+    "ridge_height_m": 8.15
+  },
+  "geometry": {
+    "form": "venlo",
+    "span_m": 4.0,
+    "length_m": 45.0,
+    "spans": 6,
+    "gutter_height_m": 7.3,
+    "ridge_height_m": 8.15,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_soil",
+    "cover": "low_iron_glass",
+    "crop": "tomato",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_glass",
+    "screen": "energy_screen"
+  },
+  "greenhouse_zones": [
+    "Span 1",
+    "Span 2",
+    "Span 3",
+    "Span 4",
+    "Span 5",
+    "Span 6"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "low_iron_glass",
+        "cover_scope": "all_glazing",
+        "crop": "tomato",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_glass",
+        "screen": "energy_screen"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 27.9,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 16.7,
+        "maximum_c": 35.0,
+        "focus_zone": "Span 3",
+        "room_zone": "None",
+        "plant_minimum_c": 16.7,
+        "plant_maximum_c": 29.4
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kempkes et al. (2018) light transmission of a Venlo greenhouse, WUR",
+      "url": "https://edepot.wur.nl/468912"
+    },
+    {
+      "title": "Prospiant Venlo Pro (manufacturer, 2026)",
+      "url": "https://www.prospiant.com/wp-content/uploads/2026/01/Venlo-Pro_2026.pdf"
+    },
+    {
+      "title": "von Elsner et al. (2000) Review of structural and functional characteristics of greenhouses in European Union countries, part II",
+      "url": "https://www.ceac.arizona.edu/sites/default/files/REVIEW%20PART%202.pdf"
+    }
+  ],
+  "choices": [
+    "Roof 4 m at 23° on 8 m trellises: WUR reference; ridge 8.15 m = 7.3 + 2 × tan 23°; gutter 7.3 m: Prospiant Venlo Pro.",
+    "Length 45 m = ten 4.5 m post bays (von Elsner); the number of bays is a choice.",
+    "Glazed fraction 0.9 matches the about 10 percentage points of light the WUR paper attributes to the structure.",
+    "Vent: the leeward roof window of each 4 m roof; stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating."
+  ],
+  "results": {
+    "floor_area_m2": 1080.0,
+    "volume_m3": 8343.0,
+    "peak_c": 36.6,
+    "min_c": 16.7,
+    "hours_above_35": 5,
+    "hours_below_5": 0,
+    "heating_kwh": 576746,
+    "heating_kwh_m2": 534.0,
+    "cooling_kwh": 0,
+    "infiltration_ach": 0.78,
+    "vent_ach_mean": 1.09,
+    "vent_ach_max": 78.4,
+    "vent_open_hours": 1336,
+    "vent_ach_open_median": 4.2,
+    "vent_ach_open_p95": 21.7,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 16,
+    "covers_rated": {
+      "Greenhouse Lab Low-Iron Horticultural Glass 4 Mm": {
+        "u_w_m2k": 5.855,
+        "shgc": 0.902,
+        "visible_transmittance": 0.911
+      }
+    },
+    "seconds": 14,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

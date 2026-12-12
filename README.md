@@ -16,7 +16,7 @@ With [uv](https://docs.astral.sh/uv/), run one command from your terminal.
 uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 ```
 
-Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the nine measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **4/4** message. Search **My Measures** for **Greenhouse Lab**.
+Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the 17 measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **6/6** message. Search **My Measures** for **Greenhouse Lab**.
 
 No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
 
@@ -46,7 +46,7 @@ The measures ZIP includes a purpose-built, weather-free Studio-01.osm for SDK 3.
 
 ### Start with the OpenStudio measures
 
-[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all four measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all six measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 Run Performance Report on a baseline first. Test Thermal Mass and Shade and Summer Window on a copy. Compare hot and cold degree-hours, peak temperature and sensible loads at the same limits and weather. Select an episode to see the hourly evidence and the next setting to test. The guidance is rule-based and cannot establish causation.
 
@@ -83,6 +83,10 @@ For a first pass, add just the report. It requests hourly variables and leaves g
 The model measures can also be applied to a copy via **Components & Measures → Apply Measure Now**. Avoid applying the same intervention both permanently and as a workflow step. An OSM alone does not carry its workflow. When sharing an OpenStudio project, keep the same-named project folder, measures, weather file and OSW together. Check file references on the receiving machine.
 
 The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. The optional local companion below handles batch comparisons. You do not need Python, a separate app or an account to use the native measures.
+
+## Start from a template
+
+`templates/` holds eleven ready models: a sunspace on a studio, a home conservatory, high tunnels, gothic and gable houses, gutter-connected and Venlo glasshouses, a passive solar greenhouse and a traditional Iranian house. Each is saved at OpenStudio 3.10, with a `workflow.osw` whose measures are already set and its annual results. Covers, crop setpoints, screens and air leakage come from sourced tables in `templates/data/`. The [template library](https://openstudio-greenhouse-lab.vercel.app/docs/templates) has one ZIP per template, and the [modelling guide](https://openstudio-greenhouse-lab.vercel.app/docs/modelling-guide) explains the choices. Two measures build the same models for your own project: **Greenhouse Geometry** draws lean-to, gable, Quonset, gothic and Venlo houses from their dimensions, and **Greenhouse Preset** applies a cover, crop, air leakage class and night screen to your own geometry. `python templates/tools/build_templates.py build|run` regenerates and simulates the library.
 
 ## Choose a model
 

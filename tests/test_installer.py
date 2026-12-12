@@ -94,6 +94,17 @@ class InstallerTest(unittest.TestCase):
             key = "greenhouse_doctor/" + f
             self.assertEqual((self.root / key).read_bytes(), self.payload[key])
 
+    def test_installs_geometry_and_preset_with_their_resources(self):
+        self.invoke()
+        for name in ("greenhouse_geometry", "greenhouse_preset"):
+            self.assertEqual(cli.filenames(name)[2:], ("resources/greenhouse_data.json", "resources/greenhouse_presets.rb"))
+            for f in cli.filenames(name):
+                self.assertEqual((self.root / name / f).read_bytes(), self.payload[f"{name}/{f}"])
+        self.assertIn("current", self.invoke("check"))
+        # A stray file beside the shared library is a local change, as for the other measures.
+        (self.root / "greenhouse_preset/resources/notes.txt").write_bytes(b"mine")
+        self.assertIn("Unexpected local file", self.invoke(expected=1))
+
     def test_three_measure_install_upgrades_without_update_flag(self):
         # A v0.6.0 library: the three earlier measures, no Model Doctor.
         for key, data in self.payload.items():

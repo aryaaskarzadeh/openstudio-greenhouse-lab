@@ -1,0 +1,101 @@
+---
+title: Greenhouse modelling guide
+description: How to model a greenhouse or sunspace in OpenStudio and EnergyPlus without the usual traps. Ground coupling, air between zones, natural ventilation, solar distribution, crop moisture and IR-transparent covers, each answered for the Unmet Hours questions that stayed open.
+icon: BookOpen
+---
+
+EnergyPlus was written for buildings with walls, not for glass boxes full of plants. Its defaults are sensible for an office and wrong for a greenhouse in at least six places. On [Unmet Hours](https://unmethours.com/questions/scope:all/sort:votes-desc/page:1/query:greenhouse/) more than fifty greenhouse questions have been asked, and many of them were never answered. In 2026 someone asked for a passive solar or sunspace guide and was told that none exists ([103019](https://unmethours.com/question/103019/)). This page is that guide, kept short. Every section ends with what Greenhouse Lab does about it.
+
+<Callout title="Start from a template">
+The [template library](/docs/templates) has eleven models built with the rules below: one convex zone per span, a soil floor on Kiva, covers checked against published U-values, sourced crop setpoints and air leakage, and the measures already in the workflow.
+</Callout>
+
+## 1. The floor and the ground [#ground]
+
+**Questions:** [86559](https://unmethours.com/question/86559/) (greenhouse ground layer), [35439](https://unmethours.com/question/35439/) (results very sensitive to the ground).
+
+A greenhouse floor is a large share of its envelope, and the soil under it stores the day's heat. EnergyPlus offers three ways to model it:
+
+- **`Ground` boundary.** The floor sees the temperature of `Site:GroundTemperature:BuildingSurface`. Without that object EnergyPlus uses 18 °C in every month, which is too warm in winter and too cold in summer for most climates. The Studio 01 tutorial model uses a constant 16 °C, set on purpose. Never leave the default by accident.
+- **Kiva (`Foundation:Kiva`).** A two-dimensional heat transfer model of the soil under and around the floor, driven by the weather file. It needs no ground temperatures and handles a bare soil floor well. It costs some run time, mostly on large floors.
+- **Other ground models** (`Site:GroundDomain`, the slab preprocessor) work too, but they ask for more inputs.
+
+**What to do.** Use Kiva for a greenhouse floor, with the exposed perimeter set to the edge length that really meets the outdoors. Between two spans of a multi-span house, that shared edge is not exposed. Use the `Ground` boundary only with ground temperatures you set yourself.
+
+**In Greenhouse Lab.** The [Greenhouse Geometry](/docs/measures/greenhouse-geometry) measure creates a Kiva soil floor (`floor` = `kiva_soil`) or a Kiva concrete floor. It counts the exposed perimeter of each span. With `ground` it uses the plain boundary and says that you must set the ground temperatures.
+
+## 2. Air between zones: ZoneMixing, CrossMixing or AFN [#air-between-zones]
+
+**Questions:** [32847](https://unmethours.com/question/32847/), [55912](https://unmethours.com/question/55912/), [103410](https://unmethours.com/question/103410/).
+
+A sunspace and its house, or the spans of a multi-span greenhouse, exchange air. EnergyPlus has three ways to model that, and they behave differently:
+
+| Object | What it does | Use it for |
+| --- | --- | --- |
+| `ZoneMixing` | One-way: air moves from a source zone into a receiving zone. The source zone's air balance is not affected. | A fan or a known flow in one direction. For an exchange, use two objects, one each way. |
+| `ZoneCrossMixing` | Two-way: equal flows in both directions, optionally only when there is a temperature difference. | A door or an opening between two zones. |
+| AirflowNetwork | Solves pressures and flows from wind, buoyancy and opening sizes. | When the flow itself is the question. It needs many inputs and is easy to break. |
+| `Construction:AirBoundary` | Treats an open boundary as part of one enclosure for radiation and solar. It can also add simple mixing. | Spans of one greenhouse with no wall between them. |
+
+ZoneMixing and CrossMixing use a flow that you choose. They do not compute it from opening sizes. For a sunspace with doors, CrossMixing or a pair of ZoneMixing objects with a schedule is honest enough. Use AirflowNetwork only if you can check its flows.
+
+**In Greenhouse Lab.** The [Thermal Mass and Shade](/docs/measures/thermal-mass-and-shade) winter exchange is a balanced pair of ZoneMixing objects that runs only when the sunspace is warmer than the room. The geometry measure joins spans with `Construction:AirBoundary` and simple mixing. The [Summer Window](/docs/measures/summer-window) refuses to run in a model with AirflowNetwork, so the two cannot double count.
+
+## 3. Natural ventilation: wind and stack inputs [#ventilation]
+
+**Questions:** [36130](https://unmethours.com/question/36130/) (a ventilated greenhouse), [51403](https://unmethours.com/question/51403/) (a greenhouse at about 300 air changes per hour).
+
+`ZoneVentilation:WindandStackOpenArea` computes the flow from an opening area, the wind speed and the indoor–outdoor temperature difference. Its inputs are where models go wrong:
+
+- **Opening area** is the **free** area of the open vent, not the window area. Vents at full stroke rarely open more than a part of the glass.
+- **Height difference** is the effective stack height: the vertical distance between the lower and upper openings, or about half the height of a single opening. A ridge vent is not 10 m tall because the gutter is 7 m up.
+- **Effectiveness** can be left on autocalculate.
+- **Limits** (minimum indoor temperature, delta T, wind limit) decide when it is open. Without them it ventilates at night and in winter.
+
+**Sanity check.** Read `Zone Ventilation Current Density Air Change Rate`. The ASAE EP406 standard sizes summer ventilation for about one air change per minute (60 per hour), and asks for side and ridge vents of 15–20 % of the floor area each ([EP406](https://ceac.arizona.edu/sites/default/files/ASAE%20-.pdf)). Judge the typical open hour, not the single highest hour. The wind term of this object grows with the opening area and the wind speed, so a large roof vent in a storm hour can reach a few hundred air changes. In the templates that happens in 1–4 % of the open hours. A median open hour well above 60, or a rate that stays at hundreds all summer, means the opening area or the height is wrong.
+
+**In Greenhouse Lab.** The [Summer Window](/docs/measures/summer-window) takes a measured clear area or a fraction of the window, a stack height, a greenhouse temperature threshold, a delta T, a wind limit and optional outdoor limits. Each template sets the clear area to 15 % of the span's floor, the lower end of EP406, or the whole vent if it is smaller. It uses half the vent's rise as the stack height, as for a single opening, and its results list the median, 95th percentile and peak ventilation rate of the open hours. The [Performance Report](/docs/measures/performance-report) shows the hourly flows.
+
+## 4. Solar distribution and convex zones [#solar-distribution]
+
+**Questions:** [57025](https://unmethours.com/question/57025/) (multi-peak roof), [1326](https://unmethours.com/question/1326/), [42](https://unmethours.com/question/42/).
+
+With `Solar Distribution` = `FullInteriorAndExterior`, EnergyPlus follows the sun through each window onto the surfaces inside. That only works in a **convex** zone: any straight line through the zone crosses at most two of its surfaces. An L-shaped room is not convex, and neither is a multi-span greenhouse drawn as one zone, because its valleys fold inward. EnergyPlus then warns and uses `FullExterior`, which puts all beam sun on the floor.
+
+`Construction:AirBoundary` joins zones into one enclosure for radiation and solar. Several convex spans joined that way form a non-convex enclosure again, so `FullExterior` is the honest setting for them.
+
+**What to do.** Draw one zone per span, so that each zone is convex: a gable, an arch or a lean-to section extruded along its length. Use `FullInteriorAndExterior` for a single convex zone, and `FullExterior` when spans share an enclosure. Read the warnings in `eplusout.err`.
+
+**In Greenhouse Lab.** The [geometry measure](/docs/measures/greenhouse-geometry) builds every span as its own convex zone and checks it. It splits end walls into strips, so that every window has three or four vertices. It then sets the solar distribution: `FullInteriorAndExterior` for one span and `FullExterior` for several. The [Greenhouse Preset](/docs/measures/greenhouse-preset) makes the same choice for your own geometry (`solar_distribution` = `auto`).
+
+## 5. Crop moisture and latent loads [#latent]
+
+**Questions:** [24628](https://unmethours.com/question/24628/), [40575](https://unmethours.com/question/40575/). OpenStudio issue [#5095](https://github.com/NatLabRockies/OpenStudio/issues/5095) asks for `IndoorLivingWall` to be wrapped.
+
+A leaf canopy turns a large part of the absorbed sun into water vapour. In a closed, sunny greenhouse that latent heat is a big term: it lowers air temperature and raises humidity. EnergyPlus has no crop model in OpenStudio. The options are:
+
+- leave it out, and know that peak temperatures in a planted house will come out higher than measured;
+- add `OtherEquipment` with a latent fraction, scheduled with the sun, as a rough transpiration load;
+- use EnergyPlus `IndoorLivingWall` (an IDF object, not in OpenStudio yet) or couple a crop model through the Python plug-in.
+
+**In Greenhouse Lab.** The templates do not model transpiration yet, and their results say so: treat their summer peaks as an empty or young crop. A Crop Load measure is on the roadmap.
+
+## 6. Covers that let long-wave heat through [#covers]
+
+**Questions:** [18923](https://unmethours.com/question/18923/) (polycarbonate roofing), [35439](https://unmethours.com/question/35439/) (glass U of 3.4 against 6.4 in the literature).
+
+Glass and polycarbonate are opaque to thermal infrared. Polyethylene film is not: single PE passes about 80 % of long-wave radiation, according to Giacomelli and Roberts' table of covering systems. On a clear night a PE house radiates straight to the sky and can end up colder inside than out.
+
+- `WindowMaterial:SimpleGlazingSystem` has no infrared transmittance field, and before EnergyPlus 9.6 it capped U near 5.8 W/m²K. It is fine for rigid sheets that are opaque to infrared, such as polycarbonate and acrylic, if you have the manufacturer's U, SHGC and light transmittance.
+- `WindowMaterial:Glazing` (layered) has an `Infrared Transmittance at Normal Incidence` field. **But in our tests, the transmitted long-wave does not reach the room or the sky.** We ran a single PE film with infrared transmittance 0.80 and emissivity 0.15, and the same film with transmittance 0 (EnergyPlus 25.1 and 25.2). Both gave the same annual heating to the kilowatt-hour, the same temperatures and the same rated U of 3.65 W/m²K. The film behaved like a low-e coating, which is the opposite of what PE does.
+- So enter film as **opaque to infrared, with emissivity 1 − IR reflectance** (about 0.95 for PE). Everything that is not reflected is then exchanged with the sky and the room. EnergyPlus then rates single PE at 6.35 W/m²K, against 6.25–7.38 published, and double inflated PE at 3.13, against 3.41–4.54. Double film stays about 10–30 % too tight, because the radiation that passes straight through both layers is still missing.
+- The U-value that EnergyPlus reports is a rating under standard conditions. A greenhouse U from the literature also includes wind, sky and frame effects. Compare the two, but do not force one to equal the other.
+
+**In Greenhouse Lab.** The cover library (`templates/data/covers.json`) keeps the sourced optical and infrared values of every layer. It also keeps the EnergyPlus-ready values next to them, and published whole-cover U-values and light transmittances for comparison. Each template's results list the U, SHGC and light transmittance that EnergyPlus computed for its cover. The covers are clear and low-iron glass (from the EnergyPlus datasets), double glazing, single and double PE, and twin-wall and triple-wall polycarbonate (manufacturer data, simple glazing). A PE film with an infrared additive is listed for reference only: its advantage is exactly the infrared transmittance that EnergyPlus ignores. Apply a cover to your own model with the [Greenhouse Preset](/docs/measures/greenhouse-preset).
+
+## Also check [#also-check]
+
+- **Setpoints and HVAC.** Most greenhouses are heated and ventilated, not air-conditioned. In the templates, `ideal_heating` uses an ideal loads system with cooling switched off, and the windows do the cooling. `free_running` leaves the house unconditioned. The day and night heating setpoints come from extension sources (`templates/data/crops.json`). Heating holds the lower end of the crop's day range all day. That is why the [T06 Venlo](/docs/templates) template needs about 530 kWh/m² a year: it heats a tall glasshouse to 23.9 °C for every daylight hour, and to 16.7 °C at night. Growers usually let the day temperature follow the sun and heat less, so treat this as an upper bound. To compare, lower the day setpoint of the crop in `templates/data/crops.json` and rebuild.
+- **Infiltration.** Greenhouses leak 0.5–4 air changes per hour depending on cover and age ([EP406](https://ceac.arizona.edu/sites/default/files/ASAE%20-.pdf) Table 2). The preset classes use the midpoint of each range.
+- **Weather.** Use a TMYx file of your own city, from [climate.onebuilding.org](https://climate.onebuilding.org/). Greenhouse results depend on clear-sky nights and sunshine far more than an office's do. The [world comparison](/docs/world-comparison) shows how much.
+- **Validation.** See [Validation](/docs/validation) for what has been checked and what has not.

@@ -134,14 +134,84 @@ def build_review(root, output, footer):
         info.external_attr = 0o644 << 16
         z.writestr(info, path.read_bytes().replace(b'\r\n', b'\n'))
     with zipfile.ZipFile(output/'Greenhouse-Lab-OpenStudio-Measures.zip','w') as z:
-        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit','greenhouse_doctor'):
-            for path in sorted((root/'measures'/folder).rglob('*')):
-                if path.is_file() and path.suffix in ('.rb','.xml') and not path.is_symlink():
-                    add(z, path, path.relative_to(root/'measures').as_posix())
+        for folder in ('greenhouse_performance_report','greenhouse_window_control','persian_sunspace_retrofit','greenhouse_doctor','greenhouse_geometry','greenhouse_preset'):
+            for name in measure_files(root, folder):
+                add(z, root/'measures'/folder/name, folder+'/'+name)
         add(z, root/'LICENSE', 'LICENSE')
         add(z, output/'Studio-01.osm', 'Studio-01.osm')
         add(z, output/'START.txt', 'START.txt')
         add(z, output/'measures.json', 'measures.json')
+
+def template_hashes(root):
+    """{'templates/<slug>/<slug>.osm': sha256} of the template models listed in templates/catalog.json."""
+    catalog = json.loads((root/'templates/catalog.json').read_text(encoding='utf-8'))
+    out = {}
+    for t in catalog['templates']:
+        slug = t['slug']
+        if not re.fullmatch(r'T\d{2}_[a-z0-9_]{1,60}', slug) or t['osm'] != f'{slug}/{slug}.osm':
+            raise ValueError('Unexpected template entry')
+        out[f'templates/{slug}/{slug}.osm'] = t['osm_sha256']
+    return out
+
+
+TEMPLATE_MEASURES = ('greenhouse_geometry', 'greenhouse_preset')
+
+
+def measure_files(root, folder):
+    """measure.xml and the script and resource files its manifest lists; nothing else in the folder."""
+    if not re.fullmatch(r'[a-z0-9_]{1,64}', folder):
+        raise ValueError('Unsafe measure folder: '+folder)
+    base = root/'measures'/folder
+    if base.is_symlink() or not (base/'measure.xml').is_file():
+        raise ValueError('Unknown measure: '+folder)
+    names = ['measure.xml']
+    for item in local_metadata(base/'measure.xml').findall('files/file'):
+        name, usage = item.findtext('filename') or '', item.findtext('usage_type')
+        if usage not in ('script', 'resource'):
+            continue  # tests and documentation stay out of the ZIP
+        if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}', name) or '..' in name:
+            raise ValueError('Unsafe measure file name: '+name)
+        names.append(name if usage == 'script' else 'resources/'+name)
+    for name in names:
+        path = base/name
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(base.resolve()):
+            raise ValueError('Missing or unsafe measure file: '+folder+'/'+name)
+    return names
+
+
+def build_templates(root, output):
+    """One ZIP per template (model, workflow with its measures, READMEs), the previews and the catalog."""
+    catalog = json.loads((root/'templates/catalog.json').read_text(encoding='utf-8'))
+    hashes = template_hashes(root)
+    target = output/'templates'
+    target.mkdir(exist_ok=True)
+    def add(z, data, name):
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, data)
+    for t in catalog['templates']:
+        slug = t['slug']
+        folder = root/'templates'/slug
+        osm = (folder/(slug+'.osm')).read_bytes().replace(b'\r\n', b'\n')
+        if len(osm) > 2_000_000 or hashlib.sha256(osm).hexdigest() != hashes[f'templates/{slug}/{slug}.osm']:
+            raise ValueError('Template model does not match the catalog: '+slug)
+        osw = json.loads((folder/slug/'workflow.osw').read_text(encoding='utf-8'))
+        osw.pop('measure_paths', None)  # the ZIP carries the measures beside the workflow
+        measures = list(dict.fromkeys([s['measure_dir_name'] for s in osw['steps']] + list(TEMPLATE_MEASURES)))
+        with zipfile.ZipFile(target/(slug+'.zip'), 'w') as z:
+            add(z, osm, f'{slug}/{slug}.osm')
+            add(z, (json.dumps(osw, indent=2, ensure_ascii=False)+'\n').encode('utf-8'), f'{slug}/{slug}/workflow.osw')
+            for m in measures:
+                for name in measure_files(root, m):
+                    add(z, (root/'measures'/m/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{slug}/measures/{m}/{name}')
+            for name in ('README.en.md', 'README.fa.md', 'template.json', 'preview.svg'):
+                add(z, (folder/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{name}')
+            for name in ('LICENSE', 'THIRD_PARTY_NOTICES.md'):
+                add(z, (root/name).read_bytes().replace(b'\r\n', b'\n'), f'{slug}/{name}')
+        shutil.copyfile(folder/'preview.svg', target/(slug+'.svg'))
+    (target/'index.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=1)+'\n', encoding='utf-8', newline='\n')
+
 
 STUDIO_HASH = "3bf2115d575e492ef61249483b42ced01da0def1f074e7215f15562257899c9f"
 
@@ -209,7 +279,7 @@ def build_reference(root, output, origin):
         raise ValueError('Unrecognized public training model')
     (output/'Studio-01.osm').write_bytes(osm)
     registry=[]
-    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report','greenhouse_doctor'):
+    for folder in ('persian_sunspace_retrofit','greenhouse_window_control','greenhouse_performance_report','greenhouse_doctor','greenhouse_geometry','greenhouse_preset'):
         xml=local_metadata(root/'measures'/folder/'measure.xml')
         entry={'measure_dir_name':folder,'name':xml.findtext('display_name'),'description':xml.findtext('description'),
                'version_id':xml.findtext('version_id'),'arguments':[]}
@@ -234,6 +304,7 @@ def build_reference(root, output, origin):
     chapters = build_manual(output, origin)
     manual=[(output/'llms.txt').read_text(encoding='utf-8'),(output/'START.txt').read_text(encoding='utf-8'), chapters]
     index = []
+    seen = set()
     for m,example in zip(registry,settings):
         m['example_arguments']=example
         if not set(example).issubset({a['name'] for a in m['arguments']}):
@@ -247,9 +318,13 @@ def build_reference(root, output, origin):
             if not re.fullmatch(r'[a-z][a-z0-9_]{0,80}',name):
                 raise ValueError('Unsafe argument identifier')
             full=a['description']
-            index.append([name,a['display_name'],descriptions[name],full])
+            # Geometry and Preset share inputs (cover, crop...): one search entry and anchor per name.
+            anchor = name if name not in seen else m['measure_dir_name']+'-'+name
+            if name not in seen:
+                index.append([name,a['display_name'],descriptions[name],full])
+            seen.add(name)
             manual.append(f"- {name} ({a['type']}, default {a['default']}, Studio 01 {val}): {full}")
-            body.append('<div class="field" id="arg-'+name+'"><div dir="ltr"><strong>'+escape(a['display_name'])+'</strong> <code>'+escape(val)+'</code></div><p data-fa="'+escape(descriptions[name],quote=True)+'">'+escape(full)+'</p></div>')
+            body.append('<div class="field" id="arg-'+anchor+'"><div dir="ltr"><strong>'+escape(a['display_name'])+'</strong> <code>'+escape(val)+'</code></div><p data-fa="'+escape(descriptions[name],quote=True)+'">'+escape(full)+'</p></div>')
         body.append('</details>')
     (output/'measures.json').write_text(json.dumps({'model':'Studio-01.osm','sdk':'3.11.0','steps':registry},indent=2)+'\n',encoding='utf-8', newline='\n')
     (output/'llms-full.txt').write_text('\n'.join(manual)+'\n',encoding='utf-8', newline='\n')
@@ -285,6 +360,7 @@ def build(source, windows, output):
     build_reference(root,output,origin)
     build_review(root,output,footer)
     build_installer(root,output)
+    build_templates(root,output)
     # The OpenStudio setup helper, served beside install.py on the same origin.
     # Its doctor compares My Measures with the measures published here.
     shipped = {}
@@ -313,11 +389,17 @@ def build(source, windows, output):
         page=page.replace('href="OpenStudio-Greenhouse-Lab-Windows-x64.zip"',f'href="{repo}/releases/latest/download/OpenStudio-Greenhouse-Lab-Windows-x64.zip"')
         index.write_text(page,encoding='utf-8', newline='\n')
         return
+    templates = template_hashes(root)
     for archive,dest in [(source,'openstudio-greenhouse-lab-source.zip'),(windows,'OpenStudio-Greenhouse-Lab-Windows-x64.zip')]:
         with zipfile.ZipFile(archive) as z:
             def unsafe(name):
                 path = Path(name)
                 if path.suffix.lower()=='.osm':
+                    template = '/'.join(path.parts[-3:])
+                    if template in templates:
+                        if z.getinfo(name).file_size>2_000_000:
+                            return True
+                        return hashlib.sha256(z.read(name).replace(b'\r\n',b'\n')).hexdigest()!=templates[template]
                     if path.parts[-2:]!=('site','Studio-01.osm') or z.getinfo(name).file_size>100_000:
                         return True
                     return hashlib.sha256(z.read(name).replace(b'\r\n',b'\n')).hexdigest()!=STUDIO_HASH

@@ -26,6 +26,8 @@ UIDS = {
     "greenhouse_window_control": "1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd",
     "persian_sunspace_retrofit": "c36d2035-af23-45be-b491-9f2b5b59d21e",
     "greenhouse_doctor": "ecb16e48-ce4b-4b09-bcc5-4a2840b8f2f5",
+    "greenhouse_geometry": "d8e54ba1-c449-439b-a25b-29c755cf4187",
+    "greenhouse_preset": "c971abfc-6aaf-49c3-9133-f87b8699c435",
 }
 # SHA-256 of earlier public releases, LF normalized: v0.3.0 (948d9ec, bfbc533,
 # 6c42c44) and v0.4.0 (4a05509). These are replaced after a backup, without
@@ -50,9 +52,16 @@ class InstallError(Exception):
     """Stop before altering an unknown library."""
 
 
+RESOURCES = {
+    "persian_sunspace_retrofit": ("resources/retrofit.rb",),
+    # Geometry and Preset share their cover, crop and infiltration library (templates/data).
+    "greenhouse_geometry": ("resources/greenhouse_data.json", "resources/greenhouse_presets.rb"),
+    "greenhouse_preset": ("resources/greenhouse_data.json", "resources/greenhouse_presets.rb"),
+}
+
+
 def filenames(name):
-    extra = ("resources/retrofit.rb",) if name == "persian_sunspace_retrofit" else ()
-    return ("measure.rb", "measure.xml") + extra
+    return ("measure.rb", "measure.xml") + RESOURCES.get(name, ())
 
 
 def has_uid(name, contents):
@@ -186,10 +195,11 @@ def inspect_folder(folder, data, update):
     if not folder.is_dir():
         raise InstallError(f"Name conflict: {folder}")
     found = {}
-    for location in [folder, folder / "resources"] if name == "persian_sunspace_retrofit" else [folder]:
+    has_resources = name in RESOURCES
+    for location in [folder, folder / "resources"] if has_resources and (folder / "resources").is_dir() else [folder]:
         for entry in location.iterdir():
             reject_link(entry)
-            if entry == folder / "resources" and name == "persian_sunspace_retrofit" and entry.is_dir():
+            if entry == folder / "resources" and has_resources and entry.is_dir():
                 continue
             # Files the desktop adds by itself (Finder, Explorer) are not local edits.
             if entry.name in OS_JUNK and entry.is_file() and entry.stat().st_size < 1_000_000:

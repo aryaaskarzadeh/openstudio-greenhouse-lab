@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "Interior screens (energy and shade curtains)",
+  "basis": "Optical and thermal properties are the generic WindowMaterial:Shade objects of the EnergyPlus dataset WindowShadeMaterials.idf, copied verbatim. Manufacturers rarely publish the full set of inputs EnergyPlus needs, so the generic objects stand in for real screens; the 'context' values are published energy savings for comparison, not inputs.",
+  "accessed": "2026-12-12",
+  "sources": {
+    "eplus-shades": {"title": "EnergyPlus dataset WindowShadeMaterials.idf (BSD-3-Clause, see THIRD_PARTY_NOTICES.md)", "url": "https://github.com/NREL/EnergyPlus/blob/develop/datasets/WindowShadeMaterials.idf"},
+    "umass-screens": {"title": "UMass Extension: Energy/shade screen systems for greenhouses", "url": "https://www.umass.edu/agriculture-food-environment/greenhouse-floriculture/fact-sheets/energy-shade-screen-systems-for-greenhouses"},
+    "wisc-curtains": {"title": "University of Wisconsin: Thermal curtains", "url": "https://fyi.extension.wisc.edu/energy/files/2016/09/ThermalCurtains_narrative.pdf"}
+  },
+  "screens": [
+    {"id": "energy_screen", "name": {"en": "Energy screen, medium reflect and transmit", "fa": "پردهٔ انرژی، بازتاب و عبور متوسط"},
+     "eplus_name": "MEDIUM REFLECT - MEDIUM TRANS SHADE", "source": "eplus-shades",
+     "solar_transmittance": 0.4, "solar_reflectance": 0.5, "visible_transmittance": 0.4, "visible_reflectance": 0.5,
+     "emissivity": 0.9, "ir_transmittance": 0.0, "thickness_m": 0.005, "conductivity_w_mk": 0.1, "shade_to_glass_m": 0.05},
+    {"id": "blackout_screen", "name": {"en": "Heavy screen, high reflect and low transmit", "fa": "پردهٔ سنگین، بازتاب زیاد و عبور کم"},
+     "eplus_name": "HIGH REFLECT - LOW TRANS SHADE", "source": "eplus-shades",
+     "solar_transmittance": 0.1, "solar_reflectance": 0.8, "visible_transmittance": 0.1, "visible_reflectance": 0.8,
+     "emissivity": 0.9, "ir_transmittance": 0.0, "thickness_m": 0.005, "conductivity_w_mk": 0.1, "shade_to_glass_m": 0.05}
+  ],
+  "context": [
+    {"claim": "Screens save 30–50 % of heating energy; a second screen adds 10–15 %.", "source": "umass-screens"},
+    {"claim": "Tempa 5557 transmits 45 % of direct light and saves 57 % of energy.", "source": "umass-screens"},
+    {"claim": "Heavier curtains save more energy and transmit less light.", "source": "wisc-curtains"}
+  ]
+}

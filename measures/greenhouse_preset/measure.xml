@@ -1,0 +1,317 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>greenhouse_lab_preset</name>
+  <uid>c971abfc-6aaf-49c3-9133-f87b8699c435</uid>
+  <version_id>1ba7b234-0d2f-4715-a64c-04ba1597b505</version_id>
+  <version_modified>2026-12-12T11:33:39Z</version_modified>
+  <xml_checksum>825E3A16</xml_checksum>
+  <class_name>GreenhouseLabPreset</class_name>
+  <display_name>Greenhouse Lab - Greenhouse Preset</display_name>
+  <description>Applies a glazing cover, crop temperature setpoints, an infiltration class and an optional night energy screen to the greenhouse zones of your own model.</description>
+  <modeler_description>Covers replace the construction of exterior glazing subsurfaces (all glazing or roof glazing only) with a spectral-average StandardGlazing layer stack from the shared data file. Infiltration replaces the space-level SpaceInfiltrationDesignFlowRate objects with one constant air-change object per space. Crop setpoints build a day/night heating ScheduleRuleset and either keep the existing HVAC (updating its dual setpoint thermostat only), remove HVAC and thermostat (free running) or add one ideal-loads system per zone (heating only, with zero cooling capacity, or heating and cooling). The night screen is an interior Shade with one OnIfScheduleAllows ShadingControl per zone on its non-operable roof windows. Everything created is named with the prefix "Greenhouse Lab " so repeated runs replace instead of duplicating. The solar distribution can be set to FullInteriorAndExterior when every zone is convex and no air boundary is used, otherwise FullExterior. The change is first tried on a clone of the model so invalid input leaves the model untouched.</modeler_description>
+  <arguments>
+    <argument>
+      <name>zone</name>
+      <display_name>Thermal zone</display_name>
+      <description>Zone to change, or all thermal zones of the model.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>true</model_dependent>
+      <default_value>*All zones*</default_value>
+      <choices>
+        <choice>
+          <value>*All zones*</value>
+          <display_name>*All zones*</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>cover</name>
+      <display_name>Glazing cover</display_name>
+      <description>Replaces the construction of exterior glazing with the chosen cover material. keep leaves the current glazing unchanged.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>keep</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>single_glass</value>
+          <display_name>single_glass</display_name>
+        </choice>
+        <choice>
+          <value>low_iron_glass</value>
+          <display_name>low_iron_glass</display_name>
+        </choice>
+        <choice>
+          <value>double_glass</value>
+          <display_name>double_glass</display_name>
+        </choice>
+        <choice>
+          <value>single_pe</value>
+          <display_name>single_pe</display_name>
+        </choice>
+        <choice>
+          <value>double_pe</value>
+          <display_name>double_pe</display_name>
+        </choice>
+        <choice>
+          <value>pc_twinwall_8mm</value>
+          <display_name>pc_twinwall_8mm</display_name>
+        </choice>
+        <choice>
+          <value>pc_triplewall_16mm</value>
+          <display_name>pc_triplewall_16mm</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>cover_scope</name>
+      <display_name>Cover scope</display_name>
+      <description>all_glazing changes every exterior window, skylight and glass door of the zone. roof_only changes only glazing on roof surfaces.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>all_glazing</default_value>
+      <choices>
+        <choice>
+          <value>all_glazing</value>
+          <display_name>all_glazing</display_name>
+        </choice>
+        <choice>
+          <value>roof_only</value>
+          <display_name>roof_only</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>crop</name>
+      <display_name>Crop</display_name>
+      <description>Crop whose temperature setpoints are used. keep changes no setpoints. none is allowed only with hvac keep or free_running.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>keep</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+        <choice>
+          <value>tomato</value>
+          <display_name>tomato</display_name>
+        </choice>
+        <choice>
+          <value>cucumber</value>
+          <display_name>cucumber</display_name>
+        </choice>
+        <choice>
+          <value>cucumber_high_tunnel</value>
+          <display_name>cucumber_high_tunnel</display_name>
+        </choice>
+        <choice>
+          <value>lettuce</value>
+          <display_name>lettuce</display_name>
+        </choice>
+        <choice>
+          <value>lettuce_cornell</value>
+          <display_name>lettuce_cornell</display_name>
+        </choice>
+        <choice>
+          <value>leafy_greens_cool</value>
+          <display_name>leafy_greens_cool</display_name>
+        </choice>
+        <choice>
+          <value>strawberry</value>
+          <display_name>strawberry</display_name>
+        </choice>
+        <choice>
+          <value>bedding_flowers</value>
+          <display_name>bedding_flowers</display_name>
+        </choice>
+        <choice>
+          <value>poinsettia</value>
+          <display_name>poinsettia</display_name>
+        </choice>
+        <choice>
+          <value>home_cool</value>
+          <display_name>home_cool</display_name>
+        </choice>
+        <choice>
+          <value>home_intermediate</value>
+          <display_name>home_intermediate</display_name>
+        </choice>
+        <choice>
+          <value>home_warm</value>
+          <display_name>home_warm</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>hvac</name>
+      <display_name>Heating and cooling</display_name>
+      <description>keep leaves the HVAC and only updates an existing thermostat. free_running removes the thermostat and ideal-loads systems. ideal_heating adds ideal-loads heating only. ideal_heating_cooling adds ideal-loads heating and cooling. The ideal modes need a crop.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>keep</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>free_running</value>
+          <display_name>free_running</display_name>
+        </choice>
+        <choice>
+          <value>ideal_heating</value>
+          <display_name>ideal_heating</display_name>
+        </choice>
+        <choice>
+          <value>ideal_heating_cooling</value>
+          <display_name>ideal_heating_cooling</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>day_start_hour</name>
+      <display_name>Day starts at hour (0-23)</display_name>
+      <description>First hour of the day setpoint and of the open screen, 0 to 23. Before this hour the night setpoint applies and the screen may close.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>6</default_value>
+    </argument>
+    <argument>
+      <name>day_end_hour</name>
+      <display_name>Day ends at hour (1-24)</display_name>
+      <description>Hour at which the day ends, 1 to 24. It must be later than the start hour.</description>
+      <type>Integer</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>18</default_value>
+    </argument>
+    <argument>
+      <name>infiltration</name>
+      <display_name>Infiltration class</display_name>
+      <description>Replaces space infiltration with a constant air-change rate for the chosen building condition. keep leaves infiltration unchanged.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>keep</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>new_double_film</value>
+          <display_name>new_double_film</display_name>
+        </choice>
+        <choice>
+          <value>new_glass</value>
+          <display_name>new_glass</display_name>
+        </choice>
+        <choice>
+          <value>old_glass_good</value>
+          <display_name>old_glass_good</display_name>
+        </choice>
+        <choice>
+          <value>old_glass_poor</value>
+          <display_name>old_glass_poor</display_name>
+        </choice>
+        <choice>
+          <value>sunspace_reference</value>
+          <display_name>sunspace_reference</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>screen</name>
+      <display_name>Night energy screen</display_name>
+      <description>Interior night screen on the non-operable roof windows. none removes the screens made by this toolkit. keep leaves them unchanged.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>keep</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>none</value>
+          <display_name>none</display_name>
+        </choice>
+        <choice>
+          <value>energy_screen</value>
+          <display_name>energy_screen</display_name>
+        </choice>
+        <choice>
+          <value>blackout_screen</value>
+          <display_name>blackout_screen</display_name>
+        </choice>
+      </choices>
+    </argument>
+    <argument>
+      <name>solar_distribution</name>
+      <display_name>Solar distribution</display_name>
+      <description>auto sets FullInteriorAndExterior when every zone is convex and no air boundary is used, and FullExterior otherwise. keep does not touch the setting.</description>
+      <type>Choice</type>
+      <required>true</required>
+      <model_dependent>false</model_dependent>
+      <default_value>auto</default_value>
+      <choices>
+        <choice>
+          <value>keep</value>
+          <display_name>keep</display_name>
+        </choice>
+        <choice>
+          <value>auto</value>
+          <display_name>auto</display_name>
+        </choice>
+      </choices>
+    </argument>
+  </arguments>
+  <outputs />
+  <provenances />
+  <tags>
+    <tag>Envelope.Fenestration</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ModelMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <filename>measure.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>script</usage_type>
+      <checksum>1F98B1E9</checksum>
+    </file>
+    <file>
+      <filename>greenhouse_data.json</filename>
+      <filetype>json</filetype>
+      <usage_type>resource</usage_type>
+      <checksum>10A68F89</checksum>
+    </file>
+    <file>
+      <filename>greenhouse_presets.rb</filename>
+      <filetype>rb</filetype>
+      <usage_type>resource</usage_type>
+      <checksum>7B644608</checksum>
+    </file>
+  </files>
+</measure>

@@ -1,0 +1,64 @@
+{
+  "seed_file": "../T11_conservatory_london.osm",
+  "weather_file": "GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2011-2025.epw",
+  "steps": [
+    {
+      "measure_dir_name": "greenhouse_preset",
+      "name": "Greenhouse Lab - Greenhouse Preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_glass",
+        "cover_scope": "all_glazing",
+        "crop": "home_intermediate",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "sunspace_reference",
+        "screen": "none"
+      }
+    },
+    {
+      "measure_dir_name": "persian_sunspace_retrofit",
+      "name": "Greenhouse Lab - Thermal Mass and Shade",
+      "arguments": {
+        "sunspace_zone": "Sunspace",
+        "mass_type": "water",
+        "count": 2,
+        "seasonal_shade": true,
+        "shade_start_hour": 9,
+        "shade_end_hour": 17
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_window_control",
+      "name": "Greenhouse Lab - Summer Window",
+      "arguments": {
+        "window": "Sunspace Vent",
+        "clear_area_m2": 4.39,
+        "threshold": 20.0,
+        "delta": 1.0,
+        "height": 0.28,
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure_dir_name": "greenhouse_performance_report",
+      "name": "Greenhouse Lab - Performance Report",
+      "arguments": {
+        "minimum_c": 10.0,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 10.0,
+        "plant_maximum_c": 35.0
+      }
+    }
+  ],
+  "measure_paths": [
+    "../../../measures"
+  ]
+}

@@ -47,7 +47,7 @@ class SiteTest(unittest.TestCase):
             page = (self.out/file).read_text(encoding='utf-8')
             self.assertIn('href="dimah.css"', page)
             entries = json.loads(unescape(page.split('<template id="catalog">')[1].split('</template>')[0]))
-            self.assertEqual(len(entries),57)
+            self.assertEqual(len(entries),80)  # Geometry and Preset share 7 inputs: one entry each
             for key, label, fa, help_text in entries:
                 self.assertIn('id="arg-'+key+'"',guide)
                 self.assertTrue(label and fa and help_text)
@@ -190,7 +190,10 @@ class SiteTest(unittest.TestCase):
 
     def test_zip_uses_only_public_measure_files(self):
         names = {'LICENSE', 'persian_sunspace_retrofit/resources/retrofit.rb'}
-        for folder in ('greenhouse_performance_report', 'greenhouse_window_control', 'persian_sunspace_retrofit', 'greenhouse_doctor'):
+        for folder in ('greenhouse_geometry', 'greenhouse_preset'):
+            names.update({folder + '/resources/greenhouse_data.json', folder + '/resources/greenhouse_presets.rb'})
+        for folder in ('greenhouse_performance_report', 'greenhouse_window_control', 'persian_sunspace_retrofit', 'greenhouse_doctor',
+                       'greenhouse_geometry', 'greenhouse_preset'):
             names.update({folder + '/measure.rb', folder + '/measure.xml'})
         with ZipFile(self.out / 'Greenhouse-Lab-OpenStudio-Measures.zip') as archive:
             self.assertIsNone(archive.testzip())
@@ -227,8 +230,8 @@ class SiteTest(unittest.TestCase):
         ref = (self.out/'llms-full.txt').read_text(encoding='utf-8')
         guide = (self.out/'guide.html').read_text(encoding='utf-8')
         self.assertNotIn('<!-- INPUTS -->', guide)
-        self.assertEqual([len(x['arguments']) for x in meta['steps']], [28, 16, 9, 4])
-        self.assertEqual(guide.count('class="field"'), 57)
+        self.assertEqual([len(x['arguments']) for x in meta['steps']], [28, 16, 9, 4, 20, 10])
+        self.assertEqual(guide.count('class="field"'), 87)
         for step in meta['steps']:
             self.assertIn(step['measure_dir_name'], ref)
             for field in step['arguments']:

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "T10",
+  "slug": "T10_strawberry_almeria",
+  "name": {
+    "en": "Strawberry house with a night screen",
+    "fa": "گلخانهٔ توت‌فرنگی با پردهٔ شبانه"
+  },
+  "summary": {
+    "en": "A 12 m DIN-style gable house of double PE with a night energy screen, heated to the Ohio State strawberry setpoints (20 °C day, 10 °C night) in mild Almería.",
+    "fa": "گلخانهٔ شیروانی ۱۲ متری به سبک DIN با پوشش دولایهٔ پلی‌اتیلن و پردهٔ انرژی شبانه، با دمای توت‌فرنگی دانشگاه اوهایو (روز ۲۰ و شب ۱۰ درجه) در آلمریای معتدل."
+  },
+  "users": [
+    "growers"
+  ],
+  "form": "gable",
+  "cover": "double_pe",
+  "crop": "strawberry",
+  "infiltration": "new_double_film",
+  "climate": {
+    "key": "almeria",
+    "label": {
+      "en": "Almería, Spain",
+      "fa": "آلمریا، اسپانیا"
+    },
+    "file": "ESP_AN_Almeria.AP.084870_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/ESP_Spain/AN_Andalusia/ESP_AN_Almeria.AP.084870_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 12.0,
+    "length_m": 30.5,
+    "spans": 1,
+    "gutter_height_m": 2.3,
+    "ridge_height_m": 5.3
+  },
+  "geometry": {
+    "form": "gable",
+    "span_m": 12.0,
+    "length_m": 30.5,
+    "spans": 1,
+    "gutter_height_m": 2.3,
+    "ridge_height_m": 5.3,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_soil",
+    "cover": "double_pe",
+    "crop": "strawberry",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_double_film",
+    "screen": "energy_screen"
+  },
+  "greenhouse_zones": [
+    "Greenhouse"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_pe",
+        "cover_scope": "all_glazing",
+        "crop": "strawberry",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "energy_screen"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 24.0,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 10.0,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 10.0,
+        "plant_maximum_c": 24.0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "von Elsner et al. (2000) Review of structural and functional characteristics of greenhouses in European Union countries, part II",
+      "url": "https://www.ceac.arizona.edu/sites/default/files/REVIEW%20PART%202.pdf"
+    },
+    {
+      "title": "Virginia Tech SPES-821: Greenhouse glazing and structures",
+      "url": "https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf"
+    }
+  ],
+  "choices": [
+    "12 m span, 2.3 m sidewall and 1:2 pitch (ridge 5.3 m): DIN 11536 in von Elsner et al.; length 30.5 m as VT SPES-821.",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating."
+  ],
+  "results": {
+    "floor_area_m2": 366.0,
+    "volume_m3": 1390.8,
+    "peak_c": 37.8,
+    "min_c": 10.0,
+    "hours_above_35": 51,
+    "hours_below_5": 0,
+    "heating_kwh": 28797,
+    "heating_kwh_m2": 78.7,
+    "cooling_kwh": 0,
+    "infiltration_ach": 1.14,
+    "vent_ach_mean": 20.2,
+    "vent_ach_max": 230.1,
+    "vent_open_hours": 5363,
+    "vent_ach_open_median": 23.7,
+    "vent_ach_open_p95": 113.1,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 11,
+    "covers_rated": {
+      "Greenhouse Lab Double Inflated Pe Film": {
+        "u_w_m2k": 3.132,
+        "shgc": 0.775,
+        "visible_transmittance": 0.768
+      }
+    },
+    "seconds": 4,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

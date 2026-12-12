@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "T02",
+  "slug": "T02_passive_solar_tabriz",
+  "name": {
+    "en": "Passive solar greenhouse with an insulated north wall",
+    "fa": "گلخانهٔ خورشیدی غیرفعال با دیوار شمالی عایق"
+  },
+  "summary": {
+    "en": "An east–west lean-to of double PE film whose insulated brick north wall stores the sun, after the Chinese solar greenhouse and the NW Iran study of Mobtaker et al. Winter leafy greens in Tabriz, with backup heating only below 7–10 °C.",
+    "fa": "گلخانه‌ای یک‌طرفه و شرقی‌ـ‌غربی با پوشش دولایهٔ پلی‌اتیلن که دیوار آجری و عایق شمالی‌اش گرمای خورشید را نگه می‌دارد؛ برگرفته از گلخانهٔ خورشیدی چینی و پژوهش مبتکر و همکاران در شمال‌غرب ایران. سبزی‌های برگی زمستانه در تبریز، با گرمایش پشتیبان فقط زیر ۷ تا ۱۰ درجه."
+  },
+  "users": [
+    "growers",
+    "researchers"
+  ],
+  "form": "lean_to",
+  "cover": "double_pe",
+  "crop": "leafy_greens_cool",
+  "infiltration": "new_double_film",
+  "climate": {
+    "key": "tabriz",
+    "label": {
+      "en": "Tabriz, Iran",
+      "fa": "تبریز، ایران"
+    },
+    "file": "IRN_EA_Tabriz.Intl.AP.407060_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_2_Asia/IRN_Iran/EA_East_Azarbaijan/IRN_EA_Tabriz.Intl.AP.407060_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 9.0,
+    "length_m": 60.0,
+    "spans": 1,
+    "gutter_height_m": 0.0,
+    "ridge_height_m": 4.5
+  },
+  "geometry": {
+    "form": "lean_to",
+    "span_m": 9.0,
+    "length_m": 60.0,
+    "spans": 1,
+    "gutter_height_m": 0.0,
+    "ridge_height_m": 4.5,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "insulated",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_soil",
+    "cover": "double_pe",
+    "crop": "leafy_greens_cool",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "new_double_film",
+    "screen": "none"
+  },
+  "greenhouse_zones": [
+    "Sunspace"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_pe",
+        "cover_scope": "all_glazing",
+        "crop": "leafy_greens_cool",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "new_double_film",
+        "screen": "none"
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 21.1,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 7.2,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 7.2,
+        "plant_maximum_c": 21.1
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "PLOS ONE (2020) Liao-Shen solar greenhouse model",
+      "url": "https://journals.plos.org/plosone/doi?id=10.1371/journal.pone.0242002"
+    },
+    {
+      "title": "Purdue PPDL: Chinese-style greenhouse",
+      "url": "https://ag.purdue.edu/department/btny/ppdl/potw-dept-folder/2022/chinese-style-greenhouse.html"
+    },
+    {
+      "title": "Mobtaker et al. (2019) passive solar greenhouse, NW Iran",
+      "url": "https://econpapers.repec.org/RePEc:eee:renene:v:135:y:2019:i:c:p:88-97"
+    }
+  ],
+  "choices": [
+    "Span 9.0 m, length 60 m and ridge 4.5 m are the Liao-Shen model (PLOS ONE 2020). Its 1.6 m rear roof is not modelled: the lean-to rises straight from the ground at the front to the top of the north wall.",
+    "The north wall is the 100 mm brick + 50 mm board assembly of materials.json, much thinner than the >0.76 m walls Purdue describes.",
+    "Vent: the roof window; stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating."
+  ],
+  "notes": {
+    "en": "A lean-to approximation of a Chinese-style solar greenhouse. Use it to test north-wall insulation and night screens against heating energy.",
+    "fa": "تقریبی یک‌طرفه از گلخانهٔ خورشیدی چینی. برای سنجش اثر عایق دیوار شمالی و پردهٔ شبانه بر انرژی گرمایش از آن استفاده کنید."
+  },
+  "results": {
+    "floor_area_m2": 540.0,
+    "volume_m3": 1215.0,
+    "peak_c": 41.9,
+    "min_c": 7.2,
+    "hours_above_35": 375,
+    "hours_below_5": 0,
+    "heating_kwh": 33006,
+    "heating_kwh_m2": 61.1,
+    "cooling_kwh": 0,
+    "infiltration_ach": 1.15,
+    "vent_ach_mean": 40.65,
+    "vent_ach_max": 419.9,
+    "vent_open_hours": 5480,
+    "vent_ach_open_median": 50.5,
+    "vent_ach_open_p95": 185.7,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 11,
+    "covers_rated": {
+      "Greenhouse Lab Double Inflated Pe Film": {
+        "u_w_m2k": 3.132,
+        "shgc": 0.775,
+        "visible_transmittance": 0.768
+      }
+    },
+    "seconds": 5,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}

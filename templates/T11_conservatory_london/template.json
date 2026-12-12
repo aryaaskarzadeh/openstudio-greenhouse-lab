@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "id": "T11",
+  "slug": "T11_conservatory_london",
+  "name": {
+    "en": "Lean-to conservatory on a house wall",
+    "fa": "گلخانهٔ یک‌طرفه روی دیوار خانه"
+  },
+  "summary": {
+    "en": "A 3.66 m deep double-glazed lean-to against the heated wall of a house, kept frost-free at 10 °C for overwintering plants in London. The quick start for architects.",
+    "fa": "گلخانه‌ای یک‌طرفه با شیشهٔ دوجداره و عمق ۳٫۶۶ متر، تکیه بر دیوار گرم خانه، که برای زمستان‌گذرانی گیاهان در لندن در ۱۰ درجه نگه داشته می‌شود. شروع سریع برای معماران."
+  },
+  "users": [
+    "architects"
+  ],
+  "form": "lean_to",
+  "cover": "double_glass",
+  "crop": "home_intermediate",
+  "infiltration": "sunspace_reference",
+  "climate": {
+    "key": "london",
+    "label": {
+      "en": "London, UK",
+      "fa": "لندن، بریتانیا"
+    },
+    "file": "GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2011-2025.epw",
+    "url": "https://climate.onebuilding.org/WMO_Region_6_Europe/GBR_United_Kingdom/ENG_England/GBR_ENG_London-Heathrow.Intl.AP.037720_TMYx.2011-2025.zip"
+  },
+  "dimensions": {
+    "span_m": 3.66,
+    "length_m": 8.0,
+    "spans": 1,
+    "gutter_height_m": 2.4,
+    "ridge_height_m": 3.0
+  },
+  "geometry": {
+    "form": "lean_to",
+    "span_m": 3.66,
+    "length_m": 8.0,
+    "spans": 1,
+    "gutter_height_m": 2.4,
+    "ridge_height_m": 3.0,
+    "azimuth_deg": 180.0,
+    "arch_facets": 8,
+    "back_wall": "adiabatic",
+    "glazed_fraction": 0.9,
+    "vent": "roof",
+    "floor": "kiva_concrete",
+    "cover": "double_glass",
+    "crop": "home_intermediate",
+    "hvac": "ideal_heating",
+    "day_start_hour": 6,
+    "day_end_hour": 18,
+    "infiltration": "sunspace_reference",
+    "screen": "none"
+  },
+  "greenhouse_zones": [
+    "Sunspace"
+  ],
+  "workflow": [
+    {
+      "measure": "greenhouse_preset",
+      "arguments": {
+        "zone": "*All zones*",
+        "solar_distribution": "auto",
+        "cover": "double_glass",
+        "cover_scope": "all_glazing",
+        "crop": "home_intermediate",
+        "hvac": "ideal_heating",
+        "day_start_hour": 6,
+        "day_end_hour": 18,
+        "infiltration": "sunspace_reference",
+        "screen": "none"
+      }
+    },
+    {
+      "measure": "persian_sunspace_retrofit",
+      "arguments": {
+        "sunspace_zone": "Sunspace",
+        "mass_type": "water",
+        "count": 2,
+        "seasonal_shade": true,
+        "shade_start_hour": 9,
+        "shade_end_hour": 17
+      }
+    },
+    {
+      "measure": "greenhouse_window_control",
+      "per_zone": true,
+      "floor_fraction": 0.15,
+      "arguments": {
+        "threshold": 20.0,
+        "delta": 1.0,
+        "height": "half_vent",
+        "wind_limit": 12.0,
+        "season_mode": "all_year",
+        "vent_start_hour": 0,
+        "vent_end_hour": 24
+      }
+    },
+    {
+      "measure": "greenhouse_performance_report",
+      "arguments": {
+        "minimum_c": 10.0,
+        "maximum_c": 35.0,
+        "focus_zone": "Auto",
+        "room_zone": "None",
+        "plant_minimum_c": 10.0,
+        "plant_maximum_c": 35.0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "title": "Oklahoma State HLA-6705: Hobby greenhouses",
+      "url": "https://pods.okstate.edu/fact-sheets/HLA-6705pod2013.pdf"
+    },
+    {
+      "title": "Michigan State University E-1791 (1984): Sunspaces",
+      "url": "https://archive.lib.msu.edu/DMC/extension_publications/e1791/e1791-1984.pdf"
+    },
+    {
+      "title": "Greenhouse Lab Studio 01 teaching model (this repository)",
+      "url": "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/Studio-01.osm"
+    }
+  ],
+  "choices": [
+    "Depth 3.66 m (12 ft): upper end of OSU lean-to widths and MSU sunspace depths; length 8 m and heights 2.4 / 3.0 m: the Studio 01 sunspace.",
+    "The house wall is adiabatic (the room behind is held at about the sunspace temperature); a choice.",
+    "Vent: the roof window; stack height half the rise of the vent (one opening).",
+    "The vent opens above the higher of the crop venting temperature and the day heating setpoint + 4 °C, the lower end of the 4-6 °C that ASAE EP406 asks for the first ventilation stage, so venting never fights the heating.",
+    "Water barrels and summer shade as in Studio 01 (two 200 L units, shade 09:00–17:00 from March 23 to October 31)."
+  ],
+  "results": {
+    "floor_area_m2": 29.3,
+    "volume_m3": 79.1,
+    "peak_c": 37.7,
+    "min_c": 10.0,
+    "hours_above_35": 21,
+    "hours_below_5": 0,
+    "heating_kwh": 923,
+    "heating_kwh_m2": 31.5,
+    "cooling_kwh": 0,
+    "infiltration_ach": 0.51,
+    "vent_ach_mean": 11.71,
+    "vent_ach_max": 241.5,
+    "vent_open_hours": 3870,
+    "vent_ach_open_median": 17.9,
+    "vent_ach_open_p95": 92.6,
+    "energyplus": "25.2.0",
+    "severe_errors": 0,
+    "warnings": 11,
+    "covers_rated": {
+      "Greenhouse Lab Double Glazing, Clear 3 Mm + 13 Mm Air": {
+        "u_w_m2k": 2.72,
+        "shgc": 0.764,
+        "visible_transmittance": 0.812
+      }
+    },
+    "seconds": 5,
+    "sdk": "3.11.0",
+    "also_run": {
+      "sdk": "3.10.0",
+      "energyplus": "25.1.0",
+      "same_results": true,
+      "severe_errors": 0,
+      "compared": [
+        "peak_c",
+        "min_c",
+        "hours_above_35",
+        "hours_below_5",
+        "heating_kwh",
+        "cooling_kwh",
+        "infiltration_ach",
+        "vent_ach_mean",
+        "vent_ach_open_median",
+        "vent_ach_max"
+      ]
+    }
+  }
+}
