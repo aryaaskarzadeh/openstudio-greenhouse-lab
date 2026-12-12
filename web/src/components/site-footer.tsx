@@ -60,7 +60,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
               </Link>
             </li>
             <li>
-              <Link href={path("/docs/downloads")} className={linkClass}>
+              <Link href={path("/docs/downloads#greenhouse-lab")} className={linkClass}>
                 {dict.nav.downloads}
               </Link>
             </li>
