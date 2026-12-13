@@ -62,6 +62,27 @@ def seal_report(page):
     return page.replace('<head>', '<head>'+meta, 1)
 
 
+def noindex(page, title=None, description=None):
+    """Keep a static sample or tool page out of search results.
+
+    The report pages switch language in the browser on one URL, so they cannot
+    carry hreflang alternates; the docs pages that describe them are indexed in
+    both languages instead. `follow` lets crawlers still reach the links. Only
+    the head changes, so the inline script and style hashes of `seal_report`
+    stay valid.
+    """
+    head = '<meta name="robots" content="noindex, follow">'
+    if description:
+        head += '<meta name="description" content="' + escape(description) + '">'
+    if title:
+        page, count = re.subn(r'<title>[^<]*</title>', lambda _: '<title>' + escape(title) + '</title>', page, count=1)
+        if count != 1:
+            raise ValueError('Missing <title> in static page')
+    if '</head>' not in page:
+        raise ValueError('Missing </head> in static page')
+    return page.replace('</head>', head + '</head>', 1)
+
+
 def build_review(root, output, footer):
     """Render short and annual views of the public Studio 01 teaching simulation."""
     src = (root/'measures/greenhouse_performance_report/measure.rb').read_text(encoding='utf-8')
@@ -125,6 +146,9 @@ def build_review(root, output, footer):
         context = (f'<div class="row context"><span data-fa="{title_fa}">{title}</span>'
                    f'<a id="rangeLink" class="switch" data-target="{other}.html" href="{other}.html" data-fa="{action_fa}">{action}</a></div>')
         demo = template.replace('</header>', '</header>'+context,1).replace('__GREENHOUSE_DATA__',payload)
+        demo = noindex(demo, 'Sample report, ' + ('full year' if annual else '72 hours') + ' · Greenhouse Lab',
+                       'Greenhouse Lab Performance Report for the Studio 01 tutorial model in Rasht, '
+                       + ('over a full simulated year.' if annual else 'over 72 simulated hours in March.'))
         (output/(path+'.html')).write_text(seal_report(demo), encoding='utf-8', newline='\n')
 
 
@@ -356,7 +380,8 @@ def build(source, windows, output):
     shutil.copyfile(root/'persian_sunspace/web/locale.js',output/'locale.js')
     shutil.copyfile(root/'examples/synthetic_demo.csv',output/'example.csv')
     data=load(root/'examples/synthetic_demo.csv')
-    (output/'demo.html').write_text(seal_report(export_html(data)),encoding='utf-8', newline='\n')
+    (output/'demo.html').write_text(seal_report(noindex(export_html(data), 'Demo report · Greenhouse Lab',
+        'A Greenhouse Lab report built from a synthetic sample CSV.')),encoding='utf-8', newline='\n')
     (output/'notices.txt').write_text('\n\n'.join((root/f).read_text(encoding='utf-8') for f in ['LICENSE','THIRD_PARTY_NOTICES.md']),encoding='utf-8', newline='\n')
     build_reference(root,output,origin)
     build_review(root,output,footer)
