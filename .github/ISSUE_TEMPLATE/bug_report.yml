@@ -31,7 +31,7 @@ body:
     id: greenhouse-lab-version
     attributes:
       label: Greenhouse Lab version
-      description: For example 0.7.0.
+      description: For example 0.7.1.
   - type: dropdown
     id: area
     attributes:

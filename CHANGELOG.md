@@ -8,6 +8,8 @@ merge history.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-13
+
 ### Added
 - Docs: a copy-paste prompt on the For coding agents page (English and Persian) that
   has an agent read the guide, install the measures, run Model Doctor on a copy of

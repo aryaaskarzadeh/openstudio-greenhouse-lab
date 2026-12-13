@@ -64,7 +64,7 @@ uv run https://greenhouselab.dev/install.py
 
 ## برنامهٔ جانبی اختیاری
 
-برنامهٔ جانبی یک برنامهٔ واقعی با پنجرهٔ خودش است (Edge یا Chrome در حالت برنامه)، با نوار کناری، نوار وضعیت که نسخهٔ OpenStudio را نشان می‌دهد، حالت روشن و تیره و راست‌به‌چپ فارسی. راهنمای پنج‌مرحله‌ای: مدل و آب‌وهوا، بررسی مدل، تنظیمات، اجرا و گزارش عملکرد. اگر نمی‌خواهی فایل exe اجرا کنی و هشدار SmartScreen را ببینی، با uv اجرا کن: `uvx --from https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/greenhouse_lab-0.7.0-py3-none-any.whl openstudio-greenhouse-lab` (نام فایل باید دقیقاً با نسخهٔ منتشرشده یکی باشد).
+برنامهٔ جانبی یک برنامهٔ واقعی با پنجرهٔ خودش است (Edge یا Chrome در حالت برنامه)، با نوار کناری، نوار وضعیت که نسخهٔ OpenStudio را نشان می‌دهد، حالت روشن و تیره و راست‌به‌چپ فارسی. راهنمای پنج‌مرحله‌ای: مدل و آب‌وهوا، بررسی مدل، تنظیمات، اجرا و گزارش عملکرد. اگر نمی‌خواهی فایل exe اجرا کنی و هشدار SmartScreen را ببینی، با uv اجرا کن: `uvx --from https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/releases/latest/download/greenhouse_lab-0.7.1-py3-none-any.whl openstudio-greenhouse-lab` (نام فایل باید دقیقاً با نسخهٔ منتشرشده یکی باشد).
 
 در بستهٔ Windows x64، پوشه را از ZIP استخراج و `OpenStudioGreenhouseLab.exe` را باز کن؛ Python قابل‌حمل رسمی همراه بسته است و نصب جداگانه نمی‌خواهد. بخش نمودار بدون OpenStudio هم کار می‌کند. برای اجرای مدل، نصب کامل **OpenStudio Application همراه EnergyPlus** لازم است. نرم‌افزار نسخهٔ نصب‌شده را پیدا می‌کند؛ در نصب سفارشی متغیر `OPENSTUDIO_CLI` را تنظیم کن.
 

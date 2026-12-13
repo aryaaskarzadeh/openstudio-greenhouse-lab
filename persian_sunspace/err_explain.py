@@ -36,7 +36,7 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 RULES_JSON = None  # replaced with the rules text when the site is built
 RULES_NAME = "eplus_err_rules.json"
 MAX_BYTES = 200 * 1024 * 1024
