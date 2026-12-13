@@ -39,7 +39,7 @@ A message with no rule yet still gets a link that searches Unmet Hours for it. Q
 
 The explanations come from [`eplus_err_rules.json`](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/persian_sunspace/eplus_err_rules.json). It is a data file, so other tools can reuse it, and the Performance Report may reuse it later. Each rule has a regular expression, the message levels it applies to, a title, an explanation and a fix in English and Persian, links, and sample err lines that the tests check against the pattern. The rules cover:
 
-- **Run setup:** a missing weather file, invalid input fields, a file written for another EnergyPlus version, and autosizing without design days.
+- **Run setup:** a missing or damaged weather file, invalid input fields, a file written for another EnergyPlus version, and autosizing without design days.
 - **Location:** a site location that differs from the EPW, and design days from another altitude.
 - **Geometry:** non-convex zones and surfaces, zones that are not enclosed, upside-down floors, windows outside their wall or with more than four corners, and walls whose two sides differ.
 - **Greenhouse physics:** missing ground temperatures (EnergyPlus then assumes 18 °C), no thermal mass, surface heat balance that did not converge, and impossible air temperatures from runaway ventilation.

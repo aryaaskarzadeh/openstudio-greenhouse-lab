@@ -55,11 +55,11 @@
     if (panel && panel.tagName === 'DETAILS') panel.open = true;
   }
   window.addEventListener('hashchange',show);
-  for (const link of document.querySelectorAll('a[href$="#agents"]')) {
-    link.addEventListener('click', () => {
-      const panel = document.getElementById('agents');
-      if (panel) panel.open = true;
-    });
+  // Docs links in the header point at the Next.js docs; Persian visitors get the /fa copy.
+  if (root.lang === 'fa') {
+    for (const link of document.querySelectorAll('header a[href^="/docs/"]')) {
+      link.setAttribute('href', '/fa' + link.getAttribute('href'));
+    }
   }
   show();
 })();

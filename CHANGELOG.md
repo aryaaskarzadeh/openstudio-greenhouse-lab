@@ -8,6 +8,28 @@ merge history.
 
 ## [Unreleased]
 
+### Added
+- Docs: a copy-paste prompt on the For coding agents page (English and Persian) that
+  has an agent read the guide, install the measures, run Model Doctor on a copy of
+  your model and compare a baseline with the measures.
+- Error explainer: a rule for a damaged or truncated EPW weather file (`Unexpected error
+  condition in middle of reading EPW file`), in English and Persian, in the app and in
+  `explain.py`.
+- Docs: Persian screenshots of the companion app's compare view and failed run; the run
+  screenshots show the localised profile name and the new explainer card.
+- A test that every in-page docs link points at a heading that exists.
+- `tools/site/switch_domain.py`: moves the site origin to a custom domain in every
+  tracked file with one command (dry run by default).
+
+### Changed
+- The website counts visits with Vercel Web Analytics, which sets no cookies; the
+  privacy page says so in English and Persian.
+
+### Fixed
+- Docs: Persian links to sections of the code signing, installation, quickstart and
+  measure pages now land on the section (explicit heading ids), and the older report and
+  CSV viewer pages link to sections that exist.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

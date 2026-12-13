@@ -4,6 +4,14 @@ description: Machine-readable entry points, and the workflow an agent should fol
 icon: Bot
 ---
 
+## Start with one prompt
+
+Paste this into Claude Code, Codex or any coding agent. It reads the guide, installs the measures, runs Model Doctor on a copy of your model and compares a baseline with the measures.
+
+<PromptBox text="Read https://openstudio-greenhouse-lab.vercel.app/llms.txt, install Greenhouse Lab, run Model Doctor on a copy of my .osm, then compare a baseline with the measures. Ask me for my model and EPW file." />
+
+The guide tells the agent to work on a copy of your model and to ask for weather it doesn't have. Check what it changes before you keep it. OpenStudio Application is required.
+
 ## Entry points
 
 | File | Contents |

@@ -10,6 +10,12 @@ Open an issue and pick the bug report or feature request form. For a bug, attach
 operating system. For general OpenStudio questions, [Unmet Hours](https://unmethours.com/)
 is the better place. Security problems: see [SECURITY.md](SECURITY.md).
 
+## Moving the site to a new domain
+
+The site origin is written in many tracked files. `python tools/site/switch_domain.py --to https://example.org`
+lists every file it would change (a dry run); add `--write` to apply it, then follow the
+checklist it prints. It leaves `CHANGELOG.md`, lock files and GitHub URLs alone.
+
 ## Change the code or the docs
 
 1. Fork the repository and make a branch.
