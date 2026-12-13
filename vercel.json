@@ -60,6 +60,18 @@
       ]
     },
     {
+      "source": "/(review|annual|csv|demo)(\\.html)?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    },
+    {
+      "source": "/(notices|llms|llms-full|START|OFL|geist-OFL)\\.txt",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/(.*)\\.(md|py|sha256)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
       "source": "/api/search",
       "headers": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }]
     },

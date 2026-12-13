@@ -11,12 +11,12 @@ import { cn } from "cn";
 import { ArrowUpRight, Pencil } from "lucide-react";
 import { getMDXComponents } from "@/components/mdx";
 import { type Locale, localePath } from "@/lib/i18n";
-import { alternates } from "@/lib/metadata";
+import { pageMetadata } from "@/lib/metadata";
 import { enterPart } from "@/lib/motion";
 import { githubContentUrl } from "@/lib/shared";
 import { source } from "@/lib/source";
 import { JsonLd } from "@/components/json-ld";
-import { docsJsonLd } from "@/lib/structured-data";
+import { docsJsonLd, faqJsonLd } from "@/lib/structured-data";
 
 const editLabel = { en: "Edit this page on GitHub", fa: "ویرایش این صفحه در گیت‌هاب" } as const;
 
@@ -42,6 +42,7 @@ export async function DocsPageView({ lang, slug }: { lang: Locale; slug?: string
   return (
     <DocsPage toc={toc} full={page.data.full}>
       <JsonLd data={docsJsonLd(lang, { title: page.data.title, description: page.data.description, url: page.url })} />
+      {page.slugs.join("/") === "faq" ? <JsonLd data={faqJsonLd(lang, page.url)} /> : null}
       <DocsTitle className={cn(enterPart, "text-balance tracking-tight")}>{page.data.title}</DocsTitle>
       <DocsDescription className={cn(enterPart, "mb-0 border-b pb-6 text-pretty motion-safe:delay-75")}>
         {page.data.description}
@@ -95,10 +96,9 @@ export function docsMetadata(lang: Locale, slug?: string[]): Metadata {
   if (!page) notFound();
   const path = page.url.replace(/^\/fa(?=\/|$)/, "");
 
-  return {
+  return pageMetadata(lang, path, {
     title: page.data.title,
-    description: page.data.description,
-    alternates: alternates(lang, path),
-    openGraph: { title: page.data.title, description: page.data.description, type: "article", images: [{ url: "/og.png", width: 1200, height: 630 }] },
-  };
+    description: page.data.metaDescription ?? page.data.description,
+    type: "article",
+  });
 }

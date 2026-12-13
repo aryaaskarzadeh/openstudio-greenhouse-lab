@@ -9,7 +9,10 @@ import { defineDocs } from "fumadocs-mdx/macro";
 export const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    schema: pageSchema,
+    // `metaDescription`: a shorter description for search results and link
+    // previews, for a page whose `description` (shown on the page) runs past
+    // about 160 characters. Optional.
+    schema: pageSchema.extend({ metaDescription: pageSchema.shape.description }),
   },
   meta: {
     schema: metaSchema,
