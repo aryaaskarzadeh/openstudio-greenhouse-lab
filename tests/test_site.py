@@ -87,7 +87,7 @@ class SiteTest(unittest.TestCase):
     def test_installer_and_creator_footer(self):
         home = (self.out/'index.html').read_text(encoding='utf-8')
         self.assertIn('id="install"', home)
-        self.assertIn('uv run https://openstudio-greenhouse-lab.vercel.app/install.py', home)
+        self.assertIn('uv run https://greenhouselab.dev/install.py', home)
         self.assertIn('Repeat downloads are counted.', home)
         self.assertIn('connect-src https://api.github.com/repos/aryaaskarzadeh/openstudio-greenhouse-lab/releases;', home)
         for name in ('index.html', 'guide.html', 'csv.html', 'review.html', 'annual.html'):
@@ -105,7 +105,7 @@ class SiteTest(unittest.TestCase):
         for name in ('index.html', 'guide.html', 'guide-fa.md', 'guide.md', 'START.txt', 'llms.txt', 'llms-full.txt', 'ui.js'):
             text = (destination/name).read_text(encoding='utf-8')
             self.assertIn('https://lab.example.org', text)
-            self.assertNotIn('https://openstudio-greenhouse-lab.vercel.app', text)
+            self.assertNotIn('https://greenhouselab.dev', text)
         self.assertEqual((destination/'install.py').read_bytes(), (self.out/'install.py').read_bytes())
 
     def test_bilingual_lessons_and_local_assets(self):

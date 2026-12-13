@@ -6,22 +6,22 @@
 
 <p align="center">Keep your plants in range, all year. Free, open-source greenhouse tools for OpenStudio.</p>
 
-[Live site](https://openstudio-greenhouse-lab.vercel.app/) · [Interactive design review](https://openstudio-greenhouse-lab.vercel.app/review.html)
+[Live site](https://greenhouselab.dev/) · [Interactive design review](https://greenhouselab.dev/review.html)
 
 ### Install in OpenStudio Application
 
 With [uv](https://docs.astral.sh/uv/), run one command from your terminal.
 
 ```sh
-uv run https://openstudio-greenhouse-lab.vercel.app/install.py
+uv run https://greenhouselab.dev/install.py
 ```
 
-Or [download install.py](https://openstudio-greenhouse-lab.vercel.app/install.py) with its [SHA-256](https://openstudio-greenhouse-lab.vercel.app/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the 17 measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **6/6** message. Search **My Measures** for **Greenhouse Lab**.
+Or [download install.py](https://greenhouselab.dev/install.py) with its [SHA-256](https://greenhouselab.dev/install.py.sha256) and run `python -I install.py` with Python 3.10+. The script contains the 17 measure files and needs no network after download. It never runs Ruby, edits a model, or installs OpenStudio. Reopen OpenStudio after the **6/6** message. Search **My Measures** for **Greenhouse Lab**.
 
-No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://openstudio-greenhouse-lab.vercel.app/docs/downloads)):
+No OpenStudio yet? This downloads OpenStudio Application, the SDK or the SketchUp Plug-in in the version you choose from the official releases, checks GitHub's SHA-256 and opens the installer ([all versions](https://greenhouselab.dev/docs/downloads)):
 
 ```sh
-uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py
+uv run https://greenhouselab.dev/openstudio.py
 ```
 
 For a persistent command, run these in a Python environment with pip. The source comes from GitHub.
@@ -40,19 +40,19 @@ Use `--dry-run` to preview. The check command exits 0 for current, 3 for missing
 
 A hot zone does not tell you whether ventilation was available or the window was already open. Performance Report aligns hourly temperature, airflow, schedules and loads. It points to the relevant control and a test to run, without claiming that correlation proves the cause.
 
-[Agent quick guide](https://openstudio-greenhouse-lab.vercel.app/llms.txt) · [Full guide](https://openstudio-greenhouse-lab.vercel.app/llms-full.txt) · [Input reference](https://openstudio-greenhouse-lab.vercel.app/measures.json)
+[Agent quick guide](https://greenhouselab.dev/llms.txt) · [Full guide](https://greenhouselab.dev/llms-full.txt) · [Input reference](https://greenhouselab.dev/measures.json)
 
 The measures ZIP includes a purpose-built, weather-free Studio-01.osm for SDK 3.11, START.txt and the input reference. Copy only the three measure folders into My Measures. Use your own EPW. The new daily windows accept overnight ranges. Positive clear area overrides the fraction. Set a separate room band and report language in Performance Report. The sample is a simplified two-zone study. The opening, barrel and shade illustration is conceptual.
 
 ### Start with the OpenStudio measures
 
-[Six-step illustrated guide](https://openstudio-greenhouse-lab.vercel.app/docs/quickstart) · [Documentation](https://openstudio-greenhouse-lab.vercel.app/docs) · [Download all six measures](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[Six-step illustrated guide](https://greenhouselab.dev/docs/quickstart) · [Documentation](https://greenhouselab.dev/docs) · [Download all six measures](https://greenhouselab.dev/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 Run Performance Report on a baseline first. Test Thermal Mass and Shade and Summer Window on a copy. Compare hot and cold degree-hours, peak temperature and sensible loads at the same limits and weather. Select an episode to see the hourly evidence and the next setting to test. The guidance is rule-based and cannot establish causation.
 
 ### Optional CSV review in the browser
 
-Open the HTML report in a browser and click **Export hourly CSV** for all zones in the selected weather period. Drop the exported file or one UTF-8, comma-delimited EnergyPlus CSV into the [local viewer](https://openstudio-greenhouse-lab.vercel.app/csv.html). Include Date/Time or timestamp and Zone Mean Air Temperature [C] or [F]. Use one continuous hourly weather run with interval-end timestamps. Limits are 12 MB, 8,784 rows, 100 zones and 200 recognized series. The browser converts °F to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are excluded. Exported HTML includes the parsed series and zone names. Treat it as project data when sharing. For equipment and schedules, use the native measure.
+Open the HTML report in a browser and click **Export hourly CSV** for all zones in the selected weather period. Drop the exported file or one UTF-8, comma-delimited EnergyPlus CSV into the [local viewer](https://greenhouselab.dev/csv.html). Include Date/Time or timestamp and Zone Mean Air Temperature [C] or [F]. Use one continuous hourly weather run with interval-end timestamps. Limits are 12 MB, 8,784 rows, 100 zones and 200 recognized series. The browser converts °F to °C and supported sensible energy columns to kWh. Other frequencies and unsupported columns are excluded. Exported HTML includes the parsed series and zone names. Treat it as project data when sharing. For equipment and schedules, use the native measure.
 
 [راهنمای فارسی](README.fa.md) · [Validation](docs/VALIDATION.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
@@ -86,7 +86,7 @@ The three measures were tested with OpenStudio SDK 3.11.0 and EnergyPlus 25.2. T
 
 ## Start from a template
 
-`templates/` holds eleven ready models: a sunspace on a studio, a home conservatory, high tunnels, gothic and gable houses, gutter-connected and Venlo glasshouses, a passive solar greenhouse and a traditional Iranian house. Each is saved at OpenStudio 3.10, with a `workflow.osw` whose measures are already set and its annual results. Covers, crop setpoints, screens and air leakage come from sourced tables in `templates/data/`. The [template library](https://openstudio-greenhouse-lab.vercel.app/docs/templates) has one ZIP per template, and the [modelling guide](https://openstudio-greenhouse-lab.vercel.app/docs/modelling-guide) explains the choices. Two measures build the same models for your own project: **Greenhouse Geometry** draws lean-to, gable, Quonset, gothic and Venlo houses from their dimensions, and **Greenhouse Preset** applies a cover, crop, air leakage class and night screen to your own geometry. `python templates/tools/build_templates.py build|run` regenerates and simulates the library.
+`templates/` holds eleven ready models: a sunspace on a studio, a home conservatory, high tunnels, gothic and gable houses, gutter-connected and Venlo glasshouses, a passive solar greenhouse and a traditional Iranian house. Each is saved at OpenStudio 3.10, with a `workflow.osw` whose measures are already set and its annual results. Covers, crop setpoints, screens and air leakage come from sourced tables in `templates/data/`. The [template library](https://greenhouselab.dev/docs/templates) has one ZIP per template, and the [modelling guide](https://greenhouselab.dev/docs/modelling-guide) explains the choices. Two measures build the same models for your own project: **Greenhouse Geometry** draws lean-to, gable, Quonset, gothic and Venlo houses from their dimensions, and **Greenhouse Preset** applies a cover, crop, air leakage class and night screen to your own geometry. `python templates/tools/build_templates.py build|run` regenerates and simulates the library.
 
 ## Choose a model
 

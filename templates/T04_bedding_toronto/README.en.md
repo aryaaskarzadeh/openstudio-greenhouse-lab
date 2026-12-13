@@ -63,4 +63,4 @@ openstudio run -w T04_bedding_toronto/workflow.osw
 - [Gothic Arch Greenhouses: Gothic high tunnel (manufacturer)](https://gothicarchgreenhouses.com/gothic-high-tunnel)
 - Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.
 
-Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.
+Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.

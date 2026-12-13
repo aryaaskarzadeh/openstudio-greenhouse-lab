@@ -7,6 +7,18 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "openstudio-greenhouse-lab.vercel.app" }],
+      "destination": "https://greenhouselab.dev/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.greenhouselab.dev" }],
+      "destination": "https://greenhouselab.dev/:path*",
+      "permanent": true
+    },
     { "source": "/index", "destination": "/", "permanent": true },
     {
       "source": "/guide",

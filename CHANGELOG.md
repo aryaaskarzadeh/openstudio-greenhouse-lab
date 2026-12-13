@@ -22,6 +22,9 @@ merge history.
   tracked file with one command (dry run by default).
 
 ### Changed
+- The website moved to https://greenhouselab.dev. Every link in the repo, the installer,
+  the measures and the app points there; the old openstudio-greenhouse-lab.vercel.app
+  address redirects permanently to the same page on the new domain.
 - The website counts visits with Vercel Web Analytics, which sets no cookies; the
   privacy page says so in English and Persian.
 

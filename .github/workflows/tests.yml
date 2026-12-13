@@ -49,7 +49,7 @@ jobs:
           done
           test ! -e web/out/guide.html
           grep -q 'lang="fa" dir="rtl"' web/out/fa.html
-          grep -q '> https://openstudio-greenhouse-lab.vercel.app/install.py<' web/out/index.html
+          grep -q '> https://greenhouselab.dev/install.py<' web/out/index.html
   openstudio:
     # Ruby measure tests on the OpenStudio SDKs the measures support. Each SDK is the
     # official Ubuntu 24.04 package of the NatLabRockies/OpenStudio release, checked

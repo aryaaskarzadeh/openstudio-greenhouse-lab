@@ -64,4 +64,4 @@ openstudio run -w T07_pc_lettuce_denver/workflow.osw
 - [Purdue HO-346 (Nemali): Greenhouse structures](https://edustore.purdue.edu/media/wysiwyg/downloads/pubs/HO/HO-346-W.pdf)
 - Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.
 
-Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.
+Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.

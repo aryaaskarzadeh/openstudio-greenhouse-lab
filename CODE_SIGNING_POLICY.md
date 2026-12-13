@@ -2,7 +2,7 @@
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation
 
-Greenhouse Lab's Windows launcher, `OpenStudioGreenhouseLab.exe`, is signed with a certificate that the [SignPath Foundation](https://signpath.org/) issues to open-source projects, using the [SignPath.io](https://signpath.io/) signing service. This page states who may change and release the software, what is signed, and what the software does with your data. The same text is on the website: <https://openstudio-greenhouse-lab.vercel.app/docs/code-signing>.
+Greenhouse Lab's Windows launcher, `OpenStudioGreenhouseLab.exe`, is signed with a certificate that the [SignPath Foundation](https://signpath.org/) issues to open-source projects, using the [SignPath.io](https://signpath.io/) signing service. This page states who may change and release the software, what is signed, and what the software does with your data. The same text is on the website: <https://greenhouselab.dev/docs/code-signing>.
 
 Until SignPath approves the project and the first signed release is published, releases are not signed, and Windows SmartScreen can warn about an unrecognised app. Each release page says whether its launcher is signed.
 

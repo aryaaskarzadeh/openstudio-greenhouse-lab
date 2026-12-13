@@ -17,7 +17,7 @@ body:
     id: openstudio-version
     attributes:
       label: OpenStudio version
-      description: For example OpenStudio Application 1.12.0 (SDK 3.11). `uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor` prints it.
+      description: For example OpenStudio Application 1.12.0 (SDK 3.11). `uv run https://greenhouselab.dev/openstudio.py doctor` prints it.
     validations:
       required: true
   - type: input

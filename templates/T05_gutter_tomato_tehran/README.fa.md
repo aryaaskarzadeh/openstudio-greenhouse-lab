@@ -62,4 +62,4 @@ openstudio run -w T05_gutter_tomato_tehran/workflow.osw
 - [Oklahoma State HLA-6705: Hobby greenhouses](https://pods.okstate.edu/fact-sheets/HLA-6705pod2013.pdf)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

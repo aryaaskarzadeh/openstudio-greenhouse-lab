@@ -11,7 +11,7 @@ icon: CircleHelp
 
 1. **OpenStudio Application را دوباره باز کنید.** برنامه هنگام شروع، My Measures را می‌خواند.
 2. **پوشه را بررسی کنید.** در **Preferences → Change My Measures Directory** ببینید برنامه از کدام پوشه استفاده می‌کند، به‌ویژه اگر چند نسخهٔ OpenStudio نصب است. مژرها باید در همان پوشه باشند و مسیر باید به `greenhouse_performance_report/measure.rb` ختم شود، بدون پوشهٔ اضافهٔ ZIP در میان.
-3. **بررسی را اجرا کنید.** دستور `greenhouse-lab check` بدون نوشتن چیزی، مژرهای نصب‌شده را راستی‌آزمایی می‌کند (با uv: `uv run https://openstudio-greenhouse-lab.vercel.app/install.py check`).
+3. **بررسی را اجرا کنید.** دستور `greenhouse-lab check` بدون نوشتن چیزی، مژرهای نصب‌شده را راستی‌آزمایی می‌کند (با uv: `uv run https://greenhouselab.dev/install.py check`).
 
 بیشتر در [نصب](/docs/installation#troubleshooting). مژرها بر اساس موضوع دسته‌بندی می‌شوند، نه سازنده: [جای هر مژر در کتابخانه](/docs/quickstart#where-the-measures-are-in-the-library).
 
@@ -21,7 +21,7 @@ icon: CircleHelp
 اگر کتابخانهٔ پیش‌فرضی که OpenStudio Application به یاد دارد دیگر وجود نداشته باشد، برنامه همان‌جا گیر می‌کند؛ روی macOS جدید هم با نسخهٔ 1.11.1 این اتفاق می‌افتد و گزارش‌دهندگان می‌گویند 1.12.0-rc2 آن را رفع می‌کند. دکتر نصب، که فقط می‌خواند، هر دو را بررسی می‌کند و می‌گوید چه چیزی را باید عوض کرد، معمولاً در **Preferences → Change Default Libraries**:
 
 ```sh
-uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor
+uv run https://greenhouselab.dev/openstudio.py doctor
 ```
 
 این دستور چیزی را تغییر نمی‌دهد و چیزی دانلود نمی‌کند. فهرست کامل بررسی‌ها در [Model Doctor](/docs/measures/model-doctor) آمده است.

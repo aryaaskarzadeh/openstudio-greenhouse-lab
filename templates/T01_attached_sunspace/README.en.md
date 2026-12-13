@@ -55,4 +55,4 @@ openstudio run -w T01_attached_sunspace/workflow.osw
 - [Greenhouse Lab Studio 01 teaching model (this repository)](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/Studio-01.osm)
 - Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.
 
-Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.
+Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.

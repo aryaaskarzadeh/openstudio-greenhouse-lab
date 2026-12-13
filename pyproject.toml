@@ -14,7 +14,7 @@ keywords = ["openstudio", "energyplus", "greenhouse", "sunspace"]
 dependencies = []
 
 [project.urls]
-Homepage = "https://openstudio-greenhouse-lab.vercel.app"
+Homepage = "https://greenhouselab.dev"
 Source = "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab"
 Changelog = "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/CHANGELOG.md"
 

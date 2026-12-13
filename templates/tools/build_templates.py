@@ -345,8 +345,8 @@ def readme(t, tab, lang):
         lines.append(f"- [{src['title']}]({src['url']})")
     lines += [L('- Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.',
                 '- مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.'), '']
-    lines += [L('Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.',
-                'ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.'), '']
+    lines += [L('Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.',
+                'ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.'), '']
     text = '\n'.join(lines)
     while '\n\n\n' in text:
         text = text.replace('\n\n\n', '\n\n')

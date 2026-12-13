@@ -13,10 +13,10 @@
 اگر uv دارید، همین دستور را در ترمینال اجرا کنید.
 
 ~~~sh
-uv run https://openstudio-greenhouse-lab.vercel.app/install.py
+uv run https://greenhouselab.dev/install.py
 ~~~
 
-اگر Python نسخهٔ ۳٫۱۰ یا بالاتر دارید، [فایل نصب](https://openstudio-greenhouse-lab.vercel.app/install.py) را دانلود کنید و در همان پوشه دستور `python -I install.py` را بزنید. پس از دانلود، نیازی به اینترنت نیست. با نصب از سورس پروژه از طریق pip، فرمان `greenhouse-lab install` نیز در دسترس است.
+اگر Python نسخهٔ ۳٫۱۰ یا بالاتر دارید، [فایل نصب](https://greenhouselab.dev/install.py) را دانلود کنید و در همان پوشه دستور `python -I install.py` را بزنید. پس از دانلود، نیازی به اینترنت نیست. با نصب از سورس پروژه از طریق pip، فرمان `greenhouse-lab install` نیز در دسترس است.
 
 اگر برنامهٔ دسکتاپ پیدا نشود، نصب متوقف می‌شود. پس از پیام 6/6 برنامه را دوباره باز و Greenhouse Lab را در My Measures جست‌وجو کنید. برای بررسی بدون نوشتن، check را به انتهای دستور اضافه کنید. برای تغییر مسیر برنامه و کتابخانه از `--app` و `--measures-dir` با مسیر کامل استفاده کنید. نسخه‌های شناخته‌شده قبل از جایگزینی در Greenhouse-Lab-Backups ذخیره می‌شوند. اگر فایل‌ها تغییر کرده‌اند، فقط پس از بررسی آن‌ها از `--update` استفاده کنید.
 
@@ -24,15 +24,15 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 
 در بستهٔ جدید فقط سه پوشهٔ مژر را در My Measures بگذارید. فایل آموزشی Studio-01.osm برای SDK 3.11 است و به فایل اقلیمی شهر شما نیاز دارد. نام گلخانه Sunspace، اتاق Studio و پنجره East Vent است. در گزارش، زبان و حدود مستقل اتاق را تنظیم کنید. در مژر پنجره، مساحت مفید مثبت بر نسبت سطح آزاد اولویت دارد.
 
-[راهنمای ایجنت](https://openstudio-greenhouse-lab.vercel.app/llms.txt) · [ورودی‌های مژرها](https://openstudio-greenhouse-lab.vercel.app/measures.json)
+[راهنمای ایجنت](https://greenhouselab.dev/llms.txt) · [ورودی‌های مژرها](https://greenhouselab.dev/measures.json)
 
-[سایت پروژه](https://openstudio-greenhouse-lab.vercel.app/) · [نمونهٔ راهنمای معمار](https://openstudio-greenhouse-lab.vercel.app/review.html)
+[سایت پروژه](https://greenhouselab.dev/) · [نمونهٔ راهنمای معمار](https://greenhouselab.dev/review.html)
 
-[آموزش شش‌مرحله‌ای](https://openstudio-greenhouse-lab.vercel.app/fa/docs/quickstart) · [مستندات فارسی](https://openstudio-greenhouse-lab.vercel.app/fa/docs) · [بستهٔ سه مژر](https://openstudio-greenhouse-lab.vercel.app/Greenhouse-Lab-OpenStudio-Measures.zip)
+[آموزش شش‌مرحله‌ای](https://greenhouselab.dev/fa/docs/quickstart) · [مستندات فارسی](https://greenhouselab.dev/fa/docs) · [بستهٔ سه مژر](https://greenhouselab.dev/Greenhouse-Lab-OpenStudio-Measures.zip)
 
 برای شروع نیازی به CSV ندارید. ابتدا Performance Report را روی مدل پایه اجرا کنید. در یک کپی، جرم و سایه‌بان و پنجرهٔ تابستانی را امتحان کنید. در همان وضعیت آب‌وهوا، درجه‌ساعت‌های خارج از محدوده و بارهای هر دو فصل را مقایسه کنید. پیشنهادهای راهنما بر اساس قواعد و شواهد ساعتی‌اند و علت را قطعی اثبات نمی‌کنند.
 
-برای [مرور اختیاری فایل](https://openstudio-greenhouse-lab.vercel.app/csv.html?lang=fa)، گزارش HTML را در مرورگر باز کنید و «دانلود CSV ساعتی دوره» را بزنید. همچنین می‌توانید یک فایل CSV ساعتی UTF-8 با ستون Date/Time یا timestamp و ستون Zone Mean Air Temperature با واحد C یا F انتخاب کنید. زمان‌ها پایان هر ساعت و دوره باید پیوسته باشد. سقف نسخهٔ مرورگر ۱۲ مگابایت، ۸۷۸۴ ردیف، ۱۰۰ زون و ۲۰۰ سری شناخته‌شده است. پردازش روی دستگاه انجام می‌شود. گزارش ذخیره‌شده نام زون‌ها و داده‌های تحلیل‌شده را دارد. برای بررسی تجهیزات و برنامه‌ها از مژر داخل OpenStudio استفاده کنید.
+برای [مرور اختیاری فایل](https://greenhouselab.dev/csv.html?lang=fa)، گزارش HTML را در مرورگر باز کنید و «دانلود CSV ساعتی دوره» را بزنید. همچنین می‌توانید یک فایل CSV ساعتی UTF-8 با ستون Date/Time یا timestamp و ستون Zone Mean Air Temperature با واحد C یا F انتخاب کنید. زمان‌ها پایان هر ساعت و دوره باید پیوسته باشد. سقف نسخهٔ مرورگر ۱۲ مگابایت، ۸۷۸۴ ردیف، ۱۰۰ زون و ۲۰۰ سری شناخته‌شده است. پردازش روی دستگاه انجام می‌شود. گزارش ذخیره‌شده نام زون‌ها و داده‌های تحلیل‌شده را دارد. برای بررسی تجهیزات و برنامه‌ها از مژر داخل OpenStudio استفاده کنید.
 
 کتابخانهٔ متن‌باز و ابزار محلی برای نمودار فارسی خروجی EnergyPlus، بررسی خط ثابت دما، و مقایسهٔ جرم حرارتی و سایه‌بان فصلی گلخانه.
 
@@ -54,7 +54,7 @@ uv run https://openstudio-greenhouse-lab.vercel.app/install.py
 
 ## شروع با یک الگو
 
-پوشهٔ `templates/` یازده مدل آماده دارد: گلخانهٔ چسبیده به استودیو، گلخانهٔ کوچک کنار خانه، تونل بلند، گلخانهٔ گوتیک و شیروانی، گلخانهٔ چنددهانه و ونلو، گلخانهٔ خورشیدی غیرفعال و گلخانهٔ سنتی ایرانی. هر کدام با اپن‌استودیو ۳٫۱۰ ذخیره شده، یک `workflow.osw` با مژرهای تنظیم‌شده دارد و نتایج سالانه‌اش همراهش است. پوشش، دمای محصول، پرده و نشت هوا از جدول‌های مستند پوشهٔ `templates/data/` می‌آیند. در [کتابخانهٔ الگوها](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates) برای هر الگو یک ZIP هست و [راهنمای مدل‌سازی](https://openstudio-greenhouse-lab.vercel.app/fa/docs/modelling-guide) دلیل انتخاب‌ها را توضیح می‌دهد. دو مژر همین مدل‌ها را برای پروژهٔ خود شما می‌سازند: **Greenhouse Geometry** گلخانهٔ یک‌طرفه، شیروانی، کوانست، گوتیک و ونلو را از روی ابعاد می‌کشد، و **Greenhouse Preset** پوشش، محصول، ردهٔ نشت هوا و پردهٔ شبانه را روی هندسهٔ خودتان می‌گذارد.
+پوشهٔ `templates/` یازده مدل آماده دارد: گلخانهٔ چسبیده به استودیو، گلخانهٔ کوچک کنار خانه، تونل بلند، گلخانهٔ گوتیک و شیروانی، گلخانهٔ چنددهانه و ونلو، گلخانهٔ خورشیدی غیرفعال و گلخانهٔ سنتی ایرانی. هر کدام با اپن‌استودیو ۳٫۱۰ ذخیره شده، یک `workflow.osw` با مژرهای تنظیم‌شده دارد و نتایج سالانه‌اش همراهش است. پوشش، دمای محصول، پرده و نشت هوا از جدول‌های مستند پوشهٔ `templates/data/` می‌آیند. در [کتابخانهٔ الگوها](https://greenhouselab.dev/fa/docs/templates) برای هر الگو یک ZIP هست و [راهنمای مدل‌سازی](https://greenhouselab.dev/fa/docs/modelling-guide) دلیل انتخاب‌ها را توضیح می‌دهد. دو مژر همین مدل‌ها را برای پروژهٔ خود شما می‌سازند: **Greenhouse Geometry** گلخانهٔ یک‌طرفه، شیروانی، کوانست، گوتیک و ونلو را از روی ابعاد می‌کشد، و **Greenhouse Preset** پوشش، محصول، ردهٔ نشت هوا و پردهٔ شبانه را روی هندسهٔ خودتان می‌گذارد.
 
 ## انتخاب نوع پروژه
 

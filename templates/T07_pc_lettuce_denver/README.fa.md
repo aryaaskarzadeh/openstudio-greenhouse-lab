@@ -61,4 +61,4 @@ openstudio run -w T07_pc_lettuce_denver/workflow.osw
 - [Purdue HO-346 (Nemali): Greenhouse structures](https://edustore.purdue.edu/media/wysiwyg/downloads/pubs/HO/HO-346-W.pdf)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

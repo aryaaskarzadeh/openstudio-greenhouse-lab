@@ -71,7 +71,7 @@ APP_SDK = {"1.12": "3.11", "1.11": "3.11", "1.10": "3.10", "1.9": "3.9", "1.8": 
 SDK_EPLUS = {"3.11": "25.2", "3.10": "25.1", "3.9": "24.2", "3.8": "24.1", "3.7": "23.2"}
 # Filled at site build time: {folder: {"uid": ..., "version_id": ..., "name": ...}}
 MEASURES = {}
-INSTALL_COMMAND = "uv run https://openstudio-greenhouse-lab.vercel.app/install.py"
+INSTALL_COMMAND = "uv run https://greenhouselab.dev/install.py"
 ISSUES_URL = "https://github.com/openstudiocoalition/OpenStudioApplication/issues/"
 MEMBERS_URL = "https://openstudiocoalition.org/"
 MATRIX_URL = ("https://github.com/openstudiocoalition/openstudio-sketchup-plugin/wiki/"
@@ -993,7 +993,7 @@ def interactive(plat):
     choice = input("Number: ").strip()
     kind = {"1": "app", "2": "sketchup", "3": "sdk"}.get(choice)
     if choice == "4":
-        print("Run: uv run https://openstudio-greenhouse-lab.vercel.app/install.py")
+        print("Run: uv run https://greenhouselab.dev/install.py")
         return 0
     if choice == "5":
         return cmd_doctor(argparse.Namespace(json=False, measures_dir=None, app=None, online=False), plat)
