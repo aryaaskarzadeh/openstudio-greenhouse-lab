@@ -117,11 +117,11 @@ export function WorldChart({
   const flip = leftPct > 55;
 
   return (
-    <div ref={wrap} className="relative" dir="ltr">
+    <div ref={wrap} className="@container relative" dir="ltr">
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
-        style={{ height: H }} className="w-full touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-fd-primary/50"
+        className="h-[200px] w-full @[480px]:h-[228px] touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-fd-primary/50"
         role="img"
         tabIndex={0}
         aria-label={`${t.without} / ${t.with}. ${t.chartHint}`}

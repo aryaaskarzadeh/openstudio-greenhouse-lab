@@ -1,4 +1,5 @@
 require 'json'
+require 'zlib'
 module PersianRetrofit
   PREFIX='Persian Toolkit '
   PRESETS={
@@ -106,14 +107,45 @@ module PersianRetrofit
     x.setName(name);x.setKeyName(zone.nameString)
     x
   end
-  # Removes the EMS objects of the automatic shade (idempotent re-runs, or a change to another control).
-  def self.remove_auto_shade(model)
-    pick=->(list){list.select{|x|x.nameString.start_with?(AUTO_SHADE)}}
-    pick.(model.getEnergyManagementSystemProgramCallingManagers).each(&:remove)
-    pick.(model.getEnergyManagementSystemPrograms).each(&:remove)
-    pick.(model.getEnergyManagementSystemActuators).each(&:remove)
-    pick.(model.getEnergyManagementSystemSensors).each(&:remove)
-    pick.(model.getEnergyManagementSystemGlobalVariables).each(&:remove)
+  # EMS names may hold only letters, digits and underscores. A zone name that needs changing gets a short
+  # checksum so that two different zone names can never share one set of EMS objects.
+  def self.ems_id(zone)
+    name=zone.nameString
+    id=name.gsub(/[^A-Za-z0-9_]/,'_')
+    id=id[0,40]+'_'+format('%08x',Zlib.crc32(name)) if id!=name || id.length>40
+    id
+  end
+  def self.auto_base(zone)
+    "#{AUTO_SHADE}_#{ems_id(zone)}"
+  end
+  AUTO_PARTS=/\A(.+?)_(Tsun|Troom|State|Hold|Program|Init|Manager|InitManager|Window\d+)\z/
+  # The EMS objects of every automatic shade in the model, grouped by owner: PTK_AutoShade_<zone> for the
+  # current names, plain PTK_AutoShade for the fixed names of earlier versions.
+  def self.auto_shade_groups(model)
+    lists=[model.getEnergyManagementSystemProgramCallingManagers,model.getEnergyManagementSystemPrograms,model.getEnergyManagementSystemActuators,model.getEnergyManagementSystemSensors,model.getEnergyManagementSystemGlobalVariables]
+    lists.flat_map(&:to_a).select{|x|x.nameString.start_with?(AUTO_SHADE)}.group_by{|x|(m=AUTO_PARTS.match(x.nameString)) ? m[1] : x.nameString}
+  end
+  # Removes the EMS objects of this zone's automatic shade (idempotent re-runs, or a change to another control).
+  # Other zones' shades are left alone. A group is this zone's when it carries the zone's name, when its
+  # sunspace sensor reads this zone, or when an actuator acts on one of this zone's windows. Objects with the
+  # old fixed names that belong to another zone are kept and reported in the returned warnings.
+  def self.remove_auto_shade(model,sun)
+    base=auto_base(sun)
+    handles=sun.spaces.flat_map{|s|s.surfaces.flat_map{|f|f.subSurfaces.map{|w|w.handle.to_s}}}
+    warnings=[]
+    auto_shade_groups(model).each do |group,objs|
+      tsun=objs.find{|x|x.respond_to?(:keyName) && x.nameString==group+'_Tsun'}
+      acts=objs.select{|x|x.respond_to?(:actuatedComponent)}
+      mine=group==base || (tsun && tsun.keyName.to_s.strip.casecmp?(sun.nameString)) ||
+           acts.any?{|a|a.actuatedComponent.is_initialized && handles.include?(a.actuatedComponent.get.handle.to_s)}
+      unless mine
+        warnings<<"Shade: the model has an automatic shade from an earlier version (#{group}_*) that belongs to zone '#{tsun ? tsun.keyName : 'unknown'}', not '#{sun.nameString}'. It was left in place; run Thermal Mass and Shade again on that zone to give it zone-specific names." if group==AUTO_SHADE
+        next
+      end
+      # actuators, managers and programs first, so nothing is left pointing at a removed object
+      objs.sort_by{|x|x.respond_to?(:callingPoint) ? 0 : x.respond_to?(:lines) ? 1 : x.respond_to?(:actuatedComponent) ? 2 : 3}.each(&:remove)
+    end
+    warnings
   end
   # Close rule: T_sun > setpoint AND (no room OR T_room >= need OR T_sun > hard limit).
   # Open rule (hysteresis): T_sun < setpoint - deadband, or the room wants the heat: T_room < need - deadband.
@@ -121,24 +153,24 @@ module PersianRetrofit
   # opening waits until the shade has been in its state for min_minutes (a hard-limit closing never waits).
   # The program sets the status of the Window Shading Control on every shaded window: exterior shade on (3) or off (0).
   def self.add_auto_shade(model,sun,windows,room,setpoint,need,hard,deadband=1.0,min_minutes=30.0)
-    remove_auto_shade(model)
-    sensor=ems_sensor(model,AUTO_SHADE+'_Tsun','Zone Mean Air Temperature',sun)
-    t="#{AUTO_SHADE}_Tsun"
+    base=auto_base(sun)
+    sensor=ems_sensor(model,base+'_Tsun','Zone Mean Air Temperature',sun)
+    t="#{base}_Tsun"
     close="#{t} > #{setpoint}"
     open="#{t} < #{(setpoint-deadband).round(6)}"
     if room
-      ems_sensor(model,AUTO_SHADE+'_Troom','Zone Mean Air Temperature',room)
-      r="#{AUTO_SHADE}_Troom"
+      ems_sensor(model,base+'_Troom','Zone Mean Air Temperature',room)
+      r="#{base}_Troom"
       close+=" && (#{r} >= #{need} || #{t} > #{hard})"
       open+=" || #{r} < #{(need-deadband).round(6)}"
     end
-    state="#{AUTO_SHADE}_State";hold="#{AUTO_SHADE}_Hold"
+    state="#{base}_State";hold="#{base}_Hold"
     [state,hold].each{|n|OpenStudio::Model::EnergyManagementSystemGlobalVariable.new(model,n)}
-    prog=OpenStudio::Model::EnergyManagementSystemProgram.new(model);prog.setName(AUTO_SHADE+'_Program')
+    prog=OpenStudio::Model::EnergyManagementSystemProgram.new(model);prog.setName(base+'_Program')
     names=[]
     windows.each_with_index do |w,i|
       a=OpenStudio::Model::EnergyManagementSystemActuator.new(w,'Window Shading Control','Control Status')
-      a.setName("#{AUTO_SHADE}_Window#{i+1}");names<<a.nameString
+      a.setName("#{base}_Window#{i+1}");names<<a.nameString
     end
     # Hold counts minutes since the last change of state (ZoneTimeStep is in hours).
     ["SET #{hold} = #{hold} + ZoneTimeStep * 60","IF #{close}","  IF #{state} == 0","    SET #{state} = 1","    SET #{hold} = 0","  ENDIF",
@@ -149,15 +181,27 @@ module PersianRetrofit
     names.each{|n|prog.addLine("  SET #{n} = 0")}
     prog.addLine('ENDIF')
     # Global variables must be set before they are read: start every environment with the shade up.
-    init=OpenStudio::Model::EnergyManagementSystemProgram.new(model);init.setName(AUTO_SHADE+'_Init')
+    init=OpenStudio::Model::EnergyManagementSystemProgram.new(model);init.setName(base+'_Init')
     init.addLine("SET #{state} = 0");init.addLine("SET #{hold} = 0")
-    imgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);imgr.setName(AUTO_SHADE+'_InitManager')
+    imgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);imgr.setName(base+'_InitManager')
     raise 'Automatic shade: the EMS calling point BeginNewEnvironment could not be set.' unless imgr.setCallingPoint('BeginNewEnvironment')
     imgr.addProgram(init)
-    mgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);mgr.setName(AUTO_SHADE+'_Manager')
+    mgr=OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model);mgr.setName(base+'_Manager')
     raise 'Automatic shade: the EMS calling point BeginZoneTimestepBeforeInitHeatBalance could not be set.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
     mgr.addProgram(prog)
     sensor
+  end
+  # Re-run leftovers: toolkit objects of the previous run that nothing uses any more. Objects still used by
+  # another zone's setup have a use count above zero and stay.
+  def self.remove_unused_mass(model)
+    model.getConstructions.select{|x|x.nameString.start_with?(PREFIX) && x.nameString.include?(' equivalent mass construction') && x.directUseCount(true)==0}.each(&:remove)
+    model.getStandardOpaqueMaterials.select{|x|x.nameString.start_with?(PREFIX) && x.nameString.include?(' equivalent mass material') && x.directUseCount(true)==0}.each(&:remove)
+  end
+  SHADE_SCHEDULES=[PREFIX+'Summer Shade Fractional',PREFIX+'Automatic Shade Allowed']
+  def self.remove_unused_shade(model)
+    model.getShades.select{|x|x.nameString.start_with?(PREFIX+'Retractable Summer Screen') && x.directUseCount(true)==0}.each(&:remove)
+    model.getScheduleRulesets.select{|x|SHADE_SCHEDULES.any?{|n|x.nameString.start_with?(n)} && x.directUseCount(true)==0}.each(&:remove)
+    model.getScheduleTypeLimitss.select{|x|SHADE_SCHEDULES.any?{|n|x.nameString.start_with?(n)} && x.directUseCount==0}.each(&:remove)
   end
   def self.remove_exchange(model,sun)
     model.getZoneMixings.select{|x|x.nameString.start_with?(PREFIX+EXCHANGE_NAME) && ((x.zone.is_initialized && x.zone.get.handle==sun.handle) || (x.sourceZone.is_initialized && x.sourceZone.get.handle==sun.handle))}.each(&:remove)
@@ -201,6 +245,7 @@ module PersianRetrofit
     # Idempotence: remove only toolkit-owned mass instances and definitions.
     model.getInternalMasss.select{|x|x.nameString.start_with?(PREFIX) && x.space.is_initialized && x.space.get.thermalZone.is_initialized && x.space.get.thermalZone.get.handle==sun.handle}.each(&:remove)
     model.getInternalMassDefinitions.select{|x|x.nameString.start_with?(PREFIX) && x.directUseCount==0}.each(&:remove)
+    remove_unused_mass(model)
     if type!='none'
       raise "Mass: Material must be none, water, concrete, brick or stone (got '#{type}')." unless PRESETS.key?(type)
       count=Integer(mass.fetch('count',4));liters=Float(mass.fetch('liters_each',200));diameter=Float(mass.fetch('diameter_m',0.58))
@@ -235,7 +280,8 @@ module PersianRetrofit
     if shade.fetch('mode','keep')!='keep'
       windows=sun.spaces.flat_map{|s|s.surfaces.flat_map{|f|f.subSurfaces.to_a}}.select{|s|s.surface.get.outsideBoundaryCondition=='Outdoors' && %w[FixedWindow GlassDoor Skylight].include?(s.subSurfaceType)}
       raise "Shade: Sunspace '#{sun.nameString}' has no exterior fixed window, glass door or skylight to shade (operable windows are never shaded)." if windows.empty?
-      remove_auto_shade(model)
+      warns=remove_auto_shade(model,sun)
+      summary[:warnings]=warns unless warns.empty?
       previous_controls=windows.flat_map{|s|s.shadingControls.to_a}.uniq
       windows.each do |s|
         existing=s.shadingControls.to_a
@@ -245,11 +291,12 @@ module PersianRetrofit
         s.removeAllShadingControls
       end
       previous_controls.select{|x|x.nameString.start_with?(PREFIX) && x.subSurfaces.empty?}.each(&:remove)
+      remove_unused_shade(model)
       if shade['mode']=='seasonal'
         trans=Float(shade.fetch('solar_transmittance',0.1));reflect=Float(shade.fetch('solar_reflectance',0.5))
         raise "Shade: Solar transmittance (0–1) must be 0 or more (got #{trans})." unless trans>=0
         raise "Shade: Solar reflectance (0–1) must be 0 or more (got #{reflect})." unless reflect>=0
-        raise "Shade: Solar transmittance (#{trans}) plus reflectance (#{reflect}) must not exceed 1." unless trans+reflect<=1
+        raise "Shade: Solar transmittance (#{trans}) plus reflectance (#{reflect}) must be below 1 (EnergyPlus needs the two to add up to less than 1)." unless trans+reflect<1
         material=OpenStudio::Model::Shade.new(model);material.setName(PREFIX+'Retractable Summer Screen');material.setSolarTransmittance(trans);material.setSolarReflectance(reflect);material.setVisibleTransmittance(trans);material.setVisibleReflectance(reflect);material.setThermalHemisphericalEmissivity(0.9);material.setThermalTransmittance(0);material.setThickness(0.003);material.setConductivity(0.1);material.setShadetoGlassDistance(0.05)
         mode=shade.fetch('control','schedule').to_s
         raise "Shade: Control mode must be schedule, temperature or automatic (got '#{mode}')." unless SHADE_CONTROLS.include?(mode)

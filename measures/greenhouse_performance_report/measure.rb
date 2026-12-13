@@ -21,8 +21,25 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     model = runner.lastOpenStudioModel.get
     network = model.getModelObjects.any? { |o| o.iddObjectType.valueName.start_with?('OS_AirflowNetwork') }
     programs = model.getEnergyManagementSystemPrograms.map(&:nameString)
-    auto_shade = programs.any? { |n| n.start_with?('PTK_AutoShade') }
-    vent_guard = programs.include?('PTK_VentGuard_Program')
+    # An automatic shade belongs to the zone its Tsun sensor reads: PTK_AutoShade_<id>_Tsun, or the
+    # fixed PTK_AutoShade_Tsun of earlier versions. Only a complete shade (sensor and program) counts.
+    shaded = model.getEnergyManagementSystemSensors.filter_map do |x|
+      m = /\A(PTK_AutoShade(?:_.+)?)_Tsun\z/.match(x.nameString)
+      x.keyName.to_s.strip.upcase if m && programs.include?(m[1] + '_Program')
+    end
+    legacy_shade = programs.include?('PTK_AutoShade_Program') && shaded.empty?
+    lab_shade_zones = model.getThermalZones.count do |z|
+      cs = z.spaces.flat_map { |s| s.surfaces.flat_map { |f| f.subSurfaces.flat_map { |w| w.shadingControls.to_a } } }.uniq { |c| c.handle.to_s }
+      cs.size == 1 && cs.first.nameString.start_with?('Persian Toolkit Seasonal Exterior Shade')
+    end
+    # A guard belongs to the zone its Tsun sensor reads: PTK_VentGuard_<zone>_Tsun, or the fixed
+    # PTK_VentGuard_Tsun of earlier versions. Only a complete guard (sensor and program) counts.
+    guarded = model.getEnergyManagementSystemSensors.filter_map do |x|
+      m = /\A(PTK_VentGuard(?:_.+)?)_Tsun\z/.match(x.nameString)
+      x.keyName.to_s.strip.upcase if m && programs.include?(m[1] + '_Program')
+    end
+    legacy_guard = programs.include?('PTK_VentGuard_Program') && guarded.empty?
+    lab_zones = model.getThermalZones.count { |z| z.equipment.any? { |e| e.nameString == 'Greenhouse Lab Natural Ventilation ' + z.nameString } }
     model.getThermalZones.to_h do |zone|
       subs = zone.spaces.flat_map { |s| s.surfaces.flat_map { |f| f.subSurfaces.to_a } }
       shades = subs.flat_map { |w| w.shadingControls.to_a }.uniq { |c| c.handle.to_s }
@@ -44,12 +61,14 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
         info[:shade] = shade.schedule.get.nameString if shade.schedule.is_initialized
         info[:labShade] = shade.nameString.start_with?('Persian Toolkit Seasonal Exterior Shade')
         # The automatic shade (EMS) acts on the windows of the lab shading control.
-        if auto_shade && info[:labShade]
+        # (per zone, like the vent guard; a legacy shade is attributed only when one zone has a lab shade)
+        if info[:labShade] && (shaded.include?(zone.nameString.upcase) || (legacy_shade && lab_shade_zones == 1))
           info[:autoShade] = true
           info[:shadedWindows] = subs.select { |w| w.shadingControls.any? { |c| c.nameString.start_with?('Persian Toolkit Seasonal Exterior Shade') } }.map(&:nameString).sort
         end
       end
-      info[:ventGuard] = true if vent_guard && info[:labWindow]
+      # a legacy guard without a readable sensor is attributed only when the model has a single lab window
+      info[:ventGuard] = true if info[:labWindow] && (guarded.include?(zone.nameString.upcase) || (legacy_guard && lab_zones == 1))
       [zone.nameString.upcase, info]
     end
   end

@@ -1,4 +1,5 @@
 require 'date'
+require 'zlib'
 class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Summer Window'; end
   def description; 'Ventilate a greenhouse through an exterior operable window only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.'; end
@@ -18,35 +19,70 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     x ? x.zone.get : nil
   end
 
-  def remove_guard(model)
-    [model.getEnergyManagementSystemProgramCallingManagers,model.getEnergyManagementSystemPrograms,
-     model.getEnergyManagementSystemActuators,model.getEnergyManagementSystemSensors].each do |list|
-      list.select { |o| o.nameString.start_with?(GUARD) }.each(&:remove)
+  # EMS names may hold only letters, digits and underscores. A zone name that needs changing gets a short
+  # checksum so that two different zone names can never share one set of EMS objects.
+  def ems_id(zone)
+    name = zone.nameString
+    id = name.gsub(/[^A-Za-z0-9_]/, '_')
+    id = id[0, 40] + '_' + format('%08x', Zlib.crc32(name)) if id != name || id.length > 40
+    id
+  end
+
+  def guard_base(zone)
+    "#{GUARD}_#{ems_id(zone)}"
+  end
+
+  GUARD_PARTS = /\A(.+?)_(Tsun|Troom|MinIndoor|Program|Manager)\z/
+
+  # Removes this zone's guard objects (PTK_VentGuard_<zone>_*), and the guard objects with the fixed names of
+  # earlier versions when they belong to this zone. The guard of another zone is never touched; an old-style
+  # guard that belongs to another zone is reported with a warning.
+  def remove_guard(model, zone, runner = nil)
+    base = guard_base(zone)
+    lists = [model.getEnergyManagementSystemProgramCallingManagers, model.getEnergyManagementSystemPrograms,
+             model.getEnergyManagementSystemActuators, model.getEnergyManagementSystemSensors]
+    groups = lists.flat_map(&:to_a).select { |o| o.nameString.start_with?(GUARD) }
+                  .group_by { |o| (m = GUARD_PARTS.match(o.nameString)) ? m[1] : o.nameString }
+    zone_schedules = zone.equipment.map { |e| e.to_ZoneVentilationWindandStackOpenArea }.select(&:is_initialized)
+                         .map { |e| e.get.minimumIndoorTemperatureSchedule }.select(&:is_initialized).map { |x| x.get.handle.to_s }
+    groups.each do |group, objs|
+      tsun = objs.find { |o| o.respond_to?(:keyName) && o.nameString == group + '_Tsun' }
+      act = objs.find { |o| o.respond_to?(:actuatedComponent) }
+      mine = group == base || (tsun && tsun.keyName.to_s.strip.casecmp?(zone.nameString)) ||
+             (act && act.actuatedComponent.is_initialized && zone_schedules.include?(act.actuatedComponent.get.handle.to_s))
+      unless mine
+        if group == GUARD && runner
+          runner.registerWarning("Room guard: the model has a vent guard from an earlier version (#{GUARD}_*) that belongs to zone '#{tsun ? tsun.keyName : 'unknown'}', not '#{zone.nameString}'. It was left in place; run Summer Window again on that zone to give it zone-specific names.")
+        end
+        next
+      end
+      objs.sort_by { |o| o.respond_to?(:callingPoint) ? 0 : o.respond_to?(:lines) ? 1 : o.respond_to?(:actuatedComponent) ? 2 : 3 }.each(&:remove)
     end
   end
 
   # The vent minimum indoor temperature is a constant schedule that an EMS program overrides: the
   # usual threshold, or 99 C (never reached) while the room needs the heat and the greenhouse is not above the hard limit.
   def add_guard(model,vent,zone,room,threshold,need)
+    base = guard_base(zone)
     sched = OpenStudio::Model::ScheduleConstant.new(model)
     sched.setName(vent.nameString + ' Minimum Indoor Temperature')
     sched.setValue(threshold)
     raise 'Room guard: could not attach the minimum indoor temperature schedule to the vent.' unless vent.setMinimumIndoorTemperatureSchedule(sched)
     sun = OpenStudio::Model::EnergyManagementSystemSensor.new(model,'Zone Mean Air Temperature')
-    sun.setName(GUARD + '_Tsun'); sun.setKeyName(zone.nameString)
+    sun.setName(base + '_Tsun'); sun.setKeyName(zone.nameString)
     rm = OpenStudio::Model::EnergyManagementSystemSensor.new(model,'Zone Mean Air Temperature')
-    rm.setName(GUARD + '_Troom'); rm.setKeyName(room.nameString)
+    rm.setName(base + '_Troom'); rm.setKeyName(room.nameString)
     act = OpenStudio::Model::EnergyManagementSystemActuator.new(sched,'Schedule:Constant','Schedule Value')
-    act.setName(GUARD + '_MinIndoor')
+    act.setName(base + '_MinIndoor')
     prog = OpenStudio::Model::EnergyManagementSystemProgram.new(model)
-    prog.setName(GUARD + '_Program')
-    prog.addLine("IF #{GUARD}_Troom < #{need} && #{GUARD}_Tsun <= #{GUARD_HARD_LIMIT_C}")
-    prog.addLine("  SET #{GUARD}_MinIndoor = 99.0")
+    prog.setName(base + '_Program')
+    prog.addLine("IF #{base}_Troom < #{need} && #{base}_Tsun <= #{GUARD_HARD_LIMIT_C}")
+    prog.addLine("  SET #{base}_MinIndoor = 99.0")
     prog.addLine('ELSE')
-    prog.addLine("  SET #{GUARD}_MinIndoor = #{threshold}")
+    prog.addLine("  SET #{base}_MinIndoor = #{threshold}")
     prog.addLine('ENDIF')
     mgr = OpenStudio::Model::EnergyManagementSystemProgramCallingManager.new(model)
-    mgr.setName(GUARD + '_Manager')
+    mgr.setName(base + '_Manager')
     raise 'Room guard: the EMS calling point BeginZoneTimestepBeforeInitHeatBalance could not be set.' unless mgr.setCallingPoint('BeginZoneTimestepBeforeInitHeatBalance')
     mgr.addProgram(prog)
   end
@@ -204,7 +240,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
         v.setMinimumOutdoorTemperature(out_min),v.setMaximumOutdoorTemperature(out_max)]
     raise 'The ventilation object rejected one of the opening or control values. Check the Opening and Control inputs.' if ok.include?(false)
     raise "Could not attach the ventilation object to zone '#{zone.nameString}'." if existing.empty? && !v.addToThermalZone(zone)
-    remove_guard(model)
+    remove_guard(model,zone,runner)
     v.resetMinimumIndoorTemperatureSchedule
     model.getScheduleConstants.select { |o| o.nameString == v.nameString + ' Minimum Indoor Temperature' }.each(&:remove)
     if keep
@@ -216,7 +252,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
         runner.registerWarning("Room guard: Keep shut while the room needs heat is on, but zone '#{zone.nameString}' has no Exchange room (add one with Thermal Mass and Shade first), so the vent is not guarded.")
       end
     end
-    previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount==0 && previous.nameString.start_with?(name+' Season')
+    previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount(true)==0 && previous.nameString.start_with?(name+' Season')
     runner.registerValue('clear_area_m2',opening)
     runner.registerValue('min_outdoor_c',out_min)
     runner.registerValue('max_outdoor_c',out_max)

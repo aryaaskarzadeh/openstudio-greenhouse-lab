@@ -3,13 +3,45 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowRight, ArrowUp, CloudSun, Loader2, MapPin, Minus, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { cn } from "cn";
 import type { Dictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
 import type { CityDetail, CitySummary } from "@/lib/world";
-import { Globe, type GlobeCity } from "./globe";
+import type { GlobeCity } from "./globe";
 import { WorldChart, type ChartView } from "./world-chart";
+
+const GLOBE_FRAME =
+  "relative mx-auto aspect-square w-full max-w-[34rem] overflow-hidden rounded-xl border border-fd-border bg-[radial-gradient(circle_at_50%_40%,var(--color-fd-card),var(--color-fd-muted))]";
+
+/** Same box as the globe, so nothing shifts when d3-geo and the land data arrive. */
+const GlobeFrame = () => <div aria-hidden className={GLOBE_FRAME} />;
+
+// d3-geo, topojson and the land data stay out of the page's first load; they load when the globe nears the viewport.
+const Globe = dynamic(() => import("./globe").then((m) => m.Globe), { ssr: false, loading: GlobeFrame });
+
+/** Mounts the globe only once it is close to the viewport. */
+function LazyGlobe(props: { cities: GlobeCity[]; selected: string; onSelect: (key: string) => void; t: Dictionary["explorer"] }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (en) => {
+        if (en.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setNear(true);
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={host}>{near ? <Globe {...props} /> : <GlobeFrame />}</div>;
+}
 
 type Names = Record<string, { en: string; fa: string }>;
 
@@ -340,7 +372,7 @@ export function WorldExplorer({ lang, t, cities, initial, places, countries }: E
           {/* The globe */}
           <div className="flex min-w-0 flex-col items-center gap-1.5 px-4 pb-3 pt-1 @5xl:col-start-1 @5xl:row-span-3 @5xl:row-start-1 @5xl:justify-center @5xl:border-e @5xl:border-fd-border @5xl:p-3">
             <div className="w-full max-w-[17rem] @xl:max-w-[22rem] @5xl:max-w-[28.75rem]">
-              <Globe cities={globeCities} selected={key} onSelect={choose} t={t} />
+              <LazyGlobe cities={globeCities} selected={key} onSelect={choose} t={t} />
             </div>
             <p className="max-w-[28.75rem] text-center text-[0.6875rem] leading-snug text-fd-muted-foreground">{t.mapHint}</p>
           </div>

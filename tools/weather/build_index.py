@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import http.client
 import json
 import re
 import sys
@@ -162,7 +163,7 @@ def request(url: str, method: str = "GET", tries: int = 3):
         try:
             req = urllib.request.Request(url, headers=UA, method=method)
             return urllib.request.urlopen(req, timeout=120)
-        except (urllib.error.URLError, TimeoutError) as error:
+        except (urllib.error.URLError, TimeoutError, http.client.RemoteDisconnected, ConnectionResetError) as error:
             last = error
             if isinstance(error, urllib.error.HTTPError) and error.code < 500:
                 break

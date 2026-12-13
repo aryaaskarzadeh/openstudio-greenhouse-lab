@@ -380,16 +380,28 @@ module GreenhouseLabPresets
     end
   end
 
+  # Zones with more surface planes than this are not tested (the test is planes x vertices); they count as
+  # not convex, which selects the safe FullExterior distribution.
+  CONVEX_MAX_PLANES ||= 400
+
   # True if every vertex of the zone lies on or behind the plane of every surface of the zone.
+  # Vertices are de-duplicated and the arithmetic is done on plain Ruby floats, not on SWIG vectors.
   def self.convex_zone?(zone)
     polys = world_polygons(zone)
-    points = polys.flat_map(&:to_a)
+    return false if polys.size > CONVEX_MAX_PLANES
+    seen = {}
+    polys.each do |poly|
+      poly.each { |p| seen[[p.x.round(6), p.y.round(6), p.z.round(6)]] ||= [p.x, p.y, p.z] }
+    end
+    points = seen.values
     polys.all? do |poly|
       n = OpenStudio.getOutwardNormal(poly)
       next false unless n.is_initialized
       n = n.get
-      origin = poly.first
-      points.all? { |p| n.dot(p - origin) <= CONVEX_TOLERANCE }
+      nx, ny, nz = n.x, n.y, n.z
+      o = poly.first
+      ox, oy, oz = o.x, o.y, o.z
+      points.all? { |x, y, z| nx * (x - ox) + ny * (y - oy) + nz * (z - oz) <= CONVEX_TOLERANCE }
     end
   end
 

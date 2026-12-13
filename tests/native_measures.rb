@@ -157,17 +157,18 @@ raise 'Default shade IDF has EMS' if OpenStudio::EnergyPlus::ForwardTranslator.n
 raise 'Automatic shade failed' unless apply_measure(retrofit,xm,shade_opts.merge('shade_control'=>'automatic','shade_setpoint_c'=>26.0,'room_heat_need_c'=>21.5,'shade_hard_limit_c'=>33.0,'summer_start'=>'02-30','summer_end'=>'x','shade_start_hour'=>9,'shade_end_hour'=>9))
 shaded=xm.getShadingControls.first.subSurfaces
 raise 'No shaded windows' if shaded.empty?
+ab=PersianRetrofit.auto_base(sun_z)
 sensors=xm.getEnergyManagementSystemSensors
-raise 'Sensors wrong' unless sensors.map{|q|[q.nameString,q.keyName,q.outputVariableOrMeterName]}.sort==[['PTK_AutoShade_Troom',room_z.nameString,'Zone Mean Air Temperature'],['PTK_AutoShade_Tsun',sun_z.nameString,'Zone Mean Air Temperature']]
+raise 'Sensors wrong' unless sensors.map{|q|[q.nameString,q.keyName,q.outputVariableOrMeterName]}.sort==[[(ab+'_Troom'),room_z.nameString,'Zone Mean Air Temperature'],[(ab+'_Tsun'),sun_z.nameString,'Zone Mean Air Temperature']]
 acts=xm.getEnergyManagementSystemActuators
 raise 'Actuators wrong' unless acts.size==shaded.size && acts.all?{|q|q.actuatedComponentType=='Window Shading Control' && q.actuatedComponentControlType=='Control Status'} && acts.map{|q|q.actuatedComponent.get.handle.to_s}.sort==shaded.map{|q|q.handle.to_s}.sort
 prog=xm.getEnergyManagementSystemPrograms
 raise 'Two programs expected' unless prog.size==2
-text=prog.find{|q|q.nameString=='PTK_AutoShade_Program'}.lines.join("\n")
-raise "Program text wrong: #{text}" unless text.include?('PTK_AutoShade_Tsun > 26.0') && text.include?('PTK_AutoShade_Troom >= 21.5') && text.include?('PTK_AutoShade_Tsun > 33.0') && text.scan(/Window[0-9]+ = 3$/).size==shaded.size && text.scan(/Window[0-9]+ = 0$/).size==shaded.size
-raise "Deadband logic missing: #{text}" unless text.include?('PTK_AutoShade_Tsun < 25.0') && text.include?('PTK_AutoShade_Troom < 20.5') && text.include?('ELSEIF') && text.include?('PTK_AutoShade_Hold >= 30.0') && text.include?('PTK_AutoShade_State == 1') && xm.getEnergyManagementSystemGlobalVariables.map(&:nameString).sort==['PTK_AutoShade_Hold','PTK_AutoShade_State']
+text=prog.find{|q|q.nameString==(ab+'_Program')}.lines.join("\n")
+raise "Program text wrong: #{text}" unless text.include?((ab+'_Tsun > 26.0')) && text.include?((ab+'_Troom >= 21.5')) && text.include?((ab+'_Tsun > 33.0')) && text.scan(/Window[0-9]+ = 3$/).size==shaded.size && text.scan(/Window[0-9]+ = 0$/).size==shaded.size
+raise "Deadband logic missing: #{text}" unless text.include?((ab+'_Tsun < 25.0')) && text.include?((ab+'_Troom < 20.5')) && text.include?('ELSEIF') && text.include?((ab+'_Hold >= 30.0')) && text.include?((ab+'_State == 1')) && xm.getEnergyManagementSystemGlobalVariables.map(&:nameString).sort==[(ab+'_Hold'),(ab+'_State')]
 mgr=xm.getEnergyManagementSystemProgramCallingManagers
-raise 'Calling manager wrong' unless mgr.size==2 && mgr.find{|q|q.nameString=='PTK_AutoShade_Manager'}.callingPoint=='BeginZoneTimestepBeforeInitHeatBalance' && mgr.find{|q|q.nameString=='PTK_AutoShade_InitManager'}.callingPoint=='BeginNewEnvironment'
+raise 'Calling manager wrong' unless mgr.size==2 && mgr.find{|q|q.nameString==(ab+'_Manager')}.callingPoint=='BeginZoneTimestepBeforeInitHeatBalance' && mgr.find{|q|q.nameString==(ab+'_InitManager')}.callingPoint=='BeginNewEnvironment'
 sc=xm.getShadingControls.first
 raise 'Automatic shade control wrong' unless sc.shadingControlType=='OnIfScheduleAllows' && sc.shadingType=='ExteriorShade'
 sched=sc.schedule.get.to_ScheduleRuleset.get
@@ -183,7 +184,7 @@ raise 'Shade removed with keep' unless apply_measure(retrofit,xm,shade_opts.merg
 end
 raise 'Automatic shade without a room failed' unless apply_measure(retrofit,m,{'sunspace_zone'=>z.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic'})
 lonely=m.getEnergyManagementSystemPrograms.first.lines.join("\n")
-raise 'Room term without a room' if lonely.include?('Troom') || m.getEnergyManagementSystemSensors.map(&:nameString)!=['PTK_AutoShade_Tsun']
+raise 'Room term without a room' if lonely.include?('Troom') || m.getEnergyManagementSystemSensors.map(&:nameString)!=[PersianRetrofit.auto_base(z)+'_Tsun']
 # Exchange all year.
 xa=base.merge('winter_exchange'=>true,'exchange_season'=>'all_year','winter_start'=>'02-30','winter_end'=>'x','exchange_max_c'=>23.0)
 raise 'All-year exchange failed' unless apply_measure(retrofit,xm,xa) && xm.getZoneMixings.size==2
@@ -209,12 +210,13 @@ raise 'Exchange off failed' unless apply_measure(retrofit,xm,base) && xm.getZone
 raise 'Guard without exchange changed model' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true)) && guard_count.call(xm).first==0 && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized
 raise 'Exchange for guard failed' unless apply_measure(retrofit,xm,base.merge('winter_exchange'=>true))
 raise 'Vent guard failed' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>21.0,'threshold'=>27.0))
+gb=vent.guard_base(sun_z)
 guard=lambda{|list|list.select{|q|q.nameString.start_with?('PTK_VentGuard')}}
-raise 'Vent guard objects wrong' unless guard.call(xm.getEnergyManagementSystemSensors).map{|q|[q.nameString,q.keyName]}.sort==[['PTK_VentGuard_Troom',room_z.nameString],['PTK_VentGuard_Tsun',sun_z.nameString]] && guard.call(xm.getEnergyManagementSystemActuators).size==1
+raise 'Vent guard objects wrong' unless guard.call(xm.getEnergyManagementSystemSensors).map{|q|[q.nameString,q.keyName]}.sort==[[gb+'_Troom',room_z.nameString],[gb+'_Tsun',sun_z.nameString]] && guard.call(xm.getEnergyManagementSystemActuators).size==1
 ga=guard.call(xm.getEnergyManagementSystemActuators).first
 raise 'Vent guard actuator wrong' unless ga.actuatedComponentType=='Schedule:Constant' && ga.actuatedComponentControlType=='Schedule Value' && ga.actuatedComponent.get.handle==sun_vent.minimumIndoorTemperatureSchedule.get.handle
 gtext=guard.call(xm.getEnergyManagementSystemPrograms).first.lines.join("\n")
-raise "Vent guard program wrong: #{gtext}" unless gtext.include?('PTK_VentGuard_Troom < 21.0') && gtext.include?('PTK_VentGuard_Tsun <= 32.0') && gtext.include?('= 99.0') && gtext.include?('= 27.0')
+raise "Vent guard program wrong: #{gtext}" unless gtext.include?(gb+'_Troom < 21.0') && gtext.include?(gb+'_Tsun <= 32.0') && gtext.include?('= 99.0') && gtext.include?('= 27.0')
 raise 'Vent guard twice' unless apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true)) && guard_count.call(xm)==[2,1,1,1] && xm.getScheduleConstants.count{|q|q.nameString.end_with?('Minimum Indoor Temperature')}==1
 raise 'Vent guard not removed' unless apply_measure(vent,xm,vopts) && guard_count.call(xm)==[0,0,0,0] && !sun_vent.minimumIndoorTemperatureSchedule.is_initialized && xm.getScheduleConstants.none?{|q|q.nameString.end_with?('Minimum Indoor Temperature')}
 raise 'Bad room need accepted' if apply_measure(vent,xm,vopts.merge('keep_heat_for_room'=>true,'keep_heat_below_c'=>40.0))
@@ -271,3 +273,107 @@ raise "Reversed limits accepted: #{errors}" unless errors.any?{|e|e.include?('Gr
 errors,warnings=report_messages({})
 raise "Default limits warned: #{warnings}" if warnings.any?{|w|w.include?('outside the usual')}
 puts 'PASS: report limits keep the old rule (finite, in order) and only warn outside -50 to 80 C'
+
+# Two sunspaces in one model: every EMS object is per zone, so a second zone never breaks the first.
+def subs_of(zone) zone.spaces.flat_map{|sp|sp.surfaces.flat_map{|f|f.subSurfaces.to_a}} end
+tm,t_room,t_a,t_b=pair_model
+t_b.spaces.flatten.each{|sp|sp.surfaces.select{|f|f.surfaceType=='Wall' && f.outsideBoundaryCondition=='Outdoors'}.each{|f|f.setWindowToWallRatio(0.5)}}
+a_opts={'sunspace_zone'=>t_a.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic','replace_existing'=>true}
+b_opts=a_opts.merge('sunspace_zone'=>t_b.nameString)
+raise 'Zone A automatic shade failed' unless apply_measure(retrofit,tm,a_opts)
+raise 'Zone B automatic shade failed' unless apply_measure(retrofit,tm,b_opts)
+ab_a=PersianRetrofit.auto_base(t_a);ab_b=PersianRetrofit.auto_base(t_b)
+raise 'Per-zone EMS names are not distinct or not valid' unless ab_a!=ab_b && ab_a=~/\A[A-Za-z0-9_]+\z/ && ab_b=~/\A[A-Za-z0-9_]+\z/ && ab_a.start_with?('PTK_AutoShade_Sun_zone_')
+raise 'Zone A lost its shade EMS' unless tm.getEnergyManagementSystemPrograms.map(&:nameString).sort==[ab_a+'_Init',ab_a+'_Program',ab_b+'_Init',ab_b+'_Program'].sort
+[[t_a,ab_a],[t_b,ab_b]].each do |zz,ab|
+  mine=tm.getEnergyManagementSystemActuators.select{|q|q.nameString.start_with?(ab+'_Window')}
+  shaded_here=subs_of(zz).select{|w|w.shadingControls.any?}
+  raise "Actuators of #{zz.nameString} wrong" unless !shaded_here.empty? && mine.map{|q|q.actuatedComponent.get.handle.to_s}.sort==shaded_here.map{|w|w.handle.to_s}.sort
+  raise "Sensors of #{zz.nameString} wrong" unless tm.getEnergyManagementSystemSensors.find{|q|q.nameString==ab+'_Tsun'}.keyName==zz.nameString
+end
+# The report badge for the automatic shade follows the zone whose Tsun sensor has a program, like the vent guard.
+shade_report=GreenhousePerformanceReport.new
+shade_badge=lambda do |mm|
+  rr=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new);rr.setLastOpenStudioModel(mm)
+  info=shade_report.inventory(rr);rr.reset;info
+end
+sinv=shade_badge.call(tm)
+raise "Both zones should show the automatic shade: #{sinv.transform_values{|v|v[:autoShade]}}" unless sinv[t_a.nameString.upcase][:autoShade] && sinv[t_b.nameString.upcase][:autoShade]
+hm,_,h_a,h_b=pair_model
+[h_a,h_b].each{|zz|zz.spaces.each{|sp|sp.surfaces.select{|f|f.surfaceType=='Wall' && f.outsideBoundaryCondition=='Outdoors'}.each{|f|f.setWindowToWallRatio(0.5)}}}
+raise 'Zone A shade failed' unless apply_measure(retrofit,hm,{'sunspace_zone'=>h_a.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'automatic','replace_existing'=>true})
+raise 'Zone B shade failed' unless apply_measure(retrofit,hm,{'sunspace_zone'=>h_b.nameString,'mass_type'=>'none','seasonal_shade'=>true,'shade_control'=>'schedule','replace_existing'=>true})
+sinv=shade_badge.call(hm)
+raise "Shade badge not per zone: #{sinv.transform_values{|v|[v[:labShade],v[:autoShade]]}}" unless sinv[h_a.nameString.upcase][:autoShade] && sinv[h_b.nameString.upcase][:labShade] && !sinv[h_b.nameString.upcase][:autoShade]
+raise 'Automatic shade re-run duplicated' unless apply_measure(retrofit,tm,a_opts) && tm.getEnergyManagementSystemPrograms.size==4 && tm.getEnergyManagementSystemActuators.size==subs_of(t_a).count{|w|w.shadingControls.any?}+subs_of(t_b).count{|w|w.shadingControls.any?}
+raise 'Zone B shade damaged by a re-run of A' unless tm.getEnergyManagementSystemPrograms.any?{|q|q.nameString==ab_b+'_Program'} && tm.getEnergyManagementSystemActuators.count{|q|q.nameString.start_with?(ab_b+'_Window')}==subs_of(t_b).count{|w|w.shadingControls.any?}
+# Re-runs do not pile up shade materials, schedules or limits; the other zone keeps its own.
+counts=lambda{|mm|[mm.getShades.size,mm.getScheduleRulesets.count{|q|q.nameString.include?('Shade')},mm.getScheduleTypeLimitss.count{|q|q.nameString.include?('Shade')}]}
+before=counts.call(tm)
+3.times{raise 'Shade re-run failed' unless apply_measure(retrofit,tm,a_opts)}
+raise "Shade leftovers piled up: #{before} -> #{counts.call(tm)}" unless counts.call(tm)==before && before[0]==2
+raise 'Zone B lost its shade material' unless subs_of(t_b).select{|w|w.shadingControls.any?}.all?{|w|w.shadingControls.first.shadingMaterial.is_initialized}
+mass_a=a_opts.merge('mass_type'=>'water','shade_control'=>'schedule')
+raise 'Mass failed' unless apply_measure(retrofit,tm,mass_a)
+raise 'Zone A schedule shade left EMS behind or removed zone B' unless tm.getEnergyManagementSystemPrograms.map(&:nameString).sort==[ab_b+'_Init',ab_b+'_Program'].sort
+2.times{|i|raise 'Mass re-run failed' unless apply_measure(retrofit,tm,mass_a.merge('mass_type'=>i==0 ? 'concrete' : 'brick'))}
+raise 'Old mass materials or constructions left behind' unless tm.getStandardOpaqueMaterials.count{|q|q.nameString.include?('equivalent mass material')}==1 && tm.getConstructions.count{|q|q.nameString.include?('equivalent mass construction')}==1
+raise 'Mass of zone B (if any) must stay' unless apply_measure(retrofit,tm,b_opts.merge('mass_type'=>'water','count'=>1)) && apply_measure(retrofit,tm,mass_a) && tm.getStandardOpaqueMaterials.count{|q|q.nameString.include?('equivalent mass material')}==2
+# Fixed names of earlier versions: removed only with the zone they belong to, with a warning otherwise.
+lm,_,l_a,l_b=pair_model
+l_b.spaces.each{|sp|sp.surfaces.select{|f|f.surfaceType=='Wall' && f.outsideBoundaryCondition=='Outdoors'}.each{|f|f.setWindowToWallRatio(0.5)}}
+legacy=lambda do |mm,zone|
+  x=OpenStudio::Model::EnergyManagementSystemSensor.new(mm,'Zone Mean Air Temperature');x.setName('PTK_AutoShade_Tsun');x.setKeyName(zone.nameString)
+  OpenStudio::Model::EnergyManagementSystemProgram.new(mm).setName('PTK_AutoShade_Program')
+end
+legacy.call(lm,l_b)
+res=PersianRetrofit.apply(lm,{'sunspace_zone'=>l_a.nameString,'mass'=>{'type'=>'none'},'shade'=>{'mode'=>'seasonal','control'=>'automatic','replace_existing'=>true}})
+raise "No warning for another zone's legacy shade: #{res[:warnings].inspect}" unless res[:warnings] && res[:warnings].any?{|w|w.include?(l_b.nameString) && w.include?('earlier version')}
+raise 'Legacy shade of another zone was deleted' unless lm.getEnergyManagementSystemPrograms.any?{|q|q.nameString=='PTK_AutoShade_Program'} && lm.getEnergyManagementSystemSensors.any?{|q|q.nameString=='PTK_AutoShade_Tsun'}
+res=PersianRetrofit.apply(lm,{'sunspace_zone'=>l_b.nameString,'mass'=>{'type'=>'none'},'shade'=>{'mode'=>'seasonal','control'=>'automatic','replace_existing'=>true}})
+raise 'Legacy shade of this zone not replaced' if lm.getEnergyManagementSystemPrograms.any?{|q|q.nameString=='PTK_AutoShade_Program'} || lm.getEnergyManagementSystemSensors.any?{|q|q.nameString=='PTK_AutoShade_Tsun'} || res[:warnings]
+# EnergyPlus needs transmittance + reflectance strictly below 1.
+[[0.1,0.9],[0.5,0.5],[0.0,1.0]].each do |t,r|
+  msg=begin
+    PersianRetrofit.apply(tm.clone.to_Model,{'sunspace_zone'=>t_a.nameString,'shade'=>{'mode'=>'seasonal','solar_transmittance'=>t,'solar_reflectance'=>r}});nil
+  rescue StandardError=>e
+    e.message
+  end
+  raise "Transmittance #{t} + reflectance #{r} accepted" unless msg && msg.include?('must be below 1')
+  raise "Transmittance #{t} + reflectance #{r} accepted by the measure" if apply_measure(retrofit,tm,a_opts.merge('shade_control'=>'schedule','solar_transmittance'=>t,'solar_reflectance'=>r))
+end
+raise '0.1 + 0.8 rejected' unless apply_measure(retrofit,tm,a_opts.merge('shade_control'=>'schedule','solar_transmittance'=>0.1,'solar_reflectance'=>0.8))
+# The same for the Summer Window guard, and the report badge belongs to the guarded zone only.
+gm,g_room,g_a,g_b=pair_model
+g_b.spaces.each{|sp|sp.surfaces.select{|f|f.surfaceType=='Wall' && f.outsideBoundaryCondition=='Outdoors'}.each{|f|f.setWindowToWallRatio(0.5)}}
+wins=[g_a,g_b].map{|zz|w=subs_of(zz).find{|q|q.surface.get.outsideBoundaryCondition=='Outdoors'};w.setSubSurfaceType('OperableWindow');w}
+[g_a,g_b].each{|zz|raise 'Exchange failed' unless apply_measure(retrofit,gm,{'sunspace_zone'=>zz.nameString,'mass_type'=>'none','winter_exchange'=>true,'exchange_zone'=>g_room.nameString})}
+gopts=lambda{|w,keep=true|{'window'=>w.nameString,'fraction'=>0.3,'keep_heat_for_room'=>keep,'keep_heat_below_c'=>21.0}}
+wins.each{|w|raise 'Guard failed' unless apply_measure(vent,gm,gopts.call(w))}
+gcount=lambda{|mm|[mm.getEnergyManagementSystemSensors,mm.getEnergyManagementSystemActuators,mm.getEnergyManagementSystemPrograms,mm.getEnergyManagementSystemProgramCallingManagers].map{|l|l.count{|q|q.nameString.start_with?('PTK_VentGuard')}}}
+gb_a=vent.guard_base(g_a);gb_b=vent.guard_base(g_b)
+raise "Two guards expected: #{gcount.call(gm)}" unless gb_a!=gb_b && gcount.call(gm)==[4,2,2,2]
+[[g_a,gb_a],[g_b,gb_b]].each do |zz,gb|
+  act=gm.getEnergyManagementSystemActuators.find{|q|q.nameString==gb+'_MinIndoor'}
+  eq=zz.equipment.find{|q|q.to_ZoneVentilationWindandStackOpenArea.is_initialized}.to_ZoneVentilationWindandStackOpenArea.get
+  raise "Guard of #{zz.nameString} not on its own vent" unless act && act.actuatedComponent.get.handle==eq.minimumIndoorTemperatureSchedule.get.handle
+  raise "Guard sensor of #{zz.nameString} wrong" unless gm.getEnergyManagementSystemSensors.find{|q|q.nameString==gb+'_Tsun'}.keyName==zz.nameString
+end
+raise 'Guard re-run of A broke the set' unless apply_measure(vent,gm,gopts.call(wins[0])) && gcount.call(gm)==[4,2,2,2]
+guard_report=GreenhousePerformanceReport.new
+badge=lambda do |mm|
+  rr=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new);rr.setLastOpenStudioModel(mm)
+  info=guard_report.inventory(rr);rr.reset;info
+end
+inv=badge.call(gm)
+raise "Both zones should show a guard: #{inv.transform_values{|v|v[:ventGuard]}}" unless inv[g_a.nameString.upcase][:ventGuard] && inv[g_b.nameString.upcase][:ventGuard]
+raise 'Guard off for A failed' unless apply_measure(vent,gm,gopts.call(wins[0],false)) && gcount.call(gm)==[2,1,1,1]
+inv=badge.call(gm)
+raise "Guard badge not per zone: #{inv.transform_values{|v|v[:ventGuard]}}" unless !inv[g_a.nameString.upcase][:ventGuard] && inv[g_b.nameString.upcase][:ventGuard] && inv[g_a.nameString.upcase][:labWindow]
+raise 'Guard of B damaged by A' unless gm.getEnergyManagementSystemPrograms.any?{|q|q.nameString==gb_b+'_Program'}
+# A guard of an earlier version (fixed names) is removed with its own zone and reported for another one.
+gl=OpenStudio::Model::EnergyManagementSystemSensor.new(gm,'Zone Mean Air Temperature');gl.setName('PTK_VentGuard_Tsun');gl.setKeyName(g_b.nameString)
+gp=OpenStudio::Model::EnergyManagementSystemProgram.new(gm);gp.setName('PTK_VentGuard_Program')
+raise 'Legacy guard of another zone deleted' unless apply_measure(vent,gm,gopts.call(wins[0],false)) && gm.getEnergyManagementSystemPrograms.any?{|q|q.nameString=='PTK_VentGuard_Program'}
+raise 'Legacy guard of this zone kept' unless apply_measure(vent,gm,gopts.call(wins[1],false)) && gcount.call(gm)==[0,0,0,0]
+puts 'PASS: two sunspaces keep separate automatic shade and vent guard EMS objects, legacy names, shade sum below 1 and re-run cleanup'

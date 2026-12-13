@@ -45,6 +45,9 @@ ENERGIES = {
 }
 
 
+FREQUENCY_HOURS = {'hourly': 1.0, 'daily': 24.0}
+
+
 def number(value):
     try:
         value = float(value)
@@ -263,7 +266,10 @@ def read_csv(path):
         zone, _, variable = name.rpartition(':')
         if not variable:
             variable, zone = name, ''
-        samples = [(t, number(row[j]), inferred) for t, row in zip(times, rows[1:]) if row[j].strip()]
+        filled = [(t, row[j]) for t, row in zip(times, rows[1:]) if row[j].strip()]
+        step = FREQUENCY_HOURS.get((re.search(r'\(([A-Za-z ]+)\)\s*$', header) or [None, ''])[1].strip().lower(), inferred)
+        # per column: a (TimeStep) and an (Hourly) column can share one file
+        samples = [(t, number(v), step) for t, v in filled]
         if len(samples) != len(times):
             warnings.append('دادهٔ خالی در '+name+' حفظ شده و صفر فرض نشده است.')
         items.append(series(variable, zone, match.group(1), samples))

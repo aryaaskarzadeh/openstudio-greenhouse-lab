@@ -221,7 +221,7 @@ def precheck(osm, epw):
                                'A greenhouse needs glazing; add windows or skylights.', 'گلخانه به شیشه نیاز دارد؛ پنجره یا نورگیر اضافه کنید.'))
     try:
         with open(epw, 'rb') as f:
-            first = f.readline(2000).decode('utf-8', 'replace').split(',')
+            first = f.readline(2000).decode('utf-8-sig', 'replace').split(',')
             lines = 1 + sum(1 for _ in f)
     except OSError:
         first, lines = [], 0
@@ -241,7 +241,10 @@ def precheck(osm, epw):
 def doctor_findings(folder):
     """The Model Doctor's own findings (English and Persian text), found under the run folder."""
     for path in sorted(Path(folder).glob('run/*/doctor.json')):
-        doc = json.loads(path.read_text(encoding='utf-8'))
+        try:
+            doc = json.loads(path.read_text(encoding='utf-8'))
+        except ValueError:  # a doctor.json cut short
+            return None
         return {'findings': doc.get('findings', []), 'counts': doc.get('counts', {}), 'zone': doc.get('sunspace_zone', ''),
                 'report': str(path.with_name('report.html'))}
     return None
@@ -281,10 +284,7 @@ class Job:
         self.cancelled = True
         proc = self.proc
         if proc and proc.poll() is None:
-            try:
-                proc.terminate()
-            except OSError:
-                pass
+            kill_tree(proc)
 
     def public(self, since=0):
         with self.lock:
@@ -297,6 +297,32 @@ class Job:
 
 def _flags():
     return subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+
+
+def popen_kwargs():
+    """Popen options that let kill_tree reach the child's own children (EnergyPlus under OpenStudio)."""
+    if os.name == 'nt':
+        return {'creationflags': _flags()}
+    return {'start_new_session': True}
+
+
+def kill_tree(proc):
+    """Stop a process and everything it started. Windows: taskkill /T; POSIX: the process group."""
+    try:
+        if os.name == 'nt':
+            taskkill = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'taskkill.exe')
+            subprocess.run([taskkill, '/PID', str(proc.pid), '/T', '/F'], capture_output=True, timeout=15,  # nosec B603
+                           creationflags=_flags(), check=False)
+        else:
+            import signal
+            os.killpg(proc.pid, signal.SIGTERM)
+    except (OSError, subprocess.SubprocessError, ProcessLookupError):
+        pass
+    try:
+        if proc.poll() is None:
+            proc.kill()
+    except OSError:
+        pass
 
 
 def write_workflow(folder, seed, epw, steps):
@@ -343,7 +369,7 @@ def run_workflow(job, cli, osw, folder, measures_only=False, timeout=3600):
     log_path = folder / 'openstudio.log'
     cmd = [str(cli), 'run'] + (['-m'] if measures_only else []) + ['-w', str(osw)]
     with open(log_path, 'wb') as out:
-        proc = subprocess.Popen(cmd, cwd=str(folder), stdout=out, stderr=subprocess.STDOUT, creationflags=_flags())  # nosec B603
+        proc = subprocess.Popen(cmd, cwd=str(folder), stdout=out, stderr=subprocess.STDOUT, **popen_kwargs())  # nosec B603
     job.proc = proc
     tails = [Tail(log_path), Tail(folder / 'run' / 'stdout-energyplus')]
     started = time.time()
@@ -372,7 +398,10 @@ def run_workflow(job, cli, osw, folder, measures_only=False, timeout=3600):
         pump()
         if job.cancelled or time.time() - started > timeout:
             job.cancel()
-            proc.wait(timeout=30)
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                proc.kill()
             break
         time.sleep(0.4)
     pump()

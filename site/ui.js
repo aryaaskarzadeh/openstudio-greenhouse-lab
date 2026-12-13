@@ -116,6 +116,24 @@
     ['export','Export CSV and PDF','خروجی CSV و PDF'],
     ['inputs','Measure inputs','ورودی‌های مژر']
   ];
+  // Each argument lives on one measure page. Only the first four pages carry arg-<key> anchors; Geometry and Preset list theirs in tables.
+  const measurePages = {
+    'thermal-mass-and-shade': 'sunspace_zone mass_type count liters_each diameter_m water_mixing seasonal_shade shade_control solar_transmittance solar_reflectance summer_start summer_end shade_start_hour shade_end_hour shade_setpoint_c room_heat_need_c shade_hard_limit_c shade_deadband_c shade_min_minutes replace_existing winter_exchange exchange_season exchange_zone exchange_flow_m3s exchange_delta_c exchange_max_c winter_start winter_end',
+    'summer-window': 'window clear_area_m2 fraction height threshold delta min_outdoor_c max_outdoor_c wind_limit season_mode start_date end_date vent_start_hour vent_end_hour keep_heat_for_room keep_heat_below_c',
+    'performance-report': 'focus_zone minimum_c maximum_c plant_minimum_c plant_maximum_c room_zone room_minimum_c room_maximum_c report_language',
+    'model-doctor': 'check_zone expect_free_running stop_on_errors message_language',
+    'greenhouse-preset': 'zone cover_scope solar_distribution'
+  };
+  const pageOf = {};
+  for (const [page,keys] of Object.entries(measurePages)) for (const key of keys.split(' ')) pageOf[key] = page;
+  function target(id) {
+    const fa = document.documentElement.lang === 'fa' ? '/fa' : '';
+    if (document.body.classList.contains('manual')) return '#' + id;
+    if (id === 'inputs') return fa + '/docs/measures/greenhouse-geometry';
+    if (!id.startsWith('arg-')) return fa + '/docs/quickstart#' + id;
+    const key = id.slice(4), page = pageOf[key];
+    return fa + '/docs/measures/' + (page || 'greenhouse-geometry') + (page && page !== 'greenhouse-preset' ? '#' + id : '');
+  }
   const box = $('searchDocs'), q = $('query'), hits = $('hits');
   const normalize = s => s.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌_·-]+/g,' ').trim();
   let index;
@@ -129,7 +147,7 @@
     hits.replaceChildren();
     for (const [id,en,fa,,key] of matches.slice(0, value ? 39 : 8)) {
       const a = document.createElement('a');
-      a.href = (document.body.classList.contains('manual') ? '' : '/docs/quickstart') + '#' + id;
+      a.href = target(id);
       a.textContent = local(en,fa);
       if (key) {
         const c = document.createElement('bdi');

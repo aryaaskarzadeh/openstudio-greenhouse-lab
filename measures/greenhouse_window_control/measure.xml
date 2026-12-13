@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>27ee7c29-3ea0-4da7-88d4-45018a0a3ae1</version_id>
-  <version_modified>2026-12-12T09:41:54Z</version_modified>
+  <version_id>a6dc7338-e726-410d-9b64-45a9c85aea56</version_id>
+  <version_modified>2026-12-13T12:50:30Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
@@ -208,7 +208,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>011D3631</checksum>
+      <checksum>CDDFFC98</checksum>
     </file>
   </files>
 </measure>

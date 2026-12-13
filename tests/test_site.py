@@ -162,8 +162,9 @@ class SiteTest(unittest.TestCase):
         csp = headers['Content-Security-Policy']
         for directive in ("object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"):
             self.assertIn(directive, csp)
-        # Next export needs inline scripts, and the offline reports carry their own meta CSP.
-        self.assertNotIn('script-src', csp)
+        # The static export needs inline scripts, so script-src allows 'unsafe-inline' but only same-origin files.
+        self.assertIn("script-src 'self' 'unsafe-inline'", csp)
+        self.assertNotIn('unsafe-eval', csp)
         self.assertNotIn('preload', headers['Strict-Transport-Security'])
 
     def test_annual_and_short_report_are_same_simulation(self):
