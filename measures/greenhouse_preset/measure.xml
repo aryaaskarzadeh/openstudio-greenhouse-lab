@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_lab_preset</name>
   <uid>c971abfc-6aaf-49c3-9133-f87b8699c435</uid>
-  <version_id>1ba7b234-0d2f-4715-a64c-04ba1597b505</version_id>
-  <version_modified>2026-12-12T11:33:39Z</version_modified>
+  <version_id>f6fb7319-7910-46cb-bea9-112ca50e0ea9</version_id>
+  <version_modified>2026-12-13T12:50:33Z</version_modified>
   <xml_checksum>825E3A16</xml_checksum>
   <class_name>GreenhouseLabPreset</class_name>
   <display_name>Greenhouse Lab - Greenhouse Preset</display_name>
@@ -311,7 +311,7 @@
       <filename>greenhouse_presets.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>7B644608</checksum>
+      <checksum>D8F38F7D</checksum>
     </file>
   </files>
 </measure>

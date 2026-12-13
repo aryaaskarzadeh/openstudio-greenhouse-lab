@@ -435,4 +435,24 @@ data['crops'].each do |id, c|
   check([c['heating_day_c'], c['heating_night_c']].max <= c['cooling_c'], "crop #{id} heats above its cooling setpoint")
 end
 puts 'PASS: runner warnings (ground floor, other infiltration, kept HVAC), free_running with real HVAC, and heating never above cooling'
+# convex_zone?: boxes are convex, an L is not, and a zone with more than 400 planes is "not convex" without being tested
+cx = OpenStudio::Model::Model.new
+box_pts = OpenStudio::Point3dVector.new
+[[0, 0], [0, 4], [4, 4], [4, 0]].each { |a, b| box_pts << OpenStudio::Point3d.new(a, b, 0) }
+box_zone = OpenStudio::Model::ThermalZone.new(cx)
+OpenStudio::Model::Space.fromFloorPrint(box_pts, 3, cx).get.setThermalZone(box_zone)
+l_pts = OpenStudio::Point3dVector.new
+[[10, 0], [10, 6], [12, 6], [12, 2], [16, 2], [16, 0]].each { |a, b| l_pts << OpenStudio::Point3d.new(a, b, 0) }
+l_zone = OpenStudio::Model::ThermalZone.new(cx)
+OpenStudio::Model::Space.fromFloorPrint(l_pts, 3, cx).get.setThermalZone(l_zone)
+big_pts = OpenStudio::Point3dVector.new
+410.times { |i| a = -2 * Math::PI * i / 410; big_pts << OpenStudio::Point3d.new(40 + 20 * Math.cos(a), 20 * Math.sin(a), 0) }
+big_zone = OpenStudio::Model::ThermalZone.new(cx)
+OpenStudio::Model::Space.fromFloorPrint(big_pts, 3, cx).get.setThermalZone(big_zone)
+check(GreenhouseLabPresets.convex_zone?(box_zone), 'convex_zone?: a box must be convex')
+check(!GreenhouseLabPresets.convex_zone?(l_zone), 'convex_zone?: an L must not be convex')
+t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+check(!GreenhouseLabPresets.convex_zone?(big_zone), 'convex_zone?: a zone with more than 400 planes must count as not convex')
+check(Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0 < 2.0, 'convex_zone?: the plane cap must make a big zone cheap')
+puts 'PASS: convex_zone? on a box, an L and an over-cap zone'
 puts 'ALL PASS: template measures'

@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>c706ba3f-5b27-459f-a8b9-a7b27ab3b5db</version_id>
-  <version_modified>2026-12-12T09:41:55Z</version_modified>
+  <version_id>dd04bf63-2fa3-433f-a6ea-618a0a8242d5</version_id>
+  <version_modified>2026-12-13T12:50:30Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -147,7 +147,7 @@
     <argument>
       <name>solar_transmittance</name>
       <display_name>Shade: Solar transmittance (0–1)</display_name>
-      <description>Share of solar radiation the shade lets through, 0 to 1. Transmittance plus reflectance must not exceed 1. Default 0.1. Ignored when Shade: Add exterior shade is off.</description>
+      <description>Share of solar radiation the shade lets through, 0 to 1. Transmittance plus reflectance must add up to less than 1. Default 0.1. Ignored when Shade: Add exterior shade is off.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -387,13 +387,13 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>4749B002</checksum>
+      <checksum>B8DD5112</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>
       <filetype>rb</filetype>
       <usage_type>resource</usage_type>
-      <checksum>5F418B55</checksum>
+      <checksum>77AC3F53</checksum>
     </file>
   </files>
 </measure>

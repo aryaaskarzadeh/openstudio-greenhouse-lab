@@ -403,4 +403,33 @@ pcm.getSubSurfaces.each { |s| s.setConstruction(pcc) }
 _, doc, = run_doctor(pcm, epw: nil)
 check(severity_of(doc, 'simple-glazing-info') == 'info' && !ids(doc).include?('simple-glazing-ir'), "Polycarbonate was treated as film: #{ids(doc).join(', ')}")
 
+# two sunspaces, each with its own automatic shade and vent guard: complete groups, no finding
+two = OpenStudio::Model::Model.new
+two_a = box(two, 0, 'Sun A')
+two_b = box(two, 10, 'Sun B')
+room = box(two, 20, 'Plain Room')
+[two_a, two_b].each do |z|
+  z.spaces.first.surfaces.select { |s| s.surfaceType == 'Wall' && s.outsideBoundaryCondition == 'Outdoors' }.each { |w| w.setWindowToWallRatio(0.5) }
+  PersianRetrofit.apply(two, { 'sunspace_zone' => z.nameString, 'mass' => { 'type' => 'none' },
+                               'shade' => { 'mode' => 'seasonal', 'control' => 'automatic', 'replace_existing' => true } })
+end
+two_vent = GreenhouseWindowControl.new
+[two_a, two_b].each do |z|
+  w = z.spaces.first.surfaces.flat_map { |f| f.subSurfaces.to_a }.first
+  w.setSubSurfaceType('OperableWindow')
+  PersianRetrofit.apply(two, { 'sunspace_zone' => z.nameString, 'mass' => { 'type' => 'none' }, 'exchange' => { 'enabled' => true, 'zone' => room.nameString } })
+  runner = OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
+  args = OpenStudio::Measure.convertOSArgumentVectorToMap(two_vent.arguments(two))
+  { 'window' => w.nameString, 'keep_heat_for_room' => true }.each { |id, v| x = args[id].clone; x.setValue(v); args[id] = x }
+  check(two_vent.run(two, runner, args), 'Two zones: window measure failed')
+  finish(runner)
+end
+check(two.getEnergyManagementSystemPrograms.size == 6 && two.getEnergyManagementSystemProgramCallingManagers.size == 6, 'Two zones: expected 2 shades and 2 guards')
+_, doc, = run_doctor(two, epw: nil)
+check(!ids(doc).include?('ems-autoshade-incomplete') && !ids(doc).include?('ems-ventguard-incomplete') && !ids(doc).include?('ems-orphans'), "Two zones: EMS flagged in #{ids(doc).join(', ')}")
+check(ids(doc).include?('ems-ok'), "Two zones: ems-ok missing in #{ids(doc).join(', ')}")
+two.getEnergyManagementSystemPrograms.find { |q| q.nameString.end_with?('_Init') }.remove
+_, doc, = run_doctor(two, epw: nil)
+check(ids(doc).include?('ems-autoshade-incomplete'), 'Two zones: a missing program of one shade was not reported')
+
 puts 'PASS: Greenhouse Lab Model Doctor (catalog, arguments, clean Studio 01 with and without measures and workflow steps, problem model, stop_on_errors, model unchanged, doctor.json, report.html)'

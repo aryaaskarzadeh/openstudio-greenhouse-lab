@@ -87,22 +87,32 @@ def cli_version(cli):
     return _versions[cli]
 
 
-def execute(args, cwd, log, timeout=600):
-    flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+def execute(args, cwd, log, timeout=600, job=None):
+    """Run a program, logging to `log`. With a job, the process is registered as job.proc so Cancel can kill its whole tree."""
+    from .study import kill_tree, popen_kwargs
     with open(log, 'w', encoding='utf-8') as out:
+        proc = subprocess.Popen([str(x) for x in args], cwd=cwd, stdout=out, stderr=subprocess.STDOUT, **popen_kwargs())  # nosec B603
+        if job is not None:
+            job.proc = proc
         try:
-            done = subprocess.run([str(x) for x in args], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
-                                  timeout=timeout, creationflags=flags, check=False)
+            proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired as e:
+            kill_tree(proc)
+            proc.wait()
             raise InputError('زمان اجرای سناریو تمام شد؛ گزارش اجرا را بررسی کنید.') from e
-    if done.returncode:
+        finally:
+            if job is not None:
+                job.proc = None
+    if job is not None and job.cancelled:
+        raise InputError('اجرا لغو شد.')
+    if proc.returncode:
         raise InputError('اجرای نرم‌افزار ناموفق بود؛ '+str(Path(log).name)+' را بررسی کنید.')
 
 
-def bridge(cli, config, folder):
+def bridge(cli, config, folder, job=None):
     p = folder/'bridge_config.json'
     p.write_text(json.dumps(config), encoding='utf-8')
-    execute([cli, HERE/'bridge.rb', p], folder, folder/'openstudio.log')
+    execute([cli, HERE/'bridge.rb', p], folder, folder/'openstudio.log', job=job)
 
 
 def inspect_model(model, folder, cli=None):
@@ -118,8 +128,8 @@ def inspect_model(model, folder, cli=None):
 def evaluate(sql, room, sun, limits):
     """Use native timestep temperatures for constraints, never hourly averaged peaks."""
     c = sqlite3.connect(Path(sql).resolve().as_uri()+'?mode=ro', uri=True)
-    guard_sqlite(c)
     try:
+        guard_sqlite(c)
         catalog=c.execute('SELECT ReportDataDictionaryIndex,Name,KeyValue,ReportingFrequency FROM ReportDataDictionary').fetchall()
         envs=c.execute('SELECT EnvironmentPeriodIndex FROM EnvironmentPeriods WHERE EnvironmentType=3').fetchall()
         if len(envs)!=1:raise InputError('برای مقایسهٔ سناریوها، یک دورهٔ آب‌وهوایی مشخص لازم است.')
@@ -208,33 +218,35 @@ def choose_best(results):
     return min(valid,key=score) if valid else None
 
 
-def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None):
+def run_scenarios(model, epw, config, folder, progress=lambda x:None, cli=None, job=None):
     cli=cli or find_cli()
     if not cli:raise InputError('OpenStudio CLI پیدا نشد.')
     cli=Path(cli).resolve();energy=cli.parent.parent/'EnergyPlus'/('energyplus.exe' if os.name=='nt' else 'energyplus')
     if not energy.is_file():raise InputError('EnergyPlus همراه OpenStudio پیدا نشد؛ نصب کامل OpenStudio Application لازم است.')
     folder=Path(folder).resolve();folder.mkdir(parents=True,exist_ok=True)
     model=Path(model).resolve();epw=Path(epw).resolve()
-    if not epw.read_bytes().startswith(b'LOCATION,'):raise InputError('فایل آب‌وهوا EPW معتبر نیست.')
+    if not epw.read_bytes().removeprefix(b'\xef\xbb\xbf').startswith(b'LOCATION,'):raise InputError('فایل آب‌وهوا EPW معتبر نیست.')
     model_hash=hashlib.sha256(model.read_bytes()).hexdigest();weather_hash=hashlib.sha256(epw.read_bytes()).hexdigest()
     results=[];baseline_signature=None
     for label,retrofit in scenario_configs(config):
+        if job is not None and job.cancelled:break
         progress('اجرای سناریو: '+label)
         d=folder/label;d.mkdir(exist_ok=True)
         setup={'action':'prepare','model':str(model),'epw':str(epw),'retrofit':retrofit,'output_model':str(d/'model.osm'),'idf':str(d/'model.idf'),'result':str(d/'assumptions.json')}
         if config.get('airflow'):setup['airflow']=config['airflow']
         try:
-            bridge(cli,setup,d)
-            execute([energy,'-x','-w',epw,'-d',d/'run',d/'model.idf'],d,d/'energyplus.log')
+            bridge(cli,setup,d,job)
+            execute([energy,'-x','-w',epw,'-d',d/'run',d/'model.idf'],d,d/'energyplus.log',job=job)
             end=(d/'run/eplusout.end').read_text()
             if 'Completed Successfully' not in end or ' 0 Severe Errors' not in end:raise InputError('EnergyPlus بدون خطای شدید تمام نشده است.')
             metrics=evaluate(d/'run/eplusout.sql',config.get('room_zone'),config['sunspace_zone'],config['limits'])
             if baseline_signature is None:baseline_signature=metrics['timeline_sha256']
             if metrics['timeline_sha256']!=baseline_signature:raise InputError('بازهٔ زمانی سناریو با خط پایه متفاوت است.')
             results.append({'id':label,'status':'success','retrofit':retrofit,'metrics':metrics,'energyplus_end':end.strip(),'assumptions':json.loads((d/'assumptions.json').read_text())})
-        except (InputError,FileNotFoundError) as e:
+        except (InputError,OSError,sqlite3.Error,ValueError) as e:
             results.append({'id':label,'status':'failed','error':str(e)})
         (folder/'comparison.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+    if job is not None and job.cancelled:raise InputError('اجرا لغو شد.')
     if hashlib.sha256(model.read_bytes()).hexdigest()!=model_hash:raise RuntimeError('Source model unexpectedly changed.')
     best=choose_best(results) if results[0]['status']=='success' else None
     report={'source_sha256':model_hash,'weather_sha256':weather_hash,'criteria':config['limits'],'results':results,'best':best['id'] if best else None,

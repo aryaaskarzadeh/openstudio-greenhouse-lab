@@ -349,14 +349,14 @@ class Handler(BaseHTTPRequestHandler):
         id, folder = self.new_folder(state)
         file = folder / ('input' + suffix)
         remaining = length
-        with open(file, 'wb') as out:
-            while remaining:
-                chunk = self.rfile.read(min(1 << 20, remaining))
-                if not chunk:
-                    raise InputError('The upload ended early.')
-                out.write(chunk)
-                remaining -= len(chunk)
         try:
+            with open(file, 'wb') as out:
+                while remaining:
+                    chunk = self.rfile.read(min(1 << 20, remaining))
+                    if not chunk:
+                        raise InputError('The upload ended early.')
+                    out.write(chunk)
+                    remaining -= len(chunk)
             return self.send(self.register(path, id, file, name, folder, state))
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)
@@ -376,7 +376,9 @@ class Handler(BaseHTTPRequestHandler):
             state.files[id] = file
             state.inspections[id] = [z['name'] for z in info.get('zones', [])]
             return {'id': id, 'name': name, **info}
-        if file.read_bytes()[:9] != b'LOCATION,':
+        with open(file, 'rb') as f:
+            head = f.read(16)
+        if head.removeprefix(b'\xef\xbb\xbf')[:9] != b'LOCATION,':
             raise InputError('فایل EPW معتبر نیست.')
         state.files[id] = file
         return {'id': id, 'name': name}
@@ -549,7 +551,7 @@ class Handler(BaseHTTPRequestHandler):
         def work():
             d = state.folder / job.id
             d.mkdir(exist_ok=True)
-            report = run_scenarios(model, weather, config, d, lambda msg: job.update(message=msg), cli)
+            report = run_scenarios(model, weather, config, d, lambda msg: job.update(message=msg), cli, job)
             shutil.copy2(weather, d / 'weather.epw')
             with zipfile.ZipFile(d / 'scenarios.zip', 'w', zipfile.ZIP_DEFLATED) as z:
                 for p in d.rglob('*'):
@@ -714,7 +716,9 @@ def run(argv=None):
             started = time.time()
             window.wait()
             # An app window that exits at once handed over to a running browser; only a real close ends the server.
-            if time.time() - started > 5 and not server.state.busy():
+            if time.time() - started > 5:
+                while server.state.busy():  # let a running job finish first
+                    time.sleep(1)
                 server.shutdown()
         threading.Thread(target=watch, daemon=True).start()
     try:

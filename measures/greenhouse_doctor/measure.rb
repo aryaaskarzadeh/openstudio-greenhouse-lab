@@ -1059,25 +1059,33 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     named = lambda do |kind, n|
       ems[kind].find { |o| o.nameString == n }
     end
-    # automatic shade
+    # Every automatic shade is a group PTK_AutoShade_<zone>_*; the fixed PTK_AutoShade_* names are an
+    # earlier version's single group. Each group must be complete on its own.
     auto = all.select { |o| o.nameString.start_with?('PTK_AutoShade') }
     unless auto.empty?
-      missing = []
       shaded = toolkit_shading_controls(model).flat_map { |c| c.subSurfaces.to_a }
       shaded_handles = shaded.map { |s| s.handle.to_s }
-      actuators = ems[:actuators].select { |o| o.nameString.start_with?('PTK_AutoShade_Window') }
-      stray = actuators.reject do |a|
-        comp = component_of(a)
-        sub = comp && opt(comp.to_SubSurface)
-        sub && shaded_handles.include?(sub.handle.to_s)
+      auto_actuators = ems[:actuators].select { |o| o.nameString.start_with?('PTK_AutoShade') && o.nameString.match?(/_Window\d+\z/) }
+      auto_groups = auto.group_by { |o| (m = /\A(.+?)_(Tsun|Troom|State|Hold|Program|Init|Manager|InitManager|Window\d+)\z/.match(o.nameString)) ? m[1] : o.nameString }
+      missing = []
+      auto_groups.each do |g, objs|
+        gm = []
+        acts = objs & auto_actuators
+        stray = acts.reject do |a|
+          comp = component_of(a)
+          sub = comp && opt(comp.to_SubSurface)
+          sub && shaded_handles.include?(sub.handle.to_s)
+        end
+        gm << "#{stray.size} actuator(s) not on a toolkit shaded window" unless stray.empty?
+        gm << 'actuators (none found)' if acts.empty?
+        gm << "#{g}_Program" unless named.call(:programs, "#{g}_Program")
+        gm << "#{g}_Init" unless named.call(:programs, "#{g}_Init")
+        gm << "#{g}_Manager (BeginZoneTimestepBeforeInitHeatBalance)" unless manager_ok?(named.call(:managers, "#{g}_Manager"), 'BeginZoneTimestepBeforeInitHeatBalance', "#{g}_Program")
+        gm << "#{g}_InitManager (BeginNewEnvironment)" unless manager_ok?(named.call(:managers, "#{g}_InitManager"), 'BeginNewEnvironment', "#{g}_Init")
+        %w[State Hold].each { |v| gm << "#{g}_#{v}" unless named.call(:globals, "#{g}_#{v}") }
+        missing.concat(gm)
       end
-      missing << "#{stray.size} actuator(s) not on a toolkit shaded window" unless stray.empty?
-      missing << "actuators (#{actuators.size} found, #{shaded.size} shaded windows)" if actuators.size != shaded.size
-      missing << 'PTK_AutoShade_Program' unless named.call(:programs, 'PTK_AutoShade_Program')
-      missing << 'PTK_AutoShade_Init' unless named.call(:programs, 'PTK_AutoShade_Init')
-      missing << 'PTK_AutoShade_Manager (BeginZoneTimestepBeforeInitHeatBalance)' unless manager_ok?(named.call(:managers, 'PTK_AutoShade_Manager'), 'BeginZoneTimestepBeforeInitHeatBalance', 'PTK_AutoShade_Program')
-      missing << 'PTK_AutoShade_InitManager (BeginNewEnvironment)' unless manager_ok?(named.call(:managers, 'PTK_AutoShade_InitManager'), 'BeginNewEnvironment', 'PTK_AutoShade_Init')
-      %w[PTK_AutoShade_State PTK_AutoShade_Hold].each { |g| missing << g unless named.call(:globals, g) }
+      missing << "actuators (#{auto_actuators.size} found, #{shaded.size} shaded windows)" if auto_actuators.size != shaded.size
       unless missing.empty?
         flagged = true
         add('ems-autoshade-incomplete', 'PTK_AutoShade', missing: missing.join('; '))
@@ -1088,17 +1096,20 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
         add('ems-autoshade-control-type', c.nameString, type: c.shadingControlType)
       end
     end
-    # vent guard
+    # vent guard: one group PTK_VentGuard_<zone>_* per zone (PTK_VentGuard_* is an earlier version's single group)
     guard_objects = all.select { |o| o.nameString.start_with?('PTK_VentGuard') }
     unless guard_objects.empty?
       missing = []
       vent_schedules = model.getZoneVentilationWindandStackOpenAreas.select { |v| v.nameString.start_with?(VENT_PREFIX) }
                             .map { |v| opt(v.minimumIndoorTemperatureSchedule) }.compact.map { |s| s.handle.to_s }
-      act = named.call(:actuators, 'PTK_VentGuard_MinIndoor')
-      comp = act && component_of(act)
-      missing << 'PTK_VentGuard_MinIndoor (acting on the vent minimum indoor temperature schedule)' unless comp && vent_schedules.include?(comp.handle.to_s)
-      missing << 'PTK_VentGuard_Program' unless named.call(:programs, 'PTK_VentGuard_Program')
-      missing << 'PTK_VentGuard_Manager (BeginZoneTimestepBeforeInitHeatBalance)' unless manager_ok?(named.call(:managers, 'PTK_VentGuard_Manager'), 'BeginZoneTimestepBeforeInitHeatBalance', 'PTK_VentGuard_Program')
+      guard_groups = guard_objects.group_by { |o| (m = /\A(.+?)_(Tsun|Troom|MinIndoor|Program|Manager)\z/.match(o.nameString)) ? m[1] : o.nameString }
+      guard_groups.each_key do |g|
+        act = named.call(:actuators, "#{g}_MinIndoor")
+        comp = act && component_of(act)
+        missing << "#{g}_MinIndoor (acting on the vent minimum indoor temperature schedule)" unless comp && vent_schedules.include?(comp.handle.to_s)
+        missing << "#{g}_Program" unless named.call(:programs, "#{g}_Program")
+        missing << "#{g}_Manager (BeginZoneTimestepBeforeInitHeatBalance)" unless manager_ok?(named.call(:managers, "#{g}_Manager"), 'BeginZoneTimestepBeforeInitHeatBalance', "#{g}_Program")
+      end
       unless missing.empty?
         flagged = true
         add('ems-ventguard-incomplete', 'PTK_VentGuard', missing: missing.join('; '))

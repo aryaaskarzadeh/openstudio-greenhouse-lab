@@ -27,8 +27,29 @@ merge history.
   address redirects permanently to the same page on the new domain.
 - The website counts visits with Vercel Web Analytics, which sets no cookies; the
   privacy page says so in English and Persian.
+- The website's security header now allows scripts only from the site itself, and the
+  weather page's "Near me" button works after moving to it from another page.
+- The home page loads the climate globe only when it scrolls into view (about 33 KB less
+  JavaScript on first load), the climate chart no longer jumps on phones, and the author
+  photo is smaller.
 
 ### Fixed
+- Thermal Mass and Shade and Summer Window: automatic shade and the vent guard now use
+  EMS names per zone. Running either measure on a second greenhouse no longer removes the
+  first one's control (which had left its shade down all year). Older single-zone models
+  keep working, and the Performance Report and Model Doctor read the new names.
+- Thermal Mass and Shade rejects a shade whose transmittance plus reflectance is exactly 1,
+  which EnergyPlus refuses, and re-runs no longer leave unused materials and schedules.
+- The convexity check behind Preset and Geometry's automatic solar distribution caps very
+  detailed zones (over 400 surfaces) instead of slowing to minutes.
+- Companion app: Cancel and closing the window now stop EnergyPlus too, not only
+  OpenStudio; a comparison can be cancelled; one failing scenario no longer stops the rest;
+  the app shuts down after a running job when its window was closed; EPW files with a
+  byte-order mark are accepted; an interrupted upload leaves no files behind.
+- Companion app: hourly columns in an EnergyPlus CSV that also has timestep columns are
+  weighted as hours, so flat-temperature periods are measured correctly.
+- The older search on the CSV page links measure inputs to the measure page that
+  documents them, and Persian results stay on Persian pages.
 - Docs: Persian links to sections of the code signing, installation, quickstart and
   measure pages now land on the section (explicit heading ids), and the older report and
   CSV viewer pages link to sections that exist.

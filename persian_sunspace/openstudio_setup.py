@@ -500,8 +500,10 @@ def find_installs(roots, folders=()):
                 continue
             seen.add(key)
             info = inspect_install(folder)
-            if info and strict and not (owned_by_trusted(folder) and owned_by_trusted(info["exe"])):
-                continue
+            if info and strict:
+                cli = folder / ("bin/openstudio.exe" if os.name == "nt" else "bin/openstudio")  # the program that is actually run
+                if not (owned_by_trusted(folder) and owned_by_trusted(info["exe"]) and (not cli.is_file() or owned_by_trusted(cli))):
+                    continue
         except OSError:
             continue
         if info:

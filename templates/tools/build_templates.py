@@ -519,6 +519,14 @@ def run_one(openstudio, t, epw_dir, keep):
     return t, res, None, work
 
 
+def run_one_safe(openstudio, t, epw_dir, keep):
+    """run_one, with any exception returned as that template's error so one failure does not abort the pool."""
+    try:
+        return run_one(openstudio, t, epw_dir, keep)
+    except Exception as e:  # noqa: BLE001
+        return t, None, f'{type(e).__name__}: {e}', None
+
+
 def sdk_version(openstudio):
     out = subprocess.run([openstudio, '--version'], capture_output=True, text=True).stdout.strip()
     return out.split('+')[0]
@@ -532,7 +540,7 @@ COMPARED = ('peak_c', 'min_c', 'hours_above_35', 'hours_below_5', 'heating_kwh',
 def run_all(openstudio, chosen, epw_dir, jobs, keep):
     sdk = sdk_version(openstudio)
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        for t, res, error, _ in pool.map(lambda t: run_one(openstudio, t, epw_dir, keep), chosen):
+        for t, res, error, _ in pool.map(lambda t: run_one_safe(openstudio, t, epw_dir, keep), chosen):
             if res is not None:
                 res['sdk'] = sdk
             yield t, res, error

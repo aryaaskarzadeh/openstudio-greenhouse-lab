@@ -40,7 +40,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
       'water_mixing' => 'Water only. solid treats the water as still (conductivity 0.6 W/m·K, the original behaviour). mixed uses 6 W/m·K to stand in for convection in a barrel, so the daily swing is buffered faster. Default solid.',
       'seasonal_shade' => 'Adds a retractable exterior shade to the fixed exterior windows, glass doors and skylights of the zone. Operable windows stay uncovered. Default off; the other Shade and Automatic shade inputs are ignored while it is off.',
       'shade_control' => 'schedule (default) keeps the shade down in every hour of the season and daily hours. temperature lowers it only while the sunspace air is above the close setpoint, inside that season and those hours. automatic works all year from the weather and the room: season and daily hours are ignored, and the shade is down while the sunspace is above the setpoint and the adjoining room does not need the sun.',
-      'solar_transmittance' => 'Share of solar radiation the shade lets through, 0 to 1. Transmittance plus reflectance must not exceed 1. Default 0.1. Ignored when Shade: Add exterior shade is off.',
+      'solar_transmittance' => 'Share of solar radiation the shade lets through, 0 to 1. Transmittance plus reflectance must add up to less than 1. Default 0.1. Ignored when Shade: Add exterior shade is off.',
       'solar_reflectance' => 'Share of solar radiation the shade reflects, 0 to 1. Use tested material data. Default 0.5. Ignored when Shade: Add exterior shade is off.',
       'summer_start' => 'First shade day as MM-DD. It may be later than the end for a season that crosses New Year. Default 03-23. Ignored when Control mode is automatic or the shade is off.',
       'summer_end' => 'Last shade day as MM-DD. Use non-leap dates. Default 10-31. Ignored when Control mode is automatic or the shade is off.',
@@ -116,6 +116,7 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
       apply_design(model.clone.to_Model,cfg,first,last)
       result=apply_design(model,cfg,first,last);PersianRetrofit.outputs(model)
       runner.registerValue('storage_kwh_per_k',result[:mass][:capacity_kWh_per_K]) if result[:mass]
+      (result.delete(:warnings)||[]).each{|w|runner.registerWarning(w)}
       runner.registerFinalCondition(JSON.generate(result));true
     rescue StandardError=>e
       runner.registerError(e.message);false
