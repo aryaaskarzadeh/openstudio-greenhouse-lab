@@ -351,7 +351,7 @@ export function Globe({
 
   const chip = (active: boolean) =>
     cn(
-      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-fd-primary/50",
+      "rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors outline-none sm:py-1 focus-visible:ring-2 focus-visible:ring-fd-primary/50",
       active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
     );
   const ctl =

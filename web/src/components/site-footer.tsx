@@ -6,8 +6,14 @@ import { getDictionary } from "@/lib/dictionary";
 import { type Locale, localePath } from "@/lib/i18n";
 import { appName, author, issuesUrl, repoUrl } from "@/lib/shared";
 
+// On phones each link gets a taller hit area (py-1.5); from `sm` the list's
+// own spacing takes over.
 const linkClass =
-  "group inline-flex items-center gap-1 rounded-sm transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary";
+  "group inline-flex items-center gap-1 rounded-sm py-1.5 transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary sm:py-0";
+
+/** The small links of the bottom row: underlined so they read as links at text-xs. */
+const legalClass =
+  "inline-block rounded-sm py-1.5 underline decoration-fd-border underline-offset-4 transition-colors hover:text-fd-foreground hover:decoration-fd-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary sm:py-0";
 
 function External({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -22,11 +28,21 @@ function External({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function Column({ title, children }: { title: string; children: ReactNode }) {
+function Column({
+  title,
+  children,
+  className,
+  listClassName = "space-y-0.5 sm:space-y-3",
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+  listClassName?: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="text-sm font-medium text-fd-foreground">{title}</h2>
-      <ul className="mt-4 space-y-3 text-sm text-fd-muted-foreground">{children}</ul>
+      <ul className={`mt-2 text-sm text-fd-muted-foreground sm:mt-4 ${listClassName}`}>{children}</ul>
     </div>
   );
 }
@@ -41,9 +57,10 @@ export function SiteFooter({ lang }: { lang: Locale }) {
 
   return (
     <footer className="border-t border-fd-border bg-fd-card/40">
-      <div className="mx-auto w-full max-w-6xl px-6 pt-14 pb-8 sm:pt-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-8">
-          <div className="max-w-xs sm:col-span-2 lg:col-span-1">
+      <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pt-16">
+        {/* Phones: brand, then Product and Project side by side, then Author on one line. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-8">
+          <div className="col-span-2 max-w-sm lg:col-span-1 lg:max-w-xs">
             <div className="flex items-center gap-2">
               <Logo />
               <span className="font-semibold text-fd-foreground" dir="ltr">
@@ -100,27 +117,18 @@ export function SiteFooter({ lang }: { lang: Locale }) {
               </Link>
             </li>
             <li>
-              <Link href={path("/docs/privacy")} className={linkClass}>
-                {t.links.privacy}
-              </Link>
-            </li>
-            <li>
               <External href={repoUrl}>{t.links.github}</External>
             </li>
             <li>
               <External href={issuesUrl}>{t.links.issues}</External>
             </li>
-            <li>
-              <a href="/notices.txt" className={linkClass}>
-                {t.links.credits}
-              </a>
-            </li>
-            <li>
-              <External href={`${repoUrl}/blob/main/LICENSE`}>{t.links.license}</External>
-            </li>
           </Column>
 
-          <Column title={t.author}>
+          <Column
+            title={t.author}
+            className="col-span-2 sm:col-span-1"
+            listClassName="flex flex-wrap gap-x-6 sm:block sm:space-y-3"
+          >
             <li>
               <External href={author.url}>{author.name[lang]}</External>
             </li>
@@ -133,19 +141,40 @@ export function SiteFooter({ lang }: { lang: Locale }) {
           </Column>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-fd-border pt-6 text-xs text-fd-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        {/* Copyright and licence, then the legal links: one row from `sm`, two lines on phones. */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-fd-border pt-6 text-xs text-fd-muted-foreground sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
           <p>
             <bdi dir="ltr">
               © {year} {appName}
             </bdi>{" "}
-            · {t.license}
-          </p>
-          <p>
-            {t.by}{" "}
-            <a href={author.url} target="_blank" rel="noreferrer" className={linkClass}>
-              {author.name[lang]}
+            ·{" "}
+            <a
+              href={`${repoUrl}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noreferrer"
+              className={legalClass}
+            >
+              {t.license}
             </a>
           </p>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <li>
+              <Link href={path("/docs/privacy")} className={legalClass}>
+                {t.links.privacy}
+              </Link>
+            </li>
+            <li>
+              <a href="/notices.txt" className={legalClass}>
+                {t.links.credits}
+              </a>
+            </li>
+            <li>
+              {t.by}{" "}
+              <a href={author.url} target="_blank" rel="noreferrer" className={legalClass}>
+                {author.name[lang]}
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>
