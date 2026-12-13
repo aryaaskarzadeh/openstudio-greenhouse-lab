@@ -55,6 +55,10 @@ SOFTWARE.
       if(!el.hasAttribute('data-en'))el.dataset.en=el.textContent;
       el.textContent=el.dataset[api.lang];
     });
+    document.querySelectorAll('[data-href-fa]').forEach(el=>{
+      if(!el.dataset.hrefEn)el.dataset.hrefEn=el.getAttribute('href');
+      el.setAttribute('href',api.lang==='fa'?el.dataset.hrefFa:el.dataset.hrefEn);
+    });
     document.querySelectorAll('[data-label-fa]').forEach(el=>{
       if(!el.dataset.labelEn)el.dataset.labelEn=el.getAttribute('aria-label');
       el.setAttribute('aria-label',api.lang==='fa'?el.dataset.labelFa:el.dataset.labelEn);

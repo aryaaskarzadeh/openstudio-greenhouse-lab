@@ -29,7 +29,7 @@ const ICONS = { barrels: Droplets, shade: Blinds, vent: Wind, exchange: ArrowRig
 export function ProfileSwitch({ profile, onChange, labels }: { profile: ProfileId; onChange: (p: ProfileId) => void; labels: ScenarioLabels }) {
   const seg = (active: boolean) =>
     cn(
-      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-fd-primary",
+      "rounded-md px-2.5 py-2 text-xs font-medium transition-colors sm:py-1 focus-visible:outline-2 focus-visible:outline-fd-primary",
       active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
     );
   return (
@@ -215,7 +215,7 @@ export function NumbersPanel({
   const hasDetails = !compact;
   const seg = (on: boolean) =>
     cn(
-      "rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-fd-primary",
+      "rounded-md px-2.5 py-2 text-xs font-medium transition-colors sm:py-1 focus-visible:outline-2 focus-visible:outline-fd-primary",
       on ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
     );
   const show = (v: "season" | "year") => (view === v ? "" : "hidden @[960px]:block");

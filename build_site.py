@@ -92,6 +92,10 @@ def build_review(root, output, footer):
           try{localStorage.setItem('ost-language',fa?'fa':'en')}catch{}
           const link=$('rangeLink');
           link.href=link.dataset.target+'?lang='+(fa?'fa':'en')+(location.hash==='#loads'?'#loads':'');
+          document.querySelectorAll('[data-href-fa]').forEach(a=>{
+            if(!a.dataset.hrefEn)a.dataset.hrefEn=a.getAttribute('href');
+            a.setAttribute('href',fa?a.dataset.hrefFa:a.dataset.hrefEn);
+          });
         }
         syncLanguage();$('lang').addEventListener('click',syncLanguage);
         window.addEventListener('hashchange',syncLanguage);
@@ -104,7 +108,7 @@ def build_review(root, output, footer):
     template = re.sub(r'<svg class="mark[ "].*?</svg>', '', template, flags=re.S)
     template = template.replace('<b class="brand" dir="ltr">Greenhouse Lab</b>',
         '<a class="brand" dir="ltr" href="/"><img src="icon.svg" width="32" height="32" alt="">Greenhouse Lab</a>'
-        '<a href="/docs/quickstart#step5" data-fa="آموزش">Docs</a>')
+        '<a href="/docs/quickstart#step5" data-href-fa="/fa/docs/quickstart#step5" data-fa="آموزش">Docs</a>')
     footer_css = (root/'site/footer.css').read_text(encoding='utf-8')
     template = template.replace('</style>', footer_css + '</style>', 1)
     template = template.replace('<footer data-fa=', '<p class="muted" data-fa=', 1)

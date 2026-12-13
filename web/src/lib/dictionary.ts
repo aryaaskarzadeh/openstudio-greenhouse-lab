@@ -263,6 +263,7 @@ const en = {
   footer: {
     license: "MIT License",
     by: "By",
+    and: "and",
     links: {
       docs: "Docs",
       openstudio: "What is OpenStudio?",
@@ -270,7 +271,6 @@ const en = {
       github: "GitHub",
       issues: "Report an issue",
       credits: "Credits",
-      license: "MIT License",
       faq: "FAQ",
       privacy: "Privacy",
       changelog: "What's new",
@@ -278,7 +278,7 @@ const en = {
     },
     product: "Product",
     project: "Project",
-    author: "Author",
+    author: "Created by",
     website: "Website",
     x: "X",
     rights: "Greenhouse Lab is open source.",
@@ -551,6 +551,7 @@ const fa: Dictionary = {
   footer: {
     license: "مجوز MIT",
     by: "ساختهٔ",
+    and: "و",
     links: {
       docs: "مستندات",
       openstudio: "OpenStudio چیست؟",
@@ -558,7 +559,6 @@ const fa: Dictionary = {
       github: "گیت‌هاب",
       issues: "گزارش اشکال",
       credits: "اعتبارها",
-      license: "مجوز MIT",
       faq: "پرسش‌های رایج",
       privacy: "حریم خصوصی",
       changelog: "تازه‌ها",
@@ -566,7 +566,7 @@ const fa: Dictionary = {
     },
     product: "محصول",
     project: "پروژه",
-    author: "سازنده",
+    author: "سازندگان",
     website: "وب‌سایت",
     x: "ایکس",
     rights: "Greenhouse Lab متن‌باز است.",
