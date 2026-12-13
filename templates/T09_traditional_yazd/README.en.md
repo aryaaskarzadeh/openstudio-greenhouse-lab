@@ -65,4 +65,4 @@ openstudio run -w T09_traditional_yazd/workflow.osw
 - [Virginia Tech SPES-821: Greenhouse glazing and structures](https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf)
 - Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.
 
-Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.
+Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.

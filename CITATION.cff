@@ -6,7 +6,7 @@ version: 0.7.0
 date-released: 2026-12-12
 license: MIT
 repository-code: "https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab"
-url: "https://openstudio-greenhouse-lab.vercel.app"
+url: "https://greenhouselab.dev"
 authors:
   - family-names: Askarzadeh
     given-names: Arya

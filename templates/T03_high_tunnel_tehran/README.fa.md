@@ -63,4 +63,4 @@ openstudio run -w T03_high_tunnel_tehran/workflow.osw
 - [Farm Energy (extension.org): Natural ventilation in high tunnels](https://farm-energy.extension.org/natural-ventilation-in-high-tunnels/)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

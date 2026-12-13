@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_FROM = "https://openstudio-greenhouse-lab.vercel.app"
+DEFAULT_FROM = "https://greenhouselab.dev"
 SKIP_PATHS = {"CHANGELOG.md", "web/data/releases.json"}
 SKIP_NAMES = {"pnpm-lock.yaml", "uv.lock", "package-lock.json", "yarn.lock", "poetry.lock", "Cargo.lock"}
 GITHUB_REPO = "github.com/aryaaskarzadeh/openstudio-greenhouse-lab"

@@ -62,4 +62,4 @@ openstudio run -w T09_traditional_yazd/workflow.osw
 - [Virginia Tech SPES-821: Greenhouse glazing and structures](https://www.pubs.ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-821/SPES-821.pdf)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

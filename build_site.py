@@ -16,7 +16,7 @@ from persian_sunspace.data import load
 from persian_sunspace.server import export_html
 from persian_sunspace.installer import UIDS, filenames, has_uid
 
-DEFAULT_SITE_ORIGIN = 'https://openstudio-greenhouse-lab.vercel.app'
+DEFAULT_SITE_ORIGIN = 'https://greenhouselab.dev'
 
 
 def site_origin():

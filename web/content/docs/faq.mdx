@@ -11,7 +11,7 @@ The most common problems, with the page that explains each in full. If yours is 
 
 1. **Reopen OpenStudio Application.** It reads My Measures when it starts.
 2. **Check the directory.** In **Preferences → Change My Measures Directory**, see which folder the application uses, especially if several OpenStudio versions are installed. The measures must be in that folder, and the path should end in `greenhouse_performance_report/measure.rb`, without an extra ZIP folder in between.
-3. **Run the check.** `greenhouse-lab check` verifies the installed measures without writing anything (with uv: `uv run https://openstudio-greenhouse-lab.vercel.app/install.py check`).
+3. **Run the check.** `greenhouse-lab check` verifies the installed measures without writing anything (with uv: `uv run https://greenhouselab.dev/install.py check`).
 
 More in [Installation](/docs/installation#troubleshooting). Measures are filed by topic, not by author: [where each one is in the library](/docs/quickstart#where-the-measures-are-in-the-library).
 
@@ -21,7 +21,7 @@ More in [Installation](/docs/installation#troubleshooting). Measures are filed b
 OpenStudio Application can hang there when a default library it remembers no longer exists, and on recent macOS with Application 1.11.1; reporters say 1.12.0-rc2 fixes the second. The read-only setup doctor checks for both and says what to change, usually under **Preferences → Change Default Libraries**:
 
 ```sh
-uv run https://openstudio-greenhouse-lab.vercel.app/openstudio.py doctor
+uv run https://greenhouselab.dev/openstudio.py doctor
 ```
 
 It changes nothing and downloads nothing. See [Model Doctor](/docs/measures/model-doctor) for what else it lists.

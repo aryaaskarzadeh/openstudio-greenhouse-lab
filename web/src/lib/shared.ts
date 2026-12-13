@@ -53,7 +53,7 @@ export const author = {
   x: "https://x.com/arya_askarzadeh",
 } as const;
 
-export const DEFAULT_SITE_ORIGIN = "https://openstudio-greenhouse-lab.vercel.app";
+export const DEFAULT_SITE_ORIGIN = "https://greenhouselab.dev";
 
 /**
  * The deployed HTTPS origin. `GREENHOUSE_LAB_SITE_URL` moves the install

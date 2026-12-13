@@ -61,4 +61,4 @@ openstudio run -w T04_bedding_toronto/workflow.osw
 - [Gothic Arch Greenhouses: Gothic high tunnel (manufacturer)](https://gothicarchgreenhouses.com/gothic-high-tunnel)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

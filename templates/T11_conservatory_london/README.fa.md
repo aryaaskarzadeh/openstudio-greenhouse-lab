@@ -62,4 +62,4 @@ openstudio run -w T11_conservatory_london/workflow.osw
 - [Greenhouse Lab Studio 01 teaching model (this repository)](https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/blob/main/site/Studio-01.osm)
 - مقادیر پوشش، محصول، پرده، نفوذ هوا و مصالح: پوشهٔ `templates/data/` در مخزن، هر کدام با منبعش.
 
-ساخته‌شده با [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/fa/docs/templates)، با مجوز MIT.
+ساخته‌شده با [Greenhouse Lab](https://greenhouselab.dev/fa/docs/templates)، با مجوز MIT.

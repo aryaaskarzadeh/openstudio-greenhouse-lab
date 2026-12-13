@@ -67,4 +67,4 @@ openstudio run -w T02_passive_solar_tabriz/workflow.osw
 - [Mobtaker et al. (2019) passive solar greenhouse, NW Iran](https://econpapers.repec.org/RePEc:eee:renene:v:135:y:2019:i:c:p:88-97)
 - Cover, crop, screen, infiltration and material values: `templates/data/` in the repository, each with its source.
 
-Made with [Greenhouse Lab](https://openstudio-greenhouse-lab.vercel.app/docs/templates), MIT licence.
+Made with [Greenhouse Lab](https://greenhouselab.dev/docs/templates), MIT licence.

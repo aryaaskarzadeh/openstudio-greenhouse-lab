@@ -43,7 +43,7 @@
     copy.hidden = false;
     copy.onclick = async () => {
       const out = document.getElementById('copied');
-      const url = 'https://openstudio-greenhouse-lab.vercel.app/llms.txt';
+      const url = 'https://greenhouselab.dev/llms.txt';
       try {
         await navigator.clipboard.writeText(url);
         out.textContent = root.lang === 'fa' ? 'کپی شد' : 'Copied';

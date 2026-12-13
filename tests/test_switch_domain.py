@@ -18,7 +18,7 @@ class SwitchDomainTest(unittest.TestCase):
     def test_replace_origin_host_and_github(self):
         sample = (
             f"Site: {OLD}/install.py\n"
-            "Run uv run openstudio-greenhouse-lab.vercel.app/install.py\r\n"
+            "Run uv run greenhouselab.dev/install.py\r\n"
             "Repo: https://github.com/aryaaskarzadeh/openstudio-greenhouse-lab/issues\n"
         )
         out, count = switch_domain.replace_origin(sample, OLD, NEW)
