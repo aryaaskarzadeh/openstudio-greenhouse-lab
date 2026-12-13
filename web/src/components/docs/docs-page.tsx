@@ -20,7 +20,7 @@ import { docsJsonLd } from "@/lib/structured-data";
 
 const editLabel = { en: "Edit this page on GitHub", fa: "ویرایش این صفحه در گیت‌هاب" } as const;
 
-const FILE_LINK = /\.(?:py|sha256|zip|html|json|txt|csv|osm|epw|png|pdf)(?:[?#].*)?$/i;
+const FILE_LINK = /\.(?:md|py|sha256|zip|html|json|txt|csv|osm|epw|png|pdf|xml)(?:[?#].*)?$/i;
 
 /** Links to downloads and static files (and `/api/`), which `next/link` must not prefetch. */
 function isFileHref(href: string | undefined) {
