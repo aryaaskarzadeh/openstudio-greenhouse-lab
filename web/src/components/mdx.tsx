@@ -12,6 +12,7 @@ import { Figure, Kbd, UiPath } from "@/components/docs/docs-ui";
 import { OpenStudioDiagram } from "@/components/docs/openstudio-diagram";
 import { WorldTable } from "@/components/docs/world-table";
 import { Ltr } from "@/components/ltr";
+import { PromptBox } from "@/components/prompt-box";
 import { ModelView } from "@/components/model/model-view";
 import { TemplateGallery, TemplateResultsTable } from "@/components/docs/template-gallery";
 import { Changelog, TestedOpenStudio } from "@/components/docs/changelog";
@@ -31,6 +32,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Figure,
     Kbd,
     Ltr,
+    PromptBox,
     UiPath,
     ModelView,
     GreenhouseLabDownloads,

@@ -114,6 +114,18 @@ class Fixtures(unittest.TestCase):
     def test_top_limit(self):
         self.assertEqual(len(self.ex("completed-benign.err", top=2)["top_warnings"]), 2)
 
+    def test_fatal_damaged_epw(self):
+        r = self.ex("fatal-epw-truncated.err")
+        self.assertEqual(r["status"], "fatal")
+        self.assertEqual(r["first_problem"]["rule"], "weather-file-damaged")
+        rule = next(x for x in ee.load_rules()["rules"] if x["id"] == "weather-file-damaged")
+        for lang in ("en", "fa"):
+            for key in ("title", "explain", "fix"):
+                self.assertTrue(rule[key][lang])
+        self.assertIn("Weather files page", rule["fix"]["en"])
+        self.assertNotIn("/docs/", rule["fix"]["en"])
+        self.assertIn("Excel", rule["fix"]["fa"])
+
     def test_fatal_weather(self):
         r = self.ex("fatal-weather.err")
         self.assertEqual(r["status"], "fatal")

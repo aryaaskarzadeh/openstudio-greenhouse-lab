@@ -40,6 +40,36 @@
       ]
     },
     {
+      "id": "weather-file-damaged",
+      "levels": [
+        "fatal",
+        "severe"
+      ],
+      "pattern": "Unexpected error condition in middle of reading EPW file",
+      "benign": false,
+      "title": {
+        "en": "Weather file is damaged or cut short",
+        "fa": "فایل آب‌وهوا آسیب دیده یا ناقص است"
+      },
+      "explain": {
+        "en": "EnergyPlus was reading the EPW weather file and hit a line it could not read, at the date and time named in the message. The file is usually truncated (a download that stopped early), was saved from a spreadsheet such as Excel, which changes the format, or has a broken or missing line near that timestamp.",
+        "fa": "EnergyPlus در حال خواندن فایل آب‌وهوای EPW بود و در تاریخ و ساعتی که در پیام آمده به خطی رسید که نتوانست آن را بخواند. معمولاً فایل ناقص است (دانلود نیمه‌کاره مانده)، یا در برنامه‌ای مثل Excel ذخیره شده و قالبش عوض شده، یا خطی نزدیک همان زمان خراب یا گم شده است."
+      },
+      "fix": {
+        "en": "Download the EPW again from its source (see the Weather files page on the Greenhouse Lab website) and point the model at the fresh copy. Do not open or save an EPW in Excel. If you must check it, open it in a plain text editor and look at the line near the timestamp in the message: each data line has 35 comma-separated fields.",
+        "fa": "فایل EPW را دوباره از منبع اصلی‌اش دانلود کنید (صفحهٔ «فایل‌های آب‌وهوا» در وب‌سایت Greenhouse Lab را ببینید) و مدل را به نسخهٔ تازه وصل کنید. EPW را در Excel باز یا ذخیره نکنید. اگر باید آن را بررسی کنید، با یک ویرایشگر متن ساده باز کنید و خط نزدیک زمان نوشته‌شده در پیام را ببینید: هر خط داده ۳۵ فیلد جداشده با ویرگول دارد."
+      },
+      "links": [
+        {
+          "title": "EnergyPlus: EPW weather file data dictionary",
+          "url": "https://bigladdersoftware.com/epx/docs/25-2/auxiliary-programs/auxiliary-programs.html#energyplus-weather-file-epw-data-dictionary"
+        }
+      ],
+      "examples": [
+        "   **  Fatal  ** Unexpected error condition in middle of reading EPW file, stopped at 2015/1/1 1:30"
+      ]
+    },
+    {
       "id": "nothing-to-simulate",
       "levels": [
         "fatal",
