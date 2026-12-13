@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
+import { Analytics } from "@vercel/analytics/next";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { MotionProvider } from "@/components/motion-provider";
 import { fumadocsI18n, type Locale, localeConfig } from "@/lib/i18n";
@@ -37,6 +38,7 @@ export function RootShell({ lang, children }: { lang: Locale; children: ReactNod
         >
           <MotionProvider>{children}</MotionProvider>
         </RootProvider>
+        <Analytics />
       </body>
     </html>
   );
