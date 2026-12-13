@@ -367,7 +367,7 @@ export function ModelViewer({
       active ? "bg-fd-background text-fd-foreground shadow-xs" : "text-fd-muted-foreground hover:text-fd-foreground",
     );
   const iconBtn =
-    "grid size-10 place-items-center rounded-lg border sm:size-8 border-fd-border bg-fd-card/85 text-fd-muted-foreground shadow-xs backdrop-blur-sm transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-primary";
+    "grid size-10 place-items-center rounded-lg border border-fd-border bg-fd-card/85 text-fd-muted-foreground shadow-xs backdrop-blur-sm transition-colors hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-primary sm:size-8";
 
   const stageEl = (
     <div
@@ -417,7 +417,7 @@ export function ModelViewer({
   );
 
   const chipCls =
-    "rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] sm:px-2 sm:py-0.5 font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none";
+    "rounded-full border border-fd-border bg-fd-background px-2.5 py-1 text-[11px] font-medium text-fd-muted-foreground transition-colors hover:border-fd-primary/50 hover:text-fd-foreground focus-visible:border-fd-primary focus-visible:text-fd-foreground focus-visible:outline-none sm:px-2 sm:py-0.5";
   const chipEls = chips.map((p) => (
     <button key={p} type="button" className={chipCls} {...hoverProps(p)}>
       {(p === "sun" && season === "summer" ? labels.parts.sunSummer : labels.parts[p as keyof ViewerLabels["parts"]]).name}

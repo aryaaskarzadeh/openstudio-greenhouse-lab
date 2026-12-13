@@ -53,6 +53,14 @@ export const author = {
   x: "https://x.com/arya_askarzadeh",
 } as const;
 
+/** Co-creator: dimah, whose dimah-s3 docs app and starter this site builds on. */
+export const coAuthor = {
+  // A brand name: Latin in both languages, like Greenhouse Lab and OpenStudio.
+  name: { en: "Dimah", fa: "Dimah" },
+  url: "https://dimah.dev",
+  github: "https://github.com/dimah-kz",
+} as const;
+
 export const DEFAULT_SITE_ORIGIN = "https://greenhouselab.dev";
 
 /**
