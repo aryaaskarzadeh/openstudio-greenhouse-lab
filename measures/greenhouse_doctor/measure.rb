@@ -6,7 +6,7 @@ require 'cgi'
 # EnergyPlus run fail or give meaningless results, and never changes the model: only optional getters
 # are used (never get<Unique> methods that create objects).
 class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
-  VERSION = '0.7.0'
+  VERSION = '0.7.1'
   TITLE = 'Greenhouse Lab Model Doctor'
   SEVERITIES = %w[error warning info].freeze
   FENESTRATION = %w[FixedWindow OperableWindow GlassDoor Skylight TubularDaylightDome TubularDaylightDiffuser].freeze

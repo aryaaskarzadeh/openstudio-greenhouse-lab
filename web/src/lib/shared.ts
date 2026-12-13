@@ -6,7 +6,7 @@
 export const appName = "Greenhouse Lab";
 
 /** Version of the measures and installer (`pyproject.toml`). */
-export const packageVersion = "0.7.0";
+export const packageVersion = "0.7.1";
 
 /**
  * The OpenStudio versions Greenhouse Lab is tested with: the Ruby measure tests
