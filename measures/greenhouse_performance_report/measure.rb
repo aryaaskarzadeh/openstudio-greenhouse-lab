@@ -93,6 +93,54 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
      'Comfort upper limit for the room, in °C. Must be above the room lower limit; values outside -50 to 80 °C give a warning. Default 28. Ignored when Room: Zone is None.']
   ].freeze
 
+  OUTPUTS = [
+    ['focus_zone_peak_c', :double, 'Focus zone: peak temperature', 'C',
+     'Highest hourly mean air temperature of the focus zone in the first weather period.'],
+    ['focus_zone_minimum_c', :double, 'Focus zone: minimum temperature', 'C',
+     'Lowest hourly mean air temperature of the focus zone.'],
+    ['focus_zone_hours_above_limit', :integer, 'Focus zone: hours above the upper limit', nil,
+     'Hours with the focus zone above the greenhouse upper limit.'],
+    ['focus_zone_hours_below_limit', :integer, 'Focus zone: hours below the lower limit', nil,
+     'Hours with the focus zone below the greenhouse lower limit.'],
+    ['focus_zone_degree_hours_above_limit', :double, 'Focus zone: degree-hours above the upper limit', 'C-h',
+     'Sum over the hours of how far the focus zone is above the upper limit.'],
+    ['focus_zone_degree_hours_below_limit', :double, 'Focus zone: degree-hours below the lower limit', 'C-h',
+     'Sum over the hours of how far the focus zone is below the lower limit.'],
+    ['focus_zone_plant_band_hours', :integer, 'Focus zone: hours in the plant band', nil,
+     'Hours with the focus zone inside the plant band.'],
+    ['sensible_heating_kwh', :double, 'Sensible heating, all zones', 'kWh',
+     'Zone air system sensible heating energy of all zones.'],
+    ['sensible_cooling_kwh', :double, 'Sensible cooling, all zones', 'kWh',
+     'Zone air system sensible cooling energy of all zones.'],
+    ['room_hours_outside_limits', :integer, 'Room: hours outside its limits', nil,
+     'Hours with the room zone outside its own limits. Only with a room zone.'],
+    ['room_degree_hours_outside_limits', :double, 'Room: degree-hours outside its limits', 'C-h',
+     'Sum over the hours of how far the room is outside its limits. Only with a room zone.'],
+    ['room_heating_kwh', :double, 'Room: sensible heating', 'kWh',
+     'Sensible heating energy of the room zone. Only with a room zone.'],
+    ['room_cooling_kwh', :double, 'Room: sensible cooling', 'kWh',
+     'Sensible cooling energy of the room zone. Only with a room zone.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model = nil)
     args = OpenStudio::Measure::OSArgumentVector.new
     ARGUMENTS.each do |kind, id, label, default, help|

@@ -19,7 +19,29 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
   COOL_SUFFIX = ' Cool Air Return'
   REF_WIND = 2.0   # m/s, reference wind for the ventilation estimate
   REF_DELTA = 10.0 # K, reference indoor-outdoor temperature difference
+  # Thresholds of the checks. Each is also passed to its message, so code and text cannot disagree.
+  LOCATION_TOLERANCE_KM = 50.0     # model Site to EPW station distance still treated as the same place
+  TIMEZONE_TOLERANCE_H = 0.5       # smaller than any real time-zone step, so any difference is reported
+  ELEVATION_TOLERANCE_M = 300.0    # about 2 K of air temperature at the standard lapse rate of 6.5 K/km
+  CONVEXITY_MAX_PLANES = 400       # the convexity test is O(n^2) in surface planes
+  INFILTRATION_ACH_HIGH = 4.0      # ACH; a glass greenhouse is typically 0.5 to 2
+  INFILTRATION_ACH_EXTREME = 20.0  # ACH; usually a unit mix-up
+  VENTILATION_ACH_HIGH = 100.0     # ACH at the reference wind and temperature difference
+  VENTILATION_ACH_EXTREME = 300.0
+  MIXING_ACH_HIGH = 30.0           # ACH received through ZoneMixing
+  FILM_U_MIN = 6.2                 # W/m2-K; a single-layer Simple Glazing above this is treated as a film
+  # EnergyPlus ZoneVentilation:WindandStackOpenArea autocalculated coefficients: the opening effectiveness
+  # for a wind normal to the opening, and the discharge coefficient 0.40 + 0.0045 * dT at REF_DELTA.
+  AUTO_OPENING_EFFECTIVENESS = 0.55
+  AUTO_DISCHARGE_COEFFICIENT = 0.45
+  GRAVITY = 9.81                   # m/s2
+  STACK_REFERENCE_K = 293.0        # absolute air temperature in the stack-flow estimate
   LANGUAGES = %w[English Persian].freeze
+  # A message detail written in both languages; add() puts the matching one into each language.
+  Text = Struct.new(:en, :fa)
+  # Persian names of the conditioning_reasons tokens (English shows the tokens themselves).
+  REASONS_FA = { 'thermostat' => 'ترموستات (thermostat)', 'ideal_air_loads' => 'سیستم ideal air loads',
+                 'air_loop' => 'حلقهٔ هوا (air loop)', 'equipment' => 'تجهیزات زون (equipment)' }.freeze
 
   def self.t(sev, en, fa)
     { severity: sev,
@@ -59,8 +81,8 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'فایل EPW را با یک ویرایشگر متن باز کنید و ببینید خط اول با LOCATION شروع می‌شود و ۱۰ فیلد جداشده با ویرگول دارد؛ در غیر این صورت فایل را دوباره دانلود کنید.']),
     # --- site location against the EPW
     'location-ok' => t('info',
-      ['Site matches the weather file', 'The model Site is %{km} km from the EPW location (%{city}), inside the 50 km tolerance.', NONE_EN],
-      ['مکان مدل با فایل آب‌وهوا می‌خواند', 'مکان Site مدل %{km} کیلومتر با مکان EPW (%{city}) فاصله دارد، یعنی در حد مجاز ۵۰ کیلومتر است.', NONE_FA]),
+      ['Site matches the weather file', 'The model Site is %{km} km from the EPW location (%{city}), inside the %{limit} km tolerance.', NONE_EN],
+      ['مکان مدل با فایل آب‌وهوا می‌خواند', 'مکان Site مدل %{km} کیلومتر با مکان EPW (%{city}) فاصله دارد، یعنی در حد مجاز %{limit} کیلومتر است.', NONE_FA]),
     'location-mismatch' => t('warning',
       ['Site location differs from the weather file', 'The model Site is %{km} km away from the EPW location (%{city}), so sun angles and design days may belong to another place.',
        'In the Site tab, Location, set Latitude and Longitude to %{epw_lat} and %{epw_lon} to match the EPW, or choose the right weather file.'],
@@ -103,9 +125,9 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       ['Zone shapes are fine', '%{count} zones were checked and all are convex, so any Solar Distribution setting works.', NONE_EN],
       ['شکل زون‌ها مناسب است', '%{count} زون بررسی شد و همه محدب هستند، پس هر تنظیم Solar Distribution درست کار می‌کند.', NONE_FA]),
     'convexity-skipped' => t('info',
-      ['Zone shape not checked', '%{count} zones (for example %{object}) have more than 400 surface planes, so their convexity was not checked.',
+      ['Zone shape not checked', '%{count} zones (for example %{object}) have more than %{limit} surface planes, so their convexity was not checked.',
        'If Solar Distribution is an Interior option, check these zones yourself or set Solar Distribution to FullExterior (this applies to the whole model), or split them into smaller convex zones.'],
-      ['شکل زون بررسی نشد', '%{count} زون (مثلاً %{object}) بیش از ۴۰۰ صفحهٔ سطح دارند و محدب بودن آنها بررسی نشد.',
+      ['شکل زون بررسی نشد', '%{count} زون (مثلاً %{object}) بیش از %{limit} صفحهٔ سطح دارند و محدب بودن آنها بررسی نشد.',
        'اگر Solar Distribution روی یکی از گزینه‌های Interior است، این زون‌ها را خودتان بررسی کنید یا Solar Distribution را روی FullExterior بگذارید (این تنظیم برای کل مدل اعمال می‌شود)، یا آنها را به زون‌های محدب کوچک‌تر تقسیم کنید.']),
     'nonconvex-zone' => t('warning',
       ['Zone is not convex', 'Solar Distribution is %{distribution}, which assumes convex zones, but %{object} is not convex. EnergyPlus does not switch this zone to FullExterior by itself; it stops with a severe error.',
@@ -177,9 +199,9 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'برای شیشه کاری لازم نیست؛ برای پوشش پلاستیکی به‌جای آن از سازهٔ لایه‌ای استفاده کنید.']),
     # --- air change rates
     'infiltration-ach-extreme' => t('error',
-      ['Infiltration is extreme', 'Zone %{object} gets %{ach} air changes per hour from infiltration (at %{delta_k} K and %{wind} m/s reference conditions), far above 20, which is usually a unit mix-up.',
+      ['Infiltration is extreme', 'Zone %{object} gets %{ach} air changes per hour from infiltration (at %{delta_k} K and %{wind} m/s reference conditions), far above %{limit}, which is usually a unit mix-up.',
        'In the Loads tab check the Infiltration of %{object}; a glass greenhouse is typically 0.5 to 2 ACH.'],
-      ['نفوذ هوا بسیار زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت (ACH) در شرایط مرجع %{delta_k} کلوین و %{wind} متر بر ثانیه می‌گیرد که خیلی بیشتر از ۲۰ است و معمولاً اشتباه در واحد است.',
+      ['نفوذ هوا بسیار زیاد است', 'زون %{object} از نفوذ هوا %{ach} تعویض هوا در ساعت (ACH) در شرایط مرجع %{delta_k} کلوین و %{wind} متر بر ثانیه می‌گیرد که خیلی بیشتر از %{limit} است و معمولاً اشتباه در واحد است.',
        'در تب Loads مقدار Infiltration زون %{object} را بررسی کنید؛ گلخانهٔ شیشه‌ای معمولاً ۰٫۵ تا ۲ ACH دارد.']),
     'infiltration-ach-high' => t('warning',
       ['Infiltration is high', 'Zone %{object} gets %{ach} air changes per hour from infiltration (at %{delta_k} K and %{wind} m/s reference conditions), while a typical glass greenhouse has 0.5 to 2.',
@@ -197,19 +219,19 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       ['اشیای نشتی تبدیل نشدند', '%{count} شیء نفوذ هوا از سطح نشتی مؤثر یا ضرایب جریان استفاده می‌کنند و این بررسی آنها را به تعویض هوا تبدیل نمی‌کند.',
        'این اشیا را در تب Loads دستی بررسی کنید.']),
     'ventilation-ach-extreme' => t('error',
-      ['Natural ventilation is extreme', 'Zone %{object} could reach %{ach} air changes per hour from ventilation (reference wind %{wind} m/s, indoor-outdoor difference %{delta_k} K), far above 300.',
+      ['Natural ventilation is extreme', 'Zone %{object} could reach %{ach} air changes per hour from ventilation (reference wind %{wind} m/s, indoor-outdoor difference %{delta_k} K), far above %{limit}.',
        'Check the opening area and units of the ventilation object, for example the clear_area_m2 argument of Summer Window.'],
-      ['تهویهٔ طبیعی بسیار زیاد است', 'زون %{object} می‌تواند از تهویه به %{ach} تعویض هوا در ساعت برسد (با باد مرجع %{wind} متر بر ثانیه و اختلاف دمای %{delta_k} کلوین) که خیلی بیشتر از ۳۰۰ است.',
+      ['تهویهٔ طبیعی بسیار زیاد است', 'زون %{object} می‌تواند از تهویه به %{ach} تعویض هوا در ساعت برسد (با باد مرجع %{wind} متر بر ثانیه و اختلاف دمای %{delta_k} کلوین) که خیلی بیشتر از %{limit} است.',
        'مساحت بازشو و واحد شیء تهویه را بررسی کنید، مثلاً آرگومان clear_area_m2 در Summer Window.']),
     'ventilation-ach-high' => t('warning',
-      ['Natural ventilation is very high', 'Zone %{object} could reach %{ach} air changes per hour from ventilation (reference wind %{wind} m/s, indoor-outdoor difference %{delta_k} K), above 100.',
+      ['Natural ventilation is very high', 'Zone %{object} could reach %{ach} air changes per hour from ventilation (reference wind %{wind} m/s, indoor-outdoor difference %{delta_k} K), above %{limit}.',
        'Check the opening area of the ventilation object, or the clear_area_m2 and fraction arguments of Summer Window.'],
-      ['تهویهٔ طبیعی خیلی زیاد است', 'زون %{object} می‌تواند از تهویه به %{ach} تعویض هوا در ساعت برسد (با باد مرجع %{wind} متر بر ثانیه و اختلاف دمای %{delta_k} کلوین) که بیشتر از ۱۰۰ است.',
+      ['تهویهٔ طبیعی خیلی زیاد است', 'زون %{object} می‌تواند از تهویه به %{ach} تعویض هوا در ساعت برسد (با باد مرجع %{wind} متر بر ثانیه و اختلاف دمای %{delta_k} کلوین) که بیشتر از %{limit} است.',
        'مساحت بازشوی شیء تهویه را بررسی کنید، یا آرگومان‌های clear_area_m2 و fraction در Summer Window را.']),
     'mixing-ach-high' => t('warning',
-      ['Zone mixing is high', 'Zone %{object} receives %{ach} air changes per hour through ZoneMixing, above 30.',
+      ['Zone mixing is high', 'Zone %{object} receives %{ach} air changes per hour through ZoneMixing, above %{limit}.',
        'Check the flow rate of the ZoneMixing objects into %{object}; for the Winter Exchange it is the exchange_flow_m3s argument of Thermal Mass and Shade.'],
-      ['اختلاط هوای زون زیاد است', 'زون %{object} از راه ZoneMixing %{ach} تعویض هوا در ساعت دریافت می‌کند که بیشتر از ۳۰ است.',
+      ['اختلاط هوای زون زیاد است', 'زون %{object} از راه ZoneMixing %{ach} تعویض هوا در ساعت دریافت می‌کند که بیشتر از %{limit} است.',
        'دبی اشیای ZoneMixing را که وارد %{object} می‌شوند بررسی کنید؛ برای Winter Exchange همان آرگومان exchange_flow_m3s در Thermal Mass and Shade است.']),
     'airflow-ok' => t('info',
       ['Air change rates look reasonable', 'Infiltration, ventilation and mixing are within the usual limits (air changes per hour: %{zones}).', NONE_EN],
@@ -357,6 +379,34 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
   end
 
   # ------------------------------------------------------------------ arguments
+  OUTPUTS = [
+    ['doctor_errors', :integer, 'Errors', nil,
+     'Number of error findings: problems that make the results wrong or the run fail.'],
+    ['doctor_warnings', :integer, 'Warnings', nil,
+     'Number of warning findings: results may be misleading; review them.'],
+    ['doctor_info', :integer, 'Info', nil,
+     'Number of info findings: notes and the checks that passed.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model)
     args = OpenStudio::Measure::OSArgumentVector.new
     zones = OpenStudio::StringVector.new
@@ -417,8 +467,16 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     end
   end
 
+  # A placeholder without a value raises (KeyError), so a wrong add() call shows up as check-failed
+  # instead of a message with a silent gap.
   def render(template, vars)
-    template.gsub(/%\{(\w+)\}/) { fmt(vars.fetch(Regexp.last_match(1).to_sym, '')) }
+    template.gsub(/%\{(\w+)\}/) { fmt(vars.fetch(Regexp.last_match(1).to_sym)) }
+  end
+
+  # Joins a list of details, each a String (the same in both languages) or a Text, into one Text.
+  def join_text(items)
+    pick = ->(i, lang) { i.is_a?(Text) ? i[lang] : i.to_s }
+    Text.new(items.map { |i| pick.call(i, :en) }.join('; '), items.map { |i| pick.call(i, :fa) }.join('؛ '))
   end
 
   def add(id, object = '', details = {})
@@ -426,9 +484,12 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     vars = details.merge(object: object.to_s)
     finding = { 'id' => id, 'severity' => entry[:severity], 'object' => object.to_s }
     %i[en fa].each do |lang|
-      finding[lang.to_s] = %i[title explain fix].each_with_object({}) { |k, h| h[k.to_s] = render(entry[lang][k], vars) }
+      lang_vars = vars.transform_values { |v| v.is_a?(Text) ? v[lang] : v }
+      finding[lang.to_s] = %i[title explain fix].each_with_object({}) { |k, h| h[k.to_s] = render(entry[lang][k], lang_vars) }
     end
-    finding['details'] = details.each_with_object({}) { |(k, v), h| h[k.to_s] = v.is_a?(Float) ? (v.finite? ? v.round(3) : v.to_s) : v }
+    finding['details'] = details.each_with_object({}) do |(k, v), h|
+      h[k.to_s] = v.is_a?(Text) ? v.en : v.is_a?(Float) ? (v.finite? ? v.round(3) : v.to_s) : v
+    end
     @findings << finding
     finding
   end
@@ -556,7 +617,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
         planes << [n, vs.first] if n
       end
     end
-    return nil if planes.size > 400 # too big to test cheaply (O(n^2))
+    return nil if planes.size > CONVEXITY_MAX_PLANES # too big to test cheaply
     planes.all? { |n, p0| verts.all? { |v| dot(n, vsub(v, p0)) <= 0.01 } }
   end
 
@@ -667,20 +728,20 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     end
     km = distance_km(s.latitude, s.longitude, epw[:lat], epw[:lon])
     problems = 0
-    if km > 50
+    if km > LOCATION_TOLERANCE_KM
       problems += 1
       add('location-mismatch', epw[:city], km: km, city: epw[:city], model_lat: s.latitude, model_lon: s.longitude, epw_lat: epw[:lat], epw_lon: epw[:lon])
     end
     unless s.isTimeZoneDefaulted
-      if (s.timeZone - epw[:tz]).abs >= 0.5
+      if (s.timeZone - epw[:tz]).abs >= TIMEZONE_TOLERANCE_H
         problems += 1
         add('timezone-mismatch', epw[:city], model_tz: s.timeZone, epw_tz: epw[:tz])
       end
     end
     unless s.isElevationDefaulted
-      add('elevation-differs', epw[:city], model_elev: s.elevation, epw_elev: epw[:elev]) if (s.elevation - epw[:elev]).abs > 300
+      add('elevation-differs', epw[:city], model_elev: s.elevation, epw_elev: epw[:elev]) if (s.elevation - epw[:elev]).abs > ELEVATION_TOLERANCE_M
     end
-    add('location-ok', epw[:city], km: km, city: epw[:city]) if problems.zero?
+    add('location-ok', epw[:city], km: km, city: epw[:city], limit: LOCATION_TOLERANCE_KM) if problems.zero?
   end
 
   def check_design_days(model)
@@ -720,7 +781,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     nonconvex.each do |z|
       strict ? add('nonconvex-zone', z.nameString, distribution: dist) : add('nonconvex-zone-info', z.nameString, distribution: dist, method: method)
     end
-    add('convexity-skipped', skipped.first(3).map(&:nameString).join(', '), count: skipped.size) unless skipped.empty?
+    add('convexity-skipped', skipped.first(3).map(&:nameString).join(', '), count: skipped.size, limit: CONVEXITY_MAX_PLANES) unless skipped.empty?
     add('convexity-ok', '', count: checked) if nonconvex.empty? && checked > 0
     odd = model.getSurfaces.select { |f| !polygon_convex?(f.vertices.map { |v| [v.x, v.y, v.z] }) }
     add('nonconvex-surface', odd.first(3).map(&:nameString).join(', '), count: odd.size) unless odd.empty?
@@ -753,7 +814,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     if reasons.empty?
       add('sunspace-free-running', @sunspace.nameString)
     elsif expect
-      add('sunspace-conditioned', @sunspace.nameString, reasons: reasons.join(', '))
+      add('sunspace-conditioned', @sunspace.nameString, reasons: Text.new(reasons.join(', '), reasons.map { |x| REASONS_FA.fetch(x, x) }.join('، ')))
     end
   end
 
@@ -775,18 +836,18 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       next unless simple
       u = simple.uFactor
       pattern = /polyethylene|poly[\s_-]?ethylene|\bPE\b|\bLDPE\b|film|ETFE|foil|plastic/i
-      film = [cons.nameString, simple.nameString].any? { |n| n.match?(pattern) } || u > 6.2
+      film = [cons.nameString, simple.nameString].any? { |n| n.match?(pattern) } || u > FILM_U_MIN
       add(film ? 'simple-glazing-ir' : 'simple-glazing-info', cons.nameString, u: u, count: list.size)
     end
   end
 
   def peak_ventilation_flow(v)
     area = v.openingArea.to_f
-    cw = v.isOpeningEffectivenessAutocalculated ? 0.55 : num(v.openingEffectiveness).to_f
-    cd = v.isDischargeCoefficientforOpeningAutocalculated ? 0.45 : num(v.dischargeCoefficientforOpening).to_f
+    cw = v.isOpeningEffectivenessAutocalculated ? AUTO_OPENING_EFFECTIVENESS : num(v.openingEffectiveness).to_f
+    cd = v.isDischargeCoefficientforOpeningAutocalculated ? AUTO_DISCHARGE_COEFFICIENT : num(v.dischargeCoefficientforOpening).to_f
     dh = v.heightDifference.to_f
     qw = cw * area * REF_WIND
-    qs = cd * area * Math.sqrt(2 * 9.81 * dh * REF_DELTA / 293.0)
+    qs = cd * area * Math.sqrt(2 * GRAVITY * dh * REF_DELTA / STACK_REFERENCE_K)
     Math.sqrt(qw * qw + qs * qs)
   end
 
@@ -841,10 +902,10 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       vol = zone_volume(z)
       next if vol < 0.1
       inf = z.spaces.sum { |sp| infiltration_flow(sp) } * 3600.0 / vol
-      if inf > 20
+      if inf > INFILTRATION_ACH_EXTREME
         problems += 1
-        add('infiltration-ach-extreme', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA)
-      elsif inf > 4
+        add('infiltration-ach-extreme', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA, limit: INFILTRATION_ACH_EXTREME)
+      elsif inf > INFILTRATION_ACH_HIGH
         problems += 1
         add('infiltration-ach-high', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA)
       elsif inf <= 0 && @sunspace && z.handle.to_s == @sunspace.handle.to_s && !other_infiltration?(z)
@@ -859,17 +920,17 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
           vent += peak_ventilation_flow(o) * 3600.0 / vol
         end
       end
-      if vent > 300
+      if vent > VENTILATION_ACH_EXTREME
         problems += 1
-        add('ventilation-ach-extreme', z.nameString, ach: vent, wind: REF_WIND, delta_k: REF_DELTA)
-      elsif vent > 100
+        add('ventilation-ach-extreme', z.nameString, ach: vent, wind: REF_WIND, delta_k: REF_DELTA, limit: VENTILATION_ACH_EXTREME)
+      elsif vent > VENTILATION_ACH_HIGH
         problems += 1
-        add('ventilation-ach-high', z.nameString, ach: vent, wind: REF_WIND, delta_k: REF_DELTA)
+        add('ventilation-ach-high', z.nameString, ach: vent, wind: REF_WIND, delta_k: REF_DELTA, limit: VENTILATION_ACH_HIGH)
       end
       mix = mixings.select { |m| (zz = opt(m.zone)) && zz.handle.to_s == z.handle.to_s }.sum { |m| design_flow_ach(m, z, vol) }
-      if mix > 30
+      if mix > MIXING_ACH_HIGH
         problems += 1
-        add('mixing-ach-high', z.nameString, ach: mix)
+        add('mixing-ach-high', z.nameString, ach: mix, limit: MIXING_ACH_HIGH)
       end
       summary << "#{z.nameString} inf #{fmt(inf)} / vent #{fmt(vent)} / mix #{fmt(mix)}"
     end
@@ -974,6 +1035,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     steps.each do |step|
       dir = File.basename(step.measureDirName.to_s).downcase
       a = step_arguments(step)
+      next if truthy?(a['__SKIP__']) # the workflow skips this step, so its arguments do not matter
       case dir
       when 'persian_sunspace_retrofit'
         checked << dir
@@ -1013,13 +1075,16 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       if named.empty?
         unless adjacent.values.any? { |z| !conditioning_reasons(z).empty? }
           problems += 1
-          add('arg-exchange-zone', zone.nameString, detail: 'exchange_zone is blank and no conditioned zone shares a wall with the greenhouse')
+          add('arg-exchange-zone', zone.nameString, detail: Text.new('exchange_zone is blank and no conditioned zone shares a wall with the greenhouse',
+                                                                     'exchange_zone خالی است و هیچ زونِ دارای کنترل دما با گلخانه دیوار مشترک ندارد'))
         end
       else
         other = find_zone(named)
         if other.nil? || other.handle.to_s == zone.handle.to_s
           problems += 1
-          add('arg-exchange-zone', zone.nameString, detail: other ? 'exchange_zone is the greenhouse itself' : "exchange_zone '#{named}' does not exist")
+          detail = other ? Text.new('exchange_zone is the greenhouse itself', 'exchange_zone خودِ گلخانه است') :
+                           Text.new("exchange_zone '#{named}' does not exist", "زون '#{named}' که در exchange_zone آمده وجود ندارد")
+          add('arg-exchange-zone', zone.nameString, detail: detail)
         elsif !adjacent.key?(other.handle.to_s)
           problems += 1
           add('arg-exchange-not-adjacent', other.nameString, sunspace: zone.nameString)
@@ -1101,14 +1166,17 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
         subs = acts.map { |a| (comp = component_of(a)) && opt(comp.to_SubSurface) }
         actuated.concat(subs.compact.map { |s| s.handle.to_s })
         stray = subs.count { |sub| !(sub && shaded_handles.include?(sub.handle.to_s)) }
-        gm << "#{stray} actuator(s) not on a toolkit shaded window" unless stray.zero?
-        gm << 'actuators (none found)' if acts.empty?
+        gm << Text.new("#{stray} actuator(s) not on a toolkit shaded window", "#{stray} عملگر (actuator) روی پنجرهٔ سایه‌دار Greenhouse Lab نیست") unless stray.zero?
+        gm << Text.new('actuators (none found)', 'عملگرها (actuator): هیچ‌کدام پیدا نشد') if acts.empty?
         # Each group drives the toolkit-shaded windows of the zone its sunspace sensor reads, and no others.
         tsun = named.call(:sensors, "#{g}_Tsun")
         if tsun
           key = tsun.keyName.to_s.strip.downcase
           zone_windows = shaded.count { |s| (zn = window_zone_name(s)) && zn.downcase == key }
-          gm << "actuators (#{acts.size} found, #{zone_windows} shaded windows in zone #{tsun.keyName})" if !acts.empty? && acts.size != zone_windows
+          if !acts.empty? && acts.size != zone_windows
+            gm << Text.new("actuators (#{acts.size} found, #{zone_windows} shaded windows in zone #{tsun.keyName})",
+                           "عملگرها (actuator): #{acts.size} پیدا شد، ولی زون #{tsun.keyName} #{zone_windows} پنجرهٔ سایه‌دار دارد")
+          end
         else
           gm << "#{g}_Tsun"
         end
@@ -1121,7 +1189,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       end
       unless missing.empty?
         flagged = true
-        add('ems-autoshade-incomplete', 'PTK_AutoShade', missing: missing.join('; '))
+        add('ems-autoshade-incomplete', 'PTK_AutoShade', missing: join_text(missing))
       end
       # Only the controls EMS drives must be OnIfScheduleAllows; a temperature-controlled shade in
       # another zone is OnIfHighZoneAirTemperature on purpose.
@@ -1142,13 +1210,13 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       guard_groups.each_key do |g|
         act = named.call(:actuators, "#{g}_MinIndoor")
         comp = act && component_of(act)
-        missing << "#{g}_MinIndoor (acting on the vent minimum indoor temperature schedule)" unless comp && vent_schedules.include?(comp.handle.to_s)
+        missing << Text.new("#{g}_MinIndoor (acting on the vent minimum indoor temperature schedule)", "#{g}_MinIndoor (روی برنامهٔ کمینهٔ دمای داخل دریچه)") unless comp && vent_schedules.include?(comp.handle.to_s)
         missing << "#{g}_Program" unless named.call(:programs, "#{g}_Program")
         missing << "#{g}_Manager (BeginZoneTimestepBeforeInitHeatBalance)" unless manager_ok?(named.call(:managers, "#{g}_Manager"), 'BeginZoneTimestepBeforeInitHeatBalance', "#{g}_Program")
       end
       unless missing.empty?
         flagged = true
-        add('ems-ventguard-incomplete', 'PTK_VentGuard', missing: missing.join('; '))
+        add('ems-ventguard-incomplete', 'PTK_VentGuard', missing: join_text(missing))
       end
     end
     # groups with no program at all
@@ -1266,6 +1334,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     end
     runner.registerValue('doctor_errors', counts['error'])
     runner.registerValue('doctor_warnings', counts['warning'])
+    runner.registerValue('doctor_info', counts['info'])
     runner.registerFinalCondition(render(ui[:final], error: counts['error'], warning: counts['warning'], info: counts['info']))
     !(stop && counts['error'] > 0)
   end

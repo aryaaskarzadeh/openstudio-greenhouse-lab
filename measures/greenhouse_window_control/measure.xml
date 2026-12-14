@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>ebdbf02b-e368-408d-b6d5-e03c55e556d5</version_id>
-  <version_modified>2026-12-14T10:57:34Z</version_modified>
+  <version_id>a4b06dda-a529-4854-902f-a54c78fee790</version_id>
+  <version_modified>2026-12-14T12:13:44Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
@@ -181,7 +181,35 @@
       <default_value>22</default_value>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>clear_area_m_2</name>
+      <display_name>Free opening area</display_name>
+      <short_name>clear_area_m_2</short_name>
+      <description>Clear opening area of the vent used by the simulation.</description>
+      <type>Double</type>
+      <units>m^2</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>min_outdoor_c</name>
+      <display_name>Outdoor air at least</display_name>
+      <short_name>min_outdoor_c</short_name>
+      <description>Lowest outdoor temperature at which the vent may open.</description>
+      <type>Double</type>
+      <units>C</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>max_outdoor_c</name>
+      <display_name>Outdoor air at most</display_name>
+      <short_name>max_outdoor_c</short_name>
+      <description>Highest outdoor temperature at which the vent may open.</description>
+      <type>Double</type>
+      <units>C</units>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>HVAC.Ventilation</tag>
@@ -208,7 +236,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>5A3DF0BA</checksum>
+      <checksum>4E8F9C95</checksum>
     </file>
   </files>
 </measure>

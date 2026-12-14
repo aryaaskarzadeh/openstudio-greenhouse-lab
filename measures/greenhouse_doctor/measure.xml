@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_doctor</name>
   <uid>ecb16e48-ce4b-4b09-bcc5-4a2840b8f2f5</uid>
-  <version_id>3ff9f76c-af1e-4615-aad7-999cda90254c</version_id>
-  <version_modified>2026-12-14T10:57:32Z</version_modified>
+  <version_id>6a3234ab-4a0c-423e-a434-f0727a40b081</version_id>
+  <version_modified>2026-12-14T12:17:15Z</version_modified>
   <xml_checksum>C9D588FA</xml_checksum>
   <class_name>GreenhouseDoctor</class_name>
   <display_name>Greenhouse Lab - Model Doctor</display_name>
@@ -84,7 +84,32 @@
       </choices>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>doctor_errors</name>
+      <display_name>Errors</display_name>
+      <short_name>doctor_errors</short_name>
+      <description>Number of error findings: problems that make the results wrong or the run fail.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>doctor_warnings</name>
+      <display_name>Warnings</display_name>
+      <short_name>doctor_warnings</short_name>
+      <description>Number of warning findings: results may be misleading; review them.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>doctor_info</name>
+      <display_name>Info</display_name>
+      <short_name>doctor_info</short_name>
+      <description>Number of info findings: notes and the checks that passed.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>Reporting.QAQC</tag>
@@ -111,7 +136,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>40137A56</checksum>
+      <checksum>B988A91C</checksum>
     </file>
   </files>
 </measure>

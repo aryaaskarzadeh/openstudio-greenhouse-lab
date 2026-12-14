@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_lab_preset</name>
   <uid>c971abfc-6aaf-49c3-9133-f87b8699c435</uid>
-  <version_id>f6fb7319-7910-46cb-bea9-112ca50e0ea9</version_id>
-  <version_modified>2026-12-13T12:50:33Z</version_modified>
+  <version_id>8c1c6c64-52b8-48f8-a794-636ddf68f124</version_id>
+  <version_modified>2026-12-14T12:13:00Z</version_modified>
   <xml_checksum>825E3A16</xml_checksum>
   <class_name>GreenhouseLabPreset</class_name>
   <display_name>Greenhouse Lab - Greenhouse Preset</display_name>
@@ -282,7 +282,56 @@
       </choices>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>cover_windows</name>
+      <display_name>Windows with the new cover</display_name>
+      <short_name>cover_windows</short_name>
+      <description>Glazing subsurfaces that got the chosen cover. Only when cover is not keep.</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>infiltration_spaces</name>
+      <display_name>Spaces with the new infiltration</display_name>
+      <short_name>infiltration_spaces</short_name>
+      <description>Spaces whose infiltration was replaced. Only when infiltration is not keep.</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>thermostats</name>
+      <display_name>Thermostats set</display_name>
+      <short_name>thermostats</short_name>
+      <description>Zones whose dual setpoint thermostat was created or updated.</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>ideal_loads</name>
+      <display_name>Ideal-loads systems</display_name>
+      <short_name>ideal_loads</short_name>
+      <description>Ideal-loads systems added for the ideal hvac modes.</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>screen_windows</name>
+      <display_name>Screened roof windows</display_name>
+      <short_name>screen_windows</short_name>
+      <description>Roof windows that got the night screen. Only when screen is not keep.</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>solar_distribution</name>
+      <display_name>Solar distribution</display_name>
+      <short_name>solar_distribution</short_name>
+      <description>EnergyPlus solar distribution set for the building. Only when solar_distribution is auto.</description>
+      <type>String</type>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>Envelope.Fenestration</tag>
@@ -304,7 +353,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>1F98B1E9</checksum>
+      <checksum>DA648BB6</checksum>
     </file>
     <file>
       <filename>greenhouse_data.json</filename>

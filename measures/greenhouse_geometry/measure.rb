@@ -22,6 +22,40 @@ class GreenhouseLabGeometry < OpenStudio::Measure::ModelMeasure
     'Each span is one convex Space and ThermalZone. The ridge runs along x, spans are stacked along y, and the whole model is rotated about the origin so the front faces the chosen azimuth (Building North Axis is not used). Every exterior face except the floor and the lean-to back wall is an opaque frame surface holding one window scaled about the face centroid to the glazed fraction; this is a modelling choice, not measured data. Roof windows stay FixedWindow (not Skylight) so the Thermal Mass and Shade measure can shade them. End walls are split into vertical strips so that every window has 3 or 4 vertices. Walls between spans are matched ConstructionAirBoundary surfaces with simple mixing. The floor is a Kiva foundation (soil or concrete, with the exposed perimeter not shared with another span) or an EnergyPlus ground-contact surface. The measure refuses to run on a model that already has spaces. The solar distribution is FullInteriorAndExterior for convex zones without air boundaries and FullExterior otherwise.'
   end
 
+  # OpenStudio stores a registered name in snake_case with digits split off (m2 -> m_2), so these
+  # are the names that appear in the results.
+  OUTPUTS = [
+    ['zones', :double, 'Zones', nil,
+     'Number of thermal zones built (one per span).'],
+    ['floor_area_m_2', :double, 'Floor area', 'm^2',
+     'Total floor area of the greenhouse.'],
+    ['glazed_area_m_2', :double, 'Glazed area', 'm^2',
+     'Total gross area of all windows.'],
+    ['volume_m_3', :double, 'Air volume', 'm^3',
+     'Total air volume of the greenhouse.'],
+    ['solar_distribution', :string, 'Solar distribution', nil,
+     'EnergyPlus solar distribution set for the building.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model)
     lib = GreenhouseLabPresets
     args = OpenStudio::Measure::OSArgumentVector.new
@@ -411,9 +445,9 @@ class GreenhouseLabGeometry < OpenStudio::Measure::ModelMeasure
       summary = apply(model, o, ->(msg) { runner.registerInfo(msg) })
       summary['warnings'].each { |w| runner.registerWarning(w) }
       runner.registerValue('zones', summary['zones'].length.to_f)
-      runner.registerValue('floor_area_m2', summary['floor_area_m2'])
-      runner.registerValue('glazed_area_m2', summary['glazed_area_m2'])
-      runner.registerValue('volume_m3', summary['volume_m3'])
+      runner.registerValue('floor_area_m_2', summary['floor_area_m2'])
+      runner.registerValue('glazed_area_m_2', summary['glazed_area_m2'])
+      runner.registerValue('volume_m_3', summary['volume_m3'])
       runner.registerValue('solar_distribution', summary['solar_distribution'])
       runner.registerFinalCondition(JSON.generate(summary))
       true

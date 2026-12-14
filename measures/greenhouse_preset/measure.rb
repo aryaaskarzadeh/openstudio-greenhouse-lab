@@ -18,6 +18,40 @@ class GreenhouseLabPreset < OpenStudio::Measure::ModelMeasure
     'Covers replace the construction of exterior glazing subsurfaces (all glazing or roof glazing only) with a spectral-average StandardGlazing layer stack from the shared data file. Infiltration replaces the space-level SpaceInfiltrationDesignFlowRate objects with one constant air-change object per space. Crop setpoints build a day/night heating ScheduleRuleset and either keep the existing HVAC (updating its dual setpoint thermostat only), remove HVAC and thermostat (free running) or add one ideal-loads system per zone (heating only, with zero cooling capacity, or heating and cooling). The night screen is an interior Shade with one OnIfScheduleAllows ShadingControl per zone on its non-operable roof windows. Everything created is named with the prefix "Greenhouse Lab " so repeated runs replace instead of duplicating. The solar distribution can be set to FullInteriorAndExterior when every zone is convex and no air boundary is used, otherwise FullExterior. The change is first tried on a clone of the model so invalid input leaves the model untouched.'
   end
 
+  OUTPUTS = [
+    ['cover_windows', :double, 'Windows with the new cover', nil,
+     'Glazing subsurfaces that got the chosen cover. Only when cover is not keep.'],
+    ['infiltration_spaces', :double, 'Spaces with the new infiltration', nil,
+     'Spaces whose infiltration was replaced. Only when infiltration is not keep.'],
+    ['thermostats', :double, 'Thermostats set', nil,
+     'Zones whose dual setpoint thermostat was created or updated.'],
+    ['ideal_loads', :double, 'Ideal-loads systems', nil,
+     'Ideal-loads systems added for the ideal hvac modes.'],
+    ['screen_windows', :double, 'Screened roof windows', nil,
+     'Roof windows that got the night screen. Only when screen is not keep.'],
+    ['solar_distribution', :string, 'Solar distribution', nil,
+     'EnergyPlus solar distribution set for the building. Only when solar_distribution is auto.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model)
     lib = GreenhouseLabPresets
     args = OpenStudio::Measure::OSArgumentVector.new

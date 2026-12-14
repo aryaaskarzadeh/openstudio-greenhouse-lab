@@ -95,6 +95,36 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     end.sort_by(&:nameString)
   end
 
+  # OpenStudio stores a registered name in snake_case with digits split off (m2 -> m_2), so these
+  # are the names that appear in the results.
+  OUTPUTS = [
+    ['clear_area_m_2', :double, 'Free opening area', 'm^2',
+     'Clear opening area of the vent used by the simulation.'],
+    ['min_outdoor_c', :double, 'Outdoor air at least', 'C',
+     'Lowest outdoor temperature at which the vent may open.'],
+    ['max_outdoor_c', :double, 'Outdoor air at most', 'C',
+     'Highest outdoor temperature at which the vent may open.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model)
     args = OpenStudio::Measure::OSArgumentVector.new
     choices = OpenStudio::StringVector.new
@@ -272,7 +302,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     o=read_options(runner,args)
     apply(model.clone(true).to_Model,o) # dry run: any error leaves the real model untouched
     r=apply(model,o,runner)
-    runner.registerValue('clear_area_m2',r[:opening])
+    runner.registerValue('clear_area_m_2',r[:opening])
     runner.registerValue('min_outdoor_c',o['min_outdoor_c'])
     runner.registerValue('max_outdoor_c',o['max_outdoor_c'])
     runner.registerInfo("Allowed local hours #{o['vent_start_hour']} to #{o['vent_end_hour']}. Temperature and wind limits still apply.")

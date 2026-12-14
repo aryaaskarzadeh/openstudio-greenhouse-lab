@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>persian_sunspace_retrofit</name>
   <uid>c36d2035-af23-45be-b491-9f2b5b59d21e</uid>
-  <version_id>dd04bf63-2fa3-433f-a6ea-618a0a8242d5</version_id>
-  <version_modified>2026-12-13T12:50:30Z</version_modified>
+  <version_id>66d904e2-476b-4384-b78f-6d18f66315e0</version_id>
+  <version_modified>2026-12-14T12:17:17Z</version_modified>
   <xml_checksum>182031C2</xml_checksum>
   <class_name>PersianSunspaceRetrofit</class_name>
   <display_name>Greenhouse Lab - Thermal Mass and Shade</display_name>
@@ -355,7 +355,17 @@
       <default_value>03-15</default_value>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>storage_kwh_per_k</name>
+      <display_name>Heat storage of the mass</display_name>
+      <short_name>storage_kwh_per_k</short_name>
+      <description>Heat capacity of the added thermal mass. Only when a mass material is chosen.</description>
+      <type>Double</type>
+      <units>kWh/K</units>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>HVAC.Distribution</tag>
@@ -392,7 +402,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>B8DD5112</checksum>
+      <checksum>DE62F846</checksum>
     </file>
     <file>
       <filename>retrofit.rb</filename>

@@ -3,6 +3,7 @@
 require 'json'
 require_relative '../measures/greenhouse_preset/measure'
 require_relative '../measures/greenhouse_geometry/measure'
+require_relative 'support/measure_outputs'
 
 PREFIX = GreenhouseLabPresets::PREFIX
 DATA = JSON.parse(File.read(File.expand_path('../measures/greenhouse_preset/resources/greenhouse_data.json', __dir__)))
@@ -52,6 +53,7 @@ def run_measure(measure, model, values)
   end
   ok = measure.run(model, runner, args)
   runner = finish(runner)
+  check_registered_outputs(measure, runner.result) if ok
   warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV['DEBUG_T']
   [ok, runner]
 end
