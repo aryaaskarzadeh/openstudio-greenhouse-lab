@@ -22,22 +22,53 @@ Turn the model with your mouse. Each switch adds one change from this tutorial, 
 
 ## Before you start [#before]
 
-You need three things:
+You need two things:
 
 1. **OpenStudio Application**, tested with <TestedOpenStudio lang="en" />, from [openstudiocoalition.org](https://openstudiocoalition.org). [Downloads](/docs/downloads#openstudio-application) says which version to pick. The SDK alone is not enough.
-2. **The Greenhouse Lab measures.** Run this once in a terminal, then restart OpenStudio. No uv? See [other ways to install](/docs/installation).
-
-   <InstallCommand />
-
-3. **The practice model and your weather.** `Studio-01.osm` is in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). Get the `.epw` file for your city from [Weather files](/docs/weather-files).
+2. **The practice model and your weather.** `Studio-01.osm` is in the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). Get the `.epw` file for your city from [Weather files](/docs/weather-files).
 
 The screenshots use Rasht, so your numbers will be different.
 
+## Put the measures in the library [#library]
+
+The **Library** panel on the right of OpenStudio's **Measures** tab lists the measures in your **My Measures** folder. Put the six Greenhouse Lab measures there once:
+
+1. **Close OpenStudio.**
+2. **Run the installer** in a terminal (PowerShell on Windows, Terminal on macOS). It finds your My Measures folder, copies the six measures into it and ends with **6/6 verified**. No uv? See [other ways to install](/docs/installation).
+
+   <InstallCommand />
+
+3. **Open OpenStudio** and click the **Measures** tab: the scroll icon in the left bar.
+4. **Look in the Library** on the right. Open **Reporting → QAQC**: **Greenhouse Lab - Performance Report** is there, marked **My** because it comes from your own folder. The other measures sit under their own topics.
+
+<Figure
+  src="/tutorial/library.png"
+  alt="The Greenhouse Lab measures in the OpenStudio library, marked My"
+  width={1586}
+  height={953}
+  cursor={[
+    { x: 22, y: 605, label: "Open the Measures tab" },
+    { x: 1119, y: 73, click: false, label: "The Library lists your measures" },
+    { x: 1140, y: 743, label: "Open Reporting, then QAQC" },
+    { x: 1264, y: 806, click: false, label: "Marked My: installed by you" },
+    { x: 1277, y: 466, click: false, label: "The others are under their topics" },
+  ]}
+/>
+
+<Accordions>
+  <Accordion title="Copy the measures by hand instead">
+    Download the [measures ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip) and extract it. In OpenStudio, **Preferences → Change My Measures Directory** shows your My Measures folder. Copy the six measure folders straight into it: each `measure.xml` stays next to its `measure.rb`, with its `resources` folder. Then restart OpenStudio.
+  </Accordion>
+  <Accordion title="The measures are not in the library">
+    Restart OpenStudio after installing. If they are still missing, check for an extra ZIP folder: the path from My Measures should end in `greenhouse_performance_report/measure.rb`. Check the folder in **Preferences → Change My Measures Directory**, especially if you have several OpenStudio versions.
+  </Accordion>
+</Accordions>
+
 ## Add the measures to OpenStudio [#add-measures]
 
-Installing puts the measures in OpenStudio's library. To use one, put it into your model:
+The library is only a shelf. To use a measure, put it into your model:
 
-1. **Restart OpenStudio** and open your model with **File → Open**.
+1. **Open your model** with **File → Open**.
 2. Click the **Measures** tab: the scroll icon in the left bar.
 3. In the **Library** on the right, find the **Greenhouse Lab** measures.
 4. **Drag** the measure to the middle: Performance Report under **Reporting Measures**, every other one under **OpenStudio Measures**.
@@ -50,7 +81,6 @@ Installing puts the measures in OpenStudio's library. To use one, put it into yo
   height={953}
   cursor={[
     { x: 22, y: 605, label: "Open the Measures tab" },
-    { x: 1119, y: 73, label: "The Library is on the right" },
     { x: 1264, y: 806, drag: { x: 230, y: 326 }, item: "Performance Report", label: "Drag it under Reporting Measures" },
     { x: 1277, y: 466, drag: { x: 230, y: 146 }, item: "Thermal Mass and Shade", label: "The others go under OpenStudio Measures" },
   ]}
@@ -74,9 +104,6 @@ OpenStudio files measures by topic, not by author. Each one is marked **My**. Dr
 
 This tutorial uses the first three. [Model Doctor](/docs/measures/model-doctor) checks your own model before a run, and [Greenhouse Geometry](/docs/measures/greenhouse-geometry) and [Greenhouse Preset](/docs/measures/greenhouse-preset) build or set up a greenhouse.
 
-  </Accordion>
-  <Accordion title="The measures are not in the library">
-    Restart OpenStudio after installing. If they are still missing, check for an extra ZIP folder: the path from My Measures should end in `greenhouse_performance_report/measure.rb`. Check the folder in **Preferences → Change My Measures Directory**, especially if you have several OpenStudio versions.
   </Accordion>
   <Accordion title="After an update">
     Each project keeps its own copy of a measure. To use the new version, write down its inputs, remove it from the workflow and drag it in again from the library.
