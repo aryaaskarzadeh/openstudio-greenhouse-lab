@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_performance_report</name>
   <uid>bea4279b-fdac-4d07-8526-7df59e76aa1c</uid>
-  <version_id>b783e929-4f5d-4936-b3f6-b01fd0743e8e</version_id>
-  <version_modified>2026-12-14T10:57:33Z</version_modified>
+  <version_id>66026415-35b9-4e09-86e6-02866ccbf33e</version_id>
+  <version_modified>2026-12-14T12:12:59Z</version_modified>
   <xml_checksum>58F01CAA</xml_checksum>
   <class_name>GreenhousePerformanceReport</class_name>
   <display_name>Greenhouse Lab - Performance Report</display_name>
@@ -103,7 +103,121 @@
       </choices>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>focus_zone_peak_c</name>
+      <display_name>Focus zone: peak temperature</display_name>
+      <short_name>focus_zone_peak_c</short_name>
+      <description>Highest hourly mean air temperature of the focus zone in the first weather period.</description>
+      <type>Double</type>
+      <units>C</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_minimum_c</name>
+      <display_name>Focus zone: minimum temperature</display_name>
+      <short_name>focus_zone_minimum_c</short_name>
+      <description>Lowest hourly mean air temperature of the focus zone.</description>
+      <type>Double</type>
+      <units>C</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_hours_above_limit</name>
+      <display_name>Focus zone: hours above the upper limit</display_name>
+      <short_name>focus_zone_hours_above_limit</short_name>
+      <description>Hours with the focus zone above the greenhouse upper limit.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_hours_below_limit</name>
+      <display_name>Focus zone: hours below the lower limit</display_name>
+      <short_name>focus_zone_hours_below_limit</short_name>
+      <description>Hours with the focus zone below the greenhouse lower limit.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_degree_hours_above_limit</name>
+      <display_name>Focus zone: degree-hours above the upper limit</display_name>
+      <short_name>focus_zone_degree_hours_above_limit</short_name>
+      <description>Sum over the hours of how far the focus zone is above the upper limit.</description>
+      <type>Double</type>
+      <units>C-h</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_degree_hours_below_limit</name>
+      <display_name>Focus zone: degree-hours below the lower limit</display_name>
+      <short_name>focus_zone_degree_hours_below_limit</short_name>
+      <description>Sum over the hours of how far the focus zone is below the lower limit.</description>
+      <type>Double</type>
+      <units>C-h</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>focus_zone_plant_band_hours</name>
+      <display_name>Focus zone: hours in the plant band</display_name>
+      <short_name>focus_zone_plant_band_hours</short_name>
+      <description>Hours with the focus zone inside the plant band.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>sensible_heating_kwh</name>
+      <display_name>Sensible heating, all zones</display_name>
+      <short_name>sensible_heating_kwh</short_name>
+      <description>Zone air system sensible heating energy of all zones.</description>
+      <type>Double</type>
+      <units>kWh</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>sensible_cooling_kwh</name>
+      <display_name>Sensible cooling, all zones</display_name>
+      <short_name>sensible_cooling_kwh</short_name>
+      <description>Zone air system sensible cooling energy of all zones.</description>
+      <type>Double</type>
+      <units>kWh</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>room_hours_outside_limits</name>
+      <display_name>Room: hours outside its limits</display_name>
+      <short_name>room_hours_outside_limits</short_name>
+      <description>Hours with the room zone outside its own limits. Only with a room zone.</description>
+      <type>Integer</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>room_degree_hours_outside_limits</name>
+      <display_name>Room: degree-hours outside its limits</display_name>
+      <short_name>room_degree_hours_outside_limits</short_name>
+      <description>Sum over the hours of how far the room is outside its limits. Only with a room zone.</description>
+      <type>Double</type>
+      <units>C-h</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>room_heating_kwh</name>
+      <display_name>Room: sensible heating</display_name>
+      <short_name>room_heating_kwh</short_name>
+      <description>Sensible heating energy of the room zone. Only with a room zone.</description>
+      <type>Double</type>
+      <units>kWh</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>room_cooling_kwh</name>
+      <display_name>Room: sensible cooling</display_name>
+      <short_name>room_cooling_kwh</short_name>
+      <description>Sensible cooling energy of the room zone. Only with a room zone.</description>
+      <type>Double</type>
+      <units>kWh</units>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>Reporting.QAQC</tag>
@@ -130,7 +244,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>55014731</checksum>
+      <checksum>31090263</checksum>
     </file>
   </files>
 </measure>

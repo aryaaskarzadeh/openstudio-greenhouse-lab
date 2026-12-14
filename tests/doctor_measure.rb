@@ -5,6 +5,7 @@ require_relative '../measures/greenhouse_doctor/measure'
 require_relative '../measures/greenhouse_window_control/measure'
 require_relative '../measures/greenhouse_performance_report/measure'
 require_relative '../measures/persian_sunspace_retrofit/measure'
+require_relative 'support/measure_outputs'
 
 ROOT = File.expand_path('..', __dir__)
 SETTINGS = JSON.parse(File.read(File.join(ROOT, 'site', 'studio-settings.json'), encoding: 'UTF-8'))
@@ -49,6 +50,7 @@ def apply_measure(measure, model, values)
   end
   ok = measure.run(model, runner, args)
   done = finish(runner)
+  check_registered_outputs(measure, done.result) if ok
   warn "ERR: #{done.result.errors.map(&:logMessage)}" unless ok
   ok
 end
@@ -82,6 +84,7 @@ def run_doctor(model, values = {}, epw: EPW, steps: [])
   before = model.to_s
   ok = Dir.chdir(dir) { doctor.run(model, runner, args) }
   runner = finish(runner)
+  check_registered_outputs(doctor, runner.result)
   check(model.to_s == before, 'The doctor changed the model')
   doc = JSON.parse(File.read(File.join(dir, 'doctor.json'), encoding: 'UTF-8'))
   check_files(doc, dir)
@@ -451,6 +454,7 @@ check(ids(doc).include?('ems-autoshade-incomplete'), 'Two zones: a missing progr
   _, doc, = run_doctor(mix, epw: nil)
   miss = doc['findings'].find { |f| f['id'] == 'ems-autoshade-incomplete' }
   check(miss && miss['details']['missing'].include?('zone Sun A'), "Mixed shade modes (automatic + #{other_mode}): a missing actuator was not reported for Sun A: #{miss.inspect}")
+  check(miss['fa']['explain'].include?('عملگرها (actuator)') && !miss['fa']['explain'].include?('shaded windows in zone'), "Mixed shade modes: Persian missing list is English: #{miss['fa']['explain']}")
 end
 
 # leakage-area infiltration is infiltration: no infiltration-none for the greenhouse zone
@@ -498,5 +502,31 @@ doc = JSON.parse(File.read(File.join(crash_dir, 'doctor.json'), encoding: 'UTF-8
 failed = doc['findings'].find { |f| f['id'] == 'check-failed' }
 check(failed && failed['severity'] == 'warning' && failed['object'] == 'glazing' && doc['counts']['warning'] >= 1,
       "Crashed check: expected a check-failed warning for glazing, got #{failed.inspect}")
+
+# every add() call passes every placeholder its message uses (render raises on a missing one, and
+# 18 ids are not produced by any test model, so this is checked on the source)
+src = File.read(File.join(ROOT, 'measures', 'greenhouse_doctor', 'measure.rb'), encoding: 'UTF-8')
+src.scan(/add\('([a-z0-9-]+)'(.*)$/).each do |id, rest|
+  check(CATALOG.key?(id), "add() uses unknown id #{id}")
+  needed = (CATALOG[id][:en].values + CATALOG[id][:fa].values).join.scan(/%\{(\w+)\}/).flatten.uniq - ['object']
+  given = rest.scan(/(\w+):(?!:)/).flatten
+  check((needed - given).empty?, "add('#{id}') does not pass #{needed - given}")
+end
+
+# thresholds come from named constants and appear in the messages
+_, doc, = run_doctor(problem_model, epw: nil, steps: problem_steps)
+extreme = doc['findings'].find { |f| f['id'] == 'infiltration-ach-extreme' }
+limit = GreenhouseDoctor::INFILTRATION_ACH_EXTREME.to_i.to_s
+check(extreme['en']['explain'].include?("far above #{limit},") && extreme['fa']['explain'].include?("بیشتر از #{limit} "), 'infiltration limit not in the message')
+
+# Persian messages carry Persian details, not English fragments
+cond = doc['findings'].find { |f| f['id'] == 'sunspace-conditioned' }
+tokens = cond['details']['reasons'].split(', ')
+check(!tokens.empty? && tokens.all? { |x| cond['fa']['explain'].include?(GreenhouseDoctor::REASONS_FA.fetch(x)) }, "sunspace-conditioned fa reasons: #{cond['fa']['explain']}")
+check(cond['en']['explain'].include?(cond['details']['reasons']), 'sunspace-conditioned en reasons')
+
+# a workflow step the OSW skips (__SKIP__) is not checked
+_, doc, = run_doctor(problem_model, epw: nil, steps: [['greenhouse_window_control', { 'window' => 'No such window', '__SKIP__' => true }]])
+check(!ids(doc).include?('arg-window-missing'), "A skipped step was checked: #{ids(doc).join(', ')}")
 
 puts 'PASS: Greenhouse Lab Model Doctor (catalog, arguments, clean Studio 01 with and without measures and workflow steps, problem model, stop_on_errors, model unchanged, doctor.json, report.html)'

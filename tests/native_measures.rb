@@ -1,6 +1,7 @@
 require_relative '../measures/greenhouse_window_control/measure'
 require_relative '../measures/greenhouse_performance_report/measure'
 require_relative '../measures/persian_sunspace_retrofit/measure'
+require_relative 'support/measure_outputs'
 
 def apply_measure(measure, model, values)
   runner=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
@@ -11,6 +12,7 @@ def apply_measure(measure, model, values)
     args[id]=x
   end
   ok=measure.run(model,runner,args); warn "ERR: #{runner.result.errors.map(&:logMessage)}" if !ok && ENV["DEBUG_T"]
+  check_registered_outputs(measure,runner.result) if ok
   runner.reset # restore std::cout/std::cerr captured by the run, in order (see tests/template_measures.rb)
   ok
 end
@@ -437,6 +439,7 @@ end
 fdir=Dir.mktmpdir('report')
 fok=Dir.chdir(fdir){fake_report.run(fr,fargs)}
 fres=fr.result;fr.reset
+check_registered_outputs(fake_report,fres) if fok
 raise "Report run on fake SQL failed: #{fres.errors.map(&:logMessage)}" unless fok
 got=fres.stepValues.map do |v|
   [v.name,case v.variantType.valueName when 'Double' then v.valueAsDouble when 'Integer' then v.valueAsInteger else v.valueAsString end]

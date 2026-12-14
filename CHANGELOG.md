@@ -27,8 +27,20 @@ merge history.
   can no longer differ in the last digit, for example -3.13 against -3.12.
 - Performance Report: an error while reading the model for the output requests only warns
   and keeps the standard requests, instead of stopping the simulation.
+- Model Doctor: Persian messages no longer carry English fragments (the conditioning
+  reasons, the Winter Exchange details and the missing EMS parts are translated).
+- Model Doctor: a workflow step that the OSW skips (`__SKIP__`) is no longer checked.
 
 ### Changed
+- Every measure lists the values it registers in the `<outputs>` of its measure.xml (from a
+  new `outputs` method), so PAT and analysis tools can find them. Model Doctor also registers
+  `doctor_info`. The area and volume values keep the names OpenStudio already gave them in
+  the results (`clear_area_m_2`, `floor_area_m_2`, `glazed_area_m_2`, `volume_m_3`).
+- Model Doctor: every check threshold is a named constant that is also passed to its
+  message, so the text cannot disagree with the code; a message placeholder without a value
+  now raises (a `check-failed` warning) instead of leaving a gap.
+- Thermal Mass and Shade: `run` is split into `read_config` and `check_shade` (it was one
+  line of about 1,500 characters); behaviour is unchanged.
 - Every measure declares OpenStudio 3.10.0 as its minimum version, the oldest SDK CI tests
   (Performance Report and Summer Window said 3.11.0, three measures said nothing).
 
@@ -36,6 +48,9 @@ merge history.
 - Tests for each fix above, a Ruby test that runs the Performance Report on a fake
   EnergyPlus SQL file, and `tests/fixtures/report_summary.json`, which the Ruby and JS
   tests share so the registered values and the report summary must agree.
+- `tests/support/measure_outputs.rb`: every successful measure run in the Ruby tests checks
+  that each registered value is declared in `outputs` with the same type and listed in
+  measure.xml. A test checks every Model Doctor `add()` call against its message placeholders.
 
 ## [0.7.1] - 2026-12-13
 

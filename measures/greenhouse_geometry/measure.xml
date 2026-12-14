@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_lab_geometry</name>
   <uid>d8e54ba1-c449-439b-a25b-29c755cf4187</uid>
-  <version_id>470cf928-aca1-442b-9e9c-bfc5ef8e5650</version_id>
-  <version_modified>2026-12-13T12:50:34Z</version_modified>
+  <version_id>3650b5f1-54c5-43e0-9a4e-79d03d69b6d5</version_id>
+  <version_modified>2026-12-14T12:13:44Z</version_modified>
   <xml_checksum>2AAB946C</xml_checksum>
   <class_name>GreenhouseLabGeometry</class_name>
   <display_name>Greenhouse Lab - Greenhouse Geometry</display_name>
@@ -386,7 +386,51 @@
       <default_value></default_value>
     </argument>
   </arguments>
-  <outputs />
+  <outputs>
+    <output>
+      <name>zones</name>
+      <display_name>Zones</display_name>
+      <short_name>zones</short_name>
+      <description>Number of thermal zones built (one per span).</description>
+      <type>Double</type>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>floor_area_m_2</name>
+      <display_name>Floor area</display_name>
+      <short_name>floor_area_m_2</short_name>
+      <description>Total floor area of the greenhouse.</description>
+      <type>Double</type>
+      <units>m^2</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>glazed_area_m_2</name>
+      <display_name>Glazed area</display_name>
+      <short_name>glazed_area_m_2</short_name>
+      <description>Total gross area of all windows.</description>
+      <type>Double</type>
+      <units>m^2</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>volume_m_3</name>
+      <display_name>Air volume</display_name>
+      <short_name>volume_m_3</short_name>
+      <description>Total air volume of the greenhouse.</description>
+      <type>Double</type>
+      <units>m^3</units>
+      <model_dependent>false</model_dependent>
+    </output>
+    <output>
+      <name>solar_distribution</name>
+      <display_name>Solar distribution</display_name>
+      <short_name>solar_distribution</short_name>
+      <description>EnergyPlus solar distribution set for the building.</description>
+      <type>String</type>
+      <model_dependent>false</model_dependent>
+    </output>
+  </outputs>
   <provenances />
   <tags>
     <tag>Envelope.Form</tag>
@@ -408,7 +452,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>8A057AD6</checksum>
+      <checksum>7AC4C943</checksum>
     </file>
     <file>
       <filename>greenhouse_data.json</filename>

@@ -1,8 +1,33 @@
+require 'date'
 require_relative 'resources/retrofit'
 class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Thermal Mass and Shade'; end
   def description; 'Compare water barrels, concrete, brick or stone and optional seasonal exterior shading in a greenhouse zone.'; end
   def modeler_description; 'Preserves HVAC and thermostat setpoints. Water is equivalent InternalMass, not a stratified tank. With water_mixing=solid (default) water is a still solid layer with k=0.6 W/mK. With water_mixing=mixed the layer uses an effective k=6 W/mK: a 200 L barrel heated through its wall by a few kelvin has Rayleigh number near 1e10 and Nusselt number in the hundreds, so a still layer under-represents internal mixing; the factor of 10 is deliberately conservative (slab Biot number about 0.1 instead of about 1) and is an approximation, not a convection model. The seasonal shade can follow its season and hours only (default) or, with shade_control=temperature, also deploy only while the sunspace zone air is above shade_setpoint_c (EnergyPlus OnIfHighZoneAirTemperature, with the season and hours schedule as its availability). Fixed exterior glazing only; operable windows remain uncovered. With shade_control=automatic the shade works all year without dates: an EnergyPlus EMS program, run every zone timestep, sets the Window Shading Control status of each shaded window to exterior shade on when the sunspace zone mean air temperature is above shade_setpoint_c and (the adjoining conditioned zone is at or above room_heat_need_c, or the sunspace is above shade_hard_limit_c, or there is no adjoining zone), and to off otherwise. Optional winter exchange adds two balanced ZoneMixing objects between the sunspace and the adjoining zone: a fixed-flow lumped stand-in for buoyant flow through high and low openings, active in the winter window (or all year with exchange_season=all_year) and only while the sunspace is warmer than the room by the set difference and the room is below the set maximum.'; end
+  OUTPUTS = [
+    ['storage_kwh_per_k', :double, 'Heat storage of the mass', 'kWh/K',
+     'Heat capacity of the added thermal mass. Only when a mass material is chosen.']
+  ].freeze
+
+  # Values this measure registers with runner.registerValue. OpenStudio copies them into the
+  # <outputs> of measure.xml (openstudio measure -u), so PAT and analysis tools can find them.
+  def outputs
+    result = OpenStudio::Measure::OSOutputVector.new
+    OUTPUTS.each do |id, type, label, units, text|
+      o = case type
+          when :integer then OpenStudio::Measure::OSOutput.makeIntegerOutput(id)
+          when :string then OpenStudio::Measure::OSOutput.makeStringOutput(id)
+          else OpenStudio::Measure::OSOutput.makeDoubleOutput(id)
+          end
+      o.setDisplayName(label)
+      o.setShortName(id)
+      o.setDescription(text)
+      o.setUnits(units) if units
+      result << o
+    end
+    result
+  end
+
   def arguments(model)
     a=OpenStudio::Measure::OSArgumentVector.new
     zones=OpenStudio::StringVector.new;model.getThermalZones.each{|z|zones<<z.nameString};zones<<'Select a thermal zone' if zones.empty?
@@ -94,33 +119,80 @@ class PersianSunspaceRetrofit < OpenStudio::Measure::ModelMeasure
     end
     result
   end
-  def run(model,runner,args)
-    super(model,runner,args);return false unless runner.validateUserArguments(arguments(model),args)
-    cfg={'sunspace_zone'=>runner.getStringArgumentValue('sunspace_zone',args),'mass'=>{'type'=>runner.getStringArgumentValue('mass_type',args),'count'=>runner.getIntegerArgumentValue('count',args),'liters_each'=>runner.getDoubleArgumentValue('liters_each',args),'diameter_m'=>runner.getDoubleArgumentValue('diameter_m',args),'water_mixing'=>runner.getStringArgumentValue('water_mixing',args)},'shade'=>{'mode'=>runner.getBoolArgumentValue('seasonal_shade',args) ? 'seasonal' : 'keep','replace_existing'=>runner.getBoolArgumentValue('replace_existing',args),'start'=>runner.getStringArgumentValue('summer_start',args),'end'=>runner.getStringArgumentValue('summer_end',args),'solar_transmittance'=>runner.getDoubleArgumentValue('solar_transmittance',args),'solar_reflectance'=>runner.getDoubleArgumentValue('solar_reflectance',args),'control'=>runner.getStringArgumentValue('shade_control',args),'setpoint_c'=>runner.getDoubleArgumentValue('shade_setpoint_c',args),'room_heat_need_c'=>runner.getDoubleArgumentValue('room_heat_need_c',args),'deadband_c'=>runner.getDoubleArgumentValue('shade_deadband_c',args),'min_minutes'=>runner.getDoubleArgumentValue('shade_min_minutes',args),'hard_limit_c'=>runner.getDoubleArgumentValue('shade_hard_limit_c',args),'room_zone'=>runner.getStringArgumentValue('exchange_zone',args)},'exchange'=>{'enabled'=>runner.getBoolArgumentValue('winter_exchange',args),'zone'=>runner.getStringArgumentValue('exchange_zone',args),'season'=>runner.getStringArgumentValue('exchange_season',args),'flow_m3s'=>runner.getDoubleArgumentValue('exchange_flow_m3s',args),'delta_c'=>runner.getDoubleArgumentValue('exchange_delta_c',args),'max_c'=>runner.getDoubleArgumentValue('exchange_max_c',args),'start'=>runner.getStringArgumentValue('winter_start',args),'end'=>runner.getStringArgumentValue('winter_end',args)}}
-    begin
-      first,last=%w[shade_start_hour shade_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
-      if cfg['shade']['mode']=='seasonal'
-        raise "Shade: Close above sunspace air (°C) must be from 15 to 45 (got #{cfg['shade']['setpoint_c']})." unless cfg['shade']['setpoint_c'].between?(15,45)
-        require 'date'
-        {'start'=>'Shade: Season start (MM-DD)','end'=>'Shade: Season end (MM-DD)'}.each do |key,label|
-          next if cfg['shade']['control']=='automatic' # dates are ignored in automatic mode
-          value=cfg['shade'][key]
-          raise "#{label} must be MM-DD on a non-leap year, for example 03-23 (got '#{value}')." unless value.match?(/\A\d{2}-\d{2}\z/)
-          begin
-            Date.strptime('2001-'+value,'%Y-%m-%d')
-          rescue ArgumentError
-            raise "#{label} must be MM-DD on a non-leap year, for example 03-23 (got '#{value}')."
-          end
-        end
+  # The measure arguments as the configuration hash PersianRetrofit.apply takes.
+  def read_config(runner,args)
+    str=->(id){runner.getStringArgumentValue(id,args)}
+    dbl=->(id){runner.getDoubleArgumentValue(id,args)}
+    bool=->(id){runner.getBoolArgumentValue(id,args)}
+    {
+      'sunspace_zone'=>str.call('sunspace_zone'),
+      'mass'=>{
+        'type'=>str.call('mass_type'),
+        'count'=>runner.getIntegerArgumentValue('count',args),
+        'liters_each'=>dbl.call('liters_each'),
+        'diameter_m'=>dbl.call('diameter_m'),
+        'water_mixing'=>str.call('water_mixing')
+      },
+      'shade'=>{
+        'mode'=>bool.call('seasonal_shade') ? 'seasonal' : 'keep',
+        'replace_existing'=>bool.call('replace_existing'),
+        'start'=>str.call('summer_start'),
+        'end'=>str.call('summer_end'),
+        'solar_transmittance'=>dbl.call('solar_transmittance'),
+        'solar_reflectance'=>dbl.call('solar_reflectance'),
+        'control'=>str.call('shade_control'),
+        'setpoint_c'=>dbl.call('shade_setpoint_c'),
+        'room_heat_need_c'=>dbl.call('room_heat_need_c'),
+        'deadband_c'=>dbl.call('shade_deadband_c'),
+        'min_minutes'=>dbl.call('shade_min_minutes'),
+        'hard_limit_c'=>dbl.call('shade_hard_limit_c'),
+        'room_zone'=>str.call('exchange_zone') # automatic shade reads the same room as the exchange
+      },
+      'exchange'=>{
+        'enabled'=>bool.call('winter_exchange'),
+        'zone'=>str.call('exchange_zone'),
+        'season'=>str.call('exchange_season'),
+        'flow_m3s'=>dbl.call('exchange_flow_m3s'),
+        'delta_c'=>dbl.call('exchange_delta_c'),
+        'max_c'=>dbl.call('exchange_max_c'),
+        'start'=>str.call('winter_start'),
+        'end'=>str.call('winter_end')
+      }
+    }
+  end
+
+  # Checks the shade inputs that PersianRetrofit.apply does not check itself.
+  def check_shade(shade)
+    return unless shade['mode']=='seasonal'
+    raise "Shade: Close above sunspace air (°C) must be from 15 to 45 (got #{shade['setpoint_c']})." unless shade['setpoint_c'].between?(15,45)
+    return if shade['control']=='automatic' # dates are ignored in automatic mode
+    {'start'=>'Shade: Season start (MM-DD)','end'=>'Shade: Season end (MM-DD)'}.each do |key,label|
+      value=shade[key]
+      raise "#{label} must be MM-DD on a non-leap year, for example 03-23 (got '#{value}')." unless value.match?(/\A\d{2}-\d{2}\z/)
+      begin
+        Date.strptime('2001-'+value,'%Y-%m-%d')
+      rescue ArgumentError
+        raise "#{label} must be MM-DD on a non-leap year, for example 03-23 (got '#{value}')."
       end
-      apply_design(model.clone.to_Model,cfg,first,last)
-      result=apply_design(model,cfg,first,last);PersianRetrofit.outputs(model)
-      runner.registerValue('storage_kwh_per_k',result[:mass][:capacity_kWh_per_K]) if result[:mass]
-      (result.delete(:warnings)||[]).each{|w|runner.registerWarning(w)}
-      runner.registerFinalCondition(JSON.generate(result));true
-    rescue StandardError=>e
-      runner.registerError(e.message);false
     end
+  end
+
+  def run(model,runner,args)
+    super(model,runner,args)
+    return false unless runner.validateUserArguments(arguments(model),args)
+    cfg=read_config(runner,args)
+    first,last=%w[shade_start_hour shade_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
+    check_shade(cfg['shade'])
+    apply_design(model.clone.to_Model,cfg,first,last) # dry run: any error leaves the real model untouched
+    result=apply_design(model,cfg,first,last)
+    PersianRetrofit.outputs(model)
+    runner.registerValue('storage_kwh_per_k',result[:mass][:capacity_kWh_per_K]) if result[:mass]
+    (result.delete(:warnings)||[]).each{|w|runner.registerWarning(w)}
+    runner.registerFinalCondition(JSON.generate(result))
+    true
+  rescue StandardError=>e
+    runner.registerError(e.message)
+    false
   end
 end
 PersianSunspaceRetrofit.new.registerWithApplication
