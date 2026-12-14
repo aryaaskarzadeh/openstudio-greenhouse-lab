@@ -165,64 +165,74 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     end
   end
 
-  def run(model,runner,args)
-    super(model,runner,args)
-    return false unless runner.validateUserArguments(arguments(model),args)
-    window = windows(model).find { |w| w.nameString == runner.getStringArgumentValue('window',args) }
-    wname=runner.getStringArgumentValue('window',args)
-    raise "Window: Operable window '#{wname}' is not an exterior operable window in a thermal zone. Choose one from the list." unless window
-    space=window.space.get
-    zone=space.thermalZone.get
-    name='Greenhouse Lab Natural Ventilation ' + zone.nameString
-    if model.getModelObjects.any? { |o| o.iddObjectType.valueName.start_with?('OS_AirflowNetwork') }
-      raise 'This model has AirflowNetwork objects. Review the openings in AirflowNetwork instead of adding this simple ventilation.'
-    end
-    existing=zone.equipment.select { |o| o.to_ZoneVentilationWindandStackOpenArea.is_initialized || o.to_ZoneVentilationDesignFlowRate.is_initialized }
-    if existing.any? { |o| o.nameString != name || !o.to_ZoneVentilationWindandStackOpenArea.is_initialized }
-      raise "Zone '#{zone.nameString}' already has a ventilation object that this measure did not create. Review or remove it before adding another airflow path."
-    end
-    fraction,threshold,delta,height,wind=%w[fraction threshold delta height wind_limit].map { |id| runner.getDoubleArgumentValue(id,args) }
-    area=runner.getDoubleArgumentValue('clear_area_m2',args)
-    out_min,out_max=%w[min_outdoor_c max_outdoor_c].map { |id| runner.getDoubleArgumentValue(id,args) }
+  # Reads and checks the arguments that do not depend on the window; returns the options hash.
+  def read_options(runner,args)
+    o={'window'=>runner.getStringArgumentValue('window',args)}
+    %w[fraction threshold delta height wind_limit clear_area_m2 min_outdoor_c max_outdoor_c keep_heat_below_c].each { |id| o[id]=runner.getDoubleArgumentValue(id,args) }
+    %w[vent_start_hour vent_end_hour].each { |id| o[id]=runner.getIntegerArgumentValue(id,args) }
+    o['season_mode']=runner.getStringArgumentValue('season_mode',args)
+    o['keep_heat_for_room']=runner.getBoolArgumentValue('keep_heat_for_room',args)
+    out_min,out_max=o['min_outdoor_c'],o['max_outdoor_c']
     raise "Control: Outdoor air at least (°C) must be a number from -100 to 100 (got #{out_min})." unless out_min.finite? && out_min.between?(-100,100)
     raise "Control: Outdoor air at most (°C) must be a number from -100 to 100 (got #{out_max})." unless out_max.finite? && out_max.between?(-100,100)
     raise "Control: Outdoor air at least (#{out_min} °C) must be below Outdoor air at most (#{out_max} °C)." unless out_min<out_max
-    first,last=%w[vent_start_hour vent_end_hour].map{|k|runner.getIntegerArgumentValue(k,args)}
-    raise "Opening: Measured clear area (m², 0 = use fraction) must be from 0 to the gross window area, #{window.grossArea.round(3)} m² (got #{area})." unless area.finite? && area>=0 && area<=window.grossArea+1e-8
-    raise "Opening: Free area fraction (0–1) must be above 0 and at most 1 when no measured area is given (got #{fraction})." if area.zero? && !(fraction>0 && fraction<=1)
+    first,last=o['vent_start_hour'],o['vent_end_hour']
     raise "Hours: Daily start (0–23) must be from 0 to 23 (got #{first})." unless first.between?(0,23)
     raise "Hours: Daily end (1–24) must be from 1 to 24 (got #{last})." unless last.between?(1,24)
     raise "Hours: Daily start and end must differ (both are #{first})." unless first!=last
-    raise "Control: Open above greenhouse air (°C) must be from -30 to 60 (got #{threshold})." unless threshold.between?(-30,60)
-    raise "Control: Indoor warmer than outdoor by (°C) must be above 0 and at most 30 (got #{delta})." unless delta>0 && delta<=30
-    raise "Opening: Effective stack height (m) must be above 0 and at most 100 (got #{height})." unless height>0 && height<=100
-    raise "Control: Close above wind speed (m/s) must be above 0 and at most 40 (got #{wind})." unless wind>0 && wind<=40
-    mode=runner.getStringArgumentValue('season_mode',args)
-    raise "Season: Mode must be dates or all_year (got '#{mode}')." unless SEASON_MODES.include?(mode)
-    keep=runner.getBoolArgumentValue('keep_heat_for_room',args)
-    need=runner.getDoubleArgumentValue('keep_heat_below_c',args)
+    raise "Control: Open above greenhouse air (°C) must be from -30 to 60 (got #{o['threshold']})." unless o['threshold'].between?(-30,60)
+    raise "Control: Indoor warmer than outdoor by (°C) must be above 0 and at most 30 (got #{o['delta']})." unless o['delta']>0 && o['delta']<=30
+    raise "Opening: Effective stack height (m) must be above 0 and at most 100 (got #{o['height']})." unless o['height']>0 && o['height']<=100
+    raise "Control: Close above wind speed (m/s) must be above 0 and at most 40 (got #{o['wind_limit']})." unless o['wind_limit']>0 && o['wind_limit']<=40
+    raise "Season: Mode must be dates or all_year (got '#{o['season_mode']}')." unless SEASON_MODES.include?(o['season_mode'])
+    need=o['keep_heat_below_c']
     raise "Room guard: Room needs heat below (°C) must be from 10 to 30 (got #{need})." unless need.finite? && need.between?(10,30)
-    from,to=[['start_date','Season: Start (MM-DD)'],['end_date','Season: End (MM-DD)']].map do |id,label|
+    o['dates']=[['start_date','Season: Start (MM-DD)'],['end_date','Season: End (MM-DD)']].map do |id,label|
       str=runner.getStringArgumentValue(id,args)
-      next if mode=='all_year'
+      next if o['season_mode']=='all_year'
       raise "#{label} must be MM-DD on a non-leap year, for example 06-01 (got '#{str}')." unless str.match?(/\A\d{2}-\d{2}\z/)
       d=begin
         Date.strptime('2001-'+str,'%Y-%m-%d')
       rescue ArgumentError
         raise "#{label} must be MM-DD on a non-leap year, for example 06-01 (got '#{str}')."
       end
-      OpenStudio::Date.new(OpenStudio::MonthOfYear.new(d.month),d.day)
+      [d.month,d.day]
     end
+    o
+  end
+
+  # Adds or updates the vent in `model`. Raises on input the model cannot take. Messages go to `runner`
+  # when one is given (nil for the dry run on a clone).
+  def apply(model,o,runner=nil)
+    window=windows(model).find { |w| w.nameString==o['window'] }
+    raise "Window: Operable window '#{o['window']}' is not an exterior operable window in a thermal zone. Choose one from the list." unless window
+    space=window.space.get
+    zone=space.thermalZone.get
+    name='Greenhouse Lab Natural Ventilation ' + zone.nameString
+    if model.getModelObjects.any? { |x| x.iddObjectType.valueName.start_with?('OS_AirflowNetwork') }
+      raise 'This model has AirflowNetwork objects. Review the openings in AirflowNetwork instead of adding this simple ventilation.'
+    end
+    existing=zone.equipment.select { |x| x.to_ZoneVentilationWindandStackOpenArea.is_initialized || x.to_ZoneVentilationDesignFlowRate.is_initialized }
+    if existing.any? { |x| x.nameString != name || !x.to_ZoneVentilationWindandStackOpenArea.is_initialized }
+      raise "Zone '#{zone.nameString}' already has a ventilation object that this measure did not create. Review or remove it before adding another airflow path."
+    end
+    area=o['clear_area_m2']
+    fraction=o['fraction']
+    first,last=o['vent_start_hour'],o['vent_end_hour']
+    threshold=o['threshold']
+    need=o['keep_heat_below_c']
+    raise "Opening: Measured clear area (m², 0 = use fraction) must be from 0 to the gross window area, #{window.grossArea.round(3)} m² (got #{area})." unless area.finite? && area>=0 && area<=window.grossArea+1e-8
+    raise "Opening: Free area fraction (0–1) must be above 0 and at most 1 when no measured area is given (got #{fraction})." if area.zero? && !(fraction>0 && fraction<=1)
     opening=area.zero? ? window.grossArea*fraction : [area,window.grossArea].min
     raise "Window '#{window.nameString}' has no usable opening area (#{opening.round(4)} m²). Check the window size and the Opening inputs." unless opening>0
     schedule=OpenStudio::Model::ScheduleRuleset.new(model)
     schedule.setName(name+' Season')
-    day=OpenStudio::Time.new(0,24,0,0)
-    schedule.defaultDaySchedule.addValue(day,0)
-    if mode=='all_year'
+    schedule.defaultDaySchedule.addValue(OpenStudio::Time.new(0,24,0,0),0)
+    if o['season_mode']=='all_year'
       daily_hours(schedule.defaultDaySchedule,first,last)
       spans=[]
     else
+      from,to=o['dates'].map { |m,d| OpenStudio::Date.new(OpenStudio::MonthOfYear.new(m),d) }
       spans=from<=to ? [[from,to]] : [[from,OpenStudio::Date.new(OpenStudio::MonthOfYear.new(12),31)],[OpenStudio::Date.new(OpenStudio::MonthOfYear.new(1),1),to]]
     end
     spans.each do |a,b|
@@ -236,28 +246,37 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     v.setName(name)
     angle=(window.azimuth*180.0/Math::PI+space.directionofRelativeNorth+model.getBuilding.northAxis)%360
     ok=[v.setOpeningArea(opening),v.setOpeningAreaFractionSchedule(schedule),v.setEffectiveAngle(angle),
-        v.setHeightDifference(height),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(delta),v.setMaximumWindSpeed(wind),
-        v.setMinimumOutdoorTemperature(out_min),v.setMaximumOutdoorTemperature(out_max)]
+        v.setHeightDifference(o['height']),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(o['delta']),v.setMaximumWindSpeed(o['wind_limit']),
+        v.setMinimumOutdoorTemperature(o['min_outdoor_c']),v.setMaximumOutdoorTemperature(o['max_outdoor_c'])]
     raise 'The ventilation object rejected one of the opening or control values. Check the Opening and Control inputs.' if ok.include?(false)
     raise "Could not attach the ventilation object to zone '#{zone.nameString}'." if existing.empty? && !v.addToThermalZone(zone)
     remove_guard(model,zone,runner)
     v.resetMinimumIndoorTemperatureSchedule
-    model.getScheduleConstants.select { |o| o.nameString == v.nameString + ' Minimum Indoor Temperature' }.each(&:remove)
-    if keep
+    model.getScheduleConstants.select { |x| x.nameString == v.nameString + ' Minimum Indoor Temperature' }.each(&:remove)
+    if o['keep_heat_for_room']
       room=exchange_room(model,zone)
       if room
         add_guard(model,v,zone,room,threshold,need)
-        runner.registerInfo("Room guard: vent shut while #{room.nameString} is below #{need} C unless #{zone.nameString} is above #{GUARD_HARD_LIMIT_C} C.")
+        runner&.registerInfo("Room guard: vent shut while #{room.nameString} is below #{need} C unless #{zone.nameString} is above #{GUARD_HARD_LIMIT_C} C.")
       else
-        runner.registerWarning("Room guard: Keep shut while the room needs heat is on, but zone '#{zone.nameString}' has no Exchange room (add one with Thermal Mass and Shade first), so the vent is not guarded.")
+        runner&.registerWarning("Room guard: Keep shut while the room needs heat is on, but zone '#{zone.nameString}' has no Exchange room (add one with Thermal Mass and Shade first), so the vent is not guarded.")
       end
     end
     previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount(true)==0 && previous.nameString.start_with?(name+' Season')
-    runner.registerValue('clear_area_m2',opening)
-    runner.registerValue('min_outdoor_c',out_min)
-    runner.registerValue('max_outdoor_c',out_max)
-    runner.registerInfo("Allowed local hours #{first} to #{last}. Temperature and wind limits still apply.")
-    runner.registerFinalCondition(format('%s / %s: %.3f m2 free area. Check wind exposure, rain protection and actuator safety separately.',zone.nameString,window.nameString,opening))
+    { zone: zone.nameString, window: window.nameString, opening: opening }
+  end
+
+  def run(model,runner,args)
+    super(model,runner,args)
+    return false unless runner.validateUserArguments(arguments(model),args)
+    o=read_options(runner,args)
+    apply(model.clone(true).to_Model,o) # dry run: any error leaves the real model untouched
+    r=apply(model,o,runner)
+    runner.registerValue('clear_area_m2',r[:opening])
+    runner.registerValue('min_outdoor_c',o['min_outdoor_c'])
+    runner.registerValue('max_outdoor_c',o['max_outdoor_c'])
+    runner.registerInfo("Allowed local hours #{o['vent_start_hour']} to #{o['vent_end_hour']}. Temperature and wind limits still apply.")
+    runner.registerFinalCondition(format('%s / %s: %.3f m2 free area. Check wind exposure, rain protection and actuator safety separately.',r[:zone],r[:window],r[:opening]))
     true
   rescue StandardError => e
     runner.registerError(e.message)

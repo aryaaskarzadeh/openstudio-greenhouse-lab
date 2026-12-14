@@ -377,3 +377,80 @@ gp=OpenStudio::Model::EnergyManagementSystemProgram.new(gm);gp.setName('PTK_Vent
 raise 'Legacy guard of another zone deleted' unless apply_measure(vent,gm,gopts.call(wins[0],false)) && gm.getEnergyManagementSystemPrograms.any?{|q|q.nameString=='PTK_VentGuard_Program'}
 raise 'Legacy guard of this zone kept' unless apply_measure(vent,gm,gopts.call(wins[1],false)) && gcount.call(gm)==[0,0,0,0]
 puts 'PASS: two sunspaces keep separate automatic shade and vent guard EMS objects, legacy names, shade sum below 1 and re-run cleanup'
+
+# Summer Window is first applied to a clone: an error late in the change (after the vent object exists)
+# leaves the real model exactly as it was, and the same measure then works on it.
+rb=OpenStudio::Model::Model.new
+rpts=OpenStudio::Point3dVector.new
+[[0,0,0],[0,6,0],[4,6,0],[4,0,0]].each{|p|rpts<<OpenStudio::Point3d.new(*p)}
+rsp=OpenStudio::Model::Space.fromFloorPrint(rpts,3,rb).get
+rz=OpenStudio::Model::ThermalZone.new(rb);rz.setName('Rollback Zone');rsp.setThermalZone(rz)
+rsp.surfaces.select{|q|q.surfaceType=='Wall'}.each{|q|q.setWindowToWallRatio(0.4)}
+rw=rb.getSubSurfaces.first;rw.setSubSurfaceType('OperableWindow')
+late=GreenhouseWindowControl.new
+def late.remove_guard(*) = raise('simulated late failure')
+before=rb.to_s;nobj=rb.getModelObjects.size
+raise 'Late failure was not reported' if apply_measure(late,rb,{'window'=>rw.nameString})
+raise "Failed Summer Window run changed the model (#{nobj} -> #{rb.getModelObjects.size} objects)" unless rb.to_s==before
+raise 'Summer Window after a failed run' unless apply_measure(GreenhouseWindowControl.new,rb,{'window'=>rw.nameString}) && rb.getZoneVentilationWindandStackOpenAreas.size==1
+puts 'PASS: a Summer Window error late in the change leaves the model untouched'
+
+# Performance Report results path. run() reads a fake EnergyPlus SQL holding the shared fixture and must
+# register exactly the fixture's expected values; tests/report_review.js checks that the report's JS
+# summary gives the same numbers from the same fixture, so the two cannot drift apart.
+require 'tmpdir'
+FX=JSON.parse(File.read(File.join(__dir__,'fixtures','report_summary.json'),encoding:'UTF-8'))
+FX['rounding'].each{|x,y|raise "Ruby round(2) of #{x} is #{x.round(2)}, fixture says #{y}" unless x.round(2)==y}
+class FakeRunSql
+  Series=Struct.new(:vals,:stamps){def empty?; false; end; def get; self; end; def values; vals; end; def dateTimes; stamps; end}
+  Missing=Struct.new(:x){def empty?; true; end}
+  EnvType=Struct.new(:name){def is_initialized; true; end; def get; self; end; def valueName; name; end}
+  ENV_NAME='RUN PERIOD 1'
+  def initialize(fx)
+    names=GreenhousePerformanceReport::NAMES
+    # EnergyPlus stamps the end of each hour; the report labels its start.
+    @stamps=fx['dates'].map do |d|
+      m,dd,h=d.scan(/\d+/).map(&:to_i)
+      OpenStudio::DateTime.new(OpenStudio::Date.new(OpenStudio::MonthOfYear.new(m),dd,2009),OpenStudio::Time.new(0,h+1,0,0))
+    end
+    @series={[names[0],'Environment']=>fx['outside']}
+    fx['zones'].each do |z|
+      @series[[names[1],z['name']]]=z['temp']
+      @series[[names[2],z['name']]]=z['heat'].map{|k|k*3600000.0} # J
+      @series[[names[3],z['name']]]=z['cool'].map{|k|k*3600000.0}
+    end
+  end
+  def availableEnvPeriods; [ENV_NAME]; end
+  def environmentType(_env); EnvType.new('WeatherRunPeriod'); end
+  def availableKeyValues(_env,freq,name); freq=='Hourly' ? @series.keys.select{|n,_|n==name}.map(&:last) : []; end
+  def timeSeries(_env,_freq,name,key); (v=@series[[name,key]]) ? Series.new(v,@stamps) : Missing.new(nil); end
+end
+fake_report=GreenhousePerformanceReport.new
+fake_sql=FakeRunSql.new(FX)
+fake_report.define_singleton_method(:sql_file){|_runner| fake_sql}
+fr=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
+fargs=OpenStudio::Measure.convertOSArgumentVectorToMap(fake_report.arguments)
+{'minimum_c'=>FX['low'],'maximum_c'=>FX['high'],'plant_minimum_c'=>FX['plant_low'],'plant_maximum_c'=>FX['plant_high'],
+ 'focus_zone'=>'Sunspace','room_zone'=>'Studio','room_minimum_c'=>FX['room_band'][0],'room_maximum_c'=>FX['room_band'][1]}.each do |id,v|
+  x=fargs[id].clone;raise "Cannot set #{id}" unless x.setValue(v);fargs[id]=x
+end
+fdir=Dir.mktmpdir('report')
+fok=Dir.chdir(fdir){fake_report.run(fr,fargs)}
+fres=fr.result;fr.reset
+raise "Report run on fake SQL failed: #{fres.errors.map(&:logMessage)}" unless fok
+got=fres.stepValues.map do |v|
+  [v.name,case v.variantType.valueName when 'Double' then v.valueAsDouble when 'Integer' then v.valueAsInteger else v.valueAsString end]
+end.to_h.reject{|k,_|fake_report.arguments.map(&:name).include?(k)} # the runner also lists the argument values
+raise "Registered values differ from the fixture:\n got  #{got}\n want #{FX['expected']}" unless got.keys.sort==FX['expected'].keys.sort && FX['expected'].all?{|k,want|got[k]==want}
+raise 'Focus or room warnings for names that only differ in case' if fres.warnings.any?{|w|w.logMessage.include?('not in the hourly results')}
+fhtml=File.read(File.join(fdir,'report.html'),encoding:'UTF-8')
+raise 'report.html lacks the zones or the hour labels' unless fhtml.include?('"name":"SUNSPACE"') && fhtml.include?('"01-01 00:00"') && !fhtml.include?('__GREENHOUSE_DATA__')
+# A run with no SQL still stops with the clear message, and a failing output request only warns.
+broken=GreenhousePerformanceReport.new
+broken.define_singleton_method(:inventory){|_runner| raise 'simulated inventory failure'}
+br=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new);br.setLastOpenStudioModel(OpenStudio::Model::Model.new)
+breq=broken.energyPlusOutputRequests(br,OpenStudio::Measure.convertOSArgumentVectorToMap(broken.arguments)).to_a
+bwarn=br.result.warnings.map(&:logMessage);br.reset
+raise "Output requests lost after an inventory failure (#{breq.size})" unless breq.size==GreenhousePerformanceReport::NAMES.size-1
+raise "No warning for the failed control requests: #{bwarn}" unless bwarn.any?{|w|w.include?('simulated inventory failure')}
+puts 'PASS: report results path on a fake SQL registers the shared fixture values; output requests survive a model error'
