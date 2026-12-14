@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Greenhouse Lab film</title>
+<style>html, body { margin: 0; background: #000; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="film" width="1280" height="720"></canvas>
+<script type="module">
+import { prepare, render } from "./engine.js";
+import { film } from "./films.js";
+
+const canvas = document.getElementById("film");
+const ctx = canvas.getContext("2d");
+const state = { scenes: [], total: 0, assets: {}, lang: "en" };
+
+const TUTORIAL = ["library", "site-weather", "report-inputs", "run", "thermal-mass-inputs", "summer-window-inputs", "results-summary", "report-overview", "report-chart"];
+
+function image(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`cannot load ${src}`));
+    img.src = src;
+  });
+}
+
+async function fonts() {
+  const faces = [
+    new FontFace("Geist", "url(/site/geist-latin.woff2)", { weight: "100 900" }),
+    new FontFace("Geist Mono", "url(/site/geist-mono-latin.woff2)", { weight: "100 900" }),
+    new FontFace("Vazirmatn", "url(/site/vazirmatn.woff2)", { weight: "100 900" }),
+  ];
+  for (const f of faces) document.fonts.add(await f.load());
+}
+
+window.setup = async (name, lang) => {
+  await fonts();
+  const captures = await fetch("/captures/captures.json").then((r) => r.json());
+  state.lang = lang;
+  state.scenes = film(name, lang, captures);
+  state.total = prepare(state.scenes);
+  const assets = { logo: await image("/site/icon.svg") };
+  for (const key of TUTORIAL) assets[key] = await image(`/static/tutorial/${key}.png`);
+  assets[`app-home-${lang}`] = await image(`/static/app/${lang}-home.png`);
+  for (const s of state.scenes) {
+    if (s.image && s.image.startsWith("web:")) assets[s.image] = await image(`/captures/${s.image.slice(4)}.png`);
+  }
+  state.assets = assets;
+  return state.total;
+};
+
+window.frame = (t) => render(ctx, state.scenes, state.total, t, state.assets, state.lang);
+
+window.poster = (t) => {
+  window.frame(t);
+  return canvas.toDataURL("image/jpeg", 0.86);
+};
+
+window.record = async (musicUrl) => {
+  const audio = new AudioContext({ sampleRate: 48000 });
+  const buffer = await fetch(musicUrl).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b));
+  const dest = audio.createMediaStreamDestination();
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  source.connect(dest);
+  const video = canvas.captureStream(30);
+  const stream = new MediaStream([...video.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const types = ["video/mp4;codecs=avc1.4D401F,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus"];
+  const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t));
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1_500_000, audioBitsPerSecond: 128_000 });
+  const chunks = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  window.frame(0);
+  await audio.resume();
+  recorder.start(1000);
+  const t0 = performance.now();
+  source.start();
+  await new Promise((done) => {
+    const tick = () => {
+      const t = (performance.now() - t0) / 1000;
+      window.frame(Math.min(t, state.total));
+      if (t < state.total + 0.25) requestAnimationFrame(tick);
+      else done();
+    };
+    requestAnimationFrame(tick);
+  });
+  const stopped = new Promise((r) => (recorder.onstop = r));
+  recorder.stop();
+  await stopped;
+  const blob = new Blob(chunks, { type: mimeType });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = mimeType.startsWith("video/mp4") ? "film.mp4" : "film.webm";
+  document.body.append(link);
+  link.click();
+  return { mimeType, size: blob.size };
+};
+</script>
+</body>
+</html>
