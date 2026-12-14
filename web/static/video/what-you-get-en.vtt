@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:06.420
+Greenhouse Lab is free and open source, and it works inside OpenStudio Application.
+
+2
+00:00:08.020 --> 00:00:09.802
+You get six measures.
+
+3
+00:00:09.802 --> 00:00:15.574
+Two build or set up a greenhouse, two test thermal mass, shade and a
+
+4
+00:00:15.574 --> 00:00:21.940
+summer vent, one checks your model before a run, and one writes the report.
+
+5
+00:00:23.540 --> 00:00:26.334
+The report does not just show a peak.
+
+6
+00:00:26.334 --> 00:00:30.260
+It explains it, hour by hour, in English or Persian.
+
+7
+00:00:31.860 --> 00:00:35.620
+Pick any hour to see the readings and settings behind it.
+
+8
+00:00:37.220 --> 00:00:40.258
+Start from Studio 01 or from eleven ready
+
+9
+00:00:40.258 --> 00:00:44.260
+greenhouse models, with their measures already set up.
+
+10
+00:00:45.860 --> 00:00:51.220
+An optional desktop app walks you through a study and compares up to six designs.
+
+11
+00:00:53.260 --> 00:00:56.715
+And the website has free tools: weather files,
+
+12
+00:00:56.715 --> 00:01:00.620
+sample reports, a CSV viewer and an error explainer.
+
+13
+00:01:02.220 --> 00:01:08.940
+Using it takes four steps: install, add to your model, run, and read the report.
+
+14
+00:01:10.540 --> 00:01:14.220
+Start with the tutorial at greenhouselab.dev.

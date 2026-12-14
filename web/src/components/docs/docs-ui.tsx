@@ -2,6 +2,7 @@ import { ImageZoom } from "fumadocs-ui/components/image-zoom";
 import { ChevronRight } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { cn } from "cn";
+import { CursorOverlay, type CursorStep } from "@/components/docs/cursor-overlay";
 
 /**
  * A tutorial screenshot: rounded, bordered, click to zoom, optional caption.
@@ -13,6 +14,8 @@ import { cn } from "cn";
  * - `width`, `height`  intrinsic size, default 1600 x 1000; set them to avoid layout shift
  * - `priority` load eagerly (first image on a page)
  * - `bleed`    let the image sit edge to edge without the inner frame (for screenshots that already have a window border)
+ * - `cursor`   an animated mouse that clicks or drags through the steps, in image pixels:
+ *              `cursor={[{ x: 22, y: 605, label: "Open Measures" }, { x: 1264, y: 806, drag: { x: 230, y: 326 }, item: "Performance Report" }]}`
  *
  * Usage in MDX: `<Figure src="/docs/x.png" alt="..." caption="..." />`
  */
@@ -24,6 +27,7 @@ export function Figure({
   height = 1000,
   priority,
   bleed,
+  cursor,
 }: {
   src: string;
   alt: string;
@@ -32,6 +36,7 @@ export function Figure({
   height?: number;
   priority?: boolean;
   bleed?: boolean;
+  cursor?: CursorStep[];
 }) {
   return (
     <figure className="not-prose my-8">
@@ -41,16 +46,19 @@ export function Figure({
           !bleed && "p-1.5",
         )}
       >
-        <ImageZoom
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          priority={priority}
-          caption={caption}
-          className={cn("h-auto w-full", bleed ? "" : "rounded-lg")}
-          sizes="(min-width: 1024px) 800px, 100vw"
-        />
+        <div className="relative">
+          <ImageZoom
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            priority={priority}
+            caption={caption}
+            className={cn("h-auto w-full", bleed ? "" : "rounded-lg")}
+            sizes="(min-width: 1024px) 800px, 100vw"
+          />
+          {cursor?.length ? <CursorOverlay steps={cursor} width={width} height={height} /> : null}
+        </div>
       </div>
       {caption ? <figcaption className="mt-2.5 px-2 text-center text-sm text-pretty text-fd-muted-foreground">{caption}</figcaption> : null}
     </figure>
