@@ -1,4 +1,4 @@
-import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
+import { HighlightedCode } from "@/components/highlighted-code";
 import { installCommand } from "@/lib/shared";
 
 /**
@@ -10,7 +10,7 @@ export function InstallCommand({ args }: { args?: string }) {
   const code = args ? `${installCommand()} ${args}` : installCommand();
   return (
     <div dir="ltr">
-      <ServerCodeBlock code={code} lang="bash" />
+      <HighlightedCode code={code} />
     </div>
   );
 }

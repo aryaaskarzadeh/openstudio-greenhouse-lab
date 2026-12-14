@@ -4,6 +4,8 @@ import * as TabsComponents from "fumadocs-ui/components/tabs";
 import * as CardComponents from "fumadocs-ui/components/card";
 import * as StepsComponents from "fumadocs-ui/components/steps";
 import { ImageZoom } from "fumadocs-ui/components/image-zoom";
+import { Pre } from "fumadocs-ui/components/codeblock";
+import { SiteCodeBlock } from "@/components/code-block";
 import type { MDXComponents } from "mdx/types";
 import { MeasureArguments } from "@/components/docs/measure-arguments";
 import { InstallTabs } from "@/components/home/install-tabs";
@@ -23,6 +25,12 @@ import { GreenhouseLabDownloads, ReleaseTable, SetupCommand, ToolCards } from "@
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    // Code blocks with the site's copy button, which works where the Clipboard API is refused.
+    pre: ({ ref: _ref, ...props }) => (
+      <SiteCodeBlock {...props}>
+        <Pre>{props.children}</Pre>
+      </SiteCodeBlock>
+    ),
     img: (props) => <ImageZoom {...(props as React.ComponentProps<typeof ImageZoom>)} />,
     MeasureArguments,
     InstallTabs,
