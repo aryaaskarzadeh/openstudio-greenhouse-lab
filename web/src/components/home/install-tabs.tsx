@@ -1,11 +1,10 @@
-import { cn } from "cn";
 import {
   CodeBlockTab,
   CodeBlockTabs,
   CodeBlockTabsList,
   CodeBlockTabsTrigger,
 } from "fumadocs-ui/components/codeblock";
-import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
+import { HighlightedCode } from "@/components/highlighted-code";
 import { installCommand, sourceZipUrl } from "@/lib/shared";
 
 /**
@@ -34,11 +33,7 @@ export function InstallTabs({ className }: { className?: string }) {
         </CodeBlockTabsList>
         {ways.map((way) => (
           <CodeBlockTab key={way.name} value={way.name}>
-            <ServerCodeBlock
-              code={way.command}
-              lang="bash"
-              codeblock={{ className: cn("my-0 border-0") }}
-            />
+            <HighlightedCode code={way.command} className="my-0 border-0" />
           </CodeBlockTab>
         ))}
       </CodeBlockTabs>

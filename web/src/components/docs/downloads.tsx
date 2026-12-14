@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger } from "fumadocs-ui/components/codeblock";
-import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
+import { HighlightedCode } from "@/components/highlighted-code";
 import { cn } from "cn";
 import { Apple, AppWindow, ArrowUpRight, Box, ChevronDown, Download, FileArchive, FileCheck2, FileCode2, Globe, LayoutTemplate, Lock, Package, Sparkles, Terminal } from "lucide-react";
 import { CopyHash } from "@/components/docs/copy-hash";
@@ -260,7 +260,7 @@ export function SetupCommand({ args }: { args?: string }) {
   const code = `uv run ${siteOrigin()}/openstudio.py${args ? ` ${args}` : ""}`;
   return (
     <div dir="ltr">
-      <ServerCodeBlock code={code} lang="bash" />
+      <HighlightedCode code={code} />
     </div>
   );
 }
@@ -605,8 +605,8 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
 
 function Code({ code }: { code: string }) {
   return (
-    <div dir="ltr" className="min-w-0 max-w-full [&_figure>div[tabindex]]:me-10">
-      <ServerCodeBlock code={code} lang="bash" codeblock={{ className: "my-0" }} />
+    <div dir="ltr" className="min-w-0 max-w-full">
+      <HighlightedCode code={code} className="my-0" />
     </div>
   );
 }
