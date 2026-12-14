@@ -17,7 +17,7 @@ Drag the model to turn it; each switch adds one part (water barrels, shade, summ
 <Callout title="You need about 20 minutes and four things">
 
 1. **OpenStudio Application**, tested with <TestedOpenStudio lang="en" />, from [openstudiocoalition.org](https://openstudiocoalition.org) (see [Downloads](/docs/downloads#openstudio-application) for which versions need a free account). The SDK alone is not enough.
-2. **The six measures** in My Measures: run `uv run https://greenhouselab.dev/install.py` ([other ways](/docs/installation)), then reopen OpenStudio. [Add a measure to your model](/docs/installation#in-openstudio) shows the steps in OpenStudio.
+2. **The six measures** in My Measures: run `uv run https://greenhouselab.dev/install.py` ([other ways](/docs/installation)), then reopen OpenStudio. [Add the measures to OpenStudio](#add-measures) below shows the steps.
 3. **Studio-01.osm**, from the [ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). Put it in its own folder, for example `C:\GreenhouseLab-Tutorial`.
 4. **An EPW weather file** for your city. Find it on [Weather files](/docs/weather-files): search your city, download the free TMYx ZIP from climate.onebuilding.org and extract the `.epw`.
 
@@ -25,21 +25,39 @@ Drag the model to turn it; each switch adds one part (water barrels, shade, summ
 
 The screenshots use Rasht. The numbers below come from Rasht runs of this model; your EPW will give different results.
 
+## Add the measures to OpenStudio [#add-measures]
+
+Installing puts the measures in your library, not in a model. To use one, add it to the model's workflow in OpenStudio Application:
+
+1. **Reopen OpenStudio.** It reads My Measures when it starts, so close it and open it again after installing.
+2. **Open the model** with **File → Open**, then open the **Measures** tab: the scroll icon in the left bar.
+3. **Find the measure** in the **Library** panel on the right. Type `Greenhouse Lab` in its search box, or open its folder from the table below.
+4. **Drag it into the workflow** in the middle: Performance Report into **Reporting Measures**, every other measure into **OpenStudio Measures**. OpenStudio copies it into the project's folder.
+5. **Fill in its inputs.** Click the measure in the workflow and set its inputs in the **Edit** panel on the right. A warning triangle stays until the required inputs are chosen.
+6. **Save and run.** Press **Ctrl+S**, open the **Run Simulation** tab (the play icon) and click **Run**. OpenStudio Measures change the model from top to bottom before the simulation, and Reporting Measures run after it.
+
+Each step of this tutorial names the measure it adds and where to drop it.
+
 ### Where the measures are in the library [#where-the-measures-are-in-the-library]
 
-OpenStudio files measures by topic, not by author. Open the **Measures** tab (the scroll icon in the left bar) and look in the **Library** panel on the right:
+OpenStudio files measures by topic, not by author:
 
 | Measure | Library location | Drop it under |
 | --- | --- | --- |
 | Greenhouse Lab - Thermal Mass and Shade | HVAC → Distribution | OpenStudio Measures |
 | Greenhouse Lab - Summer Window | HVAC → Ventilation | OpenStudio Measures |
 | Greenhouse Lab - Performance Report | Reporting → QAQC | Reporting Measures |
+| Greenhouse Lab - Model Doctor | Reporting → QAQC | OpenStudio Measures |
+| Greenhouse Lab - Greenhouse Geometry | Envelope → Form | OpenStudio Measures |
+| Greenhouse Lab - Greenhouse Preset | Envelope → Fenestration | OpenStudio Measures |
 
-Each one is marked **My**, because it comes from your own library. The other three measures are listed under [Add a measure to your model](/docs/installation#in-openstudio). Drag the divider between the two panels to the left if the names are cut off.
+Each one is marked **My**, because it comes from your own library. Drag the divider between the two panels to the left if the names are cut off. This tutorial uses the first three. [Model Doctor](/docs/measures/model-doctor) checks your own model before a run, and [Greenhouse Geometry](/docs/measures/greenhouse-geometry) and [Greenhouse Preset](/docs/measures/greenhouse-preset) build or set up a greenhouse.
 
-<Figure src="/tutorial/library.png" alt="The three Greenhouse Lab measures in the OpenStudio library" width={1586} height={953} />
+<Figure src="/tutorial/library.png" alt="The Greenhouse Lab measures in the OpenStudio library, marked My" width={1586} height={953} />
 
-## Install the kit and run the baseline [#step1]
+Each measure changes only the copy of the model in that run: your `.osm` file stays as it is. To stop using one, remove it from the workflow. A project keeps its own copy of each measure, so after an update remove the measure from the workflow and drag it in again from the library. Note its inputs first.
+
+## Run the baseline [#step1]
 
 **Goal:** a reference run of the model as drawn, with nothing changed. Every later run is compared with it.
 

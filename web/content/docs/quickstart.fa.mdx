@@ -17,7 +17,7 @@ icon: GraduationCap
 <Callout title="حدود ۲۰ دقیقه وقت و چهار چیز لازم دارید">
 
 1. **OpenStudio Application**، آزموده‌شده با <TestedOpenStudio lang="fa" />، از [openstudiocoalition.org](https://openstudiocoalition.org) (کدام نسخه‌ها حساب رایگان می‌خواهند را در [دانلودها](/docs/downloads#openstudio-application) ببینید). نصب SDK به‌تنهایی کافی نیست.
-2. **شش مژر** در My Measures: دستور `uv run https://greenhouselab.dev/install.py` را اجرا کنید ([روش‌های دیگر](/docs/installation)) و OpenStudio را دوباره باز کنید. مراحل کار در OpenStudio در [افزودن مژر به مدل](/docs/installation#in-openstudio) آمده است.
+2. **شش مژر** در My Measures: دستور `uv run https://greenhouselab.dev/install.py` را اجرا کنید ([روش‌های دیگر](/docs/installation)) و OpenStudio را دوباره باز کنید. مراحل کار در OpenStudio در [افزودن مژرها به OpenStudio](#add-measures) در ادامه آمده است.
 3. **فایل Studio-01.osm** از [بستهٔ ZIP](/Greenhouse-Lab-OpenStudio-Measures.zip). آن را در یک پوشهٔ جدا بگذارید، مثلاً `C:\GreenhouseLab-Tutorial`.
 4. **فایل اقلیم EPW** شهر خودتان. آن را در صفحهٔ [فایل‌های اقلیم](/docs/weather-files) پیدا کنید: نام شهر را جست‌وجو کنید، ZIP رایگان TMYx را از climate.onebuilding.org دانلود و فایل `.epw` را از آن خارج کنید.
 
@@ -25,21 +25,39 @@ icon: GraduationCap
 
 تصاویر با اقلیم رشت گرفته شده‌اند. اعداد این صفحه از اجرای این مدل با اقلیم رشت هستند و با فایل اقلیم شما متفاوت خواهند بود.
 
+## افزودن مژرها به OpenStudio [#add-measures]
+
+نصب، مژرها را به کتابخانهٔ شما اضافه می‌کند، نه به مدل. برای استفاده از هر مژر، آن را در OpenStudio Application به گردش‌کار (workflow) مدل اضافه کنید:
+
+1. **OpenStudio را دوباره باز کنید.** برنامه پوشهٔ My Measures را هنگام شروع می‌خواند، پس پس از نصب آن را ببندید و دوباره باز کنید.
+2. **مدل را باز کنید** با **File → Open** و سپس تب **Measures** را باز کنید: آیکون طومار در نوار چپ.
+3. **مژر را پیدا کنید** در پنل **Library** سمت راست. در کادر جست‌وجوی آن `Greenhouse Lab` را بنویسید، یا پوشهٔ آن را از جدول زیر باز کنید.
+4. **مژر را به گردش‌کار وسط صفحه بکشید:** Performance Report را در ردیف **Reporting Measures** و بقیهٔ مژرها را در ردیف **OpenStudio Measures** رها کنید. OpenStudio یک نسخه از مژر را در پوشهٔ پروژه کپی می‌کند.
+5. **ورودی‌ها را پر کنید.** روی مژر در گردش‌کار کلیک کنید و ورودی‌هایش را در پنل **Edit** سمت راست تنظیم کنید. تا ورودی‌های لازم انتخاب نشوند، مثلث هشدار باقی می‌ماند.
+6. **ذخیره و اجرا کنید.** **Ctrl+S** را بزنید، تب **Run Simulation** (آیکون پخش) را باز کنید و **Run** را بزنید. مژرهای ردیف OpenStudio Measures پیش از شبیه‌سازی و به ترتیب از بالا به پایین مدل را تغییر می‌دهند و مژرهای Reporting Measures پس از آن اجرا می‌شوند.
+
+هر مرحلهٔ این آموزش می‌گوید کدام مژر را اضافه کنید و کجا رها کنید.
+
 ### مژرها کجای کتابخانه‌اند [#where-the-measures-are-in-the-library]
 
-OpenStudio مژرها را بر اساس موضوع دسته‌بندی می‌کند، نه سازنده. تب **Measures** (آیکون طومار در نوار چپ) را باز کنید و در پنل **Library** سمت راست ببینید:
+OpenStudio مژرها را بر اساس موضوع دسته‌بندی می‌کند، نه سازنده:
 
 | مژر | محل در کتابخانه | محل قرار دادن |
 | --- | --- | --- |
 | Greenhouse Lab - Thermal Mass and Shade | HVAC → Distribution | OpenStudio Measures |
 | Greenhouse Lab - Summer Window | HVAC → Ventilation | OpenStudio Measures |
 | Greenhouse Lab - Performance Report | Reporting → QAQC | Reporting Measures |
+| Greenhouse Lab - Model Doctor | Reporting → QAQC | OpenStudio Measures |
+| Greenhouse Lab - Greenhouse Geometry | Envelope → Form | OpenStudio Measures |
+| Greenhouse Lab - Greenhouse Preset | Envelope → Fenestration | OpenStudio Measures |
 
-کنار هر کدام برچسب **My** هست، چون از کتابخانهٔ خودتان می‌آید. جای سه مژر دیگر در [افزودن مژر به مدل](/docs/installation#in-openstudio) آمده است. اگر نام‌ها کامل دیده نمی‌شوند، جداکنندهٔ بین دو پنل را به چپ بکشید.
+کنار هر کدام برچسب **My** هست، چون از کتابخانهٔ خودتان می‌آید. اگر نام‌ها کامل دیده نمی‌شوند، جداکنندهٔ بین دو پنل را به چپ بکشید. این آموزش از سه مژر اول استفاده می‌کند. [دکتر مدل](/docs/measures/model-doctor) مدل خودتان را پیش از اجرا بررسی می‌کند و [Greenhouse Geometry](/docs/measures/greenhouse-geometry) و [Greenhouse Preset](/docs/measures/greenhouse-preset) گلخانه را می‌سازند یا تنظیم می‌کنند.
 
-<Figure src="/tutorial/library.png" alt="سه مژر Greenhouse Lab در کتابخانهٔ OpenStudio" width={1586} height={953} />
+<Figure src="/tutorial/library.png" alt="مژرهای Greenhouse Lab در کتابخانهٔ OpenStudio با برچسب My" width={1586} height={953} />
 
-## نصب بسته و اجرای مدل پایه [#step1]
+هر مژر فقط نسخهٔ مدل در همان اجرا را تغییر می‌دهد و فایل `.osm` شما دست‌نخورده می‌ماند. برای کنار گذاشتن یک مژر، آن را از گردش‌کار حذف کنید. هر پروژه نسخهٔ خودش را از مژرها نگه می‌دارد، پس پس از به‌روزرسانی، مژر را از گردش‌کار حذف کنید و دوباره از کتابخانه بکشید. پیش از آن ورودی‌هایش را یادداشت کنید.
+
+## اجرای مدل پایه [#step1]
 
 **هدف:** یک اجرای مرجع از مدل بدون هیچ تغییری. همهٔ اجراهای بعدی با آن مقایسه می‌شوند.
 
