@@ -1,6 +1,7 @@
 /**
  * A tutorial film from `static/video`, in the page's language:
- * `/video/<name>-<lang>.mp4`, with `/video/<name>-<lang>.jpg` as its poster.
+ * `/video/<name>-<lang>.mp4`, with `/video/<name>-<lang>.jpg` as its poster and
+ * `/video/<name>-<lang>.vtt` as its captions.
  * Nothing downloads until the reader presses play.
  */
 export function TutorialVideo({ name, lang, title }: { name: string; lang: "en" | "fa"; title: string }) {
@@ -19,6 +20,8 @@ export function TutorialVideo({ name, lang, title }: { name: string; lang: "en" 
           height={720}
         >
           <source src={`${base}.mp4`} type="video/mp4" />
+          {/* The subtitles are also burned into the picture; this track serves screen readers and search. */}
+          <track kind="captions" src={`${base}.vtt`} srcLang={lang} label={lang === "fa" ? "فارسی" : "English"} />
         </video>
       </div>
       <figcaption className="mt-2.5 px-2 text-center text-sm text-pretty text-fd-muted-foreground">{title}</figcaption>

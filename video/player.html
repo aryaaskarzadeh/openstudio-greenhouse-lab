@@ -35,12 +35,28 @@ async function fonts() {
   for (const f of faces) document.fonts.add(await f.load());
 }
 
-window.setup = async (name, lang) => {
+window.setup = async (name, lang, opts = {}) => {
   await fonts();
   const captures = await fetch("/captures/captures.json").then((r) => r.json());
   state.lang = lang;
   state.scenes = film(name, lang, captures);
   state.total = prepare(state.scenes);
+  if (opts.noCaptions) state.scenes.forEach((s) => delete s.caption);
+  if (opts.minDur) {
+    // Lengthen scenes so each one's narration fits.
+    state.scenes.forEach((s, i) => {
+      const need = opts.minDur[i] || 0;
+      if (need > s.dur) {
+        if (s.type === "shot") s.pad = need - s.dur;
+        else s.dur = need;
+      }
+    });
+    state.total = prepare(state.scenes);
+  }
+  if (opts.hd) {
+    canvas.width = 1920;
+    canvas.height = 1080;
+  }
   const assets = { logo: await image("/site/icon.svg") };
   for (const key of TUTORIAL) assets[key] = await image(`/static/tutorial/${key}.png`);
   assets[`app-home-${lang}`] = await image(`/static/app/${lang}-home.png`);
@@ -51,11 +67,15 @@ window.setup = async (name, lang) => {
   return state.total;
 };
 
-window.frame = (t) => render(ctx, state.scenes, state.total, t, state.assets, state.lang);
+window.frame = (t) => {
+  ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 720, 0, 0);
+  render(ctx, state.scenes, state.total, t, state.assets, state.lang);
+};
+window.starts = () => state.scenes.map((s) => [s.start, s.dur]);
 
-window.poster = (t) => {
+window.poster = (t, quality = 0.86) => {
   window.frame(t);
-  return canvas.toDataURL("image/jpeg", 0.86);
+  return canvas.toDataURL("image/jpeg", quality);
 };
 
 window.record = async (musicUrl) => {

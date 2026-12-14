@@ -1,0 +1,113 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:04.840
+From installing to your first greenhouse report, step by step.
+
+2
+00:00:05.990 --> 00:00:07.794
+First, close OpenStudio.
+
+3
+00:00:07.794 --> 00:00:10.876
+Open a terminal and run this one command.
+
+4
+00:00:10.876 --> 00:00:17.943
+It finds OpenStudio, copies the six Greenhouse Lab measures into your library and checks them.
+
+5
+00:00:17.943 --> 00:00:20.950
+Six of six verified means you are ready.
+
+6
+00:00:21.950 --> 00:00:24.779
+Now open OpenStudio Application.
+
+7
+00:00:24.779 --> 00:00:30.350
+Choose File, then Open, and pick the practice model, Studio 01.
+
+8
+00:00:39.019 --> 00:00:44.633
+In the Site tab, click Set Weather File and choose the weather file for your city.
+
+9
+00:00:44.633 --> 00:00:46.619
+Its name and location appear.
+
+10
+00:00:53.481 --> 00:00:55.006
+Open the Measures tab.
+
+11
+00:00:55.006 --> 00:01:00.757
+On the right is the Library, and your Greenhouse Lab measures are in it, marked My.
+
+12
+00:01:00.757 --> 00:01:03.321
+Drag the divider to read their names.
+
+13
+00:01:14.541 --> 00:01:17.661
+Drag Performance Report into Reporting Measures.
+
+14
+00:01:19.295 --> 00:01:20.032
+Click it.
+
+15
+00:01:20.032 --> 00:01:26.175
+On the right, type Sunspace as the greenhouse zone, and Studio as the room.
+
+16
+00:01:30.069 --> 00:01:34.655
+Next, drag Thermal Mass and Shade into OpenStudio Measures.
+
+17
+00:01:34.655 --> 00:01:38.309
+Choose the Sunspace zone and two water barrels.
+
+18
+00:01:46.339 --> 00:01:48.594
+Then add Summer Window.
+
+19
+00:01:48.594 --> 00:01:52.419
+Pick East Vent and a free area of 0.25.
+
+20
+00:02:02.978 --> 00:02:04.454
+Save with Ctrl+S.
+
+21
+00:02:04.454 --> 00:02:07.405
+Open Run Simulation and click Run.
+
+22
+00:02:07.405 --> 00:02:11.138
+A whole year takes only a few seconds here.
+
+23
+00:02:17.854 --> 00:02:21.873
+Open Results Summary and choose the Greenhouse Lab report.
+
+24
+00:02:21.873 --> 00:02:26.654
+The summary names the main risk, and each card says what to try next.
+
+25
+00:02:33.444 --> 00:02:37.950
+Open the hourly chart and click any hour to see what happened then.
+
+26
+00:02:37.950 --> 00:02:41.044
+And with one click, the report speaks Persian.
+
+27
+00:02:55.364 --> 00:02:56.195
+That's it.
+
+28
+00:02:56.195 --> 00:02:59.684
+The full tutorial is at greenhouselab.dev.

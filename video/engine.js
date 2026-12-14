@@ -495,6 +495,7 @@ function plan(s) {
     t += T.hold + (a.hold || 0);
   });
   if (!acts.length) t += s.still || 5;
+  t += s.pad || 0; // extra time so the narration fits
   const end = t + T.outro;
   if (s.pan) cams.push({ t: end - 0.3, c: { z: 1, x: img.w / 2, y: img.h } });
   else if (!acts.length) cams.push({ t: end - 0.3, c: { z: 1.12, x: img.w / 2, y: img.h / 2 } });
