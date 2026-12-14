@@ -8,6 +8,35 @@ merge history.
 
 ## [Unreleased]
 
+### Fixed
+- Model Doctor: two sunspaces with different shade modes (automatic in one, schedule or
+  temperature in the other) no longer give a false `ems-autoshade-incomplete` error or
+  `ems-autoshade-control-type` warning; each automatic shade is checked against the windows
+  of its own zone.
+- Model Doctor: a greenhouse zone whose infiltration is leakage-area or flow-coefficient
+  is no longer reported as having no infiltration (`infiltration-none`).
+- Model Doctor: a check that crashes is now a warning (`check-failed`), not info, so a
+  broken check can never look like a clean model; its backtrace goes to the run log.
+- Model Doctor: a `check_zone` that no longer exists (zone renamed or deleted) gives the new
+  `check-zone-missing` warning and falls back to the automatic choice, instead of
+  "No zone has exterior glazing".
+- Summer Window is first applied to a copy of the model, like the other model measures:
+  an error late in the change no longer leaves a stray schedule and vent object behind.
+- Performance Report: the summary JSON of the report rounds and sums exactly like the
+  values the measure registers (Ruby `round(2)` and compensated summation), so the two
+  can no longer differ in the last digit, for example -3.13 against -3.12.
+- Performance Report: an error while reading the model for the output requests only warns
+  and keeps the standard requests, instead of stopping the simulation.
+
+### Changed
+- Every measure declares OpenStudio 3.10.0 as its minimum version, the oldest SDK CI tests
+  (Performance Report and Summer Window said 3.11.0, three measures said nothing).
+
+### Added
+- Tests for each fix above, a Ruby test that runs the Performance Report on a fake
+  EnergyPlus SQL file, and `tests/fixtures/report_summary.json`, which the Ruby and JS
+  tests share so the registered values and the report summary must agree.
+
 ## [0.7.1] - 2026-12-13
 
 ### Added

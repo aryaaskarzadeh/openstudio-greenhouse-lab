@@ -119,6 +119,16 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       next if variable == 'Schedule Value'
       requests << OpenStudio::IdfObject.load("Output:Variable,*,#{variable},Hourly;").get
     end
+    begin
+      add_control_requests(runner, requests)
+    rescue StandardError => e
+      # A problem reading the model must not stop the simulation: the report then lacks only the control series.
+      runner.registerWarning("Report: the shade and vent schedule outputs were not requested (#{e.class}: #{e.message}).")
+    end
+    requests
+  end
+
+  def add_control_requests(runner, requests)
     unless runner.lastOpenStudioModel.empty?
       controls = inventory(runner)
       # Automatic shade (EMS): the fraction of each hour the shading device is down.
@@ -129,7 +139,6 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
         requests << o if o.setString(0,name)
       end
     end
-    requests
   end
 
   # Hourly mean of `Surface Shading Device Is On Time Fraction` over the given windows
@@ -159,8 +168,8 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
       runner.registerWarning("#{label}: #{lo} to #{hi} °C is outside the usual -50 to 80 °C range; check that this is intended.") unless [lo, hi].all? { |v| v.between?(-50.0, 80.0) }
     end
     check_pair.call('Greenhouse limits', low, high, 'lower limit', 'upper limit')
-    raise 'EnergyPlus SQL results not found. Run the simulation with this reporting measure in the workflow.' if runner.lastEnergyPlusSqlFile.empty?
-    sql = runner.lastEnergyPlusSqlFile.get
+    sql = sql_file(runner)
+    raise 'EnergyPlus SQL results not found. Run the simulation with this reporting measure in the workflow.' unless sql
     focus,room,language=%w[focus_zone room_zone report_language].map{|id|runner.getStringArgumentValue(id,args).strip}
     room_low,room_high=%w[room_minimum_c room_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
     plant_low,plant_high=%w[plant_minimum_c plant_maximum_c].map{|id|runner.getDoubleArgumentValue(id,args)}
@@ -237,7 +246,14 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
     true
   rescue StandardError => e
     runner.registerError(e.message)
+    runner.registerInfo("Report error #{e.class} at #{(e.backtrace || []).first(5).join(' < ')}")
     false
+  end
+
+  # The EnergyPlus results of this run, or nil when there are none.
+  def sql_file(runner)
+    sql = runner.lastEnergyPlusSqlFile
+    sql.empty? ? nil : sql.get
   end
 
   # Key results of the first weather period as measure outputs, so a
@@ -515,8 +531,13 @@ class GreenhousePerformanceReport < OpenStudio::Measure::ReportingMeasure
   function variableCsv(p,key,zoneIndex,ids){return csvText(p,columnsFor(p,key,zoneIndex),ids).text}
   $('csv').onclick=()=>saveFile('Greenhouse-hourly-'+(1+Number($('env').value))+'.csv',hourlyCsv(period()),'text/csv;charset=utf-8');
   // ---- Key numbers. Names match the values the measure registers (keep in step with Ruby). ----
-  const r2=x=>Math.round(x*100)/100,series=(p,a)=>Array.isArray(a)&&a.length===p.dates.length?a:[];
-  const total=a=>a.reduce((s,v)=>s+v,0),plantBand=()=>[num(data.plantLow)?data.plantLow:10,num(data.plantHigh)?data.plantHigh:30];
+  // r2 and total give the same results as Ruby Float#round(2) and Array#sum, so these numbers equal the
+  // values the measure registers: half away from zero with Ruby's correction for binary fractions
+  // (2.675 -> 2.68, -3.125 -> -3.13), and Kahan-Babuska compensated summation.
+  const r2=x=>{if(!num(x))return x;const xs=x*100;let f=Math.sign(xs)*Math.round(Math.abs(xs));
+    if(x>0){if((f+.5)/100<=x)f+=1}else if(x<0){if((f-.5)/100>=x)f-=1}return f/100};
+  const series=(p,a)=>Array.isArray(a)&&a.length===p.dates.length?a:[];
+  const total=a=>{let f=0,c=0;for(const x of a){const t=f+x;c+=Math.abs(f)>=Math.abs(x)?(f-t)+x:(x-t)+f;f=t}return f+c},plantBand=()=>[num(data.plantLow)?data.plantLow:10,num(data.plantHigh)?data.plantHigh:30];
   const zn=(p,z)=>typeof z==='number'?p.zones[z]:z;
   function zoneStats(p,z,lo,hi){
     const [pl,ph]=plantBand(),t=series(p,z.temp).filter(num),heat=series(p,z.heat).filter(num),cool=series(p,z.cool).filter(num);

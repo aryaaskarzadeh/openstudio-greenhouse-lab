@@ -3,8 +3,8 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>a6dc7338-e726-410d-9b64-45a9c85aea56</version_id>
-  <version_modified>2026-12-13T12:50:30Z</version_modified>
+  <version_id>ebdbf02b-e368-408d-b6d5-e03c55e556d5</version_id>
+  <version_modified>2026-12-14T10:57:34Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
@@ -202,13 +202,13 @@
     <file>
       <version>
         <software_program>OpenStudio</software_program>
-        <identifier>3.11.0</identifier>
-        <min_compatible>3.11.0</min_compatible>
+        <identifier>3.10.0</identifier>
+        <min_compatible>3.10.0</min_compatible>
       </version>
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>CDDFFC98</checksum>
+      <checksum>5A3DF0BA</checksum>
     </file>
   </files>
 </measure>

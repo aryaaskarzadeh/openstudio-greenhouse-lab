@@ -128,6 +128,11 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'To check another zone, set the check_zone argument of this measure to its name.'],
       ['زون گلخانه برای بررسی‌ها', 'بررسی‌های مخصوص زون دربارهٔ %{object} انجام شد که %{ratio} مترمربع شیشهٔ بیرونی به‌ازای هر مترمربع کف دارد.',
        'برای بررسی زون دیگر، آرگومان check_zone این مژر را برابر نام آن زون بگذارید.']),
+    'check-zone-missing' => t('warning',
+      ['Chosen greenhouse zone not found', 'The check_zone argument names %{requested}, but the model has no zone with that name (it may have been renamed or deleted). The zone-specific checks use the automatic choice instead.',
+       'Set the check_zone argument of this measure to an existing zone, or to auto.'],
+      ['زون انتخاب‌شده پیدا نشد', 'آرگومان check_zone زون %{requested} را نام برده، ولی مدل زونی با این نام ندارد (شاید نامش عوض شده یا حذف شده است). بررسی‌های مخصوص زون به‌جای آن با انتخاب خودکار انجام شد.',
+       'آرگومان check_zone این مژر را برابر یکی از زون‌های موجود یا auto بگذارید.']),
     'sunspace-none' => t('info',
       ['No greenhouse zone found', 'No zone has exterior glazing, so the zone-specific checks were skipped.',
        'Add glazing in the Geometry tab, or set the check_zone argument of this measure to the zone you want checked.'],
@@ -321,7 +326,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       ['Toolkit EMS is complete', 'The %{count} toolkit EMS objects are all connected (%{groups}).', NONE_EN],
       ['EMS از Greenhouse Lab کامل است', 'همهٔ %{count} شیء EMS از Greenhouse Lab به هم وصل هستند (%{groups}).', NONE_FA]),
     # --- the doctor itself
-    'check-failed' => t('info',
+    'check-failed' => t('warning',
       ['A check could not run', 'The check %{object} stopped with an error: %{message}',
        'If this keeps happening, send the model to the Greenhouse Lab maintainers.'],
       ['یکی از بررسی‌ها اجرا نشد', 'بررسی %{object} با این خطا متوقف شد: %{message}',
@@ -432,6 +437,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     yield
   rescue StandardError => e
     add('check-failed', check, message: "#{e.class}: #{e.message}"[0, 200])
+    @runner&.registerInfo("Doctor check '#{check}' failed: #{e.class}: #{e.message} at #{(e.backtrace || []).first(5).join(' < ')}")
   end
 
   def type_name(obj)
@@ -575,7 +581,10 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     end
     if requested != 'auto'
       z = find_zone(requested)
-      return nil unless z
+      unless z
+        add('check-zone-missing', requested, requested: requested)
+        return best
+      end
       fa = zone_floor_area(z)
       ratio = fa > 0.01 ? exterior_fenestration(z).sum(&:grossArea) / fa : 0.0
       return [z, ratio]
@@ -812,6 +821,17 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     end
   end
 
+  # True when the zone has leakage-area or flow-coefficient infiltration, which infiltration_flow does not convert:
+  # such a zone does have infiltration, so it must not be reported as having none.
+  def other_infiltration?(zone)
+    zone.spaces.any? do |sp|
+      st = opt(sp.spaceType)
+      [sp, st].compact.any? do |o|
+        !o.spaceInfiltrationEffectiveLeakageAreas.empty? || !o.spaceInfiltrationFlowCoefficients.empty?
+      end
+    end
+  end
+
   def check_airflow(model)
     unconverted = model.getSpaceInfiltrationEffectiveLeakageAreas.size + model.getSpaceInfiltrationFlowCoefficients.size
     summary = []
@@ -827,7 +847,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       elsif inf > 4
         problems += 1
         add('infiltration-ach-high', z.nameString, ach: inf, wind: REF_WIND, delta_k: REF_DELTA)
-      elsif inf <= 0 && @sunspace && z.handle.to_s == @sunspace.handle.to_s
+      elsif inf <= 0 && @sunspace && z.handle.to_s == @sunspace.handle.to_s && !other_infiltration?(z)
         problems += 1
         add('infiltration-none', z.nameString, ach: 0.0, wind: REF_WIND, delta_k: REF_DELTA)
       end
@@ -1040,6 +1060,12 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     nil
   end
 
+  def window_zone_name(sub)
+    space = opt(sub.space)
+    zone = space && opt(space.thermalZone)
+    zone && zone.nameString
+  end
+
   def manager_ok?(mgr, point, program_name)
     return false unless mgr && mgr.callingPoint == point
     mgr.respond_to?(:programs) ? mgr.programs.any? { |p| p.nameString == program_name } : true
@@ -1067,17 +1093,25 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       shaded_handles = shaded.map { |s| s.handle.to_s }
       auto_actuators = ems[:actuators].select { |o| o.nameString.start_with?('PTK_AutoShade') && o.nameString.match?(/_Window\d+\z/) }
       auto_groups = auto.group_by { |o| (m = /\A(.+?)_(Tsun|Troom|State|Hold|Program|Init|Manager|InitManager|Window\d+)\z/.match(o.nameString)) ? m[1] : o.nameString }
+      actuated = [] # handles of the windows an automatic shade actuator drives
       missing = []
       auto_groups.each do |g, objs|
         gm = []
         acts = objs & auto_actuators
-        stray = acts.reject do |a|
-          comp = component_of(a)
-          sub = comp && opt(comp.to_SubSurface)
-          sub && shaded_handles.include?(sub.handle.to_s)
-        end
-        gm << "#{stray.size} actuator(s) not on a toolkit shaded window" unless stray.empty?
+        subs = acts.map { |a| (comp = component_of(a)) && opt(comp.to_SubSurface) }
+        actuated.concat(subs.compact.map { |s| s.handle.to_s })
+        stray = subs.count { |sub| !(sub && shaded_handles.include?(sub.handle.to_s)) }
+        gm << "#{stray} actuator(s) not on a toolkit shaded window" unless stray.zero?
         gm << 'actuators (none found)' if acts.empty?
+        # Each group drives the toolkit-shaded windows of the zone its sunspace sensor reads, and no others.
+        tsun = named.call(:sensors, "#{g}_Tsun")
+        if tsun
+          key = tsun.keyName.to_s.strip.downcase
+          zone_windows = shaded.count { |s| (zn = window_zone_name(s)) && zn.downcase == key }
+          gm << "actuators (#{acts.size} found, #{zone_windows} shaded windows in zone #{tsun.keyName})" if !acts.empty? && acts.size != zone_windows
+        else
+          gm << "#{g}_Tsun"
+        end
         gm << "#{g}_Program" unless named.call(:programs, "#{g}_Program")
         gm << "#{g}_Init" unless named.call(:programs, "#{g}_Init")
         gm << "#{g}_Manager (BeginZoneTimestepBeforeInitHeatBalance)" unless manager_ok?(named.call(:managers, "#{g}_Manager"), 'BeginZoneTimestepBeforeInitHeatBalance', "#{g}_Program")
@@ -1085,12 +1119,14 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
         %w[State Hold].each { |v| gm << "#{g}_#{v}" unless named.call(:globals, "#{g}_#{v}") }
         missing.concat(gm)
       end
-      missing << "actuators (#{auto_actuators.size} found, #{shaded.size} shaded windows)" if auto_actuators.size != shaded.size
       unless missing.empty?
         flagged = true
         add('ems-autoshade-incomplete', 'PTK_AutoShade', missing: missing.join('; '))
       end
+      # Only the controls EMS drives must be OnIfScheduleAllows; a temperature-controlled shade in
+      # another zone is OnIfHighZoneAirTemperature on purpose.
       toolkit_shading_controls(model).each do |c|
+        next unless c.subSurfaces.any? { |s| actuated.include?(s.handle.to_s) }
         next if c.shadingControlType == 'OnIfScheduleAllows'
         flagged = true
         add('ems-autoshade-control-type', c.nameString, type: c.shadingControlType)
@@ -1187,6 +1223,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     @epw = nil
     @zones = model.getThermalZones.to_a
     @sunspace = nil
+    @runner = runner
     runner.registerInitialCondition(ui[:initial])
 
     guard('weather') { check_weather(model, runner) }

@@ -432,4 +432,71 @@ two.getEnergyManagementSystemPrograms.find { |q| q.nameString.end_with?('_Init')
 _, doc, = run_doctor(two, epw: nil)
 check(ids(doc).include?('ems-autoshade-incomplete'), 'Two zones: a missing program of one shade was not reported')
 
+# two sunspaces with different shade modes: each automatic group is checked against its own zone's
+# windows only, and a temperature-controlled shade in the other zone is not an EMS control-type problem
+%w[schedule temperature].each do |other_mode|
+  mix = OpenStudio::Model::Model.new
+  mix_a = box(mix, 0, 'Sun A')
+  mix_b = box(mix, 10, 'Sun B')
+  [[mix_a, 'automatic'], [mix_b, other_mode]].each do |z, mode|
+    z.spaces.first.surfaces.select { |s| s.surfaceType == 'Wall' && s.outsideBoundaryCondition == 'Outdoors' }.each { |w| w.setWindowToWallRatio(0.5) }
+    PersianRetrofit.apply(mix, { 'sunspace_zone' => z.nameString, 'mass' => { 'type' => 'none' },
+                                 'shade' => { 'mode' => 'seasonal', 'control' => mode, 'replace_existing' => true } })
+  end
+  _, doc, = run_doctor(mix, epw: nil)
+  check(!ids(doc).include?('ems-autoshade-incomplete') && !ids(doc).include?('ems-autoshade-control-type'),
+        "Mixed shade modes (automatic + #{other_mode}): EMS flagged in #{ids(doc).join(', ')}")
+  # one window of the automatic zone loses its actuator: still reported, for that zone
+  mix.getEnergyManagementSystemActuators.find { |a| a.nameString.end_with?('_Window1') }.remove
+  _, doc, = run_doctor(mix, epw: nil)
+  miss = doc['findings'].find { |f| f['id'] == 'ems-autoshade-incomplete' }
+  check(miss && miss['details']['missing'].include?('zone Sun A'), "Mixed shade modes (automatic + #{other_mode}): a missing actuator was not reported for Sun A: #{miss.inspect}")
+end
+
+# leakage-area infiltration is infiltration: no infiltration-none for the greenhouse zone
+leak = OpenStudio::Model::Model.new
+leak_z = box(leak, 0, 'Greenhouse')
+leak_z.spaces.first.surfaces.select { |s| s.surfaceType == 'Wall' }.each { |w| w.setWindowToWallRatio(0.4) }
+ela = OpenStudio::Model::SpaceInfiltrationEffectiveLeakageArea.new(leak)
+ela.setSpace(leak_z.spaces.first)
+_, doc, = run_doctor(leak, epw: nil)
+check(doc['sunspace_zone'] == 'Greenhouse', "Leakage area: zone #{doc['sunspace_zone']}")
+check(!ids(doc).include?('infiltration-none') && ids(doc).include?('infiltration-unconverted'),
+      "Leakage area: expected infiltration-unconverted without infiltration-none, got #{ids(doc).join(', ')}")
+ela.remove
+_, doc, = run_doctor(leak, epw: nil)
+check(ids(doc).include?('infiltration-none'), "No infiltration at all: infiltration-none missing in #{ids(doc).join(', ')}")
+
+# a check_zone that no longer exists (zone renamed after the argument was set) is a warning, and the
+# zone checks fall back to the automatic choice
+gone = GreenhouseDoctor.new
+gone_args = OpenStudio::Measure.convertOSArgumentVectorToMap(gone.arguments(leak))
+x = gone_args['check_zone'].clone
+check(x.setValue('Greenhouse'), 'check_zone: cannot set Greenhouse')
+gone_args['check_zone'] = x
+leak_z.setName('Greenhouse renamed')
+gone_runner = OpenStudio::Measure::OSRunner.new(workflow(epw: nil))
+gone_dir = Dir.mktmpdir('run', TMP)
+Dir.chdir(gone_dir) { gone.run(leak, gone_runner, gone_args) }
+finish(gone_runner)
+doc = JSON.parse(File.read(File.join(gone_dir, 'doctor.json'), encoding: 'UTF-8'))
+check_files(doc, gone_dir)
+check(severity_of(doc, 'check-zone-missing') == 'warning', "Missing check_zone: expected check-zone-missing warning, got #{ids(doc).join(', ')}")
+check(doc['sunspace_zone'] == 'Greenhouse renamed' && ids(doc).include?('sunspace-selected'), "Missing check_zone: no automatic fallback (#{doc['sunspace_zone'].inspect})")
+
+# a check that crashes is a warning, so a broken check can never look like a clean model
+crash = GreenhouseDoctor.new
+def crash.check_glazing(_model)
+  raise 'simulated failure'
+end
+crash_runner = OpenStudio::Measure::OSRunner.new(workflow(epw: nil))
+crash_dir = Dir.mktmpdir('run', TMP)
+crash_args = OpenStudio::Measure.convertOSArgumentVectorToMap(crash.arguments(leak))
+Dir.chdir(crash_dir) { crash.run(leak, crash_runner, crash_args) }
+finish(crash_runner)
+doc = JSON.parse(File.read(File.join(crash_dir, 'doctor.json'), encoding: 'UTF-8'))
+failed = doc['findings'].find { |f| f['id'] == 'check-failed' }
+check(failed && failed['severity'] == 'warning' && failed['object'] == 'glazing' && doc['counts']['warning'] >= 1,
+      "Crashed check: expected a check-failed warning for glazing, got #{failed.inspect}")
+
 puts 'PASS: Greenhouse Lab Model Doctor (catalog, arguments, clean Studio 01 with and without measures and workflow steps, problem model, stop_on_errors, model unchanged, doctor.json, report.html)'

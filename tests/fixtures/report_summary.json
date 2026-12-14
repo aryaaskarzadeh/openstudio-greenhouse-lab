@@ -1,0 +1,40 @@
+{
+  "_comment": "Shared by tests/native_measures.rb (Ruby summary_values and run() on a fake SQL) and tests/report_review.js (JS summarize and r2). Both must give `expected`, so the registered values and the report's summary JSON cannot drift apart. `rounding` pins Ruby Float#round(2) on binary halves.",
+  "low": 5.0,
+  "high": 35.0,
+  "plant_low": 10.0,
+  "plant_high": 30.0,
+  "room_band": [20.0, 24.0],
+  "dates": ["01-01 00:00", "01-01 01:00", "01-01 02:00", "01-01 03:00", "01-01 04:00", "01-01 05:00"],
+  "outside": [-1.0, 0.5, 9.0, 18.0, 25.0, 12.0],
+  "zones": [
+    {
+      "name": "SUNSPACE",
+      "temp": [-3.125, 2.675, 38.005, 40.115, 12.0, 20.5],
+      "heat": [1.005, 0.0, 0.0, 0.0, 0.335, 0.115],
+      "cool": [0.0, 0.0, 2.675, 1.115, 0.0, 0.0]
+    },
+    {
+      "name": "STUDIO",
+      "temp": [19.125, 20.0, 24.005, 25.675, 22.0, 21.0],
+      "heat": [0.445, 0.225, 0.0, 0.0, 0.0, 0.105],
+      "cool": [0.0, 0.0, 0.0, 0.335, 0.0, 0.0]
+    }
+  ],
+  "expected": {
+    "focus_zone_peak_c": 40.12,
+    "focus_zone_minimum_c": -3.13,
+    "focus_zone_hours_above_limit": 2,
+    "focus_zone_hours_below_limit": 2,
+    "focus_zone_degree_hours_above_limit": 8.12,
+    "focus_zone_degree_hours_below_limit": 10.45,
+    "focus_zone_plant_band_hours": 2,
+    "sensible_heating_kwh": 2.23,
+    "sensible_cooling_kwh": 4.13,
+    "room_hours_outside_limits": 3,
+    "room_degree_hours_outside_limits": 2.55,
+    "room_heating_kwh": 0.78,
+    "room_cooling_kwh": 0.34
+  },
+  "rounding": [[2.675, 2.68], [-3.125, -3.13], [1.005, 1.01], [-1.005, -1.01], [0.125, 0.13], [-0.125, -0.13], [8.345, 8.35], [1.115, 1.12], [40.115, 40.12], [0.004999, 0.0], [-0.004999, -0.0]]
+}

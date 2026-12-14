@@ -322,6 +322,19 @@ console.log('PASS summary block, summary JSON values and download');
   assert.ok(Array.from(n.exportRange.options).some(o=>o.value==='month'));
   n.month.selectedIndex=0;n.month.oninput();
   const mc=capture(()=>n.monthCsv.onclick());assert.match(mc.name,/^Greenhouse-monthly-/);assert.equal(mc.text.split('\r\n')[0],'\uFEFFmonth,hours,valid_hours,hours_above_limit,hours_below_limit,degree_hours_above_limit,degree_hours_below_limit,plant_band_hours,minimum_c,mean_c,peak_c,vent_hours,heating_kwh,cooling_kwh');
+  // Same numbers as Ruby: the shared fixture gives exactly the values the measure registers
+  // (tests/native_measures.rb runs the measure on the same data), including Ruby's rounding of halves.
+  {
+   const fx=require('./fixtures/report_summary.json');
+   for(const [x,y] of fx.rounding)assert.equal(evaluate(`r2(${x})`),y,`r2(${x}) must equal Ruby ${x}.round(2)`);
+   const fp={name:'Fixture',dates:fx.dates,outside:fx.outside,focus:0,room:1,
+     zones:fx.zones.map((z,i)=>i===1?Object.assign({},z,{band:fx.room_band}):Object.assign({},z))};
+   const got=JSON.parse(evaluate(`(()=>{const saved=[data.low,data.high,data.plantLow,data.plantHigh];
+     Object.assign(data,{low:${fx.low},high:${fx.high},plantLow:${fx.plant_low},plantHigh:${fx.plant_high}});
+     try{return JSON.stringify(summarize(${JSON.stringify(fp)}).values)}
+     finally{[data.low,data.high,data.plantLow,data.plantHigh]=saved}})()`));
+   assert.deepEqual(got,fx.expected);
+  }
  }
  setLang(wasFa);
  console.log('PASS executive summary, monthly stats, compare runs, export, shade card and palette');
