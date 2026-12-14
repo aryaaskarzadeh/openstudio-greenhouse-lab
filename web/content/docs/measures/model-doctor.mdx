@@ -30,7 +30,7 @@ Each finding is an **error** (the run will fail or the results mean nothing), a 
 | Free running | The greenhouse zone has no thermostat, ideal loads or conditioning equipment, unless you set `expect_free_running` to false. |
 | Glazing | Film covers (polyethylene, ETFE and others) are not modelled with Simple Glazing, which treats them as opaque to long-wave radiation. |
 | Air change rates | Infiltration above 4 ACH is a warning and above 20 ACH an error. Natural ventilation is estimated at a 2 m/s wind and a 10 K difference: above 100 ACH is a warning, above 300 ACH an error. Zone mixing above 30 ACH is a warning. |
-| Our measures | The shade is on exterior fixed glazing only. The vent is in a zone with an exterior operable window and is not larger than it. The winter exchange runs both ways between adjacent zones. The inputs of our measures in the workflow name zones and windows that exist. |
+| Our measures | The shade is on exterior fixed glazing only. The vent is in a zone with exterior windows (operable or fixed, glass doors or skylights) and is not larger than they are. The winter exchange runs both ways between adjacent zones. The inputs of our measures in the workflow name zones and windows that exist. |
 | EMS | The automatic shade and the vent guard are complete. Their sensors point to zones that exist; a zone renamed after the measure ran is the usual cause. |
 
 The air change rates are for orientation only. The ventilation figure is the flow EnergyPlus would compute at the reference wind and temperature difference, not a forecast.

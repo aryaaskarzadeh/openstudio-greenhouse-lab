@@ -11,6 +11,10 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
   SEVERITIES = %w[error warning info].freeze
   FENESTRATION = %w[FixedWindow OperableWindow GlassDoor Skylight TubularDaylightDome TubularDaylightDiffuser].freeze
   FIXED_GLAZING = %w[FixedWindow GlassDoor Skylight].freeze
+  # Sub-surfaces Summer Window can open through (it adds an equivalent opening, so fixed glazing works too),
+  # and the value prefix of its one-choice-per-zone (all exterior windows of the zone).
+  VENT_GLAZING = %w[OperableWindow FixedWindow GlassDoor Skylight].freeze
+  VENT_ZONE_CHOICE = 'All windows in '
   SHADE_NAME = 'Persian Toolkit Seasonal Exterior Shade'
   EXCHANGE_PREFIX = 'Persian Toolkit Winter Exchange '
   VENT_PREFIX = 'Greenhouse Lab Natural Ventilation '
@@ -251,15 +255,15 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
       ['Seasonal shade is placed correctly', 'The toolkit shade covers %{count} exterior fixed windows.', NONE_EN],
       ['سایه‌بان فصلی درست قرار گرفته', 'سایه‌بان Greenhouse Lab %{count} پنجرهٔ ثابت بیرونی را می‌پوشاند.', NONE_FA]),
     'vent-no-window' => t('warning',
-      ['Vent without an operable window', 'Vent %{object} is in a zone with no exterior OperableWindow, so it opens something that is not in the model.',
-       'In the Spaces tab, Sub Surfaces, set Sub Surface Type of a window in that zone to OperableWindow, or re-run Summer Window with a valid window.'],
-      ['دریچه بدون پنجرهٔ بازشو', 'دریچهٔ %{object} در زونی است که OperableWindow بیرونی ندارد و چیزی را باز می‌کند که در مدل نیست.',
-       'در تب Spaces و بخش Sub Surfaces مقدار Sub Surface Type یک پنجرهٔ همان زون را OperableWindow بگذارید، یا Summer Window را با پنجرهٔ معتبر دوباره اجرا کنید.']),
+      ['Vent without a window', 'Vent %{object} is in a zone with no exterior window, glass door or skylight, so it opens something that is not in the model.',
+       'Add a window to that zone in the Geometry tab, or re-run Summer Window with a valid window.'],
+      ['دریچه بدون پنجره', 'دریچهٔ %{object} در زونی است که پنجره، درِ شیشه‌ای یا نورگیر بیرونی ندارد و چیزی را باز می‌کند که در مدل نیست.',
+       'در تب Geometry به آن زون پنجره اضافه کنید، یا Summer Window را با پنجرهٔ معتبر دوباره اجرا کنید.']),
     'vent-area-too-large' => t('warning',
-      ['Vent larger than its windows', 'Vent %{object} opens %{area} m2 but the zone has only %{window_area} m2 of exterior operable windows.',
-       'Lower the clear_area_m2 argument of Summer Window, or add operable window area in the Spaces tab.'],
-      ['دریچه از پنجره‌هایش بزرگ‌تر است', 'دریچهٔ %{object} %{area} مترمربع باز می‌شود ولی زون فقط %{window_area} مترمربع پنجرهٔ بازشوی بیرونی دارد.',
-       'آرگومان clear_area_m2 در Summer Window را کمتر کنید، یا در تب Spaces پنجرهٔ بازشوی بیشتری اضافه کنید.']),
+      ['Vent larger than its windows', 'Vent %{object} opens %{area} m2 but the zone has only %{window_area} m2 of exterior windows, glass doors and skylights.',
+       'Lower the clear_area_m2 argument of Summer Window, or add window area in the Geometry tab.'],
+      ['دریچه از پنجره‌هایش بزرگ‌تر است', 'دریچهٔ %{object} %{area} مترمربع باز می‌شود ولی زون فقط %{window_area} مترمربع پنجره، درِ شیشه‌ای و نورگیر بیرونی دارد.',
+       'آرگومان clear_area_m2 در Summer Window را کمتر کنید، یا در تب Geometry پنجرهٔ بیشتری اضافه کنید.']),
     'vent-ok' => t('info',
       ['Vent matches its window', 'Vent %{object} opens %{area} m2 against %{window_area} m2 of exterior operable windows.', NONE_EN],
       ['دریچه با پنجره‌اش می‌خواند', 'دریچهٔ %{object} %{area} مترمربع باز می‌شود و زون %{window_area} مترمربع پنجرهٔ بازشوی بیرونی دارد.', NONE_FA]),
@@ -292,14 +296,14 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
        'آرگومان %{argument} در گزارش عملکرد را برابر نام یک زون موجود، یا Auto یا None بگذارید.']),
     'arg-window-missing' => t('error',
       ['Window in a measure argument does not exist', 'The Summer Window argument window is %{object}, but the model has no such window.',
-       'Set the window argument of Summer Window to the name of an exterior OperableWindow.'],
+       'Set the window argument of Summer Window to an exterior window of a thermal zone, or to all windows of a zone (choose from its list).'],
       ['پنجرهٔ آرگومان وجود ندارد', 'آرگومان window در Summer Window برابر %{object} است ولی مدل چنین پنجره‌ای ندارد.',
-       'آرگومان window در Summer Window را برابر نام یک OperableWindow بیرونی بگذارید.']),
+       'آرگومان window در Summer Window را برابر یک پنجرهٔ بیرونی یک زون حرارتی، یا همهٔ پنجره‌های یک زون بگذارید (از فهرست آن انتخاب کنید).']),
     'arg-window-not-operable' => t('error',
-      ['Window cannot be vented', 'The Summer Window argument window is %{object}, which is not an exterior OperableWindow in a thermal zone.',
-       'In the Spaces tab, Sub Surfaces, set its Sub Surface Type to OperableWindow on an exterior wall of a thermal zone, or pick another window.'],
-      ['پنجره قابل تهویه نیست', 'پنجرهٔ %{object} در آرگومان window از Summer Window یک OperableWindow بیرونی در یک زون حرارتی نیست.',
-       'در تب Spaces و بخش Sub Surfaces مقدار Sub Surface Type آن را روی دیوار بیرونی یک زون حرارتی OperableWindow بگذارید، یا پنجرهٔ دیگری انتخاب کنید.']),
+      ['Window cannot be vented', 'The Summer Window argument window is %{object}, which is not an exterior window, glass door or skylight of a thermal zone (or a zone with such windows).',
+       'Pick a window on an outdoor surface of a thermal zone, or all windows of a zone, from the list of Summer Window.'],
+      ['پنجره قابل تهویه نیست', 'پنجرهٔ %{object} در آرگومان window از Summer Window پنجره، درِ شیشه‌ای یا نورگیر بیرونیِ یک زون حرارتی (یا زونی با چنین پنجره‌هایی) نیست.',
+       'از فهرست Summer Window پنجره‌ای روی سطح بیرونی یک زون حرارتی، یا همهٔ پنجره‌های یک زون را انتخاب کنید.']),
     'arg-no-fixed-glass' => t('error',
       ['No fixed glazing to shade', 'Thermal Mass and Shade has seasonal_shade on, but zone %{object} has no exterior fixed window, glass door or skylight.',
        'Switch the seasonal_shade argument off, or set the Sub Surface Type of the glazing to FixedWindow in the Spaces tab.'],
@@ -961,7 +965,7 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
     add('shade-ok', '', count: shaded) if shaded > 0 && bad.zero?
     model.getZoneVentilationWindandStackOpenAreas.select { |v| v.nameString.start_with?(VENT_PREFIX) }.each do |v|
       z = opt(v.thermalZone)
-      windows = z ? exterior_fenestration(z).select { |s| s.subSurfaceType == 'OperableWindow' } : []
+      windows = z ? exterior_fenestration(z).select { |s| VENT_GLAZING.include?(s.subSurfaceType) } : []
       area = v.openingArea.to_f
       window_area = windows.sum(&:grossArea)
       if windows.empty?
@@ -1097,13 +1101,19 @@ class GreenhouseDoctor < OpenStudio::Measure::ModelMeasure
   def check_window_args(model, a)
     name = a['window'].to_s.strip
     window = model.getSubSurfaces.find { |s| s.nameString == name }
+    if window.nil? && name.start_with?(VENT_ZONE_CHOICE)
+      zone = find_zone(name.delete_prefix(VENT_ZONE_CHOICE))
+      return 0 if zone && exterior_fenestration(zone).any? { |s| VENT_GLAZING.include?(s.subSurfaceType) }
+      add(zone ? 'arg-window-not-operable' : 'arg-window-missing', name)
+      return 1
+    end
     unless window
       add('arg-window-missing', name)
       return 1
     end
     par = opt(window.surface)
     sp = opt(window.space)
-    ok = window.subSurfaceType == 'OperableWindow' && par && par.outsideBoundaryCondition == 'Outdoors' && sp && opt(sp.thermalZone)
+    ok = VENT_GLAZING.include?(window.subSurfaceType) && par && par.outsideBoundaryCondition == 'Outdoors' && sp && opt(sp.thermalZone)
     return 0 if ok
     add('arg-window-not-operable', name)
     1

@@ -2,8 +2,8 @@ require 'date'
 require 'zlib'
 class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   def name; 'Greenhouse Lab - Summer Window'; end
-  def description; 'Ventilate a greenhouse through an exterior operable window only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.'; end
-  def modeler_description; 'One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.'; end
+  def description; 'Ventilate a greenhouse through an exterior window (operable or fixed), or all windows of a zone, only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.'; end
+  def modeler_description; 'One wind and stack equivalent opening per zone, on one exterior window, glass door or skylight of any type or on all exterior windows of a zone (no sub-surface type is changed; several windows give their summed area and their area-weighted mean horizontal direction as the effective angle). Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.'; end
 
   GUARD = 'PTK_VentGuard'
   GUARD_HARD_LIMIT_C = 32.0
@@ -87,12 +87,74 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     mgr.addProgram(prog)
   end
 
+  # Sub-surface types that can be the vent opening. ZoneVentilation:WindandStackOpenArea is an equivalent
+  # opening, not a sub-surface, so a fixed window, glass door or skylight works as well as an operable one.
+  VENT_TYPES = %w[OperableWindow FixedWindow GlassDoor Skylight].freeze
+  TYPE_WORDS = { 'OperableWindow' => 'operable', 'FixedWindow' => 'fixed', 'GlassDoor' => 'glass door', 'Skylight' => 'skylight' }.freeze
+  # Value of the one choice per zone that uses all its exterior windows together.
+  ZONE_CHOICE = 'All windows in '
+  NO_WINDOW = 'No exterior window in the model'
+
+  def zone_of(sub)
+    sub.space.get.thermalZone.get
+  end
+
+  # Every exterior window, glass door or skylight of a thermal zone, by zone, type and name.
   def windows(model)
     model.getSubSurfaces.select do |s|
-      s.subSurfaceType == 'OperableWindow' && s.surface.is_initialized &&
+      VENT_TYPES.include?(s.subSurfaceType) && s.surface.is_initialized &&
         s.surface.get.outsideBoundaryCondition == 'Outdoors' && s.space.is_initialized &&
         s.space.get.thermalZone.is_initialized
-    end.sort_by(&:nameString)
+    end.sort_by { |s| [zone_of(s).nameString, VENT_TYPES.index(s.subSurfaceType), s.nameString] }
+  end
+
+  def area_text(m2)
+    format('%.2f', m2).sub(/\.?0+\z/, '')
+  end
+
+  # [value, label] of every choice: the operable windows first (as before), then one whole-zone choice per
+  # zone, then the other exterior windows. The value of a window is its plain name, so workflows that
+  # already name a window keep working; the label adds the zone, the type and the area.
+  def window_choices(model)
+    all = windows(model)
+    label = ->(w) { "#{zone_of(w).nameString} · #{w.nameString} (#{TYPE_WORDS[w.subSurfaceType]}, #{area_text(w.grossArea)} m²)" }
+    operable, other = all.partition { |w| w.subSurfaceType == 'OperableWindow' }
+    zones = all.group_by { |w| zone_of(w).nameString }.sort_by(&:first).map do |zone, list|
+      [ZONE_CHOICE + zone, "#{zone} · all windows (#{list.size}, #{area_text(list.sum(&:grossArea))} m²)"]
+    end
+    operable.map { |w| [w.nameString, label.call(w)] } + zones + other.map { |w| [w.nameString, label.call(w)] }
+  end
+
+  # The zone and the windows a `window` argument value stands for: a window name (checked first, so a
+  # window that happens to be named like a zone choice still wins) or a whole-zone choice.
+  def resolve_vent(model, value)
+    all = windows(model)
+    raise "#{NO_WINDOW}: Summer Window needs an exterior window, glass door or skylight on an outdoor surface of a thermal zone. Add one in the Geometry tab first." if all.empty?
+    window = all.find { |w| w.nameString == value }
+    return { zone: zone_of(window), windows: [window], label: window.nameString } if window
+    if value.start_with?(ZONE_CHOICE)
+      zone_name = value.delete_prefix(ZONE_CHOICE)
+      list = all.select { |w| zone_of(w).nameString == zone_name }
+      return { zone: zone_of(list.first), windows: list, label: "all #{list.size} exterior windows of #{zone_name}" } unless list.empty?
+    end
+    raise "Window: '#{value}' is not an exterior window or a zone of this model. Choose one from the list."
+  end
+
+  # Outward direction of the opening, clockwise from true north, for EnergyPlus Effective Angle. Several
+  # windows: the area-weighted mean of their horizontal outward directions (a skylight adds none). With no
+  # dominant direction (only skylights, or windows facing opposite ways) the largest window's is used.
+  def effective_angle(model, list)
+    north = model.getBuilding.northAxis
+    true_azimuth = ->(w) { (w.azimuth * 180.0 / Math::PI + w.space.get.directionofRelativeNorth + north) % 360 }
+    x = y = 0.0
+    list.each do |w|
+      weight = w.grossArea * Math.sqrt([1.0 - w.outwardNormal.z**2, 0.0].max)
+      a = true_azimuth.call(w) * Math::PI / 180.0
+      x += weight * Math.sin(a)
+      y += weight * Math.cos(a)
+    end
+    return (Math.atan2(x, y) * 180.0 / Math::PI) % 360 if Math.hypot(x, y) > 1e-6 * [list.sum(&:grossArea), 1e-9].max
+    true_azimuth.call(list.max_by(&:grossArea))
   end
 
   # OpenStudio stores a registered name in snake_case with digits split off (m2 -> m_2), so these
@@ -128,10 +190,12 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   def arguments(model)
     args = OpenStudio::Measure::OSArgumentVector.new
     choices = OpenStudio::StringVector.new
-    windows(model).each { |w| choices << w.nameString }
-    choices << 'No eligible operable window' if choices.empty?
-    x = OpenStudio::Measure::OSArgument.makeChoiceArgument('window', choices, true, true)
-    x.setDisplayName('Window: Operable window')
+    labels = OpenStudio::StringVector.new
+    list = window_choices(model)
+    list = [[NO_WINDOW, NO_WINDOW]] if list.empty?
+    list.each { |value, label| choices << value; labels << label }
+    x = OpenStudio::Measure::OSArgument.makeChoiceArgument('window', choices, labels, true, true)
+    x.setDisplayName('Window: Vent opening')
     args << x
     x=OpenStudio::Measure::OSArgument.makeDoubleArgument('clear_area_m2',true)
     x.setDisplayName('Opening: Measured clear area (m², 0 = use fraction)'); x.setDefaultValue(0.0); args << x
@@ -157,9 +221,9 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     x=OpenStudio::Measure::OSArgument.makeDoubleArgument('keep_heat_below_c',true)
     x.setDisplayName('Room guard: Room needs heat below (°C)'); x.setDefaultValue(22.0); args << x
     help = {
-      'window' => 'Exterior operable window, on an outdoor wall of a thermal zone, that the vent opens through. Give it a glazing construction first. Required, no default.',
-      'clear_area_m2' => 'Measured unobstructed opening in m², from above 0 up to the gross window area. 0 (default) uses Free area fraction instead.',
-      'fraction' => 'Clear opening area divided by the gross window area, above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.',
+      'window' => 'Where the vent opens: one exterior window, glass door or skylight of a thermal zone (operable or fixed: the measure adds an equivalent opening and does not change the window), or all exterior windows of a zone together. Operable windows are listed first. Required, no default.',
+      'clear_area_m2' => 'Measured unobstructed opening in m², from above 0 up to the gross area of the chosen window (or of all windows of the zone). 0 (default) uses Free area fraction instead.',
+      'fraction' => 'Clear opening area divided by the gross area of the chosen window (or of all windows of the zone), above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.',
       'height' => 'Effective height difference between the openings for stack (buoyancy) flow, above 0 and up to 100 m. Default 1. Use the actual geometry.',
       'threshold' => 'The vent opens only while greenhouse air is above this temperature, -30 to 60 °C. Default 26. The other Control limits also apply.',
       'delta' => 'The vent opens only while greenhouse air is warmer than outdoor air by at least this many °C, above 0 and up to 30. Default 1.',
@@ -234,10 +298,9 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
   # Adds or updates the vent in `model`. Raises on input the model cannot take. Messages go to `runner`
   # when one is given (nil for the dry run on a clone).
   def apply(model,o,runner=nil)
-    window=windows(model).find { |w| w.nameString==o['window'] }
-    raise "Window: Operable window '#{o['window']}' is not an exterior operable window in a thermal zone. Choose one from the list." unless window
-    space=window.space.get
-    zone=space.thermalZone.get
+    vent=resolve_vent(model,o['window'])
+    zone=vent[:zone]
+    gross=vent[:windows].sum(&:grossArea)
     name='Greenhouse Lab Natural Ventilation ' + zone.nameString
     if model.getModelObjects.any? { |x| x.iddObjectType.valueName.start_with?('OS_AirflowNetwork') }
       raise 'This model has AirflowNetwork objects. Review the openings in AirflowNetwork instead of adding this simple ventilation.'
@@ -251,10 +314,10 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     first,last=o['vent_start_hour'],o['vent_end_hour']
     threshold=o['threshold']
     need=o['keep_heat_below_c']
-    raise "Opening: Measured clear area (m², 0 = use fraction) must be from 0 to the gross window area, #{window.grossArea.round(3)} m² (got #{area})." unless area.finite? && area>=0 && area<=window.grossArea+1e-8
+    raise "Opening: Measured clear area (m², 0 = use fraction) must be from 0 to the gross area of #{vent[:label]}, #{gross.round(3)} m² (got #{area})." unless area.finite? && area>=0 && area<=gross+1e-8
     raise "Opening: Free area fraction (0–1) must be above 0 and at most 1 when no measured area is given (got #{fraction})." if area.zero? && !(fraction>0 && fraction<=1)
-    opening=area.zero? ? window.grossArea*fraction : [area,window.grossArea].min
-    raise "Window '#{window.nameString}' has no usable opening area (#{opening.round(4)} m²). Check the window size and the Opening inputs." unless opening>0
+    opening=area.zero? ? gross*fraction : [area,gross].min
+    raise "Window: #{vent[:label]} has no usable opening area (#{opening.round(4)} m²). Check the window size and the Opening inputs." unless opening>0
     schedule=OpenStudio::Model::ScheduleRuleset.new(model)
     schedule.setName(name+' Season')
     schedule.defaultDaySchedule.addValue(OpenStudio::Time.new(0,24,0,0),0)
@@ -274,7 +337,7 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
     v=existing.empty? ? OpenStudio::Model::ZoneVentilationWindandStackOpenArea.new(model) : existing.first.to_ZoneVentilationWindandStackOpenArea.get
     previous=v.openingAreaFractionSchedule
     v.setName(name)
-    angle=(window.azimuth*180.0/Math::PI+space.directionofRelativeNorth+model.getBuilding.northAxis)%360
+    angle=effective_angle(model,vent[:windows])
     ok=[v.setOpeningArea(opening),v.setOpeningAreaFractionSchedule(schedule),v.setEffectiveAngle(angle),
         v.setHeightDifference(o['height']),v.setMinimumIndoorTemperature(threshold),v.setDeltaTemperature(o['delta']),v.setMaximumWindSpeed(o['wind_limit']),
         v.setMinimumOutdoorTemperature(o['min_outdoor_c']),v.setMaximumOutdoorTemperature(o['max_outdoor_c'])]
@@ -293,7 +356,13 @@ class GreenhouseWindowControl < OpenStudio::Measure::ModelMeasure
       end
     end
     previous.remove if previous.respond_to?(:directUseCount) && previous.directUseCount(true)==0 && previous.nameString.start_with?(name+' Season')
-    { zone: zone.nameString, window: window.nameString, opening: opening }
+    if runner
+      names=vent[:windows].map(&:nameString)
+      runner.registerInfo("Vent opening: #{vent[:label]} (#{names.first(10).join(', ')}#{names.size>10 ? ', ...' : ''}), gross #{gross.round(3)} m², free #{opening.round(3)} m², facing #{angle.round} degrees.")
+      kinds=vent[:windows].map(&:subSurfaceType).uniq-['OperableWindow']
+      runner.registerInfo("The vent is an equivalent opening on #{kinds.map { |k| TYPE_WORDS[k] }.join(' and ')} glazing; the window itself is not changed.") unless kinds.empty?
+    end
+    { zone: zone.nameString, window: vent[:label], opening: opening }
   end
 
   def run(model,runner,args)
