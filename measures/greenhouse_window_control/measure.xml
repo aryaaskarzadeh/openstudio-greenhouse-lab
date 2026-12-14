@@ -3,32 +3,32 @@
   <schema_version>3.1</schema_version>
   <name>greenhouse_window_control</name>
   <uid>1235c8a7-7c9b-4f15-ba64-fa8668b3d6dd</uid>
-  <version_id>a4b06dda-a529-4854-902f-a54c78fee790</version_id>
-  <version_modified>2026-12-14T12:13:44Z</version_modified>
+  <version_id>43932fe1-9165-4b0c-bcc6-876f20dbdeb3</version_id>
+  <version_modified>2026-12-14T14:32:24Z</version_modified>
   <xml_checksum>A5BD99EA</xml_checksum>
   <class_name>GreenhouseWindowControl</class_name>
   <display_name>Greenhouse Lab - Summer Window</display_name>
-  <description>Ventilate a greenhouse through an exterior operable window only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.</description>
-  <modeler_description>One wind and stack equivalent opening per zone. Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.</modeler_description>
+  <description>Ventilate a greenhouse through an exterior window (operable or fixed), or all windows of a zone, only when the greenhouse is warmer than outdoors and wind, outdoor temperature, season and daily hours allow it. Optional outdoor limits stop cold drafts and hot-air intake, and an optional guard keeps the vent shut while the adjoining room needs the sun heat.</description>
+  <modeler_description>One wind and stack equivalent opening per zone, on one exterior window, glass door or skylight of any type or on all exterior windows of a zone (no sub-surface type is changed; several windows give their summed area and their area-weighted mean horizontal direction as the effective angle). Use a free area fraction and an effective stack height. Does not create geometry. With season_mode=all_year the date window is ignored and the temperature, wind and hour limits decide every hour of the year. With keep_heat_for_room=true and a Winter Exchange in the model, an EnergyPlus EMS program raises the opening minimum indoor temperature schedule above any possible temperature while the exchange room is below keep_heat_below_c, unless the greenhouse is above 32 C, so the vent stays shut and the room keeps the sun heat.</modeler_description>
   <arguments>
     <argument>
       <name>window</name>
-      <display_name>Window: Operable window</display_name>
-      <description>Exterior operable window, on an outdoor wall of a thermal zone, that the vent opens through. Give it a glazing construction first. Required, no default.</description>
+      <display_name>Window: Vent opening</display_name>
+      <description>Where the vent opens: one exterior window, glass door or skylight of a thermal zone (operable or fixed: the measure adds an equivalent opening and does not change the window), or all exterior windows of a zone together. Operable windows are listed first. Required, no default.</description>
       <type>Choice</type>
       <required>true</required>
       <model_dependent>true</model_dependent>
       <choices>
         <choice>
-          <value>No eligible operable window</value>
-          <display_name>No eligible operable window</display_name>
+          <value>No exterior window in the model</value>
+          <display_name>No exterior window in the model</display_name>
         </choice>
       </choices>
     </argument>
     <argument>
       <name>clear_area_m2</name>
       <display_name>Opening: Measured clear area (m², 0 = use fraction)</display_name>
-      <description>Measured unobstructed opening in m², from above 0 up to the gross window area. 0 (default) uses Free area fraction instead.</description>
+      <description>Measured unobstructed opening in m², from above 0 up to the gross area of the chosen window (or of all windows of the zone). 0 (default) uses Free area fraction instead.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -37,7 +37,7 @@
     <argument>
       <name>fraction</name>
       <display_name>Opening: Free area fraction (0–1)</display_name>
-      <description>Clear opening area divided by the gross window area, above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.</description>
+      <description>Clear opening area divided by the gross area of the chosen window (or of all windows of the zone), above 0 and at most 1. Default 0.5. Ignored when a measured clear area is entered.</description>
       <type>Double</type>
       <required>true</required>
       <model_dependent>false</model_dependent>
@@ -236,7 +236,7 @@
       <filename>measure.rb</filename>
       <filetype>rb</filetype>
       <usage_type>script</usage_type>
-      <checksum>4E8F9C95</checksum>
+      <checksum>6320B97D</checksum>
     </file>
   </files>
 </measure>

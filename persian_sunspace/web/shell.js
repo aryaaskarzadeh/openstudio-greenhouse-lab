@@ -276,10 +276,15 @@ async function prepareSettings(){
     const base=W.rec.settings;
     const defaults={barrels_count:base.barrels.count,barrels_liters:base.barrels.liters_each,shade_transmittance:base.shade.solar_transmittance,shade_setpoint_c:base.shade.shade_setpoint_c,shade_start:base.shade.summer_start,shade_end:base.shade.summer_end,vent_threshold:base.vent.threshold,vent_area_m2:base.vent.clear_area_m2,exchange_flow_m3s:base.exchange.exchange_flow_m3s,exchange_delta_c:base.exchange.exchange_delta_c,exchange_max_c:base.exchange.exchange_max_c};
     document.querySelectorAll('[data-custom]').forEach(i=>{i.value=defaults[i.dataset.custom];});}
-  const z=sunZone(),names=z&&z.operable_names?z.operable_names:[];
+  // Summer Window opens through any exterior window (operable ones first) or all windows of the zone.
+  const z=sunZone(),names=z?(z.vent_names||z.operable_names||[]):[];
   const sel=$('st-vent-window');A.empty(sel);
-  for(const n of names)sel.append(el('option',{value:n,text:n}));
+  const operable=new Set(z&&z.operable_names||[]),whole=names.length?'All windows in '+z.name:null;
+  for(const n of names.filter(n=>operable.has(n)))sel.append(el('option',{value:n,text:n}));
+  if(whole)sel.append(el('option',{value:whole,text:L('All windows of '+z.name,'همهٔ پنجره‌های '+z.name)}));
+  for(const n of names.filter(n=>!operable.has(n)))sel.append(el('option',{value:n,text:n}));
   if(names.includes('East Vent'))sel.value='East Vent';
+  else if(whole&&!operable.size)sel.value=whole;
   const ventBox=document.querySelector('[data-part=vent]');
   ventBox.disabled=!names.length;if(!names.length)ventBox.checked=false;
   $('st-vent-window-wrap').hidden=!names.length||!ventBox.checked;

@@ -8,6 +8,22 @@ merge history.
 
 ## [Unreleased]
 
+### Summer Window on any model
+- Summer Window lists every exterior window, glass door and skylight of a thermal zone, not
+  only `OperableWindow`, so it works on models from SketchUp and other tools, which mostly have
+  fixed windows. Each choice shows its zone, type and area, operable windows first.
+- A new choice per zone, `All windows in <zone>`, opens the vent over the total area of the
+  zone's exterior windows (`fraction` and `clear_area_m2` apply to that total), facing their
+  area-weighted mean direction.
+- A fixed window is used as an equivalent opening: its type and geometry are not changed, and
+  the run log says which windows and what area were used. A model with no exterior window gets
+  a clear error.
+- Workflows that name a window, such as `East Vent`, run unchanged (the choice value is still
+  the window name; only the label is new).
+- Model Doctor accepts fixed windows and whole-zone choices for Summer Window, and checks a
+  vent against all exterior windows of its zone. The companion app's vent list has the same
+  windows and the whole-zone choice.
+
 ### Fixed
 - Model Doctor: two sunspaces with different shade modes (automatic in one, schedule or
   temperature in the other) no longer give a false `ems-autoshade-incomplete` error or

@@ -233,7 +233,8 @@ bad = [['persian_sunspace_retrofit', { 'sunspace_zone' => 'Nowhere', 'seasonal_s
        ['greenhouse_performance_report', { 'focus_zone' => 'Ghost', 'room_zone' => 'None' }]]
 _, doc, = run_doctor(studio, steps: bad)
 check(severity_of(doc, 'arg-zone-missing') == 'error', 'arg-zone-missing')
-check(severity_of(doc, 'arg-window-not-operable') == 'error', 'arg-window-not-operable')
+# South Glass is a fixed window: Summer Window can open through it, so it is no longer an argument error
+check(!ids(doc).include?('arg-window-not-operable') && !ids(doc).include?('arg-window-missing'), 'a fixed window was flagged as a Summer Window argument')
 check(severity_of(doc, 'arg-report-zone-missing') == 'warning', 'arg-report-zone-missing')
 m = studio
 m.getSubSurfaces.each { |s| s.setSubSurfaceType('OperableWindow') }
@@ -528,5 +529,24 @@ check(cond['en']['explain'].include?(cond['details']['reasons']), 'sunspace-cond
 # a workflow step the OSW skips (__SKIP__) is not checked
 _, doc, = run_doctor(problem_model, epw: nil, steps: [['greenhouse_window_control', { 'window' => 'No such window', '__SKIP__' => true }]])
 check(!ids(doc).include?('arg-window-missing'), "A skipped step was checked: #{ids(doc).join(', ')}")
+
+# Summer Window on fixed glazing or a whole zone is valid: no argument error, and the vent counts every
+# exterior window of the zone
+fx = OpenStudio::Model::Model.new
+fx_z = box(fx, 0, 'Greenhouse')
+fx_z.spaces.first.surfaces.select { |f| f.surfaceType == 'Wall' }.each { |w| w.setWindowToWallRatio(0.4) }
+check(fx.getSubSurfaces.all? { |q| q.subSurfaceType == 'FixedWindow' }, 'fixed-window model has operable windows')
+check(apply_measure(GreenhouseWindowControl.new, fx, { 'window' => 'All windows in Greenhouse', 'fraction' => 0.2 }), 'Summer Window on a whole zone of fixed windows failed')
+fixed_name = fx.getSubSurfaces.first.nameString
+[[fixed_name, 'a fixed window'], ['All windows in Greenhouse', 'a whole zone']].each do |value, what|
+  _, doc, = run_doctor(fx, epw: nil, steps: [['greenhouse_window_control', { 'window' => value }]])
+  check(!ids(doc).include?('arg-window-missing') && !ids(doc).include?('arg-window-not-operable'), "Summer Window on #{what} flagged: #{ids(doc).join(', ')}")
+  check(ids(doc).include?('vent-ok') && !ids(doc).include?('vent-no-window'), "Vent on #{what}: #{ids(doc).join(', ')}")
+end
+_, doc, = run_doctor(fx, epw: nil, steps: [['greenhouse_window_control', { 'window' => 'All windows in Nowhere' }]])
+check(ids(doc).include?('arg-window-missing'), "A zone choice for a missing zone was not flagged: #{ids(doc).join(', ')}")
+box(fx, 10, 'Shed')
+_, doc, = run_doctor(fx, epw: nil, steps: [['greenhouse_window_control', { 'window' => 'All windows in Shed' }]])
+check(severity_of(doc, 'arg-window-not-operable') == 'error', "A zone without exterior windows was not flagged: #{ids(doc).join(', ')}")
 
 puts 'PASS: Greenhouse Lab Model Doctor (catalog, arguments, clean Studio 01 with and without measures and workflow steps, problem model, stop_on_errors, model unchanged, doctor.json, report.html)'

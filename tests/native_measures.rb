@@ -457,3 +457,84 @@ bwarn=br.result.warnings.map(&:logMessage);br.reset
 raise "Output requests lost after an inventory failure (#{breq.size})" unless breq.size==GreenhousePerformanceReport::NAMES.size-1
 raise "No warning for the failed control requests: #{bwarn}" unless bwarn.any?{|w|w.include?('simulated inventory failure')}
 puts 'PASS: report results path on a fake SQL registers the shared fixture values; output requests survive a model error'
+
+# Summer Window on any model: every exterior window, glass door or skylight can be the vent (no sub-surface
+# type is changed), plus one whole-zone choice per zone; workflows naming a window keep working.
+def sw_box(model,x0,name,size=5.0)
+  pts=OpenStudio::Point3dVector.new
+  [[x0,0,0],[x0,size,0],[x0+size,size,0],[x0+size,0,0]].each{|p|pts<<OpenStudio::Point3d.new(*p)}
+  sp=OpenStudio::Model::Space.fromFloorPrint(pts,3,model).get;sp.setName(name+' Space')
+  z=OpenStudio::Model::ThermalZone.new(model);z.setName(name);sp.setThermalZone(z);z
+end
+def sw_walls(zone,facing) # outdoor walls whose outward normal points to the given axis direction
+  zone.spaces.first.surfaces.select{|f|f.surfaceType=='Wall' && f.outsideBoundaryCondition=='Outdoors' && (f.outwardNormal.x.round*1==facing[0]) && (f.outwardNormal.y.round*1==facing[1])}
+end
+def sw_run(model,values)
+  m=GreenhouseWindowControl.new
+  r=OpenStudio::Measure::OSRunner.new(OpenStudio::WorkflowJSON.new)
+  args=OpenStudio::Measure.convertOSArgumentVectorToMap(m.arguments(model))
+  values.each{|id,v|x=args[id].clone;raise "Cannot set #{id}=#{v}" unless x.setValue(v);args[id]=x}
+  ok=m.run(model,r,args);res=r.result;r.reset
+  check_registered_outputs(m,res) if ok
+  [ok,res]
+end
+sw=GreenhouseWindowControl.new
+vent_of=lambda{|mm,z|z.equipment.map{|e|e.to_ZoneVentilationWindandStackOpenArea}.find(&:is_initialized)&.get}
+# 1. only fixed windows (what SketchUp and most tools make)
+fm=OpenStudio::Model::Model.new;fz=sw_box(fm,0,'Glasshouse')
+sw_walls(fz,[0,-1]).each{|w|w.setWindowToWallRatio(0.5)}
+fwin=fm.getSubSurfaces.first
+raise "Expected a fixed window, got #{fwin.subSurfaceType}" unless fwin.subSurfaceType=='FixedWindow'
+farg=sw.arguments(fm).find{|a|a.name=='window'}
+fvals=farg.choiceValues.to_a;flabels=farg.choiceValueDisplayNames.to_a
+raise "Fixed-only choices wrong: #{fvals}" unless fvals==['All windows in Glasshouse',fwin.nameString]
+raise "Fixed window label wrong: #{flabels}" unless flabels[1]=="Glasshouse · #{fwin.nameString} (fixed, #{format('%.2f',fwin.grossArea).sub(/\.?0+\z/,'')} m²)" && flabels[0].start_with?('Glasshouse · all windows (1, ')
+ok,res=sw_run(fm,{'window'=>fwin.nameString,'fraction'=>0.4})
+raise "Fixed window run failed: #{res.errors.map(&:logMessage)}" unless ok
+fv=vent_of.call(fm,fz)
+raise 'Fixed window: wrong opening area' unless (fv.openingArea-0.4*fwin.grossArea).abs<1e-9
+raise 'Fixed window: sub-surface type changed' unless fwin.subSurfaceType=='FixedWindow'
+raise "Fixed window: south wall should face 180, got #{fv.effectiveAngle}" unless (fv.effectiveAngle-180).abs<1e-6
+raise "Fixed window: no equivalent-opening note: #{res.info.map(&:logMessage)}" unless res.info.any?{|i|i.logMessage.include?('equivalent opening on fixed glazing')}
+# the label works too (OpenStudio maps a display name to its value)
+lx=sw.arguments(fm).find{|a|a.name=='window'}.clone
+raise 'Choice label not accepted' unless lx.setValue(flabels[1]) && lx.valueAsString==fwin.nameString
+# 2. skylight only: horizontal, so no dominant direction; the largest window's azimuth is used
+km=OpenStudio::Model::Model.new;kz=sw_box(km,0,'Roof House')
+roof=kz.spaces.first.surfaces.find{|f|f.surfaceType=='RoofCeiling'}
+sk=OpenStudio::Model::SubSurface.new(OpenStudio::Point3dVector.new([[1,1,3],[1,3,3],[3,3,3],[3,1,3]].map{|p|OpenStudio::Point3d.new(*p)}),km)
+sk.setSurface(roof);sk.setSubSurfaceType('Skylight')
+sk.setVertices(OpenStudio.reverse(sk.vertices)) unless sk.outwardNormal.z>0
+raise "Skylight not listed: #{sw.arguments(km).find{|a|a.name=='window'}.choiceValues.to_a}" unless sw.arguments(km).find{|a|a.name=='window'}.choiceValues.to_a.include?(sk.nameString)
+ok,res=sw_run(km,{'window'=>sk.nameString,'clear_area_m2'=>1.5})
+raise "Skylight run failed: #{res.errors.map(&:logMessage)}" unless ok && (vent_of.call(km,kz).openingArea-1.5).abs<1e-9
+# 3. no exterior window: one placeholder choice and a clear error
+nm=OpenStudio::Model::Model.new;sw_box(nm,0,'Blind Box')
+narg=sw.arguments(nm).find{|a|a.name=='window'}
+raise "No-window choices wrong: #{narg.choiceValues.to_a}" unless narg.choiceValues.to_a==['No exterior window in the model']
+ok,res=sw_run(nm,{'window'=>'No exterior window in the model'})
+raise "No-window run: #{ok} #{res.errors.map(&:logMessage)}" unless !ok && res.errors.any?{|e|e.logMessage.include?('needs an exterior window, glass door or skylight')}
+raise 'No-window run changed the model' unless nm.getZoneVentilationWindandStackOpenAreas.empty? && nm.getScheduleRulesets.empty?
+# 4. whole-zone choice in a two-zone model: summed area, area-weighted direction, only that zone changed
+zm=OpenStudio::Model::Model.new;za=sw_box(zm,0,'Bay A');zb=sw_box(zm,20,'Bay B')
+sw_walls(zb,[0,-1]).each{|w|w.setWindowToWallRatio(0.5)} # south
+sw_walls(zb,[1,0]).each{|w|w.setWindowToWallRatio(0.5)}  # east, same size
+sw_walls(za,[0,-1]).each{|w|w.setWindowToWallRatio(0.3)}
+ops=zm.getSubSurfaces.find{|q|q.space.get.thermalZone.get.handle==za.handle};ops.setSubSurfaceType('OperableWindow');ops.setName('A Vent')
+zvals=sw.arguments(zm).find{|a|a.name=='window'}.choiceValues.to_a
+raise "Two-zone choice order wrong: #{zvals}" unless zvals.first=='A Vent' && zvals[1,2]==['All windows in Bay A','All windows in Bay B']
+bwins=zm.getSubSurfaces.select{|q|q.space.get.thermalZone.get.handle==zb.handle}
+raise 'Bay B should have two windows' unless bwins.size==2
+ok,res=sw_run(zm,{'window'=>'All windows in Bay B','fraction'=>0.25})
+raise "Zone choice run failed: #{res.errors.map(&:logMessage)}" unless ok
+bv=vent_of.call(zm,zb)
+raise 'Zone choice: wrong summed area' unless (bv.openingArea-0.25*bwins.sum(&:grossArea)).abs<1e-9
+raise "Zone choice: south and east give 135 degrees, got #{bv.effectiveAngle}" unless (bv.effectiveAngle-135).abs<1e-6
+raise 'Zone choice: Bay A got a vent' if vent_of.call(zm,za)
+ok,res=sw_run(zm,{'window'=>'All windows in Bay B','clear_area_m2'=>bwins.sum(&:grossArea)+1})
+raise 'Zone choice: clear area above the summed area accepted' if ok
+raise "Zone choice: area message: #{res.errors.map(&:logMessage)}" unless res.errors.any?{|e|e.logMessage.include?('gross area of all 2 exterior windows of Bay B')}
+# 5. an existing workflow naming the operable window still runs unchanged
+ok,=sw_run(zm,{'window'=>'A Vent','fraction'=>0.3})
+raise 'Operable window by name failed' unless ok && (vent_of.call(zm,za).openingArea-0.3*ops.grossArea).abs<1e-9
+puts 'PASS: Summer Window on any model: fixed windows, skylights, no window, whole-zone choice, labels and old window names'

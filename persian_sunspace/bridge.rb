@@ -14,7 +14,10 @@ if cfg.fetch('action','inspect')=='inspect'
     {name:z.nameString,area_m2:z.spaces.map(&:floorArea).sum,conditioned:z.thermostatSetpointDualSetpoint.is_initialized,
      ideal_loads:z.useIdealAirLoads,glazing_count:fixed.size,glazing_m2:fixed.map(&:grossArea).sum,
      shaded_count:fixed.count{|pane|!pane.shadingControls.empty?},operable_count:panes.count{|pane|pane.subSurfaceType=='OperableWindow'},
-     operable_names:panes.select{|pane|pane.subSurfaceType=='OperableWindow'}.map(&:nameString).sort}
+     operable_names:panes.select{|pane|pane.subSurfaceType=='OperableWindow'}.map(&:nameString).sort,
+     # Summer Window can open through any exterior window, glass door or skylight: operable ones first.
+     vent_names:panes.select{|pane|%w[OperableWindow FixedWindow GlassDoor Skylight].include?(pane.subSurfaceType)}
+       .sort_by{|pane|[pane.subSurfaceType=='OperableWindow' ? 0 : 1,pane.nameString]}.map(&:nameString)}
   end
   File.write(cfg.fetch('result'),JSON.pretty_generate({zones:zones,schedules:model.getScheduleRulesets.map(&:nameString),version:OpenStudio.openStudioVersion}))
 else

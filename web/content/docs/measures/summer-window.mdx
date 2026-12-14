@@ -1,12 +1,24 @@
 ---
 title: Summer Window
-description: Ventilate a greenhouse through one of its real operable windows, only when it is warmer than outdoors and the wind permits.
+description: Ventilate a greenhouse through any of its exterior windows, or all of them, only when it is warmer than outdoors and the wind permits.
 icon: Wind
 ---
 
 `OpenStudio Measures → Greenhouse Lab - Summer Window` · folder `greenhouse_window_control`
 
-A model measure that adds controlled natural ventilation through an **existing** exterior operable window. Skip it if the model already has ventilation, AirflowNetwork or another zone ventilation object.
+A model measure that adds controlled natural ventilation through an **existing** exterior window of a thermal zone: an operable or fixed window, a glass door or a skylight, or all exterior windows of one zone together. It works on any model, not only on the Greenhouse Lab templates. Skip it if the model already has ventilation, AirflowNetwork or another zone ventilation object.
+
+## Choosing the window
+
+The `window` list has every exterior window, glass door and skylight that sits on an outdoor surface of a thermal zone, labelled with its zone, type and area, for example `Sunspace · East Vent (operable, 4.5 m²)`:
+
+1. operable windows first,
+2. then one **all windows** choice per zone, for example `Sunspace · all windows (4, 21.6 m²)`: pick the greenhouse zone and the vent uses the total area of its exterior windows,
+3. then the fixed windows, glass doors and skylights.
+
+A fixed window works as well as an operable one. EnergyPlus models the vent as one equivalent opening in the zone (`ZoneVentilation:WindandStackOpenArea`), not as a moving sash, so the measure does not change the window's type or geometry. The run log says which windows and what area were used. With several windows the vent faces their area-weighted mean direction; skylights count for area only.
+
+Workflows that already name a window, such as `East Vent`, run unchanged. If the list says *No exterior window in the model*, add a window to a thermal zone in the Geometry tab first.
 
 ## How the opening is controlled
 
@@ -19,7 +31,7 @@ The window opens in a simulated hour when all of these hold:
 - the wind is below `wind_limit`,
 - the outdoor air is between `min_outdoor_c` and `max_outdoor_c` (defaults -100 and 100 C, so no limit). Set the minimum to about 10 C to avoid cold drafts on plants in spring and autumn.
 
-The flow is driven by wind and stack effect through one **equivalent opening** in the zone. Its area is `clear_area_m2` when positive, otherwise the window's gross area times `fraction`. `height` is the effective stack height.
+The flow is driven by wind and stack effect through one **equivalent opening** in the zone. Its area is `clear_area_m2` when positive, otherwise the gross area of the chosen window (or of all windows of the zone) times `fraction`. `height` is the effective stack height.
 
 ## Automatic control [#automatic-control]
 
